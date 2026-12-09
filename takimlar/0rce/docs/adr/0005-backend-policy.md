@@ -7,7 +7,7 @@
 * `--backend auto`: TIDL denenir; CPU'ya yalnızca `--allow-cpu-fallback` verilmişse geçilir. Geçiş nedeni
   stderr'e, `sonuc_meta.json`'a ve `ek_metrikler.tidl_aktif` (1/0) alanına yazılır.
 
-`degerlendir.sh` varsayılan olarak `auto + --allow-cpu-fallback` kullanır: jüri kartında TIDL çalışır; artefakt
+`degerlendir.sh` varsayılan olarak `auto + --allow-cpu-fallback` kullanır: jüri kartında TIDL'nin çalışması beklenir; artefakt
 uyumsuzluğu gibi beklenmeyen bir durumda değerlendirme çökmez ama sonuç açıkça "CPU" olarak işaretlenir.
 `TINY_AERO_BACKEND=tidl` ile yalnızca-TIDL çalıştırma zorlanabilir.
 

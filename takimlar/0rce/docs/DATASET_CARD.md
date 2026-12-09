@@ -122,6 +122,9 @@ sonucuna bakılmadan yapıldı. Bundan sonra ayrım ve tohumlar değiştirilmez.
 (0,3–3 rad/s). Darbe, kayıttaki kart üstü filtreleri taklit etmek için 2. derece Butterworth ile ivmede 20 Hz,
 jiroskopta 46 Hz alçak geçiren süzgeçten geçirilir, sonra hedef hızda örneklenir ve gerçek pencereye eklenir.
 Train bölmesinde darbeler diskte saklanmaz; `train.py` eğitim başında aynı fonksiyonla üretir.
+`test-seti/` içinde 160 darbe örneğinin 66'sının taban penceresi sette gerçek (normal/titreşim) örnek olarak da
+yer alır (480 örnek, 414 ayrı taban penceresi; `test-seti/kaynak_bilgisi.json`). Tekrar test bölmesinin
+içindedir.
 
 ## 5. Sınıf sayıları
 
@@ -165,7 +168,7 @@ Sinyal aralıkları (hazırlanmış diziler, `max |·|`): train ivme 1,24 g (100
 ## 6. Örnekleme hızı bulgusu (100 Hz ve 375 Hz)
 
 Aynı uçuş ayrımı, tohum ve TinyMotionNet yapılandırmasıyla (`E03_tmn_standard`, seed 1, `pool=true`,
-9795 parametre) **doğrulama** sonuçları (`runs/*/run.json` → `val`):
+9795 parametre) **doğrulama** sonuçları (`runs/*/run.json` → `val`; özet `benchmarks/dogrulama_2026-12-09/deneyler_dogrulama_ozeti.json`):
 
 | Hız | val macro F1 | F1 normal | F1 abnormal_vibration | F1 impact_or_shock |
 |---|---|---|---|---|
@@ -175,18 +178,13 @@ Aynı uçuş ayrımı, tohum ve TinyMotionNet yapılandırmasıyla (`E03_tmn_sta
 Yorum: 100 Hz'de normal ile titreşim ayrımı zayıftır (normal F1 0,316); 375 Hz'de ayrılabilir. Muhtemel neden,
 kırık kanadın ürettiği titreşim bileşenlerinin 50 Hz Nyquist sınırının üzerinde kalması ve 100 Hz'e inerken
 kenar örtüşmesi önleyici süzgeçle bastırılmasıdır (kayıttaki jiroskop filtresi 46 Hz, ivme filtresi 20 Hz
-olsa da filtre geçiş bandı dışı tamamen sıfırlamaz). Klasik öznitelikli karşılaştırmalar
-`runs/baselines/baselines.csv` dosyasında üretilmektedir (deney sürüyor).
+olsa da filtre geçiş bandı dışı tamamen sıfırlamaz).
 
-Tek tohumlu sonuçlardır; çok tohumlu deney (`python -m training.run_experiments`) sürmektedir. **Test bölmesi
-henüz hiçbir model için değerlendirilmemiştir.**
-
-**Nihai örnekleme hızı: deney sonucuna göre seçilecek.** 375 Hz seçilirse:
-
-- `test-seti/` aynı ayrım ve tohumlarla yeniden üretilmelidir:
-  `python -m training.prepare_data --config training/configs/dataset_375hz.json --export-test-set`
-  (375 Hz test bölmesi 1022 penceredir; sınıf başına 160 seçimle yine 480 örnek olur).
-- Kart üstü ICM-20948, ODR 375 Hz ile yapılandırılmalıdır (`docs/SENSOR_INTEGRATION.md`).
+Klasik karşılaştırmalar ve çok tohumlu sonuçlar: [EXPERIMENTS.md](EXPERIMENTS.md) (ham özetler
+`benchmarks/dogrulama_2026-12-09/`). **Seçilen hız 375 Hz'dir**; `test-seti/` 375 Hz yapılandırmasıyla
+(`python -m training.prepare_data --config training/configs/dataset_375hz.json --export-test-set`) üretilmiştir
+ve kart üstü ICM-20948 375 Hz ODR ile yapılandırılır ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md)). Test
+bölmesi, model dondurulduktan sonra değerlendirilmiştir (erişim kaydı: [EXPERIMENTS.md](EXPERIMENTS.md)).
 
 ## 7. Yeniden dağıtım, lisans ve yapılan değişiklikler
 
@@ -213,4 +211,4 @@ Repoda ham `.mat` dosyası ya da tam bölme dizisi bulunmaz.
 - Etiketler uçuş düzeyindedir (§2).
 
 İlgili belgeler: `docs/adr/0002-test-set-format.md`, `docs/COMPETITION_COMPLIANCE.md`,
-`docs/THIRD_PARTY_NOTICES.md`. (`docs/adr/README.md` ADR-0004'e bağlantı verir; dosya henüz yoktur.)
+`docs/THIRD_PARTY_NOTICES.md`, `docs/adr/0004-dataset-and-taxonomy.md`.

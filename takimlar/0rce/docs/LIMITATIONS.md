@@ -5,29 +5,43 @@
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır.
 3. **Alan farkı (İHA → masa).** Model uçan bir İHA'nın titreşimiyle eğitildi. Masada duran kart eğitim
-   dağılımının dışında kalır; bunun için kural tabanlı boşta kapısı eklendi. Masaya yerleştirilmiş bir fanın
-   titreşimine verilecek tepki kartta ölçülmeden bilinemez. Gerekirse kart üstü kayıtlarla ince ayar yapılır
-   (`tiny_aero record`, `training/finetune_device.py`); bu kayıtlar `test-seti/`'ne konmaz.
+   dağılımının dışında kalır: sentetik "masada duran kart" vekilinde seçilen model (E08yfw, üç tohum) pencerelerin
+   400/400'ünü `abnormal_vibration` olarak sınıflıyor. Durağan durumda NORMAL kararı modelden değil, kural tabanlı
+   boşta kapısından gelir (çıktıda `idle` etiketi). 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` olarak
+   sınıflanıyor; bu yüzden masaya yerleştirilmiş bir fanın titreşimine verilecek sınıf garanti değildir ve kartta
+   ölçülmeden bilinemez (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`).
+   Planlanan önlem kart üstü kayıtlarla ince ayardır (`tiny_aero record`, `training/finetune_device.py`); bu
+   kayıtlar `test-seti/`'ne konmaz.
 4. **Montaj varsayımı.** Dayanıklılık düz montaj (düzlem içi açı serbest, ters olabilir) için sağlandı. Tam 3B
    rastgele yönelimde doğrulama F1 0,743'tür.
 5. **Küçük veri.** Uçuş başına yaklaşık 1 dakikalık havada kalma süresi var; doğrulama = 1 hatasız uçuş +
    1 motorun 2 uçuşu, test = 2 hatasız uçuş + 1 motorun 2 uçuşu. Güven aralıkları geniştir.
 6. **TIDL INT8 logit doygunluğu.** Uç darbe pencerelerinde (normalize girişte 20–100σ) TIDL çıktısında bir logit
    yaklaşık −3,25'te doyuyor. Bu durum INT16'da ve kırpma ayarı kapatıldığında da sürüyor. Sınıf kararını nadiren
-   etkiliyor (test argmax uyumu 0,983, F1 farkı 0,0001).
+   etkiliyor (test argmax uyumu 0,983, F1 farkı ≈0,00005, yani 0,005 yüzde puanı).
 7. **Sensör okuma.** Sürücü FIFO ya da veri-hazır kesmesi yerine 375 Hz'de yoklama yapar. Saat kayması
    nedeniyle seyrek tekrar veya atlanan örnek olabilir. Okuma ayrı iş parçacığında, sınırlı kuyrukla yapılır.
-8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor; kartta ICM-20948
-   DLPF ayarlarıyla benzer bant genişliği hedeflendi ama birebir aynı değildir.
+8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
+   46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
+   türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani
+   filtrenin bu banttan ne kadar sızdırdığına bağlıdır. Bu, kart üstündeki en büyük alan farkı riskidir ve kartta
+   doğrulanmadı.
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
     model başarımına katılmaz.
-11. **Erken uyarı öncü süre sağlamıyor.** Elimizdeki veride gerçek kademeli bozulma yok. Sentetik vekilde
-    sınıflandırıcı arızayı %27 karışımda yakalıyor; sağlık indeksi uyarısı alarmdan sonra geliyor. Sağlık
-    indeksi şiddet/eğilim göstergesi olarak sunulur.
+11. **Sağlık uyarısı öncü süre sağlamıyor.** Elimizdeki veride gerçek kademeli bozulma yok. Sentetik vekilde
+    sınıflandırıcı arızayı %26,7 karışımda yakalıyor (92,07 s); sağlık uyarısı (kademeli düşüş) 94,89 s'de, yani
+    alarmdan sonra geliyor. Sağlık indeksi şiddet/eğilim göstergesi olarak sunulur; "erken uyarı" iddiası yoktur.
 12. **Açıklamalar sınırlı.** Eksen payları zayıflatma/kaldırma altında tutarlı, ama permütasyon ve gürültü
-    testleriyle doğrulanmadı; darbe yönünde model örtmesi zayıf (%40), sinyal kanıtı güçlü (%99).
+    testleriyle doğrulanmadı; darbe yönünde model örtmesi zayıf (%40), sinyal kanıtı güçlü (%99, sentetik
+    darbelerde). Frekans açıklaması modelin rotor bandına (95–140 Hz) dayandığını gösterir; bu bant normal
+    pencerelerde de baskındır (%76,2), dolayısıyla arızaya özgü bir imza değildir. Açıklama cümlesi fiziksel neden
+    değil model duyarlılığı bildirir.
 13. **Bilinmeyen örüntü dedektörü** küçük tek öznitelik kaymalarına (ör. jiroskop sapması, zayıf 30 Hz sinüs)
     duyarsız; eşik eğitim dağılımına göre seçildi ve yeni bir platformda yeniden fit edilmelidir.
 14. **Jiro sapması** ilk 10 s boşta dönemindeki değere göre izlenir; kartta kalibrasyon doğrulanmadı.
+15. **Kapsam dışı bırakılanlar.** Barometre/pusula füzyonu ve ArduPilot/JSBSim dijital ikizi bu teslimde yok:
+    etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu.
+16. **Kaynak izlenebilirliği.** `run.json` dosyalarında ve `manifest.extra` içinde `git_sha` "unknown"dır;
+    sonuçlar modele yalnızca `onnx_sha256` (ve kontrol noktası SHA256'sı) ile bağlıdır.

@@ -14,3 +14,7 @@ Seçim kuralının geri kalanı (en yüksek ortalama doğrulama F1; < 0,005 fark
 Yeni adaylar: E08yf (DC çıkarımı + yaw/ters artırımı) ve E08yfw (aynısı, 24-48-96 genişlik).
 
 **Sonuç.** Demo düzeneği bu varsayıma uymalıdır: kart masaya düz konur (`docs/DEMO_GUIDE.md`).
+
+**Uygulama notu.** Kural E08yfw'yi seçti (tohum 2 paketlendi). Test seti, model dondurulduktan sonra aynı modelle
+iki backend'de (CPU FP32, x86 TIDL INT8 emülasyonu) çalıştırıldı; seçilmemiş E03 modeliyle önceki tek erişim
+[`docs/EXPERIMENTS.md`](../EXPERIMENTS.md) erişim kaydındadır.

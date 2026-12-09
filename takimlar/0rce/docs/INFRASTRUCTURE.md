@@ -11,7 +11,7 @@ dosya yolu içermez. Uzak makinelere erişim, betiklere ortam değişkeniyle ver
 | Geliştirme iş istasyonu | Apple M2, arm64, 24 GB, macOS | Kod, birim testleri, veri hazırlama, PyTorch eğitimi (CPU), ONNX dışa aktarma, dokümantasyon | Kullanımda |
 | x86-64 derleme sunucusu | 8 vCPU AMD EPYC, 16 GB, Ubuntu 26.04, Docker; TIDL araçları `ubuntu:22.04` konteynerinde | TIDL derlemesi (`training/tidl/compile_tidl.py`) ve x86 host emülasyonu (`emulate_compare.py`); TI araçları yalnızca x86_64'te çalışır | Kullanımda |
 | ARM64 doğrulama sunucusu | Neoverse-N1 2 çekirdek, ~11 GB, Ubuntu 24.04, Docker; `ubuntu:22.04` konteyner | Kart userland'inin TI bileşenleri olmadan taklidi: Python 3.10, apt numpy 1.21.5, CPU onnxruntime 1.15.1; Python 3.10 uyumluluğu, TIDL yokken açık hata davranışı, `unshare --net` ile ağsız çalışma | Kullanımda |
-| Google Colab | — | Bu oturumda erişilebilir araç bulunmadı, kullanılmadı | Kullanılmadı |
+| Google Colab | — | Kullanılmadı | Kullanılmadı |
 | GitHub | Fork + Actions | Kod barındırma; `olcum/kontrol.py` iş akışı (`.github/workflows/takim-kontrolu.yml`). Fork'larda Actions varsayılan kapalıdır, Actions sekmesinden bir kez elle etkinleştirilmesi gerekir | Fork var; Actions etkinleştirmesi açık (BLOCKERS B8) |
 | T3 Gemstone O1 | TI AM67A (J722S), referans imaj Minimal v2026.1 + `t3-gem-o1-edgeai` 11.0 | Jüri ortamında değerlendirme, TIDL çıkarımı, kart üstü ICM-20948, demo videosu | Erişim yok — **BLOCKED** (BLOCKERS B1) |
 
@@ -28,15 +28,15 @@ Uzak makineler başka işlerle paylaşıldığı için konteynerler sınırla ç
 Konteyner imajları sabitlenir: derleme imajı `ubuntu:22.04` özetine (digest), TI wheel'i ve `tidl_tools` arşivi
 SHA256 doğrulamasına bağlıdır (`training/tidl/Dockerfile`).
 
-## Planlanan işler
+## İşler
 
-| İş | Makine | Ön koşul |
+| İş | Makine | Durum |
 |---|---|---|
-| Eğitilmiş modelin TIDL derlemesi; alt-graf/düğüm raporu (`compile_report.json`) | x86-64 derleme | Model seçimi; araç sürümünün forum /t/984 önerisine (`11_00_06_00`, `c7x_firmware_version=11_00_00_00`) çekilmesi |
-| Host emülasyonunda TIDL ↔ ONNX FP32 çıktı karşılaştırması | x86-64 derleme | Derleme |
-| `degerlendir.sh`'ın ağsız, Python 3.10 / numpy 1.21 ile uçtan uca çalıştırılması | ARM64 doğrulama | `model/` paketlenmiş olmalı |
-| `sudo python3 olcum/calistir.py --takim 0rce`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | B1 (uzaktan erişim talebi ya da kart) |
-| Demo videosu | Takımın kendi O1 kartı | Kart; uzaktan kartlarla demo yapılamaz |
+| Eğitilmiş modelin TIDL derlemesi (`11_00_06_00`, `c7x_firmware_version=11_00_00_00`); alt-graf/düğüm raporu | x86-64 derleme | Tamamlandı: 1 alt-graf, 11/11 düğüm (`model/manifest.json` → `extra.tidl`) |
+| Host emülasyonunda TIDL ↔ ONNX FP32 çıktı karşılaştırması | x86-64 derleme | Tamamlandı (`docs/EXPERIMENTS.md`, `benchmarks/final_test_2026-12-09/x86_tidl_*`) |
+| `degerlendir.sh`'ın ağsız, Python 3.10 / numpy 1.21 ile uçtan uca çalıştırılması | ARM64 doğrulama | Tamamlandı (`benchmarks/final_test_2026-12-09/arm64_*`) |
+| `sudo python3 olcum/calistir.py --takim 0rce`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | BLOCKED: B1 (uzaktan erişim talebi ya da kart) |
+| Demo videosu | Takımın kendi O1 kartı | BLOCKED: kart; uzaktan kartlarla demo yapılamaz |
 
 Uzaktan erişim notları (forum /t/984, /t/991): uzak kartlar istek üzerine Edge AI paketi kurulu hazırlanabilir;
 haftalık kota 80 saattir. Kartın imajı, overlay ayarları ve sistem paketleri değiştirilmez (şartname md. 4).

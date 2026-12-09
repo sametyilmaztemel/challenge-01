@@ -24,9 +24,10 @@ val 5.828 `1852b97012096466…`, test 1.022 `5066c6e4b0a4d4a3…`. `test-seti/` 
 
 ## 3. Deneyler, dayanıklılık ve seçim
 ```bash
-python -m training.run_experiments --only E03,E05dc,E07dc,E08yf,E08yfw --seeds 1,2,3
+python -m training.run_experiments --seeds 1,2,3          # tüm deneyler (E02–E08yfw, R100); alt küme: --only E03,E08yfw
 python -m training.robustness --run runs/E08yfw_s1 --run runs/E08yfw_s2 --run runs/E08yfw_s3
 python -m training.baselines && python -m training.hypotheses        # E01, H2, H5
+python -m training.collect_results                                    # runs/ → benchmarks/dogrulama_<tarih>/ (yollar maskelenir)
 ```
 Seçim kuralı: `docs/adr/0006-model-selection-rule.md` ve `0007-mounting-constrained-robustness.md`.
 CPU'da eğitim deterministik ayarlarla yapılır; farklı donanım/iş parçacığı sayısında küçük sayısal farklar
@@ -40,8 +41,18 @@ TIDL_HOST=<x86-docker-host> training/tidl/run_on_host.sh model/tinymotionnet.onn
   ~/code/tiny-aero-data/calib/val_emul_258.npy
 python -m training.tidl.install_artifacts --compile-dir ~/code/tiny-aero-data/tidl_out/full
 ```
-Beklenen: ONNX SHA256 `a286798f8013c775…`, 1 alt-graf, 11/11 düğüm hızlandırıcıda. TIDL araçları:
-edgeai-tidl-tools 11_00_06_00 (`training/tidl/Dockerfile`, indirmeler SHA256 ile doğrulanır).
+Beklenen: ONNX SHA256 `a286798f8013c775…`, 1 alt-graf, 11/11 düğüm hızlandırıcıda (x86 derleyici raporu).
+TIDL araçları: edgeai-tidl-tools 11_00_06_00, `c7x_firmware_version` 11_00_00_00 (`training/tidl/Dockerfile`,
+indirmeler SHA256 ile doğrulanır). `val_emul_258.npy` doğrulama bölmesinden 258 penceredir (test seti değil); repoda
+bunu üreten ayrı bir betik yoktur. `run_on_host.sh` bu dosyayı konteynere `<ad>_test.npy` adıyla kopyalar; bu yüzden
+manifestte `host_emulation_vs_cpu.inputs = "final_full_test.npy"` görünür.
+
+## 4b. Sağlık katmanı kalibrasyonu ve doğrulaması (test seti kullanılmaz)
+```bash
+python -m training.fit_ood              # model/ood.json (eğitim pencereleri) + bilinmeyen örüntü doğrulaması
+python -m training.validate_monitor     # model/health_calibration.json (eğitim uçuşları) + gerçek uçuş akışları
+python -m training.validate_explain     # açıklama doğrulaması (doğrulama bölmesi)
+```
 
 ## 5. Değerlendirme
 ```bash
@@ -52,5 +63,5 @@ Beklenen (O1 dışı ölçümler): macro F1 0,9500 (CPU FP32), 0,9499 (TIDL INT8
 
 ## 6. Testler
 ```bash
-python -m pytest -q tests        # 102 test
+python -m pytest -q tests        # 135 test
 ```

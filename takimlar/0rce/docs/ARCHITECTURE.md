@@ -33,7 +33,8 @@ alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCK
  OnnxModel.predict_window ── ONNX Runtime; TIDLExecutionProvider (C7x) ya da CPUExecutionProvider
    │                         → logit → softmax (numpy, CPU)
    ▼
- Karar ── argmax; max olasılık < manifest.unknown_threshold ise predicted="unknown"
+ Karar ── argmax; max olasılık < manifest.unknown_threshold ise predicted="unknown";
+   │       kural tabanlı boşta kapısı (geçerli ve durağan pencere) → predicted="idle" (model kararı değil)
    │
    ▼ WindowResult
  EventStateMachine ── INITIALIZING / NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID /
@@ -70,6 +71,10 @@ Tasarım kuralları (`src/tiny_aero/preprocessing.py` başlığı):
 | `src/tiny_aero/runtime.py` | `run_stream` döngüsü, `RuntimeStats`, `StopFlag` (SIGINT/SIGTERM) |
 | `src/tiny_aero/evaluate.py` | `test-seti/` değerlendirmesi → `sonuc.json`, `sonuc_meta.json`, `tahminler.csv` |
 | `src/tiny_aero/metrics.py` | Karışıklık matrisi, macro F1, anomali precision/recall, gecikme özeti (saf numpy) |
+| `src/tiny_aero/monitor.py` | `Monitor`: model + boşta kapısı + durum makinesi + sağlık + bilinmeyen örüntü + açıklama (çalışma zamanı ve doğrulama aynı sınıfı kullanır) |
+| `src/tiny_aero/health.py` | `HealthTracker`: sağlık skoru, eğilim, sağlık uyarısı (kademeli düşüş), jiroskop sapma/kayma |
+| `src/tiny_aero/explain.py` | `explain_window`: alarm açıklaması (eksen/sensör/bant/zaman örtmesi + sinyal kanıtı; 27 çıkarım) |
+| `src/tiny_aero/ood.py` | `NoveltyDetector`, `NoveltyMonitor`: bant enerjilerinde Mahalanobis bilinmeyen örüntü dedektörü |
 | `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `benchmark`, `info` alt komutları |
 | `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, yalnızca loopback); değerlendirmede kullanılmaz |
 | `degerlendir.sh` | `olcum/calistir.py` giriş noktası → `python3 -m tiny_aero evaluate` |
@@ -140,7 +145,7 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 
 | `kind` | Alanlar |
 |---|---|
-| `window` | `t_mono`, `source`, `predicted` (sınıf ya da `unknown`), `confidence`, `probs` (sınıf→olasılık), `valid`, `issues`, `latency_ms` (yalnızca çıkarım), `backend`, `model_version` |
+| `window` | `t_mono`, `source`, `predicted` (sınıf, `unknown` ya da `idle`), `confidence`, `probs` (sınıf→olasılık), `valid`, `issues`, `latency_ms` (yalnızca çıkarım), `backend`, `model_version` |
 | `event` | `t_mono`, `t_wall`, `state`, `previous`, `label` (yalnızca ANOMALY/SUSPECTED_ANOMALY), `confidence`, `reason` |
 | `summary` | `samples`, `windows`, `invalid_windows`, `peak_rss_mb`, `elapsed_s`, `infer_mean_ms`, `infer_p95_ms`, `infer_p99_ms`, `e2e_mean_ms`, `e2e_p95_ms`, `e2e_p99_ms` (yalnızca canlı/gerçek zamanlı), `dropped_out_of_order`, `window_resets`, `backend`, `model_version` |
 
@@ -172,14 +177,14 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 |---|---|---|
 | SPI okuma, `StreamWindower`, doğrulayıcı | ARM Cortex-A53 (CPU, Python) | |
 | DC çıkarımı, normalizasyon, NCHW dönüşümü | CPU (numpy) | Model grafiğinin dışında |
-| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP | **C7x/MMA** (TIDL alt grafı) | Yer tutucu derlemede tüm düğümler tek alt grafta ([`training/tidl/README.md`](../training/tidl/README.md)) |
-| Gemm (64→3, sınıflandırma başı) | C7x **ya da** CPU | INT8 emülasyonunda bias sapması görüldüğü için `--deny-op Gemm` ile CPU'da bırakılması planlanıyor; **nihai derleme raporuyla kesinleşecek** ([`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5) |
-| softmax, `unknown` eşiği, `EventStateMachine`, JSONL | CPU | |
+| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP → Flatten | **C7x/MMA** (TIDL alt grafı) | Final derlemede (11_00_06_00) 11/11 düğüm tek alt grafta (x86 derleyici raporu; kartta doğrulanmadı) |
+| Gemm (96→3, sınıflandırma başı) | **C7x/MMA** | Aynı alt grafta; `--deny-op Gemm` yalnızca yedek seçenek ([`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5) |
+| softmax, `unknown` eşiği, boşta kapısı, `EventStateMachine`, sağlık katmanı, JSONL | CPU | |
 
-TinyMotionNet (`training/tinymotionnet.py`): girdi `[1,6,1,128]`, genişlikler 16-32-64, çekirdekler 7/5/3,
-BatchNorm dışa aktarımda Conv'a katlanır, opset 11, statik şekil. Standart varyant 9795 parametre
-([`DATASET_CARD.md`](DATASET_CARD.md) §6); `count_macs` formülüyle 446 656 MAC (hesap: 6·16·7·128 +
-16·32·5·64 + 32·64·3·32 + 64·3).
+Seçilen model TinyMotionNet-W (`training/tinymotionnet.py`, `tmn-w-375hz-dcyf-v1`): girdi `[1,6,1,128]`,
+genişlikler 24-48-96, çekirdekler 7/5/3; BatchNorm dışa aktarımda Conv'a katlanır, opset 11, statik şekil.
+21.219 öğrenilebilir parametre (BN katlandıktan sonra ONNX'te 21.051), 940.320 MAC (`model/manifest.json` →
+`extra`). Ablasyonlarda kullanılan standart varyant (16-32-64) 9795 parametredir.
 
 ## 7. Bellek ve sonlandırma
 
@@ -191,9 +196,10 @@ BatchNorm dışa aktarımda Conv'a katlanır, opset 11, statik şekil. Standart 
 ## Sistem sağlığı katmanı (`src/tiny_aero/monitor.py`)
 
 `Monitor.process(t, x, rapor, kaynak)` her pencere için sırayla şunları çalıştırır: model (TIDL/CPU) → boşta
-kapısı → olay durum makinesi → `HealthTracker` (sağlık skoru, eğilim, erken uyarı, jiroskop sapması) →
+kapısı → olay durum makinesi → `HealthTracker` (sağlık skoru, eğilim, sağlık uyarısı (kademeli düşüş), jiroskop sapması) →
 `NoveltyDetector` + `NoveltyMonitor` (bilinmeyen örüntü; geçerli, boşta olmayan ve darbe dışı pencerelerde) →
 alarm girişinde `explain_window`. Çıktılar JSONL'e yazılır: `window`, `event`, `explanation`,
 `health_event`, `novelty`, saniyede bir `health` anlık görüntüsü ve `summary`. Bu katmanların hepsi ARM CPU'da
-çalışır; yalnızca CNN hızlandırıcıdadır. Açıklama, alarm girişinde 27 ek çıkarım yapar. Kalibrasyon dosyaları:
+çalışır; yalnızca CNN hızlandırıcıdadır (derleyici raporuna göre). Açıklama, alarm girişinde 27 çıkarım yapar
+(1 + 6 + 2 + 5 bant + 13 zaman). Kalibrasyon dosyaları:
 `model/health_calibration.json` (eğitim uçuşları) ve `model/ood.json` (eğitim pencereleri, ONNX SHA256'ya bağlı).

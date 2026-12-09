@@ -18,7 +18,12 @@ test-seti/
 - **Boyut:** 480 örnek, sınıf başına 160.
 - **Kaynak:** UAV-FD veri setinin yalnızca test uçuşları — `NO_FAULT5`, `NO_FAULT6` (normal) ve
   `FAULT_M4_5`, `FAULT_M4_10` (4. motorda kırık pervane kanadı). Bu uçuşlar eğitim ve doğrulamada yoktur;
-  `grup` sütunu uçuş kimliğidir. Yalnızca IMU 0, %50 örtüşmeli pencereler.
+  `grup` sütunu uçuş kimliğidir. Yalnızca IMU 0, örtüşmesiz pencereler (adım = 128 örnek,
+  `training/configs/dataset_375hz.json` → `test_stride`).
+- **Darbe örneklerinin tabanı:** darbe örnekleri aynı test uçuşlarının gerçek pencerelerine darbe eklenerek
+  üretilir. 160 darbe örneğinin 66'sının taban penceresi sette gerçek (normal/titreşim) örnek olarak da yer
+  alır; 480 örnek 414 ayrı taban penceresinden gelir. Bu tekrar test bölmesinin içindedir, eğitim/doğrulama
+  verisiyle örtüşme yoktur.
 - **`kaynak` sütunu:** `uavfd-gercek` = gerçek uçuş verisi; `uavfd-gercek+sentetik-darbe` = gerçek bir test
   penceresine fiziksel olarak modellenmiş (yarım sinüs, 1,5–8 g, 3–25 ms, kart üstü filtre bantlarıyla süzülmüş)
   bir darbe eklenmiş **yarı sentetik** örnek. Darbe sınıfı yarı sentetiktir; gerçek-veri başarımı

@@ -8,10 +8,10 @@ görmek ve TIDL host emülasyonu (INT8) ile ONNX Runtime CPU (FP32) çıktısın
 
 | Bileşen | Değer |
 |---|---|
-| edgeai-tidl-tools | tag `11_00_08_00` (= `rel_11_00`), C7x firmware `11_00_00_00` (varsayılan, kartta firmware değişikliği gerekmez) |
+| edgeai-tidl-tools | tag `11_00_06_00` (forum /t/984 önerisi), `advanced_options:c7x_firmware_version=11_00_00_00` |
 | Base image | `ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb`, Python 3.10.12 |
 | `onnxruntime_tidl-1.15.0-cp310-cp310-linux_x86_64.whl` | sha256 `d96e1f8823cecf58444924103d98697d8d7df96007b604eb613f437e2d3b64ab` |
-| `TIDL_TOOLS/AM67A/tidl_tools.tar.gz` | sha256 `8d07b62367f0955c223660a6a17ce38b7c1f23b3f4536dea1fb2266609b9ce7d` (version.txt: `SOC=j722s`, `COMMIT_ID=bc197239a0903317cbb6c26341d1a59286f09f20`) |
+| `TIDL_TOOLS/AM67A/tidl_tools.tar.gz` | sha256 `24506b955d2059ebf6890d3b8be507dc0f3e427d2f54a99ead6eab762386e318` (version.txt: `SOC=am67a`, `a20dedb0e7fb135488cefe346f51c1da7d793147`; `model/manifest.json` → `extra.tidl.tools`). `11_00_08_00` alternatifi (`8d07b623…`) yalnızca ön denemelerde kullanıldı |
 | pip | numpy 1.23.0, onnx 1.14.0, protobuf 3.20.3 |
 
 Minimal kurulum yeterli: torch/requirements_pc.txt, C7000 CGT, osrt_deps, ARM GCC **gerekmedi**.
@@ -29,15 +29,28 @@ Minimal kurulum yeterli: torch/requirements_pc.txt, C7000 CGT, osrt_deps, ARM GC
 ## Çalıştırma
 
 ```bash
-TIDL_HOST=<ssh-alias> COMPILE_ARGS="--deny-op Gemm" \
-  training/tidl/run_on_host.sh model.onnx calib.npy /tmp/tidl_out/std 32 8 test.npy
-# yer tutucu için: calib.npy yerine random:64, test.npy yerine random:64
+# final derleme (docs/REPRODUCIBILITY.md §4): --deny-op yok, 64 kalibrasyon karesi
+TIDL_HOST=<ssh-alias> \
+  training/tidl/run_on_host.sh model/tinymotionnet.onnx <calib.npy> <cikti_dizini> 64 8 <val_emul_258.npy>
+# yedek seçenek: COMPILE_ARGS="--deny-op Gemm" (Gemm CPU'da); yer tutucu için calib/test yerine random:64
 ```
+
+`run_on_host.sh` emülasyon girdisini konteynere `<ad>_test.npy` adıyla kopyalar. Bu yüzden
+`model/manifest.json` → `extra.tidl.host_emulation_vs_cpu.inputs` alanında `final_full_test.npy` görünür; içerik
+`val_emul_258.npy`, yani 258 **doğrulama** penceresidir, test seti değildir.
 
 Board'a kopyalanacak olan: `<out>/artifacts/` içindeki `allowedNode.txt`, `onnxrtMetaData.txt`,
 `subgraph_0_tidl_net.bin`, `subgraph_0_tidl_io_1.bin` (+ `model.onnx`). `tempDir/` sadece debug içindir.
 
-## Bulgular (eğitilmemiş yer tutucu modeller, rastgele kalibrasyon)
+## Final derleme (`tmn-w-375hz-dcyf-v1`)
+
+1 alt-graf, 11/11 düğüm C7x'te (Gemm dahil, `--deny-op` yok), INT8, eğitim kümesinden 64 kalibrasyon karesi,
+`11_00_06_00` + `c7x_firmware_version=11_00_00_00`. 258 doğrulama penceresinde x86 emülasyonu ↔ CPU FP32 argmax
+uyumu 0,992 (maks. logit farkı 2,05). Gemm'i CPU'da bırakmak argmax uyumunu değiştirmedi (0,992), bu yüzden tek
+alt-graf korundu ([`docs/EXPERIMENTS.md`](../../docs/EXPERIMENTS.md)). Bölümleme x86 derleyici raporundandır;
+**kartta doğrulanmadı.**
+
+## Ön bulgular (eğitilmemiş yer tutucu modeller, rastgele kalibrasyon, 11_00_08_00; tarihsel)
 
 - Her iki varyant da derlendi: **1 subgraph, tüm düğümler C7x'te** (std 11/11, nopool 9/9).
   MaxPool kernel (1,2) stride (1,2) TIDL tarafından kabul edildi ve FP32 (tensor_bits=32) emülasyonu
@@ -50,7 +63,8 @@ Board'a kopyalanacak olan: `<out>/artifacts/` içindeki `allowedNode.txt`, `onnx
   (sabit, sınıfa göre sapma; logit aralığının %18–44'ü). Bias sıfırlanınca veya Gemm CPU'da
   bırakılınca (`--deny-op Gemm`) fark aralığın %0.3–0.4'üne iniyor. Ağırlık ölçeği büyüyünce sapma azalıyor
   (bias'ın akümülatör ölçeğinde doyması ile uyumlu; kök neden **doğrulanmadı**).
-  Öneri: eğitilmiş modelde tekrar ölç; fark sürerse `--deny-op Gemm` (64x4 MAC, CPU'da ihmal edilebilir).
+  O zamanki öneri: eğitilmiş modelde tekrar ölç; fark sürerse `--deny-op Gemm`. Eğitilmiş final modelde fark
+  argmax kararını değiştirmedi; Gemm C7x'te bırakıldı (yukarıda).
 - argmax uyumu 1.0 ama eğitilmemiş model tüm girdilerde aynı sınıfı veriyor → zayıf kanıt.
 - Emülasyon süreleri C7x gecikmesini **göstermez**; kartta ölçülmeli.
 - Docker'da TIDL yazılabilir bir çalışma dizini (mkstemp) ve yeterli `/dev/shm` ister (`-w /work/out`, `--shm-size=1g`).

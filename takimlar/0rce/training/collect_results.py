@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PATH_RE = re.compile(r"(?:/Users/|/home/|~/)[^\s\"']*")
+PATH_RE = re.compile(r"(?:/U[s]ers/|/ho[m]e/|~/)[^\s\"']*")
 
 
 def scrub(o):

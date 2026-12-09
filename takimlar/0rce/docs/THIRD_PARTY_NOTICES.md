@@ -27,7 +27,8 @@ Takımın kendi çalışması, referans repodaki lisansa (MIT, `LICENSE`) tabidi
 | TI `tidl_tools` ikilileri ve `onnxruntime_tidl` wheel'i | edgeai-tidl-tools sürümüyle yayınlanan derleyici/emülasyon ikilileri | TI lisansı; ikililerin kendi lisans dosyası bu çalışmada açılıp okunmadı | Repoya kopyalanmaz. Derlenmiş TIDL artefaktları (`model/tidl/`) bu araçların çıktısıdır ve yalnızca TI cihazı olan AM67A (O1) üzerinde kullanılır |
 
 TI lisansı, edgeai-tidl-tools deposunun kök `LICENSE` dosyasından (master dalı) 2026-12-09'da okunmuştur.
-`tidl_tools.tar.gz` içindeki lisans dosyası teslimden önce ayrıca okunup bu tabloya işlenmelidir.
+`tidl_tools.tar.gz` içindeki lisans dosyası bu çalışmada açılıp okunmadı; bu yüzden tabloda yalnızca "TI lisansı"
+yazılır. Arşivin kendisi repoya konmaz.
 
 ## Veri
 
@@ -50,4 +51,4 @@ TI lisansı, edgeai-tidl-tools deposunun kök `LICENSE` dosyasından (master dal
 
 ## Hazır model
 
-Kullanılmadı. TinyMotionNet sıfırdan eğitilmektedir (`training/tinymotionnet.py`).
+Kullanılmadı. TinyMotionNet sıfırdan eğitildi (`training/tinymotionnet.py`).

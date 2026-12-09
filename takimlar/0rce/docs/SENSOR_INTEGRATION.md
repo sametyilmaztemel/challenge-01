@@ -63,12 +63,12 @@ DLPF etkinken `ODR = 1125 / (1 + div)` Hz.
 
 | div | ODR | Not |
 |---|---|---|
-| 10 | 102,27 Hz | **Sürücünün şu anki varsayılanı**; 100 Hz model için |
-| 2 | **375,0 Hz** | **Önerilen**: 375 Hz modelle birebir; `divider_for_rate(375)` → 2 |
+| 10 | 102,27 Hz | Yalnızca 100 Hz ablasyon modeli için |
+| 2 | **375,0 Hz** | **Sürücü varsayılanı ve seçilen model**: 375 Hz modelle birebir; `divider_for_rate(375)` → 2 |
 
 `odr_hz(2)` = 375.0 (komut: `PYTHONPATH=src python -c "from tiny_aero.sensors.icm20948_spi import odr_hz; print(odr_hz(2))"`).
-Nihai model hızı deney sonucuna göre seçilecektir (`docs/DATASET_CARD.md` §6); sensör ODR'si seçilen
-`manifest.sample_rate_hz` ile aynı olmalıdır.
+Seçilen model 375 Hz'dir; `live` komutu bölücüyü `manifest.sample_rate_hz` değerinden türetir
+(`divider_for_rate`) ve elde edilen ODR modelden %1'den fazla farklıysa uyarı basar (`cli.py`, `cmd_live`).
 
 SPI yükü (hesap): 375 Hz'de örnek başına 15 baytlık okuma (1 adres + 14 veri) 1 MHz'de 120 µs veri yolu
 süresidir; 2,67 ms periyoda göre küçüktür. Python ioctl ek yükü ve kullanıcı alanı zamanlama titreşimi
@@ -82,17 +82,20 @@ UAV-FD kaydı ArduPilot'un kart üstü filtrelerinden geçmiştir: `INS_ACCEL_FI
 
 | Sensör | Önerilen DLPFCFG | 3 dB bant | Eğitim verisindeki filtre | Sürücü varsayılanı |
 |---|---|---|---|---|
-| İvme | **4** | 23,9 Hz | 20 Hz | 3 (≈50 Hz) |
+| İvme | **4** | 23,9 Hz | 20 Hz | 4 (23,9 Hz) |
 | Jiroskop | **3** | 51,2 Hz | 46 Hz | 3 (51,2 Hz) |
 
-Önerilen yapılandırma:
+Sürücü varsayılanı (`Icm20948Config()`) bu yapılandırmadır:
 
 ```python
 Icm20948Config(accel_fs_g=8, gyro_fs_dps=2000, accel_dlpf=4, gyro_dlpf=3, sample_rate_div=2)
 ```
 
 Filtre türleri aynı değildir (ArduPilot 2. derece yazılım süzgeci, ICM-20948 donanım DLPF'si); bant genişliği
-yakınlığı yalnızca birinci yaklaşıklıktır.
+yakınlığı yalnızca birinci yaklaşıklıktır. Önemli risk: modelin en çok dayandığı ~100 Hz rotor bileşeni
+([`EXPERIMENTS.md`](EXPERIMENTS.md)) hem 20 Hz eğitim süzgecinin hem 23,9 Hz ICM-20948 DLPF'sinin durdurma
+bandındadır; bu bileşenin modele ulaşması filtrelerin sızıntısına bağlıdır ve iki zincirde farklı olabilir.
+Kart üstündeki en büyük alan farkı riski budur; kartta doğrulanmadı ([`LIMITATIONS.md`](LIMITATIONS.md) md. 8).
 
 Tam ölçek: ±8 g / ±2000 °/s (O1 `imu` örneğiyle aynı). Hazırlanmış verideki en büyük mutlak değerler
 (`np.abs(x).max()`, train/val/test, 100 ve 375 Hz): train ivme 1,25 g, jiroskop 109,6 °/s; yarı sentetik darbeli
@@ -110,10 +113,12 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
 - Yapılacak: kartta 6 yönlü durağan ölçümle (her eksen sırasıyla +g/−g) 3×3 dönüşüm matrisi belirlenip
   sürücüde ivme ve jiroskoba aynı matris uygulanacak (şu an uygulanmıyor). Normalizasyon train ortalamasıyla
   yapıldığı için eksen işareti yanlışsa `az` kanalı ~2g kayar ve model girdisi dağılım dışına çıkar.
-- Rastgele 3B dönüş artırması (`augment.rotate`, `train.py` `random_rotation`; ivme ve jiroskoba aynı rijit
-  dönüş) `E07` deneyinde denenmektedir; standart yapılandırmada kapalıdır (`rotate: 0.0`). Artırma yönelim
-  farkına dayanıklılık sağlar ama sabit normalizasyonla yerçekimi ekseni bilgisini zayıflatır; dönüşüm
-  matrisinin yerini tutmaz.
+  Seçilen modelde ivme DC'si pencere içinde çıkarıldığı için (`manifest.accel_dc_removal`) bu kayma oluşmaz;
+  dönüşüm matrisi (S3) yalnızca düzlem dışı montajda gerekir.
+- Seçilen modelde düzlem içi dönüş + ters çevirme artırımı (`rotate_mode: yaw_flip`) ve ivme DC çıkarımı
+  kullanıldı ([ADR-0007](adr/0007-mounting-constrained-robustness.md)). Tam 3B rastgele dönüş artırması
+  (`E07`, `E07dc`) doğrulama başarımını düşürdüğü için seçilmedi ([`EXPERIMENTS.md`](EXPERIMENTS.md)).
+  Artırma yönelim farkına dayanıklılık sağlar; düzlem dışı montajda dönüşüm matrisinin yerini tutmaz.
 - Ayrıca alan kayması vardır: eğitim verisi uçan bir hexarotordan, canlı veri masadaki/elle tutulan bir karttan
   gelir. Canlı demo sonuçları test seti metriğiyle karşılaştırılmaz.
 
@@ -125,15 +130,15 @@ büyük-endian ayrıştırma, birim dönüşümleri, doyma/ölü veri yolu işar
 gecikme/okuma hatası sayaçları, kapatma; ayrıca CSV oynatma ve sentetik sağlayıcılar.
 
 ```bash
-python -m pytest tests/test_sensors.py -q      # 2026-12-09: 50 passed
+python -m pytest tests/test_sensors.py -q      # 2026-12-09: 51 passed
 ```
 
 ## 8. Açık işler
 
 | No | İş | Ayrıntı |
 |---|---|---|
-| S1 | `cmd_live` ODR/DLPF'yi manifestten almalı | Şu an `Icm20948Provider(device=...)` varsayılan yapılandırmayla açılıyor: 102,27 Hz, ivme DLPF 3. 375 Hz model için §5'teki yapılandırma geçirilmeli; `manifest.sample_rate_hz` ile `odr_hz` uyuşmazsa çalışma başlamamalı |
-| S2 | Doğrulayıcı doyma eşiği | `ValidatorConfig.accel_limit` ±16 g'ye göre (15,98 g); sensör ±8 g'de çalışırken pencere düzeyinde doyma bulgusu oluşmaz (örnek düzeyindeki ham doyma işareti çalışır). Eşik sensör ölçeğinden türetilmeli |
+| S1 | `cmd_live` ODR'yi manifestten almalı | **Tamamlandı** (`cli.py` `cmd_live`: `divider_for_rate(manifest.sample_rate_hz)`; DLPF sürücü varsayılanı 4/3) |
+| S2 | Doğrulayıcı doyma eşiği | **Tamamlandı**: `ValidatorConfig.accel_limit` ±8 g × 0,995, `gyro_limit` ±2000 °/s × 0,995 (`preprocessing.py`) |
 | S3 | Eksen dönüşüm matrisi | §6 |
 | S4 | Kartta doğrulama | WHO_AM_I, 30 sn canlı akış, `late/dropped/read_errors`, gerçek ODR (zaman damgalarından), sıcaklık makul mü |
 | S5 | Root gereksinimi | `calistir.py` root çalışır; `live` için `/dev/spidev0.3` izinleri kartta kontrol edilecek |

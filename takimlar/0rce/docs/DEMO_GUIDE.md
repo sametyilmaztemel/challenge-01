@@ -29,8 +29,9 @@ Hedef süre: **60–75 s**.
       `onnx_sha256` = `manifest.json` → `onnx_sha256`).
 - [ ] 30 s prova: `live --backend tidl --seconds 30` hatasız; başlangıç satırı `@ 375.0 Hz`;
       `summary` → `invalid_windows` düşük, `window_resets` = 0.
-- [ ] **Masada davranış önceden denendi** (bkz. §4): kart sabitken çoğunlukla `NORMAL`; titreşim kaynağıyla
-      `abnormal_vibration`; masaya vuruşta `impact_or_shock`. Denenmeden çekime geçilmez.
+- [ ] **Masada davranış önceden denendi** (bkz. §4): kart sabitken `NORMAL` durumu ve `idle` etiketi (kural
+      tabanlı boşta kapısı); titreşim kaynağıyla beklenen `abnormal_vibration`; masaya vuruşta `impact_or_shock`.
+      Fan için beklenen sınıf garanti değildir. Denenmeden çekime geçilmez.
 - [ ] Titreşim kaynağı hazır ve kapalı (ör. bir kanadına bant yapıştırılarak dengesizleştirilmiş küçük USB
       fan, kart kutusuna/standına temas edecek şekilde; ya da telefon titreşimi). Fan kafesli olmalı.
 - [ ] Terminal yazı tipi büyük (videoda okunur), tek terminal penceresi, istem sade.
@@ -45,7 +46,7 @@ Hedef süre: **60–75 s**.
 | 0–8 s | Kart masada; kamera IMU konumunu ve titreşim kaynağını gösterir | — |
 | 8–18 s | `PYTHONPATH=src python3 -m tiny_aero info` | `"machine": "aarch64"`, `available_providers` içinde `TIDLExecutionProvider` |
 | 18–25 s | `PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/tiny-aero-live.jsonl` | `backend=tidl providers=[...TIDLExecutionProvider...]`, `LIVE sensor: icm20948-spi @ 375.0 Hz` |
-| 25–35 s | Kart sabit | Satırlar `[NORMAL ...] icm20948-spi normal conf=... backend=tidl infer=...ms` |
+| 25–35 s | Kart sabit | Satırlar `[NORMAL ...] icm20948-spi idle conf=... backend=tidl infer=...ms` (kural tabanlı boşta kapısı; model bu durumda karar vermez) |
 | 35–48 s | Titreşim kaynağı açılır, karta/kutuya temas eder | `SUSPECTED_ANOMALY` → `ANOMALY`, tahmin `abnormal_vibration` |
 | 48–55 s | Kaynak kapatılır | En az 3 normal pencereden sonra `NORMAL` (histerezis) |
 | 55–63 s | Kartın yanında masaya iki-üç kez parmak boğumuyla vurulur | `impact_or_shock` pencereleri, `ANOMALY` |
@@ -62,11 +63,14 @@ Durum satırı biçimi (`src/tiny_aero/cli.py`, `_print_state`):
 
 Model İHA uçuş verisiyle (UAV-FD, hexarotor gövdesi) eğitilmiştir; masadaki kart farklı montaj, yönelim ve
 titreşim ortamıdır ([ADR-0004](adr/0004-dataset-and-taxonomy.md), [ADR-0006](adr/0006-model-selection-rule.md)).
-Bu yüzden:
+Doğrulama vekillerinde model durağan kartı %100 `abnormal_vibration`, 30 Hz/2 m/s² sinüsü %100
+`impact_or_shock` olarak sınıflıyor (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`,
+`bilinmeyen_oruntu.json`); fan denemesinde beklenen sınıf garanti değildir. Durağan kartta ekranda görülen
+NORMAL durumu kural tabanlı boşta kapısından gelir (`idle`). Bu yüzden:
 
 1. Çekimden önce §2'deki masa denemesi **zorunludur**. Sonuçlar not edilir; test seti metriğiyle
    karşılaştırılmaz ve README'de "masada gözlem" olarak ayrıca yazılır.
-2. Masada model güvenilir değilse yedek plan **kart üstü ince ayardır**:
+2. Masada model güvenilir değilse planlanan önlem **kart üstü ince ayardır**:
    ```bash
    # kartta, her sınıf için birkaç ayrı kayıt (her dosya bir grup)
    PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/normal_01.csv --seconds 30 --label normal
@@ -94,6 +98,7 @@ sudo bash scripts/demo.sh --check     # ortam: TIDLExecutionProvider, /dev/spide
 sudo bash scripts/demo.sh             # canlı izleme (TIDL) + kartta pano (127.0.0.1:8765)
 ```
 Bilgisayarda ayrı terminal: `ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart-adresi>`, ardından tarayıcıda
-`http://127.0.0.1:8765`. Panoda sağlık skoru, durum, alarm açıklaması ("Alarm en çok … ekseninden …; model en
-çok … Hz bandına dayanıyor") ve bilinmeyen örüntü göstergesi canlı izlenir. Kaynak etiketi `icm20948-spi`
+`http://127.0.0.1:8765`. Panoda sağlık skoru, durum, sağlık uyarısı (kademeli düşüş), alarm açıklaması
+("Alarm kararı en çok … eksenine duyarlı (…); model en çok … Hz bandına dayanıyor") ve bilinmeyen örüntü
+göstergesi canlı izlenir. Kaynak etiketi `icm20948-spi`
 olmalıdır; `csv-replay` ya da `synthetic` görünüyorsa çekim yapılmaz.

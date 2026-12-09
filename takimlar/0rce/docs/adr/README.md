@@ -6,7 +6,7 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 |---|---|---|
 | [0001](0001-runtime-python-numpy-ort.md) | Kart üzerinde runtime: Python 3.10 + numpy + sistemdeki onnxruntime; `requirements.txt` boş | Kabul |
 | [0002](0002-test-set-format.md) | Test seti biçimi: `ornekler/*.csv` pencereleri + `etiketler.csv` + `siniflar.txt` | Kabul |
-| [0003](0003-tidl-friendly-architecture.md) | TinyMotionNet: NCHW `[1,6,1,128]`, Conv(1×k); havuzlama TIDL derleme sonucuna göre seçilir | Kabul (11/11 düğüm C7x, MaxPool(1,2) kabul edildi) |
+| [0003](0003-tidl-friendly-architecture.md) | TinyMotionNet: NCHW `[1,6,1,128]`, Conv(1×k); havuzlama TIDL derleme sonucuna göre seçilir | Kabul (x86 derleyici raporu: 11/11 düğüm C7x, MaxPool(1,2) kabul edildi; kartta doğrulanmadı) |
 | [0004](0004-dataset-and-taxonomy.md) | Veri: UAV-FD (CC BY 4.0), uçuş bazlı ayrım; sınıflar normal / anormal titreşim / darbe | Kabul |
 | [0005](0005-backend-policy.md) | Backend politikası: TIDL öncelikli, CPU'ya geçiş yalnızca açık bayrakla ve raporlanarak | Kabul |
 | [0006](0006-model-selection-rule.md) | Final model seçim kuralı (sonuçlardan önce sabitlendi) | Değiştirildi (0007) |

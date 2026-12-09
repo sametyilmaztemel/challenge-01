@@ -20,11 +20,15 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | Dosya | Sonuç |
 |---|---|
 | `tests/test_baselines.py` | 14 passed |
-| `tests/test_core.py` | 25 passed |
-| `tests/test_dashboard.py` | 5 passed |
+| `tests/test_core.py` | 28 passed |
+| `tests/test_dashboard.py` | 6 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
+| `tests/test_explain.py` | 10 passed |
+| `tests/test_health.py` | 12 passed |
+| `tests/test_monitor.py` | 3 passed |
+| `tests/test_ood.py` | 7 passed |
 | `tests/test_sensors.py` | 51 passed |
-| **Toplam** (`pytest tests -q`) | **99 passed** |
+| **Toplam** (`pytest tests -q`) | **135 passed** |
 
 ## 2. Envanter
 
@@ -36,7 +40,8 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | Doğrulayıcı | `test_validator_clean_window_ok`, `test_validator_detects_issues`, `test_validator_jitter` | Temiz pencere, sert/yumuşak bulgular, zaman damgası titreşimi |
 | Ön işleme | `test_tensor_layout_and_fixed_normalization`, `test_fit_window_and_sliding`, `test_resample_downsample_antialias`, `test_resample_handles_unsorted_and_duplicates`, `test_stream_windower` | NCHW düzeni, sabit normalizasyon, kırpma/doldurma, kenar örtüşmesi önleyici süzgeç, halka tampon ve boşlukta sıfırlama |
 | Metrikler | `test_metrics_known_values`, `test_metrics_against_sklearn`, `test_latency_summary` | Elle hesaplanmış değerler ve scikit-learn ile karşılaştırma |
-| Olaylar | `test_event_hysteresis`, `test_event_invalid_unknown_degraded` | Giriş/çıkış histerezisi, `SENSOR_INVALID`, `UNKNOWN`, `DEGRADED` |
+| Olaylar | `test_event_hysteresis`, `test_event_invalid_unknown_degraded`, `test_unknown_and_degraded_do_not_clear_alarm`, `test_jsonl_logger_strict_json` | Giriş/çıkış histerezisi, `SENSOR_INVALID`, `UNKNOWN`, `DEGRADED`; `UNKNOWN`/`DEGRADED` alarmı temizlemez; JSONL kayıtları katı JSON |
+| Boşta kapısı | `test_idle_gate` | Durağan pencerede kural tabanlı `idle` kararı |
 | Sözleşme | `test_manifest_validation` | `ModelManifest` alan doğrulaması |
 | Backend | `test_backend_policy` | TIDL yokken `tidl` ve bayraksız `auto` hata verir; `auto + allow_cpu_fallback` CPU'ya geçer ve nedeni kaydeder; ONNX değişince SHA256 hatası |
 | Uçtan uca | `test_evaluate_end_to_end` | Yer tutucu ONNX ile `sonuc.json` şeması (tüm alanlar sayı), `tahminler.csv`, `sonuc_meta.json`, `tidl_aktif=0`; değiştirilmiş örnekte checksum hatası |
@@ -71,12 +76,41 @@ bant enerjisinin doğru bantta olması, büyüklük kanalları, eşik kuralını
 ### `tests/test_dashboard.py` — isteğe bağlı pano
 
 Durum ve sayfa sunumu, sınırlı pencere belleği, yol geçişi ve izin verilmeyen HTTP yöntemleri, kayıt
-dosyasının kesilmesi, eksik dosya ve bozuk satırlar.
+dosyasının kesilmesi, eksik dosya ve bozuk satırlar, sağlık/açıklama/bilinmeyen örüntü kayıtlarının sunulması
+(`test_health_records`).
+
+### `tests/test_explain.py` — alarm açıklaması
+
+Çıktı anahtarları ve JSON uyumluluğu, eksen paylarının toplamı 1, hedef sınıf seçimi, determinizm ve girdinin
+değiştirilmemesi, Türkçe özet cümlesi, 104 Hz sinüste spektrum bandı, düşük frekans bandı ve kenarlar, çıkarım
+bütçesi (sahte modelde tam 1 + 6 + 2 + 5 + 13 = 27 çağrı), olasılık düşüşü yokken özet, gerçek modelle bütçe ve
+determinizm.
+
+### `tests/test_health.py` — sağlık skoru ve sağlık uyarısı
+
+Kararlı normal akışta yüksek skor ve uyarı yok; **yapay** kademeli rampada uyarının ortalama P(normal) 0,5'in
+altına inmeden gelmesi (yalnızca birim simülasyonu; gerçek veriden türetilmiş sentetik vekilde uyarı ilk alarmdan
+sonra geldi, [`EXPERIMENTS.md`](EXPERIMENTS.md)); seviye kuralının tek başına çalışması; tek anomali penceresinin
+uyarı vermemesi; geçersiz pencerelerin sensör sağlığını düşürüp sağlık skorunu etkilememesi; boşta pencerelerin
+skoru koruması; jiroskop sapması yokken bayrak olmaması, basamak sapma ve doğrusal kaymanın %5 içinde ölçülmesi;
+10⁵ güncellemede sınırlı bellek; pencere hızından bağımsız zaman tabanlı EWMA; histerezisli temizleme.
+
+### `tests/test_monitor.py` — `Monitor` tümleşik akışı
+
+Bilinmeyen örüntü 4 pencere doğrulaması (debounce), alarm girişinde açıklama ve sağlık kaydı, durağan pencerenin
+`idle` olarak etiketlenmesi.
+
+### `tests/test_ood.py` — bilinmeyen örüntü dedektörü
+
+Öznitelik şekli ve sonluluk, yerçekimi/eğimden bağımsız ivme bantları, sınıf ortalamasına yakın pencerede düşük
+uzak pencerede yüksek skor, JSON gidiş-dönüş, ONNX SHA256 bağı, repodaki `model/ood.json`'un repodaki modele bağlı
+olması, numpy AUROC hesabı.
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
 | Doğrulama | Komut / dosya | Ne kanıtlar | Ne kanıtlamaz |
 |---|---|---|---|
+| Uzun süreli akış | `python -m tiny_aero synth --mode <mod> --seconds 1200 --backend cpu` (ARM64 konteyner) → `benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json` | 450.000 örnekte sabit bellek, kuyruk taşması / sıra dışı örnek / pencere sıfırlaması yok | Kart üstü davranış, sıcaklık |
 | ARM64 konteyner | `scripts/arm64/run_arm64_validation.sh <cikti> -- python3 scripts/arm64/smoke_test.py /models/model.onnx --json /out/sonuc.json` | Ubuntu 22.04 + Python 3.10 + apt numpy 1.21.5 + onnxruntime 1.15.1 (aarch64) ile içe aktarma ve çıkarım; TIDL yokken `tidl` ve bayraksız `auto`'nun hata vermesi; `auto + fallback`'in CPU'ya geçişi | O1 hızı, C7x, TIDL; gecikme değerleri kart sonucu değildir |
 | Ağsız mod | Aynı betik `--cap-sys-admin` ile `unshare --net ...` | `degerlendir.sh`'ın ağ olmadan çalışabilmesi | — |
 | TIDL derleme | `training/tidl/run_on_host.sh` → `compile_report.json` | Alt graf sayısı, devredilen düğümler | Kart üstü doğruluk ve hız |
@@ -89,6 +123,7 @@ dosyasının kesilmesi, eksik dosya ve bozuk satırlar.
   `calistir.py` süresi, gerçek ICM-20948 (SPI zamanlaması, ODR düzenliliği, eksen yönü, DLPF etkisi,
   `/dev/spidev0.3` izinleri) doğrulanmadı.
 - Gerçek `TIDLExecutionProvider` ile `OnnxModel` oturumu (testlerde yalnızca sağlayıcının yokluğu denenir).
-- Eğitilmiş final modelin test seti sonucu: ADR-0006 gereği seçimden sonra bir kez değerlendirilecek.
 - Uzun süreli canlı çalışmada bellek ve sıcaklık davranışı.
-- Masadaki gerçek titreşim/darbe kaynaklarına model tepkisi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §4).
+- Masadaki gerçek titreşim/darbe kaynaklarına model tepkisi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §4). Sentetik
+  vekillerde seçilen model durağan kartı titreşim sayar (NORMAL boşta kapısından gelir) ve 30 Hz / 2 m/s² sinüsü
+  darbe sayar ([`LIMITATIONS.md`](LIMITATIONS.md) md. 3).

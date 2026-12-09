@@ -7,19 +7,19 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 
 ## A. Model ve test seti
 
-- [ ] (Yazılım) ADR-0006 kuralıyla final aday seçildi; seçim tablosu yazıldı — No 15
-- [ ] (Yazılım) `training.package_model` → `model/manifest.json` + `model/tinymotionnet.onnx` — No 15, 16
-- [ ] (Yazılım) `manifest.sample_rate_hz` = `test-seti/etiketler.csv` `ornekleme_hz` (375) — No 30
-- [ ] (Yazılım) Test seti seçimden sonra **bir kez** değerlendirildi, sonuç ne olursa olsun raporlandı — No 29, ADR-0006
-- [ ] (Yazılım) `test-seti/` 480 örnek + `etiketler.csv` + `siniflar.txt` + `kaynak_bilgisi.json` commit'te — No 25–28
-- [ ] (Yazılım) `find takimlar/0rce -size +50M` boş — No 22
+- [x] (Yazılım) ADR-0006/0007 kuralıyla final aday seçildi; seçim tablosu yazıldı — No 15
+- [x] (Yazılım) `training.package_model` → `model/manifest.json` + `model/tinymotionnet.onnx` — No 15, 16
+- [x] (Yazılım) `manifest.sample_rate_hz` = `test-seti/etiketler.csv` `ornekleme_hz` (375) — No 30
+- [x] (Yazılım) Test seti seçimden ve model dondurulduktan sonra değerlendirildi (aynı model, iki backend), sonuç ne olursa olsun raporlandı; önceki tek erişim EXPERIMENTS.md erişim kaydında — No 29, ADR-0006
+- [x] (Yazılım) `test-seti/` 480 örnek + `etiketler.csv` + `siniflar.txt` + `kaynak_bilgisi.json` commit'te — No 25–28
+- [x] (Yazılım) `find takimlar/0rce -size +50M` boş — No 22
 
 ## B. TIDL
 
-- [ ] (Yazılım) Final ONNX, `11_00_06_00` + `c7x_firmware_version=11_00_00_00` ile derlendi — No 7
-- [ ] (Yazılım) `emulate_report.json` incelendi; Gemm kararı (`--deny-op Gemm` ya da değil) verildi — No 8
-- [ ] (Yazılım) Artefaktlar `model/tidl/`'de; `compile_report.json` → `onnx_sha256` = manifest — No 8, 15
-- [ ] (Yazılım) [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5 katman dağılımı tablosu rapordan dolduruldu ve README "Model" başlığına işlendi — No 8
+- [x] (Yazılım) Final ONNX, `11_00_06_00` + `c7x_firmware_version=11_00_00_00` ile derlendi — No 7
+- [x] (Yazılım) `emulate_report.json` incelendi; Gemm C7x'te bırakıldı (`--deny-op` yok) — No 8
+- [x] (Yazılım) Artefaktlar `model/tidl/`'de; `compile_report.json` → `onnx_sha256` = manifest — No 8, 15
+- [x] (Yazılım) [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5 katman dağılımı tablosu rapordan dolduruldu ve README "Model" başlığına işlendi — No 8
 
 ## C. Gerçek O1 üzerinde (BLOCKED: B1)
 
@@ -33,12 +33,12 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 
 ## D. Repo ve dokümantasyon
 
-- [ ] (Yazılım) README şablon başlıklarının tamamı Türkçe dolduruldu; yer tutucu kalmadı — No 14, 17–20, 28, 31, 48
-- [ ] (Kaptan) `LICENSE` Copyright satırına takım adı (kişi adı değil) yazıldı — No 13
-- [ ] (Yazılım) README'de üçüncü taraf lisans özeti ve [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) bağlantısı — No 14
-- [ ] (Yazılım) Kişisel veri, ana makine adı, kullanıcı adı, IP taraması temiz (`scripts/arm64/` dahil) — No 37
-- [ ] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
-- [ ] (Yazılım) `python -m pytest tests -q` geçti ([`TESTING.md`](TESTING.md))
+- [x] (Yazılım) README şablon başlıklarının tamamı Türkçe dolduruldu; yer tutucu kalmadı — No 14, 17–20, 28, 31, 48
+- [x] `LICENSE` Copyright satırına takım adı (kişi adı değil) yazıldı — No 13 ("0rce")
+- [x] (Yazılım) README'de üçüncü taraf lisans özeti ve [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) bağlantısı — No 14
+- [x] (Yazılım) Kişisel veri, ana makine adı, kullanıcı adı, IP taraması temiz (`scripts/arm64/` dahil) — No 37
+- [x] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
+- [x] (Yazılım) `python -m pytest tests -q` geçti, 135 passed ([`TESTING.md`](TESTING.md))
 
 ## E. Demo videosu (BLOCKED: kart)
 

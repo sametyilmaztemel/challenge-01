@@ -25,10 +25,10 @@ doğrulanmalıdır.
 |---|---|---|
 | **UAV-FD** (Zenodo, doi:10.5281/zenodo.7648996) | Gerçek hexarotor, ArduPilot IMU (ivme + jiroskop), gerçek kırık pervane kanadı arızası, 18 uçuş, CC BY 4.0, uçuş bazlı ayrıma uygun | **Seçildi** |
 | ALFA (CMU AirLab) | Sabit kanatlı İHA; arızalar motor/kumanda yüzeyi düzeyinde. Çok rotorlu gövdedeki mekanik titreşim imzasını temsil etmez | Seçilmedi |
-| BASiC | Ayrıntılı gerekçe kayda geçirilmedi. UAV-FD beş ölçütü birlikte karşıladığı için tercih edildi | Seçilmedi (gerekçe teslimden önce kaynağından tamamlanmalı) |
+| BASiC | Ayrıntılı gerekçe kayda geçirilmedi. UAV-FD beş ölçütü birlikte karşıladığı için tercih edildi | Seçilmedi (ayrıntılı gerekçe kayda geçirilmedi) |
 | Çok eksenli titreşim veri setleri ("multiaxial", tezgâh/makine türü) | Sabit tezgâh ölçümleri; uçuş dinamiği ve gövde jiroskobu bağlamı yok; İHA alanına aktarım belirsiz | Seçilmedi |
-| UAV-SEAD | Ayrıntılı gerekçe kayda geçirilmedi. UAV-FD beş ölçütü birlikte karşıladığı için tercih edildi | Seçilmedi (gerekçe teslimden önce kaynağından tamamlanmalı) |
-| DronePropA | Kusurlu pervaneli drone verisi; ön incelemede hareket/yörünge kaydı ağırlıklı göründü, kart üstü 6 eksen IMU ile eşleşmesi UAV-FD'den zayıf | Seçilmedi (kaynağından doğrulanmalı) |
+| UAV-SEAD | Ayrıntılı gerekçe kayda geçirilmedi. UAV-FD beş ölçütü birlikte karşıladığı için tercih edildi | Seçilmedi (ayrıntılı gerekçe kayda geçirilmedi) |
+| DronePropA | Kusurlu pervaneli drone verisi; ön incelemede hareket/yörünge kaydı ağırlıklı göründü, kart üstü 6 eksen IMU ile eşleşmesi UAV-FD'den zayıf | Seçilmedi (ön inceleme notu; kaynağından yeniden doğrulanmadı) |
 
 ## Karar
 
@@ -64,8 +64,10 @@ doğrulanmalıdır.
 - Tek araç ve tek arıza türü: genelleme sınırlıdır; test bölmesinde 2 normal + 2 arızalı uçuş vardır
   (veri kartı §8).
 - Eğitim verisi uçan bir hexarotordan, canlı veri masadaki bir karttan gelir: alan kayması vardır. Bu nedenle
-  yönelim bağımsızlığı için ivme DC çıkarımı + rotasyon artırması adayları eğitilmektedir ve seçim
-  [ADR-0006](0006-model-selection-rule.md) kuralıyla yapılır. Kart üstü kayıtlarla ince ayar
-  (`training/finetune_device.py`) yalnızca yedek plandır; bu kayıtlar `test-seti/`'ne **eklenmez**.
+  yönelim bağımsızlığı için ivme DC çıkarımı + rotasyon artırması adayları eğitildi ve seçim
+  [ADR-0006](0006-model-selection-rule.md) / [ADR-0007](0007-mounting-constrained-robustness.md) kuralıyla
+  yapıldı (E08yfw). Sentetik masa vekilinde seçilen model durağan kartı titreşim saydığı için kart üstü
+  kayıtlarla ince ayar (`tiny_aero record` + `training/finetune_device.py`) planlanan önlemdir; bu kayıtlar
+  `test-seti/`'ne **eklenmez**.
 - `test-seti/` CC BY 4.0 ile yeniden dağıtılır; atıf ve yapılan değişiklikler `test-seti/README.md` ve
   [`docs/THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)'dedir.

@@ -48,6 +48,6 @@
     "test_impact": 202,
     "test_subsample": 303
   },
-  "_revision_1": "2026-12-09, still before any training: v0 test split (1 normal flight, stride=window) gave only 206 windows / 48 normal. Moved NO_FAULT5 to test, NO_FAULT4 to val, test stride 64 (50% overlap, IMU 0 only) to reach ~480 windows.",
+  "_revision_1": "2026-12-09, still before any training: v0 test split (1 normal flight, stride=window) gave only 206 windows / 48 normal. Moved NO_FAULT5 to test, NO_FAULT4 to val, test stride 64 (50% overlap, IMU 0 only) to reach ~480 windows. (100 Hz yapılandırması için; 375 Hz'de test_stride 128)",
   "test_stride": 128
 }

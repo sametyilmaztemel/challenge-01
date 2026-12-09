@@ -57,8 +57,9 @@ Komutlar (geliştirme makinesinde, takım klasöründen):
 ```bash
 PY=<geliştirme sanal ortamının python'u>
 $PY -m training.package_model --run runs/<deney_tohum> --version <sürüm>
-TIDL_HOST=<ssh-takma-adı> COMPILE_ARGS="--deny-op Gemm" \
-  training/tidl/run_on_host.sh model/tinymotionnet.onnx <calib.npy> <yerel_cikti> 32 8 <test.npy>
+TIDL_HOST=<ssh-takma-adı> \
+  training/tidl/run_on_host.sh model/tinymotionnet.onnx <calib.npy> <yerel_cikti> 64 8 <val_emul.npy>
+# final derlemede --deny-op kullanılmadı; COMPILE_ARGS="--deny-op Gemm" yalnızca yedek seçenektir
 ```
 
 - Araç sürümü: edgeai-tidl-tools `11_00_06_00` (forum /t/984 önerisi), `onnxruntime_tidl` 1.15.0 wheel'i ve
@@ -96,7 +97,8 @@ Kopyalamadan önce denetim: `compile_report.json` → `onnx_sha256` değeri `mod
    `*.bin` yoksa → `BackendUnavailable`.
 4. Oturum `providers=["TIDLExecutionProvider", "CPUExecutionProvider"]`,
    `provider_options=[{"artifacts_folder": ..., "debug_level": 0}, {}]` ile açılır. TIDL alt grafına
-   girmeyen düğümler (ör. `--deny-op Gemm` ile Gemm) aynı oturumda CPU EP'de çalışır.
+   girmeyen düğümler (yalnızca yedek `--deny-op Gemm` derlemesinde Gemm) aynı oturumda CPU EP'de çalışır.
+   Final derlemede böyle düğüm yoktur.
 5. Oturumun sağlayıcılarında TIDL yoksa → `BackendUnavailable`. Sessiz CPU geri dönüşü yoktur
    ([ADR-0005](adr/0005-backend-policy.md)).
 
@@ -137,28 +139,24 @@ emülasyonu sayıları kart sonucu değildir ([`INFRASTRUCTURE.md`](INFRASTRUCTU
 
 Şartname md. 4: modelin hızlandırıcıda çalışan kısmı ve CPU'da kalan katmanlar belirtilmelidir.
 
-> **YER TUTUCU — NİHAİ DERLEMEDEN SONRA DOLDURULACAK.** Kaynak: eğitilmiş ve seçilmiş modelin
-> `compile_report.json` dosyası (`subgraphs`, `nodes_delegated`, `nodes_total`, `allowed_node_subgraphs`,
-> `not_delegated_nodes`, `versions.tidl_tools_tag`, `options`). Bu tablodaki `?` alanları rapor okunmadan
-> doldurulmaz.
+Kaynak: `model/manifest.json` → `extra.tidl` (x86 derleyici raporu; **kartta doğrulanmadı**).
 
-| ONNX düğümü (op_type) | Katman | Çalıştığı yer | Kaynak |
-|---|---|---|---|
-| Conv (+ReLU gömülü) | Conv 1×7, 6→16 | ? | `allowed_node_subgraphs` |
-| MaxPool | (1,2) / (1,2) | ? | 〃 |
-| Conv (+ReLU) | Conv 1×5, 16→32 | ? | 〃 |
-| MaxPool | (1,2) / (1,2) | ? | 〃 |
-| Conv (+ReLU) | Conv 1×3, 32→64 | ? | 〃 |
-| GlobalAveragePool | 1×32 → 1×1 | ? | 〃 |
-| Flatten | — | ? | 〃 |
-| Gemm | 64→3 | ? (plan: CPU, `--deny-op Gemm`) | `not_delegated_nodes` |
-| **Özet** | alt graf: ?, C7x'e devredilen: ? / ? düğüm | | `subgraphs`, `nodes_delegated`, `nodes_total` |
-| Araç | `tidl_tools_tag`: ?, `c7x_firmware_version`: ? | | `versions`, `options` |
+| ONNX düğümü (op_type) | Katman | Çalıştığı yer |
+|---|---|---|
+| Conv (+ReLU gömülü) | 1×7, 6→24 | C7x/MMA |
+| MaxPool | (1,2) / (1,2) | C7x/MMA |
+| Conv (+ReLU) | 1×5, 24→48 | C7x/MMA |
+| MaxPool | (1,2) / (1,2) | C7x/MMA |
+| Conv (+ReLU) | 1×3, 48→96 | C7x/MMA |
+| GlobalAveragePool, Flatten | — | C7x/MMA |
+| Gemm | 96→3 | C7x/MMA |
+| **Özet** | 1 alt-graf, 11/11 düğüm devredildi, CPU'da kalan düğüm yok | |
+| Araç | `tidl_tools_tag` 11_00_06_00, `c7x_firmware_version` 11_00_00_00, INT8, 64 kalibrasyon karesi | |
 
-Referans (yer tutucu, eğitilmemiş model, `11_00_08_00` ile; [`training/tidl/README.md`](../training/tidl/README.md)):
-1 alt graf, standart varyantta 11/11 düğüm C7x'te; INT8 emülasyonunda son Gemm bias'ında sapma görüldü,
-Gemm CPU'da bırakılınca sapma küçüldü. Ön ve son işleme (DC çıkarımı, normalizasyon, softmax, eşik, durum
-makinesi) her durumda CPU'dadır ([`ARCHITECTURE.md`](ARCHITECTURE.md) §6).
+Ön ve son işleme (DC çıkarımı, normalizasyon, softmax, eşik, boşta kapısı, durum makinesi) CPU'dadır
+([`ARCHITECTURE.md`](ARCHITECTURE.md) §6). 258 doğrulama penceresinde x86 emülasyonu ↔ CPU FP32 argmax uyumu
+0,992 ([`EXPERIMENTS.md`](EXPERIMENTS.md)). Eğitilmemiş yer tutucu modellerle yapılan ilk denemeler (11_00_08_00)
+tarihsel kayıt olarak [`training/tidl/README.md`](../training/tidl/README.md)'dedir.
 
 ## 6. Sorun giderme
 
@@ -169,7 +167,7 @@ makinesi) her durumda CPU'dadır ([`ARCHITECTURE.md`](ARCHITECTURE.md) §6).
 | `session created but TIDLExecutionProvider not active` | Artefakt/SDK/firmware uyumsuzluğu | `11_00_06_00` + `c7x_firmware_version=11_00_00_00` ile yeniden derle (forum /t/984) |
 | `sha256 mismatch for tinymotionnet.onnx` | ONNX değişti, manifest güncellenmedi | `training.package_model` ile yeniden paketle; artefaktları da yeniden derle |
 | `ek_metrikler.tidl_aktif = 0` | `auto` modunda CPU'ya geçildi | `sonuc_meta.json` → `backend.fallback_reason`; katı mod için `TINY_AERO_BACKEND=tidl` |
-| TIDL çıktısı CPU'dan belirgin farklı | Nicemleme; Gemm bias sapması | `emulate_report.json`'a bak; `--deny-op Gemm` ile derle |
+| TIDL çıktısı CPU'dan belirgin farklı | Nicemleme; uç darbe pencerelerinde logit doygunluğu | `emulate_report.json`'a bak; yedek olarak `--deny-op Gemm` ile derlenebilir (emülasyonda argmax uyumu değişmedi) |
 | TIDL aygıt izni hatası | Root değil | `sudo su` ile çalıştır |
 | `WHO_AM_I` hatası / `SensorError` | spidev yolu, izin, SPI hızı | `ls -l /dev/spidev0.3`; `--device`, `--spi-hz` (≤ 7 MHz) |
 | `WARNING: sensor ODR ... != model rate` | Manifest hızı ICM-20948 bölücüsüyle elde edilemiyor | Manifest 375 Hz olmalı (bölücü 2) |
