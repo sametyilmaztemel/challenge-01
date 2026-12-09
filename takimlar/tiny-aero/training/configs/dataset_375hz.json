@@ -1,0 +1,53 @@
+{
+  "_comment": "Variant for sample-rate experiment E-RATE (same flight split and seeds as dataset.json).",
+  "raw_dir": "~/code/tiny-aero-data/raw/uavfd",
+  "out_dir": "~/code/tiny-aero-data/processed/uavfd_375hz_w128",
+  "classes": [
+    "normal",
+    "abnormal_vibration",
+    "impact_or_shock"
+  ],
+  "sample_rate_hz": 375,
+  "window": 128,
+  "stride": 64,
+  "rpm_threshold": 3000,
+  "airborne_margin_s": 3.0,
+  "test_imu_ids": [
+    0
+  ],
+  "impact_fraction": 0.3333,
+  "test_set_per_class": 160,
+  "split": {
+    "train": [
+      "NO_FAULT1",
+      "NO_FAULT2",
+      "NO_FAULT3",
+      "FAULT_M1_5",
+      "FAULT_M1_10",
+      "FAULT_M2_5",
+      "FAULT_M2_10",
+      "FAULT_M5_5",
+      "FAULT_M5_10",
+      "FAULT_M6_5",
+      "FAULT_M6_10"
+    ],
+    "val": [
+      "NO_FAULT4",
+      "FAULT_M3_5",
+      "FAULT_M3_10"
+    ],
+    "test": [
+      "NO_FAULT5",
+      "NO_FAULT6",
+      "FAULT_M4_5",
+      "FAULT_M4_10"
+    ]
+  },
+  "seeds": {
+    "val_impact": 101,
+    "test_impact": 202,
+    "test_subsample": 303
+  },
+  "_revision_1": "2026-12-09, still before any training: v0 test split (1 normal flight, stride=window) gave only 206 windows / 48 normal. Moved NO_FAULT5 to test, NO_FAULT4 to val, test stride 64 (50% overlap, IMU 0 only) to reach ~480 windows.",
+  "test_stride": 128
+}

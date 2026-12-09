@@ -1,0 +1,194 @@
+"""Command line interface.
+
+    python -m tiny_aero evaluate  --test-dir test-seti --backend auto --allow-cpu-fallback
+    python -m tiny_aero replay    --input kayit.csv --backend cpu [--realtime]
+    python -m tiny_aero live      --backend tidl [--seconds 60]           # ICM-20948 on /dev/spidev0.3
+    python -m tiny_aero synth     --mode vibration --seconds 10 --backend cpu
+    python -m tiny_aero benchmark --backend cpu --iterations 2000
+    python -m tiny_aero info
+
+Live sensor input and replayed/synthetic input are always labelled with their source in the logs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+
+from . import __version__
+from .inference import OnnxModel, default_model_dir
+
+
+def _add_model_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--model-dir", default=str(default_model_dir()), help="folder with manifest.json")
+    p.add_argument("--backend", choices=("tidl", "cpu", "auto"), default="auto")
+    p.add_argument("--allow-cpu-fallback", action="store_true",
+                   help="with --backend auto: run on CPU if TIDL is unavailable (reported, never silent)")
+    p.add_argument("--threads", type=int, default=1)
+
+
+def _open_model(a) -> OnnxModel:
+    m = OnnxModel(Path(a.model_dir), backend=a.backend, allow_cpu_fallback=a.allow_cpu_fallback, threads=a.threads)
+    print(f"[tiny-aero] model={m.manifest.model_version} backend={m.info.active} "
+          f"providers={m.info.session_providers}", file=sys.stderr)
+    if m.info.fallback_reason:
+        print(f"[tiny-aero] WARNING: running on CPU because: {m.info.fallback_reason}", file=sys.stderr)
+    return m
+
+
+def _log_stream(path: Optional[str]):
+    from .events import JsonlLogger
+
+    if path in (None, "-"):
+        return JsonlLogger(sys.stdout), None
+    f = open(path, "w", encoding="utf-8")
+    return JsonlLogger(f), f
+
+
+def _print_state(r, state) -> None:
+    print(f"[{state.value:<17}] {r.source:<22} {r.predicted:<20} conf={r.confidence:.2f} "
+          f"valid={int(r.valid)} infer={r.latency_ms:.2f}ms backend={r.backend}", file=sys.stderr)
+
+
+def cmd_evaluate(a) -> int:
+    from .evaluate import main_evaluate
+
+    return main_evaluate(a)
+
+
+def cmd_replay(a) -> int:
+    from .runtime import StopFlag, run_stream
+    from .sensors.csv_replay import CsvReplayProvider
+
+    model = _open_model(a)
+    logger, fh = _log_stream(a.log)
+    stop = StopFlag().install()
+    with CsvReplayProvider(Path(a.input), realtime=a.realtime, speed=a.speed) as prov:
+        stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, on_result=None if a.quiet else _print_state)
+    if fh:
+        fh.close()
+    print(json.dumps(stats.summary()), file=sys.stderr)
+    return 0
+
+
+def cmd_live(a) -> int:
+    from .runtime import StopFlag, run_stream
+    from .sensors.icm20948_spi import Icm20948Provider
+
+    model = _open_model(a)
+    logger, fh = _log_stream(a.log)
+    stop = StopFlag().install()
+    max_windows = None
+    if a.seconds:
+        max_windows = max(1, int(a.seconds * model.manifest.sample_rate_hz / a.stride))
+    with Icm20948Provider(device=a.device) as prov:
+        print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
+        stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
+                           on_result=None if a.quiet else _print_state)
+    if fh:
+        fh.close()
+    print(json.dumps(stats.summary()), file=sys.stderr)
+    return 0
+
+
+def cmd_synth(a) -> int:
+    from .runtime import StopFlag, run_stream
+    from .sensors.synthetic import SyntheticProvider
+
+    model = _open_model(a)
+    logger, fh = _log_stream(a.log)
+    prov = SyntheticProvider(mode=a.mode, seconds=a.seconds, rate_hz=model.manifest.sample_rate_hz, seed=a.seed)
+    with prov:
+        stats = run_stream(prov, model, logger, stride=a.stride, stop=StopFlag().install(),
+                           on_result=None if a.quiet else _print_state)
+    if fh:
+        fh.close()
+    print(json.dumps(stats.summary()), file=sys.stderr)
+    return 0
+
+
+def cmd_benchmark(a) -> int:
+    from .metrics import latency_summary
+    from .runtime import peak_rss_mb
+
+    model = _open_model(a)
+    rng = np.random.default_rng(0)
+    x = rng.standard_normal((1, 6, 1, model.manifest.window)).astype(np.float32)
+    for _ in range(a.warmup):
+        model.predict_window(x)
+    lat = [model.predict_window(x)[1] for _ in range(a.iterations)]
+    out = {"backend": model.info.active, "providers": model.info.session_providers,
+           "iterations": a.iterations, "warmup": a.warmup, "threads": a.threads,
+           **latency_summary(lat), "peak_rss_mb": peak_rss_mb(), "model_version": model.manifest.model_version}
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+def cmd_info(a) -> int:
+    import platform
+
+    info = {"tiny_aero": __version__, "python": platform.python_version(), "machine": platform.machine(),
+            "numpy": np.__version__}
+    try:
+        import onnxruntime as ort
+
+        info["onnxruntime"] = ort.__version__
+        info["available_providers"] = ort.get_available_providers()
+    except Exception as exc:  # pragma: no cover - environment dependent
+        info["onnxruntime_error"] = str(exc)
+    print(json.dumps(info, indent=2))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="tiny_aero", description="Tiny-Aero Edge AI IMU anomaly monitor")
+    ap.add_argument("--version", action="version", version=__version__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("evaluate", help="evaluate on test-seti/ and write sonuc.json")
+    _add_model_args(p)
+    p.add_argument("--test-dir", help="default: $TEST_SETI")
+    p.add_argument("--out-dir", help="default: $CIKTI_DIZINI")
+    p.add_argument("--no-checksum", action="store_true")
+    p.set_defaults(func=cmd_evaluate)
+
+    for name, func, helptext in (("replay", cmd_replay, "replay a recorded CSV"),
+                                 ("live", cmd_live, "live ICM-20948 IMU on the board"),
+                                 ("synth", cmd_synth, "synthetic stream (demo/test only)")):
+        p = sub.add_parser(name, help=helptext)
+        _add_model_args(p)
+        p.add_argument("--stride", type=int, default=32)
+        p.add_argument("--log", default=None, help="JSONL output file ('-' = stdout)")
+        p.add_argument("--quiet", action="store_true")
+        if name == "replay":
+            p.add_argument("--input", required=True)
+            p.add_argument("--realtime", action="store_true")
+            p.add_argument("--speed", type=float, default=1.0)
+        if name == "live":
+            p.add_argument("--device", default="/dev/spidev0.3")
+            p.add_argument("--seconds", type=float, default=0.0, help="0 = until Ctrl+C")
+        if name == "synth":
+            p.add_argument("--mode", default="rest")
+            p.add_argument("--seconds", type=float, default=10.0)
+            p.add_argument("--seed", type=int, default=0)
+        p.set_defaults(func=func)
+
+    p = sub.add_parser("benchmark", help="inference latency benchmark")
+    _add_model_args(p)
+    p.add_argument("--iterations", type=int, default=2000)
+    p.add_argument("--warmup", type=int, default=50)
+    p.set_defaults(func=cmd_benchmark)
+
+    p = sub.add_parser("info", help="environment info")
+    p.set_defaults(func=cmd_info)
+    return ap
+
+
+def main(argv=None) -> int:
+    a = build_parser().parse_args(argv)
+    return int(a.func(a) or 0)
