@@ -85,3 +85,15 @@ Bu yüzden:
 - YouTube: liste dışı ya da herkese açık; başlıkta takım adı ve "T3 Gemstone O1 canlı demo".
 - Açıklamaya: repo bağlantısı, kullanılan commit, model sürümü (`manifest.model_version`).
 - Bağlantı README "Demo videosu" başlığına ve başvuru formuna eklenir.
+
+## Tek komutla başlatma
+
+```bash
+cd takimlar/0rce
+sudo bash scripts/demo.sh --check     # ortam: TIDLExecutionProvider, /dev/spidev0.3, root
+sudo bash scripts/demo.sh             # canlı izleme (TIDL) + kartta pano (127.0.0.1:8765)
+```
+Bilgisayarda ayrı terminal: `ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart-adresi>`, ardından tarayıcıda
+`http://127.0.0.1:8765`. Panoda sağlık skoru, durum, alarm açıklaması ("Alarm en çok … ekseninden …; model en
+çok … Hz bandına dayanıyor") ve bilinmeyen örüntü göstergesi canlı izlenir. Kaynak etiketi `icm20948-spi`
+olmalıdır; `csv-replay` ya da `synthetic` görünüyorsa çekim yapılmaz.
