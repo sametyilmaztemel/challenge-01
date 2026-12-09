@@ -1,0 +1,120 @@
+{
+  "model_version": "tmn-w-375hz-dcyf-v1",
+  "onnx_file": "tinymotionnet.onnx",
+  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+  "classes": [
+    "normal",
+    "abnormal_vibration",
+    "impact_or_shock"
+  ],
+  "sample_rate_hz": 375.0,
+  "window": 128,
+  "channels": [
+    "ax",
+    "ay",
+    "az",
+    "gx",
+    "gy",
+    "gz"
+  ],
+  "norm_mean": [
+    8.280361812884607e-11,
+    -6.230089222292179e-10,
+    -4.706469658444234e-10,
+    -0.0003677762288134545,
+    0.009148310869932175,
+    0.0027558691799640656
+  ],
+  "norm_std": [
+    0.2284519225358963,
+    0.2317761331796646,
+    0.22567468881607056,
+    0.18046121299266815,
+    0.13854679465293884,
+    0.11351479589939117
+  ],
+  "input_name": "imu",
+  "input_shape": [
+    1,
+    6,
+    1,
+    128
+  ],
+  "tidl_artifacts_dir": "tidl",
+  "unknown_threshold": 0.5936,
+  "normal_class": "normal",
+  "accel_dc_removal": true,
+  "idle_gate": {
+    "acc_ac_rms": 0.06043,
+    "gyro_ac_rms": 0.02051,
+    "source": "0.5 x min over train operating windows"
+  },
+  "extra": {
+    "experiment_id": "E08yfw",
+    "seed": 2,
+    "git_sha": "unknown",
+    "params": 21219,
+    "macs": 940320,
+    "val_macro_f1": 0.9279086802783386,
+    "checkpoint_sha256": "cc5dc67f38b7bdc8c2ae8bd743d28f32ffa228b7caf691f45d0371255313e7bb",
+    "onnx_parity_max_abs": 1.6689300537109375e-06,
+    "dataset_sha256": {
+      "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+      "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    },
+    "tidl": {
+      "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+      "files": {
+        "allowedNode.txt": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685",
+        "onnxrtMetaData.txt": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c",
+        "subgraph_0_tidl_io_1.bin": "bb9cc0dedc8815eb714c19efd6fbdba2b6d5ecf34f97d39446d6b35031eb7517",
+        "subgraph_0_tidl_net.bin": "fe23182ccf7680e8fd14d10db57003b8c056234b7d7a50dfba20853b97377c97"
+      },
+      "tools": {
+        "tidl_tools_tag": "11_00_06_00",
+        "tidl_tools_version_txt": "SOC=am67a\na20dedb0e7fb135488cefe346f51c1da7d793147",
+        "onnxruntime": "1.15.0",
+        "onnxruntime_tidl_dist": "1.15.0",
+        "onnx": "1.14.0",
+        "numpy": "1.23.0",
+        "python": "3.10.12",
+        "providers_available": [
+          "TIDLExecutionProvider",
+          "TIDLCompilationProvider",
+          "CPUExecutionProvider"
+        ]
+      },
+      "options": {
+        "tensor_bits": 8,
+        "accuracy_level": 1,
+        "debug_level": 1,
+        "advanced_options:calibration_frames": 64,
+        "advanced_options:calibration_iterations": 5,
+        "advanced_options:add_data_convert_ops": 3,
+        "advanced_options:c7x_firmware_version": "11_00_00_00"
+      },
+      "subgraphs": 1,
+      "nodes_delegated": 11,
+      "nodes_total": 11,
+      "not_delegated_nodes": [],
+      "calibration": {
+        "source": "final_full_calib.npy",
+        "frames_used": 64,
+        "available": 120
+      },
+      "host_emulation_vs_cpu": {
+        "n": 258,
+        "inputs": "final_full_test.npy",
+        "max_abs_diff": 2.0464818477630615,
+        "mean_abs_diff": 0.23907874524593353,
+        "argmax_agreement": 0.9922480620155039,
+        "ep_offload": {
+          "subgraphs": 1,
+          "offloaded": 11,
+          "total": 11
+        }
+      },
+      "note": "compiled on x86-64 host; on-board C7x execution not yet verified"
+    }
+  }
+}

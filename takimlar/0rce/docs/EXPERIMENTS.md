@@ -43,3 +43,32 @@ kayboluyor. Kart üstü ICM-20948, 1125/(1+2) = 375 Hz ile birebir aynı hızda 
 | E07dc_s1 (DC + SO(3)) | 0,830 | 0,826 | 0,852 | 400/400 titreşim (yanlış) | %99 |
 
 Kural: ADR-0006 → ADR-0007 (montaja göre kısıtlı şart; E08yf/E08yfw sonuçlarından önce yazıldı).
+
+## Final model seçimi (ADR-0007; test setinden önce)
+
+3 tohum ortalamaları (yalnızca doğrulama):
+
+| Aday | Temiz | Ters montaj | Yaw/ters | Rastgele SO(3) | Uygun? |
+|---|---|---|---|---|---|
+| E05dc | 0,987 | 0,626 | 0,721 | 0,692 | hayır |
+| E08yf | 0,892 | 0,882 | 0,889 | 0,760 | hayır |
+| **E08yfw** | **0,919** | **0,914** | **0,915** | 0,743 | **evet** |
+
+Seçilen: **E08yfw tohum 2** (doğrulama F1 0,928) → `model/` (`tmn-w-375hz-dcyf-v1`, 21.219 parametre,
+0,94 M MAC, ONNX 86 KB). Not: düz montajda (test seti koşulu) en yüksek doğrulama skoru E05dc'dedir; kural gereği
+montaja dayanıklı aday seçildi.
+
+## TIDL derlemesi (edgeai-tidl-tools 11_00_06_00, c7x_firmware 11_00_00_00, x86 konteyner)
+
+258 doğrulama penceresinde x86 TIDL emülasyonu ↔ CPU FP32:
+
+| Varyant | C7x düğüm | Argmax uyumu | Maks. logit farkı | Ort. fark |
+|---|---|---|---|---|
+| INT8, 64 kalibrasyon karesi (**seçilen**) | 11/11 | 0,992 | 2,05 | 0,239 |
+| INT8, Gemm CPU'da | 10/11 | 0,992 | 1,63 | 0,234 |
+| INT16 | 11/11 | 0,992 | 2,05 | 0,227 |
+| INT8, kırpma kapalı | 11/11 | 0,992 | 2,05 | 0,239 |
+| INT8, 120 kare / 10 iterasyon | 11/11 | 0,965 | 2,05 | 0,287 |
+
+Teşhis: büyük farklar darbe pencerelerinde (normalize girişte 20–100σ); TIDL çıktısında bir logit −3,25'te
+doyuyor. INT16 ve kırpma ayarı bunu değiştirmiyor; sınıf kararını nadiren etkiliyor. Kart üstünde doğrulanmadı.
