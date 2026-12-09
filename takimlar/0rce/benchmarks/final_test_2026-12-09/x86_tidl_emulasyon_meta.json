@@ -1,0 +1,137 @@
+{
+  "tiny_aero_version": "0.1.0",
+  "model_version": "tmn-w-375hz-dcyf-v1",
+  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+  "classes": [
+    "normal",
+    "abnormal_vibration",
+    "impact_or_shock"
+  ],
+  "backend": {
+    "requested": "tidl",
+    "active": "tidl",
+    "session_providers": [
+      "TIDLExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "available_providers": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ],
+    "fallback_reason": null,
+    "onnxruntime_version": "1.15.0",
+    "extra": {}
+  },
+  "tidl_cpu_agreement": {
+    "tidl_cpu_argmax_uyumu": 0.9833333333333333,
+    "tidl_cpu_max_logit_farki": 3.025986909866333,
+    "tidl_cpu_ort_logit_farki": 0.23383843898773193
+  },
+  "tidl_compile": {
+    "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+    "files": {
+      "allowedNode.txt": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685",
+      "onnxrtMetaData.txt": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c",
+      "subgraph_0_tidl_io_1.bin": "bb9cc0dedc8815eb714c19efd6fbdba2b6d5ecf34f97d39446d6b35031eb7517",
+      "subgraph_0_tidl_net.bin": "fe23182ccf7680e8fd14d10db57003b8c056234b7d7a50dfba20853b97377c97"
+    },
+    "tools": {
+      "tidl_tools_tag": "11_00_06_00",
+      "tidl_tools_version_txt": "SOC=am67a\na20dedb0e7fb135488cefe346f51c1da7d793147",
+      "onnxruntime": "1.15.0",
+      "onnxruntime_tidl_dist": "1.15.0",
+      "onnx": "1.14.0",
+      "numpy": "1.23.0",
+      "python": "3.10.12",
+      "providers_available": [
+        "TIDLExecutionProvider",
+        "TIDLCompilationProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    "options": {
+      "tensor_bits": 8,
+      "accuracy_level": 1,
+      "debug_level": 1,
+      "advanced_options:calibration_frames": 64,
+      "advanced_options:calibration_iterations": 5,
+      "advanced_options:add_data_convert_ops": 3,
+      "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "subgraphs": 1,
+    "nodes_delegated": 11,
+    "nodes_total": 11,
+    "not_delegated_nodes": [],
+    "calibration": {
+      "source": "final_full_calib.npy",
+      "frames_used": 64,
+      "available": 120
+    },
+    "host_emulation_vs_cpu": {
+      "n": 258,
+      "inputs": "final_full_test.npy",
+      "max_abs_diff": 2.0464818477630615,
+      "mean_abs_diff": 0.23907874524593353,
+      "argmax_agreement": 0.9922480620155039,
+      "ep_offload": {
+        "subgraphs": 1,
+        "offloaded": 11,
+        "total": 11
+      }
+    },
+    "note": "compiled on x86-64 host; on-board C7x execution not yet verified"
+  },
+  "confusion_matrix": [
+    [
+      155,
+      5,
+      0
+    ],
+    [
+      19,
+      141,
+      0
+    ],
+    [
+      0,
+      0,
+      160
+    ]
+  ],
+  "per_class": {
+    "normal": {
+      "precision": 0.8908045977011494,
+      "recall": 0.96875,
+      "f1": 0.9281437125748503,
+      "support": 160
+    },
+    "abnormal_vibration": {
+      "precision": 0.9657534246575342,
+      "recall": 0.88125,
+      "f1": 0.9215686274509803,
+      "support": 160
+    },
+    "impact_or_shock": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 160
+    }
+  },
+  "latency": {
+    "mean_ms": 2.3958883479166664,
+    "median_ms": 2.296518,
+    "p95_ms": 3.1507720499999996,
+    "p99_ms": 3.4209815899999945,
+    "max_ms": 4.245484,
+    "throughput_per_s": 417.3817201747091
+  },
+  "platform": {
+    "machine": "x86_64",
+    "python": "3.10.12",
+    "numpy": "1.23.0"
+  },
+  "note": "fps/latency measure model inference only (preprocessing excluded), batch size 1, after warm-up",
+  "olcum_ortami": "x86-64 sunucu, ubuntu:22.04 konteyner, TI onnxruntime_tidl 1.15 + tidl_tools 11_00_06_00 (AM67A) host EMULASYONU. Gecikme degerleri C7x hizini gostermez. O1 DEGILDIR."
+}

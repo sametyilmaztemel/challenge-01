@@ -72,3 +72,14 @@ montaja dayanıklı aday seçildi.
 
 Teşhis: büyük farklar darbe pencerelerinde (normalize girişte 20–100σ); TIDL çıktısında bir logit −3,25'te
 doyuyor. INT16 ve kırpma ayarı bunu değiştirmiyor; sınıf kararını nadiren etkiliyor. Kart üstünde doğrulanmadı.
+
+## Final test değerlendirmesi (tek sefer; model commit'i dondurulduktan sonra)
+
+| Ortam | Backend | Macro F1 (3 sınıf) | Gerçek veri macro F1 | Normal F1 | Titreşim F1 | Darbe F1 | Ham çıktı |
+|---|---|---|---|---|---|---|---|
+| ARM64 sunucu, ubuntu:22.04, resmî `calistir.py`, internetsiz | CPU FP32 (açık geri dönüş, `tidl_aktif=0`) | **0,9500** | 0,9249 | 0,927 | 0,923 | 1,000 | `benchmarks/final_test_2026-12-09/arm64_cpu_*` |
+| x86 sunucu, TI tidl_tools 11_00_06_00 emülasyonu | TIDL INT8 (`tidl_aktif=1`) | **0,9499** | 0,9249 | 0,928 | 0,922 | 1,000 | `benchmarks/final_test_2026-12-09/x86_tidl_*` |
+
+- Karışıklık matrisi (CPU): normal 153/7/0, titreşim 17/143/0, darbe 0/0/160.
+- INT8 ↔ FP32: macro F1 farkı 0,0001; pencere bazında argmax uyumu 0,983 (H3 destekleniyor).
+- Bu ölçümlerin hiçbiri O1 üzerinde değildir; kart üstü TIDL çalıştırma BLOCKED (B1/B2).

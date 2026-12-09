@@ -18,7 +18,7 @@ OUT="$1"; shift
 CAPS=()
 while [ $# -gt 0 ] && [ "$1" != "--" ]; do
   case "$1" in
-    --cap-sys-admin) CAPS+=(--cap-add SYS_ADMIN) ;;
+    --cap-sys-admin) CAPS+=(--cap-add SYS_ADMIN --cap-add NET_ADMIN) ;;  # unshare --net + ip link set lo up
     --privileged) CAPS+=(--privileged) ;;
     *) usage ;;
   esac; shift

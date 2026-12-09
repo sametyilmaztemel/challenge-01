@@ -1,0 +1,68 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-09T15:08:16+00:00",
+    "bitis": "2026-12-09T15:08:17+00:00",
+    "mimari": "aarch64",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": null,
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": null,
+      "t3-onnxruntime": null
+    },
+    "edgeai_ortami": null,
+    "olcum_commit": null,
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "0rce",
+      "durum": "basarili",
+      "hata": null,
+      "commit": null,
+      "commit_disi_degisiklik": null,
+      "baslangic": "2026-12-09T15:08:16+00:00",
+      "kurulum_sn": 0.06,
+      "calistirma_sn": 0.82,
+      "sonuc": {
+        "metrik_adi": "macro_f1",
+        "metrik_degeri": 0.949951,
+        "fps": 8614.152,
+        "gecikme_ort_ms": 0.0917,
+        "gecikme_p95_ms": 0.1107,
+        "ornek_sayisi": 480,
+        "ek_metrikler": {
+          "accuracy": 0.95,
+          "balanced_accuracy": 0.95,
+          "weighted_f1": 0.949951,
+          "macro_precision": 0.951111,
+          "macro_recall": 0.95,
+          "anomaly_precision": 0.977419,
+          "anomaly_recall": 0.946875,
+          "false_positive_rate": 0.04375,
+          "false_negative_rate": 0.053125,
+          "gecikme_p99_ms": 0.186589,
+          "gecikme_medyan_ms": 0.085361,
+          "peak_rss_mb": 47.253906,
+          "tidl_aktif": 0.0,
+          "gecersiz_pencere_orani": 0.0,
+          "bilinmeyen_orani": 0.064583,
+          "bosta_kapisi_orani": 0.0,
+          "gercek_veri_macro_f1": 0.924927,
+          "gercek_veri_ornek_sayisi": 320.0,
+          "f1_normal": 0.927273,
+          "recall_normal": 0.95625,
+          "f1_abnormal_vibration": 0.922581,
+          "recall_abnormal_vibration": 0.89375,
+          "f1_impact_or_shock": 1.0,
+          "recall_impact_or_shock": 1.0
+        }
+      },
+      "bitis": "2026-12-09T15:08:17+00:00"
+    }
+  ]
+}
