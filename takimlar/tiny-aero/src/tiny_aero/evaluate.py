@@ -89,7 +89,7 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         t, x = read_imu_csv(it["path"])
         rep = validate_window(t, x, vcfg)
         x = fit_window(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), m.window)
-        tensors.append(to_input_tensor(x, model.mean, model.std))
+        tensors.append(to_input_tensor(x, model.mean, model.std, m.accel_dc_removal))
         labels.append(it["label"])
         names.append(Path(it["path"]).name)
         valid_flags.append(rep.ok)

@@ -70,7 +70,13 @@ def load_split(proc: Path, name: str):
     return d["x"].astype(np.float32), d["y"].astype(np.int64), d["g"]
 
 
+DC_REMOVAL = False  # set from cfg["preprocess"]["accel_dc_removal"] in main()
+
+
 def to_nchw(x: np.ndarray, mean: np.ndarray, std: np.ndarray) -> torch.Tensor:
+    if DC_REMOVAL:
+        x = x.copy()
+        x[..., :3] -= x[..., :3].mean(axis=-2, keepdims=True)
     xn = (x - mean) / std
     return torch.from_numpy(np.ascontiguousarray(np.transpose(xn, (0, 2, 1))[:, :, None, :]).astype(np.float32))
 
@@ -111,7 +117,15 @@ def main() -> None:
     mean = np.asarray(dman["norm_mean"], np.float32)
     std = np.asarray(dman["norm_std"], np.float32)
     fs = float(dman["config"]["sample_rate_hz"])
+    global DC_REMOVAL
+    DC_REMOVAL = bool(cfg.get("preprocess", {}).get("accel_dc_removal", False))
     xtr, ytr, gtr = load_split(proc, "train")
+    if DC_REMOVAL:  # normalization stats must describe the DC-removed train signal (train only)
+        xdc = xtr.copy()
+        xdc[..., :3] -= xdc[..., :3].mean(axis=-2, keepdims=True)
+        mean = xdc.reshape(-1, 6).mean(0).astype(np.float32)
+        std = np.maximum(xdc.reshape(-1, 6).std(0), 1e-3).astype(np.float32)
+        del xdc
     xva, yva, gva = load_split(proc, "val")
     assert not set(gtr.tolist()) & set(gva.tolist()), "train/val flight leakage"
     imp = classes.index("impact_or_shock")
@@ -127,6 +141,7 @@ def main() -> None:
     print(f"train={len(xall)} (impacts {n_imp}, built in {time.time()-t0:.1f}s) val={len(xva)}", flush=True)
 
     device = torch.device(cfg["train"].get("device", "cpu"))
+    torch.set_num_threads(int(cfg["train"].get("threads", 4)))
     mcfg = {"n_classes": len(classes), **cfg["model"]}
     model = TinyMotionNet(**mcfg).to(device)
     counts = np.bincount(yall, minlength=len(classes)).astype(np.float64)
@@ -164,6 +179,7 @@ def main() -> None:
             best, best_ep = rep["macro_f1"], ep
             torch.save({"state_dict": model.state_dict(), "model_cfg": mcfg, "classes": classes, "epoch": ep,
                         "norm_mean": mean.tolist(), "norm_std": std.tolist(), "sample_rate_hz": fs,
+                        "accel_dc_removal": DC_REMOVAL,
                         "window": int(dman["config"]["window"])}, out / "best.pt")
         elif ep - best_ep >= patience:
             print(f"early stop at {ep} (best {best_ep})")

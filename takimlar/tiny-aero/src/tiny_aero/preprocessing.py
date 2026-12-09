@@ -126,14 +126,29 @@ def _longest_true_run(mask: np.ndarray) -> int:
 # --------------------------------------------------------------------------- normalization / tensors
 
 
-def to_input_tensor(x: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
+def remove_accel_dc(x: np.ndarray) -> np.ndarray:
+    """Subtract the per-window mean of the accelerometer channels (x[..., N, 6]).
+
+    Removes gravity and static tilt (orientation dependence) while keeping vibration/shock
+    amplitude intact. Gyro channels are left untouched. This is NOT per-window normalization.
+    """
+    x = np.asarray(x, dtype=np.float32).copy()
+    x[..., :3] -= x[..., :3].mean(axis=-2, keepdims=True)
+    return x
+
+
+def to_input_tensor(x: np.ndarray, mean: np.ndarray, std: np.ndarray, accel_dc_removal: bool = False) -> np.ndarray:
     """x[N,6] -> float32 NCHW [1,6,1,N] normalized with fixed train statistics."""
+    if accel_dc_removal:
+        x = remove_accel_dc(x)
     xn = (np.asarray(x, dtype=np.float32) - mean.astype(np.float32)) / std.astype(np.float32)
     return np.ascontiguousarray(xn.T[np.newaxis, :, np.newaxis, :], dtype=np.float32)
 
 
-def batch_to_input(xs: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
+def batch_to_input(xs: np.ndarray, mean: np.ndarray, std: np.ndarray, accel_dc_removal: bool = False) -> np.ndarray:
     """xs[B,N,6] -> float32 [B,6,1,N]."""
+    if accel_dc_removal:
+        xs = remove_accel_dc(xs)
     xn = (np.asarray(xs, dtype=np.float32) - mean.astype(np.float32)) / std.astype(np.float32)
     return np.ascontiguousarray(np.transpose(xn, (0, 2, 1))[:, :, np.newaxis, :], dtype=np.float32)
 

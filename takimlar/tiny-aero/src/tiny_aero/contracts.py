@@ -62,6 +62,7 @@ class ModelManifest:
     tidl_artifacts_dir: Optional[str] = "tidl"
     unknown_threshold: float = 0.0  # max-softmax below this -> UNKNOWN (chosen on validation)
     normal_class: str = "normal"
+    accel_dc_removal: bool = False  # subtract per-window accel mean (gravity/orientation) before normalization
     extra: Dict[str, object] = field(default_factory=dict)
 
     @classmethod

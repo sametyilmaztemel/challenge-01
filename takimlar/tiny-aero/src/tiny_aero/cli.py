@@ -69,7 +69,8 @@ def cmd_replay(a) -> int:
     logger, fh = _log_stream(a.log)
     stop = StopFlag().install()
     with CsvReplayProvider(Path(a.input), realtime=a.realtime, speed=a.speed) as prov:
-        stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, on_result=None if a.quiet else _print_state)
+        stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, on_result=None if a.quiet else _print_state,
+                           measure_e2e=a.realtime)
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
@@ -78,7 +79,7 @@ def cmd_replay(a) -> int:
 
 def cmd_live(a) -> int:
     from .runtime import StopFlag, run_stream
-    from .sensors.icm20948_spi import Icm20948Provider
+    from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate, odr_hz
 
     model = _open_model(a)
     logger, fh = _log_stream(a.log)
@@ -86,7 +87,12 @@ def cmd_live(a) -> int:
     max_windows = None
     if a.seconds:
         max_windows = max(1, int(a.seconds * model.manifest.sample_rate_hz / a.stride))
-    with Icm20948Provider(device=a.device) as prov:
+    div = divider_for_rate(model.manifest.sample_rate_hz)
+    if abs(odr_hz(div) - model.manifest.sample_rate_hz) > 0.01 * model.manifest.sample_rate_hz:
+        print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != model rate "
+              f"{model.manifest.sample_rate_hz} Hz", file=sys.stderr)
+    cfg = Icm20948Config(sample_rate_div=div)
+    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
         print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
         stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
                            on_result=None if a.quiet else _print_state)
@@ -102,10 +108,11 @@ def cmd_synth(a) -> int:
 
     model = _open_model(a)
     logger, fh = _log_stream(a.log)
-    prov = SyntheticProvider(mode=a.mode, seconds=a.seconds, rate_hz=model.manifest.sample_rate_hz, seed=a.seed)
+    rate = model.manifest.sample_rate_hz
+    prov = SyntheticProvider(mode=a.mode, n_samples=int(a.seconds * rate), rate_hz=rate, seed=a.seed)
     with prov:
         stats = run_stream(prov, model, logger, stride=a.stride, stop=StopFlag().install(),
-                           on_result=None if a.quiet else _print_state)
+                           on_result=None if a.quiet else _print_state, measure_e2e=False)
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
@@ -171,6 +178,7 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--speed", type=float, default=1.0)
         if name == "live":
             p.add_argument("--device", default="/dev/spidev0.3")
+            p.add_argument("--spi-hz", type=int, default=1_000_000, help="SPI clock (<= 7 MHz per board DTS)")
             p.add_argument("--seconds", type=float, default=0.0, help="0 = until Ctrl+C")
         if name == "synth":
             p.add_argument("--mode", default="rest")

@@ -171,12 +171,12 @@ def test_init_sequence_against_fake():
     assert not fake.asleep
     assert fake.regs[0][icm.REG_PWR_MGMT_1] == 0x01
     assert fake.regs[0][icm.REG_USER_CTRL] & 0x10
-    # defaults: gyro +-2000 dps (FS_SEL 3), accel +-8 g (FS_SEL 2), DLPF 3, FCHOICE 1
+    # defaults: gyro +-2000 dps (FS_SEL 3, DLPF 3), accel +-8 g (FS_SEL 2, DLPF 4), FCHOICE 1, 375 Hz
     assert fake.regs[2][icm.REG_B2_GYRO_CONFIG_1] == (3 << 3) | (3 << 1) | 0x01
-    assert fake.regs[2][icm.REG_B2_ACCEL_CONFIG] == (3 << 3) | (2 << 1) | 0x01
-    assert fake.regs[2][icm.REG_B2_GYRO_SMPLRT_DIV] == 10
+    assert fake.regs[2][icm.REG_B2_ACCEL_CONFIG] == (4 << 3) | (2 << 1) | 0x01
+    assert fake.regs[2][icm.REG_B2_GYRO_SMPLRT_DIV] == 2
     assert fake.regs[2][icm.REG_B2_ACCEL_SMPLRT_DIV_1] == 0
-    assert fake.regs[2][icm.REG_B2_ACCEL_SMPLRT_DIV_2] == 10
+    assert fake.regs[2][icm.REG_B2_ACCEL_SMPLRT_DIV_2] == 2
     assert fake.regs[2][icm.REG_B2_ODR_ALIGN_EN] == 1
     assert fake.bank == 0  # left in bank 0 for data reads
     # nothing was written to bank 2 addresses while bank 0 was selected and vice versa
@@ -186,7 +186,7 @@ def test_init_sequence_against_fake():
     idx_wake = next(i for i, w in enumerate(fake.writes) if w == (0, icm.REG_PWR_MGMT_1, 0x01))
     idx_b2 = next(i for i, w in enumerate(fake.writes) if w[0] == 2)
     assert idx_reset < idx_wake < idx_b2
-    assert p.nominal_rate_hz == pytest.approx(1125.0 / 11.0)
+    assert p.nominal_rate_hz == pytest.approx(375.0)
     p.close()
     assert fake.closed is False  # injected transport is owned by the caller
 

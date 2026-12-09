@@ -105,11 +105,13 @@ def parse_log(log):
         cores[core] = {"nodes": int(nodes_), "subgraphs": subs}
     opt = {name: {"before": int(b), "after": int(a)} for name, b, a in re.findall(
         r"\|\s*(TIDL_\w+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|", clean)}
+    reasons = [{"op_type": t, "name": n, "reason": r.strip()} for t, n, r in re.findall(
+        r"^\|\s*(\w+)\s*\|\s*(\S+)\s*\|\s*(Layer \d+ - .*?)\s*\|\s*$", clean, re.M)]
     errors = sorted(set(ln.strip() for ln in clean.splitlines() if "ERROR" in ln and "VX_ZONE" not in ln))
     m = re.search(r"Final number of subgraphs created are\s*:\s*(\d+),\s*- Offloaded Nodes - (\d+),\s*Total Nodes - (\d+)",
                   clean)
     final = {"subgraphs": int(m.group(1)), "offloaded": int(m.group(2)), "total": int(m.group(3))} if m else None
-    return verdicts, cores, opt, errors, final
+    return verdicts, cores, opt, errors, final, reasons
 
 
 def main():
@@ -125,6 +127,11 @@ def main():
     ap.add_argument("--accuracy-level", type=int, default=1)
     ap.add_argument("--debug-level", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--data-convert", type=int, default=3,
+                    help="advanced_options:add_data_convert_ops (TI examples use 3; with 0 the x86 emulation returned "
+                         "wrong values for ReLU/Flatten outputs in our tests)")
+    ap.add_argument("--deny-op", action="append", default=[], metavar="OP",
+                    help="keep this ONNX op type on CPU (deny_list:layer_type), e.g. Gemm (repeatable)")
     ap.add_argument("--opt", action="append", default=[], metavar="KEY=VALUE",
                     help="extra TIDL provider option, e.g. advanced_options:add_data_convert_ops=3 (repeatable)")
     args = ap.parse_args()
@@ -169,7 +176,10 @@ def main():
         "debug_level": args.debug_level,
         "advanced_options:calibration_frames": n_frames,
         "advanced_options:calibration_iterations": args.iterations,
+        "advanced_options:add_data_convert_ops": args.data_convert,
     }
+    if args.deny_op:
+        opts["deny_list:layer_type"] = ", ".join(args.deny_op)
     for kv in args.opt:
         k, v = kv.split("=", 1)
         opts[k] = int(v) if re.fullmatch(r"-?\d+", v) else v
@@ -190,7 +200,7 @@ def main():
 
     log = read_text(log_path) or ""
     sys.stdout.write(log)
-    verdicts, cores, opt_table, errors, final = parse_log(log)
+    verdicts, cores, opt_table, errors, final, reasons = parse_log(log)
     n_sub, subs = parse_allowed_nodes(os.path.join(art_dir, "allowedNode.txt"))
     delegated_idx = sorted({i for sub in subs for i in sub})
     subgraphs = n_sub if n_sub is not None else (final or {}).get("subgraphs")
@@ -224,6 +234,7 @@ def main():
         "log_tidl_layer_optimization": opt_table,
         "log_parser_verdicts": verdicts,
         "log_errors": errors,
+        "log_cpu_fallback_reasons": reasons,
         "not_delegated_nodes": [{"name": n["name"], "op_type": n["op_type"]} for n in not_delegated],
         "op_types": sorted({n["op_type"] for n in nodes}),
         "options": {k: v for k, v in opts.items() if k not in ("tidl_tools_path", "artifacts_folder")},

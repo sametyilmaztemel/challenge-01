@@ -68,7 +68,7 @@ class StopFlag:
 def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlLogger,
                stride: int = 32, event_cfg: Optional[EventConfig] = None,
                stop: Optional[StopFlag] = None, on_result: Optional[Callable[[WindowResult, object], None]] = None,
-               max_windows: Optional[int] = None) -> RuntimeStats:
+               max_windows: Optional[int] = None, measure_e2e: bool = True) -> RuntimeStats:
     m = model.manifest
     nominal = 1.0 / m.sample_rate_hz
     win = StreamWindower(window=m.window, stride=stride, max_dt=5 * nominal)
@@ -85,7 +85,8 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
             continue
         t, x = out
         rep = validate_window(t, x, vcfg)
-        xin = to_input_tensor(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), model.mean, model.std)
+        xin = to_input_tensor(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), model.mean, model.std,
+                              m.accel_dc_removal)
         probs, dt_ns = model.predict_window(xin)
         k = int(np.argmax(probs))
         conf = float(probs[k])
@@ -99,7 +100,7 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
         stats.windows += 1
         stats.invalid_windows += 0 if rep.ok else 1
         stats.infer_ms.append(infer_ms)
-        if s.meta is None or not s.meta.get("replay_fast"):
+        if measure_e2e:  # only meaningful when t_mono is the live monotonic clock
             stats.e2e_ms.append(e2e_ms)
         logger.write("window", r)
         ev = fsm.update(r)

@@ -237,13 +237,18 @@ def raw_temp_to_celsius(raw: int) -> float:
 
 @dataclass(frozen=True)
 class Icm20948Config:
-    """Chip configuration. Defaults: accel +-8 g, gyro +-2000 dps, ~102.27 Hz."""
+    """Chip configuration. Defaults: accel +-8 g, gyro +-2000 dps, 375 Hz.
+
+    Defaults match the training data domain (UAV-FD, ArduPilot INS_ACCEL_FILTER=20 Hz,
+    INS_GYRO_FILTER=46 Hz, ~387 Hz logging resampled to 375 Hz): ACCEL_DLPFCFG=4 (23.9 Hz),
+    GYRO_DLPFCFG=3 (51.2 Hz), divider 2 -> 1125/3 = 375 Hz. See docs/SENSOR_INTEGRATION.md.
+    """
 
     accel_fs_g: int = 8
     gyro_fs_dps: int = 2000
-    accel_dlpf: int = 3  # ACCEL_DLPFCFG 0..7 (3: ~50 Hz 3 dB bandwidth)
-    gyro_dlpf: int = 3  # GYRO_DLPFCFG 0..7 (3: ~51 Hz 3 dB bandwidth)
-    sample_rate_div: int = 10  # ODR = 1125 / (1 + div)
+    accel_dlpf: int = 4  # ACCEL_DLPFCFG 0..7 (4: 23.9 Hz 3 dB bandwidth)
+    gyro_dlpf: int = 3  # GYRO_DLPFCFG 0..7 (3: 51.2 Hz 3 dB bandwidth)
+    sample_rate_div: int = 2  # ODR = 1125 / (1 + div) = 375 Hz
     max_consecutive_errors: int = 10
 
     def __post_init__(self) -> None:
