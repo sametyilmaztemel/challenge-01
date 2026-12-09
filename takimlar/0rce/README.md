@@ -1,41 +1,41 @@
-<!--
-README şablonu. Köşeli parantezli alanları doldurun ve bu açıklamayı silin.
-README Türkçe yazılır (şartname md. 3: yarışmanın resmî dili Türkçedir).
+# Tiny-Aero Edge AI
 
-Aşağıdaki başlıklar, şartnamenin repoda belirtilmesini istediği bilgileri kapsar: kurulum ve çalıştırma adımları,
-başarım metriği ve gerekçesi, veri setinin niteliği, hızlandırıcıda ve CPU'da çalışan kısımlar, kullanılan üçüncü
-taraf model, veri seti ve kütüphanelerin lisansları. Jüri Heyeti'nin aradığı bilgiyi her repoda aynı yerde
-bulabilmesi için başlıkları silmeyin.
+T3 Gemstone O1'in kart üstü ICM-20948 IMU'sundan gelen 6 eksenli ivme/açısal hız verisini, tamamen kart
+üzerinde çalışan ve sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, 21 bin parametre) ile
+**normal / anormal mekanik titreşim / darbe** olarak sınıflandıran, internet gerektirmeyen sistem sağlığı izleme
+uygulaması.
 
-Repoda ad soyad gibi kişiyi tanımlayabilecek bilgi bulunmamalıdır (şartname md. 8).
-
-Bu klasörü takimlar/<takim-adi>/ olarak kopyalayın. Klasör yapısı:
-  README.md          bu dosya
-  LICENSE            referans repodaki lisans; lisans türünü değiştirmeyin
-  degerlendir.sh     modeli test-seti/ ile çalıştırıp sonuc.json yazan betik (olcum/README.md)
-  kurulum.sh         isteğe bağlı: requirements.txt ve apt.txt dışındaki kurulum adımları (ör. model derleme)
-  src/               kart üzerinde çalışan uygulama ve çıkarım kodu
-  model/             model dosyaları (repo dışında barındırılacaksa HuggingFace/Kaggle bağlantıları indir.txt'de)
-  training/          eğitim, ince ayar ve dönüştürme betikleri
-  test-seti/         Jüri Heyeti'nin modeli test etmesi için gereken test verisi
-  requirements.txt   Python bağımlılıkları, sürümleriyle
-  apt.txt            varsa sistem paketleri, sürümleriyle
-  docs/              düzenek fotoğrafları, şemalar
--->
-
-# [Proje adı]
-
-[Bir cümlelik özet.]
+> **Durum:** Yazılım hazır. Gerçek O1 üzerinde doğrulama ve demo videosu donanım erişimi bekliyor
+> ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her
+> tabloda ortam açıkça yazılmıştır.
 
 ## Problem ve kullanım senaryosu
 
-[Çözülen problem ve uygulamanın bulut ya da bilgisayar yerine kart üzerinde (uçta) çalışmasının gerekçesi.]
+İnsansız hava araçlarında, robotlarda ve döner makinelerde pervane/rotor hasarı, dengesizlik ve darbeler
+önce titreşim örüntüsünde görünür. Tiny-Aero bu örüntüyü **pasif olarak** izler. Kontrol komutu üretmez,
+aktüatör sürmez; yalnızca anomali olasılığı, olay durumu (NORMAL / SUSPECTED_ANOMALY / ANOMALY /
+SENSOR_INVALID / UNKNOWN / DEGRADED) ve yapılandırılmış olay kaydı üretir.
+
+Uçta çalışmanın gerekçesi:
+- **Gecikme:** 375 Hz akışta her 85 ms'de bir pencere değerlendirilir. Buluta gidip gelme bu döngüye sığmaz.
+- **Bağlantı:** Sahadaki araç ya da makinede sürekli internet yoktur. Sistem kurulumdan sonra tamamen çevrimdışıdır.
+- **Bant genişliği ve gizlilik:** Ham 375 Hz × 6 kanal veri dışarı gönderilmez; yalnızca olaylar kaydedilir.
+- **Kaynak:** Model 86 KB'lık bir ONNX dosyası. Derlenmiş hâli tek bir TIDL alt-grafı olarak C7x/MMA
+  hızlandırıcıda çalışır, CPU önişleme ve durum makinesiyle uğraşır.
 
 ## Donanım düzeneği
 
-[Kullanılan kamera, mikrofon ya da sensör, model adı, bağlantı şekli (MIPI CSI, USB, I2C, kart üstü sensör vb.).]
+- **Kart:** T3 Gemstone O1 (TI AM67A / J722S).
+- **Sensör:** Kart üstü **InvenSense ICM-20948** 9 eksenli IMU; ivmeölçer ve jiroskop kullanılır. Bağlantı
+  SPI, kullanıcı alanından `/dev/spidev0.3` (SPI mode 3, ≤ 7 MHz). Harici çevre birimi gerekmez.
+- **Sensör ayarı:** ±8 g, ±2000 °/s, ODR = 1125/(1+2) = **375 Hz**. DLPF ivmede 23,9 Hz, jiroskopta 51,2 Hz;
+  bu bantlar eğitim verisindeki uçuş kontrolcüsü filtrelerine (20 Hz / 46 Hz) eşlenmiştir
+  ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md)).
+- **Montaj varsayımı:** Kart düz durur. Düzlem içindeki açı serbesttir, kart ters de takılabilir (ADR-0007).
+- **Demo düzeneği:** Kart masada durur. Titreşim kaynağı olarak dengesiz kanatlı küçük bir fan ya da motor
+  kullanılır, darbe için masaya vurulur ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)).
 
-![Düzenek](docs/duzenek.jpg)
+Düzenek fotoğrafı, kart erişimi sağlandıktan sonra `docs/` altına eklenecektir.
 
 ## Kurulum ve çalıştırma
 
@@ -45,58 +45,156 @@ Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışma
 
 ```bash
 # Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
-[komutlar]
+# requirements.txt ve apt.txt bilerek boştur: çalışma zamanı yalnızca Python 3.10 standart kütüphanesi,
+# numpy ve referans ortamdaki TI onnxruntime'ı (TIDLExecutionProvider) kullanır. pip ile onnxruntime
+# kurmak TI paketini gölgeleyeceği için yapılmaz (docs/adr/0001). Model ve TIDL artefaktları repodadır.
+git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01
+python3 olcum/kontrol.py --takim 0rce
 
-# Uygulamayı çalıştırma
-[komut]
+# Uygulamayı çalıştırma (kart üstü IMU ile canlı izleme; hızlandırıcı root ister)
+sudo su
+source /opt/t3-edgeai-env
+cd takimlar/0rce
+PYTHONPATH=src python3 -m tiny_aero info                                # TIDLExecutionProvider listede mi?
+PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
+#   isteğe bağlı çevrimdışı pano: PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/canli.jsonl
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim [takim-adi]
+sudo python3 olcum/calistir.py --takim 0rce
 ```
+
+Diğer komutlar: `replay --input kayit.csv` (kayıtlı veri), `record --out kayit.csv --label normal`
+(kart üstü ham kayıt), `benchmark --backend tidl` (gecikme ölçümü). Canlı kaynak her zaman `icm20948-spi`,
+kayıt oynatma `csv-replay:<dosya>` olarak etiketlenir; ikisi asla karıştırılmaz.
+
+**Backend politikası (ADR-0005):** `degerlendir.sh` önce TIDL'yi dener. TIDL kullanılamazsa, örneğin artefakt
+ya da firmware uyumsuzluğunda, CPU'ya geçer. Bu geçiş stderr'e, `sonuc_meta.json`'a ve
+`ek_metrikler.tidl_aktif=0` alanına açıkça yazılır; sessiz geri dönüş yoktur. Yalnızca TIDL ile çalıştırmak
+için: `TINY_AERO_BACKEND=tidl`. TIDL etkin olduğunda aynı pencereler FP32 CPU ile de çalıştırılır ve uyum
+oranı (`tidl_cpu_argmax_uyumu`) raporlanır. Bu oran hızlandırıcının gerçekten hesap yaptığının kanıtıdır.
 
 ## Model
 
-- **Mimari:** [ör. YOLOX-nano-lite, giriş boyutu 416×416]
-- **Model biçimi:** [ör. ONNX, TFLite]
-- **Model dosyaları:** [`model/` altında ya da HuggingFace/Kaggle bağlantısı]
-- **Görev türü:** [ör. nesne tespiti]
-- **Başarım metriği ve gerekçesi:** [ör. mAP@0.5; bu metriğin problem için neden uygun olduğu]
-- **Eğitim verisi:** [kaynağı, boyutu, içeriği, etiketleme biçimi, lisansı; kendi topladığınız veriyse nasıl toplandığı. Veri setini paylaşmak zorunlu değildir.]
-- **Test verisi:** [`test-seti/` klasöründeki verinin kaynağı, boyutu, biçimi ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)) ve eğitim verisinden nasıl ayrıldığı]
-- **Eğitim süreci:** [ortam, süre, önemli ayarlar; betikler `training/` altında. Model eğitilmediyse ya da yalnızca ince ayar yapıldıysa belirtin.]
-- **Hızlandırıcıya derleme:** [kullanılan araç ve adımlar]
-- **Hızlandırıcıda / CPU'da çalışan kısım:** [hızlandırıcıda çalışan katmanlar ve CPU'da kalan katmanlar]
-- **Hazır model kullanıldıysa:** [kaynağı ve lisansı]
+- **Mimari:** TinyMotionNet-W. Giriş NCHW `[1, 6, 1, 128]` (6 eksen × 128 örnek = 375 Hz'de 0,341 s).
+  Katmanlar: Conv(1×7, 24) → ReLU → MaxPool(1×2) → Conv(1×5, 48) → ReLU → MaxPool(1×2) → Conv(1×3, 96) →
+  ReLU → GlobalAveragePool → Gemm(3). BatchNorm dışa aktarımda Conv'a katlanmıştır. **21.219 parametre,
+  0,94 M MAC.**
+- **Model biçimi:** ONNX (opset 11, statik şekil, batch 1) + TIDL INT8 artefaktları.
+- **Model dosyaları:** [`model/tinymotionnet.onnx`](model/tinymotionnet.onnx) (86 KB),
+  [`model/tidl/`](model/tidl/) (1,5 MB), [`model/manifest.json`](model/manifest.json) (normalizasyon
+  istatistikleri, sınıflar, eşikler, SHA256 bağları). Repo dışında dosya yoktur.
+- **Görev türü:** Çok değişkenli zaman serisi sınıflandırma. Sınıflar `normal`, `abnormal_vibration`,
+  `impact_or_shock`. Sensör arızaları (donma, doyma, zaman damgası boşluğu) modelden bağımsız, kural tabanlı
+  bir doğrulayıcıyla tespit edilir ve model başarımına katılmaz.
+- **Başarım metriği ve gerekçesi:** **Macro F1.** Anomali sınıflarının her biri, normal sınıfla aynı ağırlıkta
+  sayılır. Gerçek kullanımda anomaliler azınlıktadır ve kaçırılan bir anomali (false negative) yanlış alarmdan
+  pahalıdır; yalnızca doğruluk (accuracy) yüksek sınıf payını ödüllendirip azınlık sınıftaki hatayı gizler.
+  Darbe sınıfı yarı sentetik olduğu için `ek_metrikler.gercek_veri_macro_f1`, yalnızca gerçek veride
+  (normal ↔ titreşim) ayrıca raporlanır. Balanced accuracy, anomali duyarlılığı ve yanlış alarm oranı da
+  `ek_metrikler` içindedir.
+- **Eğitim verisi:** UAV-FD (Baldini vd., ICUAS 2023; Zenodo, CC BY 4.0). Gerçek altı rotorlu İHA, ArduPilot,
+  18 uçuş: 6 hatasız, 12 tanesi bir motorda %5/%10 kırık pervane kanadıyla. IMU ≈387 Hz, havadaki bölüm ESC
+  devrinden seçildi, 375 Hz'e anti-alias filtreli yeniden örneklendi, 128 örneklik pencerelere bölündü.
+  Etiketler uçuş düzeyindedir. **Bölme uçuş bazlıdır:** eğitim = 3 hatasız uçuş + M1, M2, M5, M6 motorları;
+  doğrulama = 1 hatasız uçuş + M3; test = 2 hatasız uçuş + M4. Hiçbir uçuş iki kümede birden yoktur.
+  Ayrıntı: [docs/DATASET_CARD.md](docs/DATASET_CARD.md).
+- **Test verisi:** [`test-seti/`](test-seti/README.md): yalnızca test uçuşlarından 480 pencere (sınıf başına 160).
+  Her dosya 128 satırlık bir CSV'dir (`t,ax,ay,az,gx,gy,gz`, SI birimleri). `etiketler.csv` sınıfı, kaynak
+  uçuşu, kaynak türünü (`uavfd-gercek` / `uavfd-gercek+sentetik-darbe`) ve SHA256'yı içerir. Örnekler, model
+  eğitilmeden önce sabitlenen tohumlarla rastgele seçildi. Biçim, resmî sınıflandırma ve regresyon
+  biçimlerinin birleşimidir (ADR-0002).
+- **Eğitim süreci:** PyTorch 2.5 (yalnızca eğitimde), Apple M2 CPU ve x86 sunucuda bir CPU konteyneri.
+  AdamW + OneCycle, sınıf ağırlıklı kayıp, erken durdurma. Model seçimi yalnızca doğrulama verisiyle yapıldı.
+  Artırımlar: ivmede pencere içi DC (yerçekimi) çıkarımı, düzlem içi döndürme / ters çevirme, ölçek, gürültü.
+  Darbe pencereleri yarım sinüs şok modeliyle üretilip kart üstü filtre bantlarıyla süzüldü. Her
+  konfigürasyon 3 tohumla koşturuldu. Seçim kuralı sonuçlardan önce yazıldı (ADR-0006/0007). Betikler
+  [`training/`](training/) altında; yeniden üretim: [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools **11_00_06_00** (x86-64 ubuntu:22.04 konteyneri),
+  `TIDLCompilationProvider`, INT8, eğitim kümesinden 64 kalibrasyon penceresi,
+  `advanced_options:c7x_firmware_version=11_00_00_00` (forum /t/984 önerisi)
+  ([training/tidl/](training/tidl/README.md)). Artefakt hash'leri ONNX'e bağlıdır; uyuşmazsa runtime TIDL'yi
+  reddeder.
+- **Hızlandırıcıda / CPU'da çalışan kısım:**
+
+  | Nerede | Ne |
+  |---|---|
+  | C7x/MMA (TIDL, 1 alt-graf) | ONNX grafiğinin **11/11 düğümü**: 3× Conv(+ReLU füzyonu), 2× MaxPool, GlobalAveragePool, Flatten, Gemm |
+  | ARM Cortex-A53 CPU | SPI sensör okuma (ayrı iş parçacığı), halka tampon/pencereleme, kural tabanlı doğrulayıcı, ivme DC çıkarımı + normalizasyon, softmax, UNKNOWN eşiği ve boşta kapısı, olay durum makinesi, JSONL kayıt |
+
+  Kart üzerindeki gerçek bölümleme ve gecikme henüz ölçülmedi (BLOCKED).
+- **Hazır model kullanıldıysa:** Kullanılmadı; model sıfırdan eğitildi.
 
 ## Sonuçlar
 
-[`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar (`sonuc.json`).]
+Resmî betikle (`olcum/calistir.py`) `test-seti/` üzerinde elde edilen sonuçlar. Test seti, model dondurulduktan
+sonra **bir kez** değerlendirildi ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)). Ham çıktılar
+[`benchmarks/final_test_2026-12-09/`](benchmarks/final_test_2026-12-09/).
 
-| | Değer |
+| | ARM64 sunucu, Ubuntu 22.04 konteyner, resmî `calistir.py`, internetsiz, CPU FP32 | x86 sunucu, TI TIDL 11_00_06_00 **emülasyonu**, INT8 | **T3 Gemstone O1** |
+|---|---|---|---|
+| Macro F1 (3 sınıf) | **0,9500** | **0,9499** | kartta ölçülecek |
+| Gerçek veri macro F1 (normal ↔ titreşim) | 0,9249 | 0,9249 | kartta ölçülecek |
+| FPS | 8614 | (emülasyon, anlamsız) | kartta ölçülecek |
+| Gecikme ortalama / p95 (ms) | 0,092 / 0,111 | (emülasyon, anlamsız) | kartta ölçülecek |
+
+- Sınıf bazında F1 (CPU): normal 0,927, titreşim 0,923, darbe 1,000. Karışıklık matrisi: normal 153/7/0,
+  titreşim 17/143/0, darbe 0/0/160.
+- **FP32 ↔ INT8:** macro F1 farkı 0,0001; pencere bazında argmax uyumu 0,983. 8-bit kuantalama başarımı korudu.
+- **Kaynak kullanımı (ARM64 CPU, 1 iş parçacığı):** tepe RSS 45–47 MB. 20 dakikalık sentetik akış (450.000
+  örnek, 14.059 pencere) üç modda koşturuldu; bellek sabit kaldı, örnek kaybı ya da kuyruk taşması olmadı.
+
+### Bilimsel bulgular (doğrulama verisi; ayrıntı ve komutlar [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md))
+
+| Soru | Bulgu |
 |---|---|
-| [Başarım metriği] | |
-| FPS | |
-| Gecikme ortalama / p95 (ms) | |
+| Örnekleme hızı | 100 Hz'de val macro F1 0,686 ± 0,004, 375 Hz'de 0,982 ± 0,004. Kırık kanadın 1× rotor imzası ≈100–108 Hz'dedir; 100 Hz'de (Nyquist 50 Hz) kaybolur. |
+| H1: küçük CNN ↔ klasik yöntemler | TinyMotionNet 0,98 ↔ en iyi klasik (RandomForest, 112 öznitelik) 0,847; eşik kuralları ≤ 0,652; IsolationForest ikili 0,30 |
+| H2: çok eksen ↔ alt kümeler | 6 eksen 0,847 > yalnız ivme 0,826 > tek eksen 0,766 > yalnız jiroskop 0,728 |
+| H5: uçuş bazlı ↔ rastgele pencere bölme | Rastgele bölme başarımı şişiriyor: RF 0,946 → 0,641, CNN 0,959 → 0,775 |
+| Yönelim dayanıklılığı | İlk model (E03) temiz 0,98 iken ters montajda 0,17'ye düşüyordu. Seçilen model temiz 0,919 / ters 0,914 / düzlem içi + ters 0,915 (3 tohum). Düz montajda daha yüksek skorlu E05dc (0,987) önceden yazılan dayanıklılık kuralını geçemediği için seçilmedi. |
 
-[Varsa hızlandırıcılı ve yalnız CPU çalışmanın karşılaştırması: hız kazanımı, doğruluk farkı ve nedenleri.]
+Hızlandırıcılı ve yalnız CPU çalışmanın kart üzerindeki karşılaştırması (hız kazanımı, doğruluk farkı) kart
+erişimiyle birlikte eklenecektir. Ölçüm kategorileri: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı ya da herkese açık); aynı bağlantı başvuru formunda da paylaşılır. 30–90 saniye uzunluğunda, kesintisiz ve kurgusuz canlı çalışma çekimi olmalıdır. Kart, düzenek ve modelin gerçek bir ortamda gerçek zamanlı çalışması anlaşılır biçimde gösterilmeli; test verisi olarak sunulan içeriğin modelin başarımında avantaj yaratmadığı gösterilmelidir. Anlatım ya da altyazı eklenebilir.]
+Henüz çekilmedi. Demo videosu şartname gereği takımın kendi O1 kartıyla, kesintisiz ve kurgusuz çekilecek;
+bağlantı burada ve başvuru formunda paylaşılacak. Çekim planı (60–75 sn, canlı IMU, TIDL backend'inin ekranda
+gösterilmesi, fan titreşimi ve darbe, normale dönüş):
+[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md). Test setindeki uçuş verileri eğitimde kullanılmamıştır; demo,
+eğitimde hiç görülmemiş bir ortamda (masa düzeneği, kartın kendi sensörü) yapılacaktır.
 
 ## Bu yarışmadaki katkı
 
-[Proje önceki bir çalışmadan (TEKNOFEST vb.) türetildiyse: önceki çalışma neydi ve bu yarışma süresinde ne yapıldı (O1'e taşıma, hızlandırıcıya uyarlama, yeni model vb.). Yeni bir projeyse "Proje bu yarışma için geliştirilmiştir." yazın.]
+Proje bu yarışma için geliştirilmiştir. Aynı temadaki daha önceki kişisel bir çalışma yalnızca kavramsal
+referans olarak kullanıldı; kod, model ya da veri alınmadı.
 
 ## Kullanılan yapay zekâ araçları
 
-[Geliştirmede kullanılan yapay zekâ asistanları ve ne için kullanıldıkları. Kullanılmadıysa "Kullanılmadı." yazın.]
+Geliştirmede **Claude (Anthropic), Claude Code** kodlama ve araştırma asistanı olarak kullanıldı: kod yazımı,
+deneylerin düzenlenmesi ve koşturulması, kod incelemesi ve dokümantasyon. Raporlanan tüm sayılar gerçekten
+çalıştırılmış betiklerin çıktılarından gelir (`runs/`, `benchmarks/`, `docs/EXPERIMENTS.md`).
 
 ## Takım ve lisans
 
-- **Takım:** [takım adı]
-- **Takım Kaptanı:** [GitHub kullanıcı adı]
-- **Üyeler:** [GitHub kullanıcı adları]
-- **Danışman:** [var / yok; lise takımları için zorunludur]
+- **Takım:** 0rce
+- **Takım Kaptanı:** sametyilmaztemel
+- **Üyeler:** sametyilmaztemel
+- **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
-- **Üçüncü taraf model, veri seti ve kütüphaneler:** [adı, kaynağı, lisansı]
+- **Üçüncü taraf model, veri seti ve kütüphaneler:**
+  UAV-FD veri seti (A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, ICUAS 2023;
+  doi:10.5281/zenodo.7648996, **CC BY 4.0**; `test-seti/` bu veriden türetilmiştir ve CC BY 4.0'a tabidir) ·
+  ONNX Runtime (MIT) · NumPy (BSD-3) · PyTorch (BSD-3, yalnızca eğitim) · scikit-learn ve SciPy (BSD-3,
+  yalnızca eğitim/baseline) · TI edgeai-tidl-tools ve tidl_tools (TI lisansı, yalnızca derleme) ·
+  t3gemstone/examples `imu` (Apache-2.0, yalnızca register dizisi referansı; kod kopyalanmadı).
+  Ayrıntı: [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
+
+### Belgeler
+
+[Mimari](docs/ARCHITECTURE.md) · [Uyumluluk matrisi](docs/COMPETITION_COMPLIANCE.md) ·
+[Veri kartı](docs/DATASET_CARD.md) · [Model kartı](docs/MODEL_CARD.md) · [Deneyler](docs/EXPERIMENTS.md) ·
+[Ölçümler](docs/BENCHMARKS.md) · [Yeniden üretim](docs/REPRODUCIBILITY.md) ·
+[O1'e dağıtım](docs/GEMSTONE_DEPLOYMENT.md) · [Sensör](docs/SENSOR_INTEGRATION.md) · [Testler](docs/TESTING.md) ·
+[Sınırlamalar](docs/LIMITATIONS.md) · [Güvenlik](docs/SECURITY.md) · [Demo](docs/DEMO_GUIDE.md) ·
+[Teslim listesi](docs/SUBMISSION_CHECKLIST.md) · [Engeller](docs/BLOCKERS.md) · [ADR](docs/adr/README.md)

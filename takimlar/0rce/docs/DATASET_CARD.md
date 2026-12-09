@@ -152,8 +152,8 @@ python -c "import json;m=json.load(open('<out_dir>/dataset_manifest.json'));[pri
 | val | 954 | 2932 | 1942 | 5828 |
 | test (tam bölme) | 342 | 340 | 340 | 1022 |
 
-Repodaki `test-seti/` (2026-12-09): 480 örnek, hepsi `ornekleme_hz = 100`; uçuş dağılımı no-fault6 134,
-fault-m4-10 133, no-fault5 114, fault-m4-5 99; `kaynak` dağılımı sınıf 0 ve 1 için `uavfd-gercek` (160 + 160),
+Repodaki `test-seti/` (2026-12-09): 480 örnek, hepsi `ornekleme_hz = 375`; uçuş dağılımı fault-m4-10 131,
+no-fault6 126, fault-m4-5 114, no-fault5 109; `kaynak` dağılımı sınıf 0 ve 1 için `uavfd-gercek` (160 + 160),
 sınıf 2 için `uavfd-gercek+sentetik-darbe` (160).
 
 Sınıf dengesizliği: train'de titreşim pencereleri normalin ~3,3 katıdır (FAULT uçuşu sayısı fazla). Eğitimde
