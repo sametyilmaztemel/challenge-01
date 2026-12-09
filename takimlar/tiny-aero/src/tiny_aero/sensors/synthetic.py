@@ -46,7 +46,7 @@ Vec3 = Tuple[float, float, float]
 @dataclass(frozen=True)
 class SyntheticConfig:
     mode: str = "rest"
-    rate_hz: float = 100.0
+    rate_hz: float = 100.0  # CLI always passes the model rate explicitly
     seed: int = 0
     n_samples: Optional[int] = None  # sample slots to generate; None = endless
     t0: float = 0.0  # timestamp of slot 0 when not running in real time

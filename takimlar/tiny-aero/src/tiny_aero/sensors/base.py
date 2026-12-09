@@ -110,8 +110,10 @@ class SensorProvider(ABC):
         self._close()
 
     def stop(self) -> None:
-        """Ask a running iteration to end. Safe to call from another thread or a signal
-        handler. The resource stays open until :meth:`close`."""
+        """Ask a running iteration to end. Safe to call from another thread. Do not call it
+        directly from a signal handler (Event.set may deadlock if the same event is being waited
+        on); the CLI sets its own flag in the handler instead. The resource stays open until
+        :meth:`close`."""
         self.stop_event.set()
 
     def __enter__(self) -> "SensorProvider":

@@ -32,7 +32,7 @@ def classification_report(y_true: Sequence[int], y_pred: Sequence[int], class_na
     precision = _safe_div(tp, predicted)
     recall = _safe_div(tp, support)
     f1 = _safe_div(2 * precision * recall, precision + recall)
-    present = support > 0  # macro averages over classes present in y_true
+    present = (support > 0) | (predicted > 0)  # same label set as sklearn: union of true and predicted
     total = cm.sum()
     # Binary view: normal vs any anomaly class.
     yt = np.asarray(y_true) != normal_index
@@ -47,7 +47,8 @@ def classification_report(y_true: Sequence[int], y_pred: Sequence[int], class_na
         "macro_f1": float(f1[present].mean()) if present.any() else 0.0,
         "macro_precision": float(precision[present].mean()) if present.any() else 0.0,
         "macro_recall": float(recall[present].mean()) if present.any() else 0.0,
-        "balanced_accuracy": float(recall[present].mean()) if present.any() else 0.0,
+        # sklearn balanced_accuracy averages recall over classes present in y_true only
+        "balanced_accuracy": float(recall[support > 0].mean()) if (support > 0).any() else 0.0,
         "weighted_f1": float((f1 * support).sum() / support.sum()) if support.sum() else 0.0,
         "anomaly_precision": a_tp / (a_tp + a_fp) if (a_tp + a_fp) else 0.0,
         "anomaly_recall": a_tp / (a_tp + a_fn) if (a_tp + a_fn) else 0.0,

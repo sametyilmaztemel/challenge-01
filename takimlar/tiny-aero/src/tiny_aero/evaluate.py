@@ -27,7 +27,7 @@ import numpy as np
 
 from . import __version__
 from .contracts import read_lines
-from .inference import OnnxModel
+from .inference import OnnxModel, softmax
 from .io_csv import read_imu_csv
 from .metrics import classification_report, latency_summary
 from .preprocessing import ValidatorConfig, fit_window, to_input_tensor, validate_window
@@ -103,14 +103,28 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
     for i in range(min(WARMUP, len(tensors))):  # warm-up, excluded from timing
         model.predict_window(tensors[i])
 
-    preds, confs, lat_ns = [], [], []
+    preds, confs, lat_ns, all_logits = [], [], [], []
     t_start = time.perf_counter()
     for x in tensors:
-        probs, dt = model.predict_window(x)
+        t0 = time.perf_counter_ns()
+        z = model.logits(x)
+        lat_ns.append(time.perf_counter_ns() - t0)
+        probs = softmax(z)[0]
+        all_logits.append(z[0])
         preds.append(int(np.argmax(probs)))
         confs.append(float(np.max(probs)))
-        lat_ns.append(dt)
     wall = time.perf_counter() - t_start
+    if not np.all(np.isfinite(np.asarray(all_logits))):
+        raise RuntimeError("model produced non-finite logits")
+
+    # Evidence that the accelerator actually computed the outputs: compare with FP32 CPU logits.
+    agreement = None
+    if model.info.active == "tidl":
+        ref = np.concatenate([model.cpu_reference_logits(x) for x in tensors])
+        got = np.asarray(all_logits)
+        agreement = {"tidl_cpu_argmax_uyumu": float(np.mean(ref.argmax(1) == got.argmax(1))),
+                     "tidl_cpu_max_logit_farki": float(np.abs(ref - got).max()),
+                     "tidl_cpu_ort_logit_farki": float(np.abs(ref - got).mean())}
 
     rep = classification_report(labels, preds, classes, normal_index=normal_idx)
     lat = latency_summary(lat_ns)
@@ -133,6 +147,14 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         "gecersiz_pencere_orani": float(1.0 - np.mean(valid_flags)),
         "bilinmeyen_orani": unknown_rate,
     }
+    if agreement:
+        ek.update(agreement)
+    # real-data-only view (excludes the semi-synthetic impact class) for transparency
+    real = [i for i, y in enumerate(labels) if classes[y] != "impact_or_shock"]
+    if real and "impact_or_shock" in classes:
+        rr = classification_report([labels[i] for i in real], [preds[i] for i in real], classes, normal_index=normal_idx)
+        ek["gercek_veri_macro_f1"] = rr["macro_f1"]
+        ek["gercek_veri_ornek_sayisi"] = float(len(real))
     for name, pc in rep["per_class"].items():  # type: ignore[union-attr]
         ek[f"f1_{name}"] = pc["f1"]
         ek[f"recall_{name}"] = pc["recall"]
@@ -152,6 +174,8 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         "onnx_sha256": m.onnx_sha256,
         "classes": classes,
         "backend": vars(model.info),
+        "tidl_cpu_agreement": agreement,
+        "tidl_compile": m.extra.get("tidl") if isinstance(m.extra, dict) else None,
         "confusion_matrix": rep["confusion_matrix"],
         "per_class": rep["per_class"],
         "latency": lat,

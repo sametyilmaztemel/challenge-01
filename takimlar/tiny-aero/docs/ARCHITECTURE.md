@@ -71,7 +71,7 @@ Tasarım kuralları (`src/tiny_aero/preprocessing.py` başlığı):
 | `src/tiny_aero/evaluate.py` | `test-seti/` değerlendirmesi → `sonuc.json`, `sonuc_meta.json`, `tahminler.csv` |
 | `src/tiny_aero/metrics.py` | Karışıklık matrisi, macro F1, anomali precision/recall, gecikme özeti (saf numpy) |
 | `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `benchmark`, `info` alt komutları |
-| `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, 127.0.0.1); değerlendirmede kullanılmaz |
+| `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, yalnızca loopback); değerlendirmede kullanılmaz |
 | `degerlendir.sh` | `olcum/calistir.py` giriş noktası → `python3 -m tiny_aero evaluate` |
 | `training/` | Veri hazırlama, eğitim, ONNX dışa aktarma, paketleme, ince ayar (yalnızca geliştirme makinesi) |
 | `training/tidl/` | x86_64 TIDL derlemesi ve host emülasyonu (Docker) |

@@ -70,7 +70,7 @@ def cmd_replay(a) -> int:
     stop = StopFlag().install()
     with CsvReplayProvider(Path(a.input), realtime=a.realtime, speed=a.speed) as prov:
         stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, on_result=None if a.quiet else _print_state,
-                           measure_e2e=a.realtime)
+                           measure_e2e=a.realtime and a.speed == 1.0)
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
@@ -78,7 +78,7 @@ def cmd_replay(a) -> int:
 
 
 def cmd_live(a) -> int:
-    from .runtime import StopFlag, run_stream
+    from .runtime import StopFlag, ThreadedSource, run_stream
     from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate, odr_hz
 
     model = _open_model(a)
@@ -94,7 +94,8 @@ def cmd_live(a) -> int:
     cfg = Icm20948Config(sample_rate_div=div)
     with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
         print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
-        stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
+        src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
+        stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
                            on_result=None if a.quiet else _print_state)
     if fh:
         fh.close()
@@ -123,28 +124,37 @@ def cmd_record(a) -> int:
     """Record raw ICM-20948 data to CSV (SI units) for later labelling / fine-tuning. No inference."""
     import time
 
-    import numpy as np
-
-    from .io_csv import write_imu_csv
     from .runtime import StopFlag
     from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
 
+    import csv as _csv
+
+    from .io_csv import HEADER
+
     stop = StopFlag().install()
     cfg = Icm20948Config(sample_rate_div=divider_for_rate(a.rate))
-    ts, xs = [], []
-    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+    n, t0 = 0, None
+    out = Path(a.out)
+    with open(out, "w", encoding="utf-8", newline="") as fh, \
+            Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+        w = _csv.writer(fh, lineterminator="\n")
+        w.writerow(HEADER)
         print(f"[tiny-aero] RECORDING live {prov.source_id} @ {prov.nominal_rate_hz:.2f} Hz for {a.seconds} s "
               f"(label: {a.label})", file=sys.stderr)
         t_end = time.monotonic() + a.seconds
-        for s in prov:
+        for s in prov:  # rows are streamed to disk: constant memory for long recordings
             if stop or s.t_mono >= t_end:
                 break
-            ts.append(s.t_mono)
-            xs.append(s.vector())
+            if t0 is None:
+                t0 = s.t_mono
+            w.writerow([f"{s.t_mono - t0:.6f}"] + [f"{v:.6f}" for v in s.vector()])
+            n += 1
         stats = dict(prov.stats.__dict__) if hasattr(prov.stats, "__dict__") else {}
-    t = np.asarray(ts) - ts[0]
-    write_imu_csv(Path(a.out), t, np.asarray(xs, dtype=np.float32))
-    meta = {"label": a.label, "rate_hz": prov.nominal_rate_hz, "samples": len(ts), "source": "icm20948-spi",
+    if n == 0:
+        out.unlink(missing_ok=True)
+        print("[tiny-aero] ERROR: no samples recorded", file=sys.stderr)
+        return 1
+    meta = {"label": a.label, "rate_hz": prov.nominal_rate_hz, "samples": n, "source": "icm20948-spi",
             "note": a.note, "stats": stats}
     Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(meta), file=sys.stderr)
@@ -213,7 +223,8 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--spi-hz", type=int, default=1_000_000, help="SPI clock (<= 7 MHz per board DTS)")
             p.add_argument("--seconds", type=float, default=0.0, help="0 = until Ctrl+C")
         if name == "synth":
-            p.add_argument("--mode", default="rest")
+            p.add_argument("--mode", default="rest",
+                           choices=("rest", "vibration", "impact", "freeze", "saturation", "dropout", "bias"))
             p.add_argument("--seconds", type=float, default=10.0)
             p.add_argument("--seed", type=int, default=0)
         p.set_defaults(func=func)

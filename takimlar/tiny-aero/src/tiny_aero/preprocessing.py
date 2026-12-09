@@ -42,6 +42,8 @@ def resample_uniform(t: np.ndarray, x: np.ndarray, target_hz: float, anti_alias:
     t, x = t[order], x[order]
     keep = np.concatenate([[True], np.diff(t) > 0])
     t, x = t[keep], x[keep]
+    if len(t) < 2 or not t[-1] > t[0]:
+        raise ValueError("need at least 2 distinct timestamps")
     src_hz = (len(t) - 1) / (t[-1] - t[0])
     if anti_alias and src_hz > target_hz * 1.05:
         h = lowpass_fir(min(0.45 * target_hz / src_hz, 0.49))
@@ -59,19 +61,19 @@ def resample_uniform(t: np.ndarray, x: np.ndarray, target_hz: float, anti_alias:
 
 @dataclass
 class ValidatorConfig:
-    sample_rate_hz: float = 100.0
+    sample_rate_hz: float = 375.0
     max_gap_factor: float = 3.0  # gap > factor * nominal period -> timestamp gap
     max_jitter_ratio: float = 0.5  # std(dt)/nominal above this -> excessive jitter
     freeze_min_run: int = 25  # identical consecutive vectors on a channel group -> frozen
-    accel_limit: float = 8 * 9.80665 * 0.999  # near ICM-20948 full scale (+-8 g) -> saturation (m/s^2)
-    gyro_limit: float = 2000 * np.pi / 180 * 0.999  # rad/s
+    accel_limit: float = 8 * 9.80665 * 0.995  # near ICM-20948 full scale (+-8 g) -> saturation (m/s^2)
+    gyro_limit: float = 2000 * np.pi / 180 * 0.995  # rad/s (raw +32767 -> 34.871 rad/s must trip it)
     accel_impossible: float = 64 * 9.80665  # physically implausible for the sensor range
     gyro_impossible: float = 80.0  # rad/s
 
 
 # Soft findings are reported but do not invalidate a window: a hard knock may legitimately clip
 # the sensor, and the model should still classify it (as impact) instead of SENSOR_INVALID.
-SOFT_ISSUES = frozenset({"saturation", "excessive_jitter"})
+SOFT_ISSUES = frozenset({"saturation", "excessive_jitter", "sensor_flag_partial"})
 
 
 @dataclass
@@ -191,6 +193,7 @@ class StreamWindower:
         self._since_emit = 0
         self.dropped = 0
         self.resets = 0
+        self.last_valid_min = 3  # min SensorSample.valid over the last emitted window (3 = all valid)
         self._last_t: Optional[float] = None
 
     def push(self, s: SensorSample) -> Optional[Tuple[np.ndarray, np.ndarray]]:
@@ -208,5 +211,6 @@ class StreamWindower:
             self._since_emit = 0
             t = np.fromiter((b.t_mono for b in self._buf), dtype=np.float64, count=self.window)
             x = np.asarray([b.vector() for b in self._buf], dtype=np.float32)
+            self.last_valid_min = min(b.valid for b in self._buf)
             return t, x
         return None

@@ -66,7 +66,7 @@ derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`AR
 - Çıkarım sırasında ağ kullanılmaz. Değerlendirme kodu (`evaluate`, `inference`, `runtime`, `sensors`) ağ
   kitaplığı içe aktarmaz; `olcum/calistir.py` `degerlendir.sh`'ı `unshare --net` ile ağsız çalıştırır.
 - Tek ağ bileşeni isteğe bağlı panodur (`src/tiny_aero/dashboard/`, `http.server`): varsayılan olarak
-  yalnızca `127.0.0.1`'e bağlanır, salt okunurdur, tek statik sayfa sunar, `Content-Security-Policy` ve
+  yalnızca loopback arayüzüne bağlanır, salt okunurdur, tek statik sayfa sunar, `Content-Security-Policy` ve
   `X-Content-Type-Options: nosniff` başlıkları gönderir; değerlendirme boru hattında kullanılmaz.
 - `requirements.txt` boştur; kurulumda paket indirilmez ([ADR-0001](adr/0001-runtime-python-numpy-ort.md)).
 - Geliştirme konteynerleri ağsız çalışır: TIDL derleme/emülasyon `--network=none`, ARM64 doğrulama

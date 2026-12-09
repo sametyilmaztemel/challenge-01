@@ -113,7 +113,9 @@ def _pooled_binary():
     for s in ("train", "val"):
         x, y, g = load_split(proc, s)
         k = y != imp
-        xs.append(x[k]); ys.append(y[k]); gs.append(g[k])
+        xs.append(x[k])
+        ys.append(y[k])
+        gs.append(g[k])
     return np.concatenate(xs), np.concatenate(ys), np.concatenate(gs), float(dman["config"]["sample_rate_hz"])
 
 

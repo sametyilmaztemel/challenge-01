@@ -35,6 +35,6 @@ Bu klasördeki veriler UAV-FD veri setinden türetilmiştir ve **CC BY 4.0** lis
 MIT lisansından ayrıdır). Yapılan değişiklikler: havada geçen bölüm seçildi, 375 Hz'e yeniden örneklendi,
 pencerelendi; darbe sınıfında sentetik darbe eklendi.
 
-> D. Baldini, S. D'Alleva, A. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, "UAV-FD: a dataset for actuator
+> A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, "UAV-FD: a dataset for actuator
 > fault detection in multirotor drones", ICUAS 2023, doi:10.1109/ICUAS57906.2023.10156060.
 > Veri: Zenodo, doi:10.5281/zenodo.7648996, CC BY 4.0.

@@ -33,7 +33,7 @@ TI lisansı, edgeai-tidl-tools deposunun kök `LICENSE` dosyasından (master dal
 
 | Bileşen | Kullanım | Lisans | Atıf |
 |---|---|---|---|
-| UAV-FD (Zenodo, doi:10.5281/zenodo.7648996) | Eğitim, doğrulama ve `test-seti/` pencereleri | CC BY 4.0 | D. Baldini, L. D'Alleva, F. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, ICUAS 2023, doi:10.1109/ICUAS57906.2023.10156060. Yapılan değişiklikler: havadaki bölüm kırpıldı, yeniden örneklendi, pencerelendi, bir kısmına yarı sentetik darbe eklendi (`docs/DATASET_CARD.md` §7) |
+| UAV-FD (Zenodo, doi:10.5281/zenodo.7648996) | Eğitim, doğrulama ve `test-seti/` pencereleri | CC BY 4.0 | A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, ICUAS 2023, doi:10.1109/ICUAS57906.2023.10156060. Yapılan değişiklikler: havadaki bölüm kırpıldı, yeniden örneklendi, pencerelendi, bir kısmına yarı sentetik darbe eklendi (`docs/DATASET_CARD.md` §7) |
 
 ## Başvuru kaynakları (kod kopyalanmadı)
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import queue
 import resource
 import signal
 import sys
@@ -13,7 +14,7 @@ from typing import Callable, Deque, Dict, Iterable, Optional
 
 import numpy as np
 
-from .contracts import SensorSample
+from .contracts import VALID_ALL, SensorSample
 from .events import EventConfig, EventStateMachine, JsonlLogger, WindowResult
 from .inference import OnnxModel
 from .preprocessing import StreamWindower, ValidatorConfig, to_input_tensor, validate_window
@@ -65,6 +66,68 @@ class StopFlag:
         return self.event.is_set()
 
 
+class ThreadedSource:
+    """Read a SensorProvider in a dedicated thread into a bounded queue.
+
+    Keeps sampling on schedule while the main thread runs validation/inference/logging; if the
+    consumer falls behind for longer than the queue covers, the oldest-pending samples are dropped
+    and counted (overflow) instead of stalling the sensor loop.
+    """
+
+    _END = object()
+
+    def __init__(self, provider, maxsize: int = 4096):
+        self.provider = provider
+        self.q: "queue.Queue[object]" = queue.Queue(maxsize=maxsize)
+        self.overflow = 0
+        self.error: Optional[BaseException] = None
+        self._stop = threading.Event()
+        self._t = threading.Thread(target=self._run, name="sensor-reader", daemon=True)
+
+    def _run(self) -> None:
+        try:
+            for s in self.provider:
+                if self._stop.is_set():
+                    break
+                try:
+                    self.q.put_nowait(s)
+                except queue.Full:
+                    self.overflow += 1
+        except BaseException as exc:  # surfaced to the consumer
+            self.error = exc
+        finally:
+            try:
+                self.q.put(self._END, timeout=1.0)
+            except queue.Full:
+                pass
+
+    def __iter__(self):
+        self._t.start()
+        try:
+            while True:
+                try:
+                    item = self.q.get(timeout=0.5)
+                except queue.Empty:
+                    if not self._t.is_alive():
+                        break
+                    continue
+                if item is self._END:
+                    break
+                yield item
+        finally:
+            self.stop()
+        if self.error is not None:
+            raise self.error
+
+    def stop(self) -> None:
+        self._stop.set()
+        stop = getattr(self.provider, "stop", None)
+        if callable(stop):
+            stop()
+        if self._t.is_alive() and threading.current_thread() is not self._t:
+            self._t.join(timeout=2.0)
+
+
 def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlLogger,
                stride: int = 32, event_cfg: Optional[EventConfig] = None,
                stop: Optional[StopFlag] = None, on_result: Optional[Callable[[WindowResult, object], None]] = None,
@@ -85,6 +148,11 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
             continue
         t, x = out
         rep = validate_window(t, x, vcfg)
+        if win.last_valid_min == 0:  # driver flagged a sample as unusable (e.g. bus fault)
+            rep.issues.append("sensor_flag_invalid")
+            rep.ok = False
+        elif win.last_valid_min < VALID_ALL:
+            rep.issues.append("sensor_flag_partial")
         xin = to_input_tensor(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), model.mean, model.std,
                               m.accel_dc_removal)
         probs, dt_ns = model.predict_window(xin)
@@ -110,6 +178,7 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
             on_result(r, fsm.state)
         if max_windows is not None and stats.windows >= max_windows:
             break
-    logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped, "window_resets": win.resets,
+    overflow = getattr(samples, "overflow", 0)
+    logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped, "queue_overflow": overflow, "window_resets": win.resets,
                              "backend": model.info.active, "model_version": m.model_version})
     return stats

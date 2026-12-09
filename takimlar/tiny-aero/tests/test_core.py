@@ -73,36 +73,39 @@ def test_write_refuses_nonfinite(tmp_path):
 # --------------------------------------------------------------------------- validator
 
 
+V100 = ValidatorConfig(sample_rate_hz=100.0)  # rest_window() is generated at 100 Hz
+
+
 def test_validator_clean_window_ok():
     t, x = rest_window()
-    assert validate_window(t, x).ok
+    assert validate_window(t, x, V100).ok
 
 
 def test_validator_detects_issues():
     t, x = rest_window()
     xf = x.copy()
     xf[10:60, :3] = xf[10, :3]
-    assert "frozen_accel" in validate_window(t, xf).issues
+    assert "frozen_accel" in validate_window(t, xf, V100).issues
     xs = x.copy()
     xs[5, 0] = 16 * 9.80665
-    rep_s = validate_window(t, xs)
+    rep_s = validate_window(t, xs, V100)
     assert "saturation" in rep_s.issues and rep_s.ok  # soft finding: window stays valid
     tg = t.copy()
     tg[64:] += 0.5
-    assert "timestamp_gap" in validate_window(tg, x).issues
+    assert "timestamp_gap" in validate_window(tg, x, V100).issues
     td = t.copy()
     td[10] = td[9]
-    assert "out_of_order_or_duplicate" in validate_window(td, x).issues
+    assert "out_of_order_or_duplicate" in validate_window(td, x, V100).issues
     xi = x.copy()
     xi[3, 4] = 500.0
-    assert "impossible_value" in validate_window(t, xi).issues
+    assert "impossible_value" in validate_window(t, xi, V100).issues
 
 
 def test_validator_jitter():
     t, x = rest_window()
     tj = t + RNG.uniform(-0.004, 0.004, len(t))
     tj.sort()
-    rep = validate_window(tj, x, ValidatorConfig(max_jitter_ratio=0.2))
+    rep = validate_window(tj, x, ValidatorConfig(sample_rate_hz=100.0, max_jitter_ratio=0.2))
     assert "excessive_jitter" in rep.issues and rep.ok
 
 
@@ -190,6 +193,11 @@ def test_metrics_against_sklearn():
     assert math.isclose(r["macro_f1"], sk.f1_score(y, p, average="macro"), rel_tol=1e-9)
     assert math.isclose(r["balanced_accuracy"], sk.balanced_accuracy_score(y, p), rel_tol=1e-9)
     assert math.isclose(r["weighted_f1"], sk.f1_score(y, p, average="weighted"), rel_tol=1e-9)
+    # a predicted class absent from y_true must count (sklearn label union)
+    y2, p2 = [0, 0, 1, 1], [0, 2, 1, 1]
+    r2 = classification_report(y2, p2, ["normal", "a", "b"])
+    assert math.isclose(r2["macro_f1"], sk.f1_score(y2, p2, average="macro", zero_division=0), rel_tol=1e-9)
+    assert math.isclose(r2["balanced_accuracy"], sk.balanced_accuracy_score(y2, p2), rel_tol=1e-9)
 
 
 def test_latency_summary():
@@ -222,6 +230,30 @@ def test_event_hysteresis():
     assert fsm.state == State.NORMAL
     assert [e.state for e in fsm.events] == ["NORMAL", "SUSPECTED_ANOMALY", "NORMAL", "SUSPECTED_ANOMALY",
                                              "ANOMALY", "NORMAL"]
+
+
+def test_unknown_and_degraded_do_not_clear_alarm():
+    fsm = EventStateMachine(EventConfig(enter_count=2, exit_count=3, latency_budget_ms=10))
+    for _ in range(3):
+        fsm.update(wr("abnormal_vibration"))
+    assert fsm.state == State.ANOMALY
+    fsm.update(wr("unknown", conf=0.2))
+    assert fsm.state == State.ANOMALY
+    fsm.update(wr("abnormal_vibration", lat=50))
+    assert fsm.state == State.ANOMALY  # slow inference is a flag, not an alarm reset
+    fsm.update(wr("normal"))
+    assert fsm.state == State.ANOMALY
+
+
+def test_jsonl_logger_strict_json():
+    import io
+
+    from tiny_aero.events import JsonlLogger
+
+    buf = io.StringIO()
+    JsonlLogger(buf).write("window", wr("normal", conf=float("nan")))
+    rec = json.loads(buf.getvalue())
+    assert rec["confidence"] is None
 
 
 def test_event_invalid_unknown_degraded():

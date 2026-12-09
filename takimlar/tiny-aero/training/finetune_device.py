@@ -127,6 +127,22 @@ def main() -> None:
            "freeze_features": a.freeze_features, "no_finetune": base_rep, "leave_one_recording_out": loro,
            "note": "device recordings are separate from the UAV-FD test set"}
     (a.out / "finetune.json").write_text(json.dumps(res, indent=2))
+    # run.json so training.package_model can package the fine-tuned model; the UNKNOWN threshold is
+    # re-estimated on the device recordings (2nd percentile of correct max-softmax).
+    with torch.no_grad():
+        pr = torch.softmax(final(torch.from_numpy(batch_to_input(x, mean, std, dc))), 1).numpy()
+    ok = pr.argmax(1) == y
+    import hashlib
+    import subprocess as _sp
+
+    base_run = json.loads((a.base / "run.json").read_text())
+    run = {**base_run, "experiment_id": "FT_device", "seed": a.seed,
+           "unknown_threshold": float(np.percentile(pr.max(1)[ok], 2)) if ok.any() else 0.0,
+           "val": loro or base_rep, "checkpoint": str(a.out / "best.pt"),
+           "checkpoint_sha256": hashlib.sha256((a.out / "best.pt").read_bytes()).hexdigest(),
+           "git_sha": _sp.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+           "finetune": {"recordings": groups, "freeze_features": a.freeze_features}}
+    (a.out / "run.json").write_text(json.dumps(run, indent=2))
     print(json.dumps({"no_finetune_macro_f1": base_rep["macro_f1"],
                       "loro_macro_f1": loro["macro_f1"] if loro else None}))
 

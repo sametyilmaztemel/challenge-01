@@ -178,7 +178,8 @@ def array_hash(*arrays) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", type=Path, default=ROOT / "training/configs/dataset.json")
+    ap.add_argument("--config", type=Path, default=ROOT / "training/configs/dataset_375hz.json")
+    ap.add_argument("--force", action="store_true", help="allow overwriting a test set with a different rate")
     ap.add_argument("--export-test-set", action="store_true", help="(re)write test-seti/ from the test split")
     a = ap.parse_args()
     cfg = json.loads(a.config.read_text())
@@ -256,6 +257,11 @@ def main() -> None:
     print("manifest:", out / "dataset_manifest.json")
 
     if a.export_test_set:
+        existing = ROOT / "test-seti" / "etiketler.csv"
+        if existing.is_file() and not a.force:
+            rates = {line.split(",")[5] for line in existing.read_text().splitlines()[1:] if line}
+            if rates and rates != {str(int(fs))}:
+                raise SystemExit(f"refusing to overwrite the {sorted(rates)} Hz test set with {fs} Hz (use --force)")
         export_test_set(arrays["test"], classes, fs, cfg, ROOT / "test-seti")
 
 

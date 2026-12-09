@@ -22,7 +22,7 @@ Son güncelleme: 2026-12-09. Bu belgedeki bütün sayılar, belirtilen komutla
 
 Atıf:
 
-> D. Baldini, L. D'Alleva, F. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, "UAV-FD: a dataset for actuator
+> A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, "UAV-FD: a dataset for actuator
 > fault detection in multirotor drones", 2023 International Conference on Unmanned Aircraft Systems (ICUAS),
 > doi: [10.1109/ICUAS57906.2023.10156060](https://doi.org/10.1109/ICUAS57906.2023.10156060).
 > Veri: Zenodo, doi: 10.5281/zenodo.7648996, CC BY 4.0.
@@ -193,7 +193,7 @@ henüz hiçbir model için değerlendirilmemiştir.**
 `test-seti/ornekler/*.csv` dosyaları UAV-FD'den türetilmiştir ve **CC BY 4.0** koşullarıyla yeniden dağıtılır.
 Repoda kullanılacak atıf metni:
 
-> Bu klasördeki IMU pencereleri UAV-FD veri setinden türetilmiştir: D. Baldini, L. D'Alleva, F. Felicetti,
+> Bu klasördeki IMU pencereleri UAV-FD veri setinden türetilmiştir: A. Baldini, L. D'Alleva, R. Felicetti,
 > F. Ferracuti, A. Freddi, A. Monteriù, ICUAS 2023, doi:10.1109/ICUAS57906.2023.10156060; veri:
 > doi:10.5281/zenodo.7648996, lisans CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 > **Yapılan değişiklikler:** havadaki bölüm kırpıldı; düzgün ızgaraya kenar örtüşmesi önleyici süzgeçle yeniden

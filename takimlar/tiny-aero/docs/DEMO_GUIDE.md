@@ -56,7 +56,7 @@ Durum satırı biçimi (`src/tiny_aero/cli.py`, `_print_state`):
 
 `--log` verilmezse JSONL stdout'a da yazılır ve ekranı doldurur; demoda `--log` ile dosyaya yönlendirin.
 İsteğe bağlı: aynı JSONL'yi `python3 -m tiny_aero.dashboard --log /tmp/tiny-aero-live.jsonl` ile (kart
-üzerinde, 127.0.0.1) görselleştirmek mümkündür; terminal çıktısı tek başına yeterlidir.
+üzerinde, yalnızca loopback) görselleştirmek mümkündür; terminal çıktısı tek başına yeterlidir.
 
 ## 4. Masada davranış ve yedek plan
 
