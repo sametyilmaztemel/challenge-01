@@ -74,7 +74,7 @@ derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`AR
 
 ## 7. Gizli bilgi ve kişisel veri
 
-- `python3 olcum/kontrol.py --takim tiny-aero` her dosyada GitHub/HuggingFace belirteci, AWS anahtarı,
+- `python3 olcum/kontrol.py --takim 0rce` her dosyada GitHub/HuggingFace belirteci, AWS anahtarı,
   `sk-` önekli API anahtarı, Kaggle anahtarı ve özel anahtar bloklarını tarar (`GIZLI_BILGILER`); aynı
   denetim fork'ta GitHub Actions ile her commit'te çalışır.
 - Uzak makineler betiklere ortam değişkeniyle verilen ssh takma adlarıyla bildirilir (`TIDL_HOST`,

@@ -17,5 +17,5 @@ Son güncelleme: 2026-12-09. Genel durum: **SOFTWARE IN PROGRESS / HARDWARE VALI
 
 ## Sıradaki çalıştırılabilir komut
 ```bash
-cd takimlar/tiny-aero && ~/code/.venvs/tiny-aero/bin/python -m training.run_experiments --seeds 1,2,3
+cd takimlar/0rce && ~/code/.venvs/tiny-aero/bin/python -m training.run_experiments --seeds 1,2,3
 ```

@@ -1,0 +1,51 @@
+{
+  "E07": {
+    "description": "TinyMotionNet standard + random 3D rotation augmentation, 375 Hz",
+    "runs": [
+      {
+        "seed": 1,
+        "val_macro_f1": 0.7215734724293846,
+        "val_bal_acc": 0.7534705437498168,
+        "per_class_f1": {
+          "normal": 0.45729013254786455,
+          "abnormal_vibration": 0.7089758797943851,
+          "impact_or_shock": 0.9984544049459042
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 47,
+        "train_seconds": 487.5883581638336
+      },
+      {
+        "seed": 2,
+        "val_macro_f1": 0.7769751235829426,
+        "val_bal_acc": 0.7899852589517907,
+        "per_class_f1": {
+          "normal": 0.5228817399184414,
+          "abnormal_vibration": 0.8114019361778415,
+          "impact_or_shock": 0.9966416946525446
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 38,
+        "train_seconds": 384.6683921813965
+      },
+      {
+        "seed": 3,
+        "val_macro_f1": 0.7409597499514892,
+        "val_bal_acc": 0.7644000869361139,
+        "per_class_f1": {
+          "normal": 0.4764940239043825,
+          "abnormal_vibration": 0.7520817562452687,
+          "impact_or_shock": 0.9943034697048162
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 29,
+        "train_seconds": 306.19601106643677
+      }
+    ],
+    "val_macro_f1_mean": 0.7465027819879388,
+    "val_macro_f1_std": 0.028113691339860795
+  }
+}

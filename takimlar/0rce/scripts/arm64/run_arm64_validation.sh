@@ -28,9 +28,9 @@ done
 mkdir -p "$OUT"
 RUN_ID="run_$(date +%s)_$$"
 
-ssh "$HOST" "mkdir -p $WORK/repo/takimlar/tiny-aero $WORK/repo/olcum $WORK/build $WORK/models $WORK/out"
+ssh "$HOST" "mkdir -p $WORK/repo/takimlar/0rce $WORK/repo/olcum $WORK/build $WORK/models $WORK/out"
 RS=(rsync -a --delete --exclude '__pycache__' --exclude '.pytest_cache' --exclude '*.pyc' --exclude '.git')
-"${RS[@]}" "$TEAM/" "$HOST:$WORK/repo/takimlar/tiny-aero/"
+"${RS[@]}" "$TEAM/" "$HOST:$WORK/repo/takimlar/0rce/"
 [ -d "$REPO/olcum" ] && "${RS[@]}" "$REPO/olcum/" "$HOST:$WORK/repo/olcum/"
 if [ -n "${EXTRA_DIR:-}" ]; then rsync -a "$EXTRA_DIR/" "$HOST:$WORK/models/"; fi
 rsync -a "$HERE/Dockerfile" "$HOST:$WORK/build/Dockerfile"
@@ -45,7 +45,7 @@ ssh "$HOST" "mkdir -p $WORK/out/$RUN_ID && docker run --rm --name tiny-aero-$RUN
   --network none ${CAPS[*]:-} \
   -v $WORK/repo:/repo:ro -v $WORK/models:/models:ro -v $WORK/out/$RUN_ID:/out \
   -e OMP_NUM_THREADS=1 -e PYTHONDONTWRITEBYTECODE=1 -e TINY_AERO_OUT=/out \
-  -w /repo/takimlar/tiny-aero $IMAGE bash -c $(printf '%q' "$CMD")"
+  -w /repo/takimlar/0rce $IMAGE bash -c $(printf '%q' "$CMD")"
 RC=$?
 set -e
 rsync -a "$HOST:$WORK/out/$RUN_ID/" "$OUT/"

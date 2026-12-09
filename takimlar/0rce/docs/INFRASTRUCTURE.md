@@ -35,7 +35,7 @@ SHA256 doğrulamasına bağlıdır (`training/tidl/Dockerfile`).
 | Eğitilmiş modelin TIDL derlemesi; alt-graf/düğüm raporu (`compile_report.json`) | x86-64 derleme | Model seçimi; araç sürümünün forum /t/984 önerisine (`11_00_06_00`, `c7x_firmware_version=11_00_00_00`) çekilmesi |
 | Host emülasyonunda TIDL ↔ ONNX FP32 çıktı karşılaştırması | x86-64 derleme | Derleme |
 | `degerlendir.sh`'ın ağsız, Python 3.10 / numpy 1.21 ile uçtan uca çalıştırılması | ARM64 doğrulama | `model/` paketlenmiş olmalı |
-| `sudo python3 olcum/calistir.py --takim tiny-aero`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | B1 (uzaktan erişim talebi ya da kart) |
+| `sudo python3 olcum/calistir.py --takim 0rce`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | B1 (uzaktan erişim talebi ya da kart) |
 | Demo videosu | Takımın kendi O1 kartı | Kart; uzaktan kartlarla demo yapılamaz |
 
 Uzaktan erişim notları (forum /t/984, /t/991): uzak kartlar istek üzerine Edge AI paketi kurulu hazırlanabilir;

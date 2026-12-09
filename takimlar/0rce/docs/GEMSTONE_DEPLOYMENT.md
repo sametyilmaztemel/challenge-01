@@ -113,18 +113,18 @@ cd <fork-adi>
 
 | Amaç | Komut (repo kökünden) |
 |---|---|
-| Takım klasörü denetimi | `python3 olcum/kontrol.py --takim tiny-aero` |
-| Resmî değerlendirme | `python3 olcum/calistir.py --takim tiny-aero` (root kabukta; değilse `sudo python3 ...`) |
-| Yalnızca-TIDL değerlendirme (elle) | `cd takimlar/tiny-aero && TINY_AERO_BACKEND=tidl TEST_SETI=$PWD/test-seti CIKTI_DIZINI=/tmp/tiny-aero-cikti bash degerlendir.sh` |
-| Ortam bilgisi | `cd takimlar/tiny-aero && PYTHONPATH=src python3 -m tiny_aero info` |
-| Canlı IMU (30 s) | `cd takimlar/tiny-aero && PYTHONPATH=src python3 -m tiny_aero live --backend tidl --seconds 30 --log /tmp/tiny-aero-live.jsonl` |
+| Takım klasörü denetimi | `python3 olcum/kontrol.py --takim 0rce` |
+| Resmî değerlendirme | `python3 olcum/calistir.py --takim 0rce` (root kabukta; değilse `sudo python3 ...`) |
+| Yalnızca-TIDL değerlendirme (elle) | `cd takimlar/0rce && TINY_AERO_BACKEND=tidl TEST_SETI=$PWD/test-seti CIKTI_DIZINI=/tmp/tiny-aero-cikti bash degerlendir.sh` |
+| Ortam bilgisi | `cd takimlar/0rce && PYTHONPATH=src python3 -m tiny_aero info` |
+| Canlı IMU (30 s) | `cd takimlar/0rce && PYTHONPATH=src python3 -m tiny_aero live --backend tidl --seconds 30 --log /tmp/tiny-aero-live.jsonl` |
 | Ham kayıt (ince ayar için) | `PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/normal_01.csv --seconds 30 --label normal` |
 | Gecikme benchmark'ı | `PYTHONPATH=src python3 -m tiny_aero benchmark --backend tidl --iterations 2000 --warmup 50` |
 | CPU referansı | aynı komutlar `--backend cpu` ile |
 
 Beklenen kanıtlar:
 
-- `calistir.py` → `sonuclar/<tarih-saat>/tiny-aero/durum.json` durumu `basarili`; `cikti/sonuc.json` →
+- `calistir.py` → `sonuclar/<tarih-saat>/0rce/durum.json` durumu `basarili`; `cikti/sonuc.json` →
   `ek_metrikler.tidl_aktif == 1`; `sonuc_meta.json` → `backend.active == "tidl"`.
 - `live` başlangıcında stderr: `backend=tidl providers=[...TIDLExecutionProvider...]` ve
   `LIVE sensor: icm20948-spi @ 375.0 Hz`. ODR modelle %1'den fazla farklıysa uyarı basılır.

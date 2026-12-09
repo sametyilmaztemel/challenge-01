@@ -81,7 +81,7 @@ dosyasının kesilmesi, eksik dosya ve bozuk satırlar.
 | Ağsız mod | Aynı betik `--cap-sys-admin` ile `unshare --net ...` | `degerlendir.sh`'ın ağ olmadan çalışabilmesi | — |
 | TIDL derleme | `training/tidl/run_on_host.sh` → `compile_report.json` | Alt graf sayısı, devredilen düğümler | Kart üstü doğruluk ve hız |
 | TIDL emülasyonu | `training/tidl/emulate_compare.py` → `emulate_report.json` | INT8/16 nicemleme farkı, argmax uyumu (x86 emülasyon) | C7x gecikmesi |
-| Şablon uyumu | `python3 olcum/kontrol.py --takim tiny-aero` | Klasör yapısı, lisans, gizli bilgi taraması | Çalışma zamanı |
+| Şablon uyumu | `python3 olcum/kontrol.py --takim 0rce` | Klasör yapısı, lisans, gizli bilgi taraması | Çalışma zamanı |
 
 ## 4. Test edilmeyenler
 
