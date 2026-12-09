@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run TIDL (11_00_08_00, AM67A) compile + host emulation on a remote x86_64 Docker host, copy artifacts back.
+# Run TIDL (11_00_06_00, AM67A) compile + host emulation on a remote x86_64 Docker host, copy artifacts back.
 #
 # Usage (from the dev machine):
 #   TIDL_HOST=<ssh-alias> [COMPILE_ARGS="--deny-op Gemm"] [RUN_NAME=name] \
@@ -17,7 +17,7 @@ WORK='~/tiny-aero-work'
 NAME=${RUN_NAME:-$(basename "$ONNX" .onnx)}
 COMPILE_ARGS=${COMPILE_ARGS:-}
 if command -v sha256sum >/dev/null; then H=$(sha256sum "$HERE/Dockerfile"); else H=$(shasum -a 256 "$HERE/Dockerfile"); fi
-TAG=tiny-aero-tidl:11_00_08_00-${H:0:12}
+TAG=tiny-aero-tidl:11_00_06_00-${H:0:12}
 
 ssh "$TIDL_HOST" "mkdir -p $WORK/tidl $WORK/models $WORK/out"
 scp -q "$HERE/Dockerfile" "$HERE/compile_tidl.py" "$HERE/emulate_compare.py" "$TIDL_HOST:tiny-aero-work/tidl/"

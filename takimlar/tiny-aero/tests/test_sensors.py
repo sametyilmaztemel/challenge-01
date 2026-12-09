@@ -591,3 +591,24 @@ def test_synthetic_realtime_pacing():
         ts = [s.t_mono for s in p]
     np.testing.assert_allclose(ts, 10.0 + np.arange(5) * 0.01, atol=1e-12)
     assert clock.t == pytest.approx(10.04)
+
+
+# --------------------------------------------------------------------------- CLI record (fake bus)
+def test_cli_record_with_fake_bus(tmp_path, monkeypatch):
+    import json as _json
+
+    from tiny_aero import cli
+    from tiny_aero.io_csv import read_imu_csv
+
+    real_init = icm.Icm20948Provider.__init__
+
+    def fake_init(self, config=None, device=None, speed_hz=1_000_000, **kw):
+        real_init(self, config=config, transport_factory=lambda: FakeIcm20948(), settle_sleep=lambda s: None)
+
+    monkeypatch.setattr(icm.Icm20948Provider, "__init__", fake_init)
+    out = tmp_path / "rec.csv"
+    assert cli.main(["record", "--out", str(out), "--seconds", "0.2", "--label", "normal"]) == 0
+    t, x = read_imu_csv(out)
+    assert x.shape[1] == 6 and len(t) >= 10 and t[0] == 0.0
+    meta = _json.loads(out.with_suffix(".json").read_text())
+    assert meta["label"] == "normal" and meta["source"] == "icm20948-spi"

@@ -1,4 +1,4 @@
-# ARM64 doğrulama (Boring sunucusu, Neoverse-N1)
+# ARM64 doğrulama (ARM64 doğrulama sunucusu, Neoverse-N1)
 
 Bu klasör, AM67A kartının Python userland'ini (Ubuntu 22.04, Python 3.10, numpy 1.21.5, onnxruntime 1.15.x)
 TI bileşenleri OLMADAN ARM64 bir konteynerde taklit eder.
@@ -20,7 +20,7 @@ CPU fallback olmaması) ve offline mod (`unshare --net`) denemesi.
 EXTRA_DIR=/yerel/modeller scripts/arm64/run_arm64_validation.sh /yerel/cikti -- \
   python3 scripts/arm64/smoke_test.py /models/model.onnx --json /out/sonuc.json
 ```
-- `ARM64_HOST` (varsayılan `the-boring-server`, ssh alias), `REBUILD=1` imajı yeniden kurar.
+- `ARM64_HOST` (varsayılan `arm64-host`, ssh alias), `REBUILD=1` imajı yeniden kurar.
 - Tek argüman kabuk dizesi olarak çalışır (pipe, `;` kullanılabilir).
 - Offline mod denemesi için `--cap-sys-admin` ekleyin: Docker varsayılanında `unshare --net` "Operation not permitted" verir.
   Örnek: `... /yerel/cikti --cap-sys-admin -- 'unshare --net sh -c "ip -o link"'`

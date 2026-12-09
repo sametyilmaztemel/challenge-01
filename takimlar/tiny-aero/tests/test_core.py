@@ -85,7 +85,8 @@ def test_validator_detects_issues():
     assert "frozen_accel" in validate_window(t, xf).issues
     xs = x.copy()
     xs[5, 0] = 16 * 9.80665
-    assert "saturation" in validate_window(t, xs).issues
+    rep_s = validate_window(t, xs)
+    assert "saturation" in rep_s.issues and rep_s.ok  # soft finding: window stays valid
     tg = t.copy()
     tg[64:] += 0.5
     assert "timestamp_gap" in validate_window(tg, x).issues
@@ -101,7 +102,8 @@ def test_validator_jitter():
     t, x = rest_window()
     tj = t + RNG.uniform(-0.004, 0.004, len(t))
     tj.sort()
-    assert "excessive_jitter" in validate_window(tj, x, ValidatorConfig(max_jitter_ratio=0.2)).issues
+    rep = validate_window(tj, x, ValidatorConfig(max_jitter_ratio=0.2))
+    assert "excessive_jitter" in rep.issues and rep.ok
 
 
 # --------------------------------------------------------------------------- preprocessing

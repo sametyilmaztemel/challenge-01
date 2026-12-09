@@ -2,7 +2,7 @@
 """Compile a TinyMotionNet ONNX model for TIDL (AM67A / J722S, SDK 11.00) on x86_64.
 
 Runs inside the training/tidl Docker image (TI onnxruntime_tidl 1.15 wheel +
-TIDL_TOOLS/AM67A from edgeai-tidl-tools 11_00_08_00). Writes the TIDL
+TIDL_TOOLS/AM67A from edgeai-tidl-tools 11_00_06_00, see Dockerfile). Writes the TIDL
 artifacts plus compile_report.json (subgraph count, delegated nodes, nodes
 left on CPU, tool versions, timings, artifact sizes).
 
@@ -122,6 +122,7 @@ def main():
     ap.add_argument("--random-calib", type=int, default=0,
                     help="placeholder only: use N random-normal frames instead of --calib-npy")
     ap.add_argument("--frames", type=int, default=32, help="advanced_options:calibration_frames")
+    ap.add_argument("--c7x-firmware", default="11_00_00_00", help="advanced_options:c7x_firmware_version")
     ap.add_argument("--iterations", type=int, default=5, help="advanced_options:calibration_iterations")
     ap.add_argument("--tensor-bits", type=int, default=8, choices=(8, 16, 32))
     ap.add_argument("--accuracy-level", type=int, default=1)
@@ -177,6 +178,8 @@ def main():
         "advanced_options:calibration_frames": n_frames,
         "advanced_options:calibration_iterations": args.iterations,
         "advanced_options:add_data_convert_ops": args.data_convert,
+        # O1 boards run C7x firmware 11_00_00_00 (forum topic 984): pin it explicitly.
+        "advanced_options:c7x_firmware_version": args.c7x_firmware,
     }
     if args.deny_op:
         opts["deny_list:layer_type"] = ", ".join(args.deny_op)

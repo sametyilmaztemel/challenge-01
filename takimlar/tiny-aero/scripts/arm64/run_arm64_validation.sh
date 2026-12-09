@@ -3,10 +3,10 @@
 # Syncs the CURRENT working tree of the team folder + repo-level olcum/ to the ARM64 host,
 # builds the image if needed, runs COMMAND in the container (/repo read-only, /out writable,
 # /models read-only if EXTRA_DIR is set), copies /out back to LOCAL_OUT_DIR.
-# Env: ARM64_HOST (ssh alias, default the-boring-server), EXTRA_DIR (local dir mounted at /models),
+# Env: ARM64_HOST (ssh alias, default arm64-host), EXTRA_DIR (local dir mounted at /models),
 #      REBUILD=1 forces image rebuild.
 set -euo pipefail
-HOST="${ARM64_HOST:-the-boring-server}"
+HOST="${ARM64_HOST:-arm64-host}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEAM="$(cd "$HERE/../.." && pwd)"
 REPO="$(cd "$TEAM/../.." && pwd)"

@@ -1,0 +1,4322 @@
+[
+ {
+  "dosya_adi": "ornek_0001.csv",
+  "imu": 0,
+  "t0": 144.314058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0002.csv",
+  "imu": 0,
+  "t0": 108.35623,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 4.886351412251965,
+   "amp_g": 5.099639327854846,
+   "onset_s": 0.19179111305733565,
+   "gyro_amp": 0.5812597077031778,
+   "ring_hz": 21.136216539660182,
+   "ring_amp": 0.28700345811005723
+  }
+ },
+ {
+  "dosya_adi": "ornek_0003.csv",
+  "imu": 0,
+  "t0": 99.70673466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0004.csv",
+  "imu": 0,
+  "t0": 125.361677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0005.csv",
+  "imu": 0,
+  "t0": 146.02072466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0006.csv",
+  "imu": 0,
+  "t0": 125.54072466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0007.csv",
+  "imu": 0,
+  "t0": 82.07356333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 18.29304839380048,
+   "amp_g": 6.206750861738711,
+   "onset_s": 0.23446533828091928,
+   "gyro_amp": 0.5916362043666781,
+   "ring_hz": 30.347157262631526,
+   "ring_amp": 0.014949162718156252
+  }
+ },
+ {
+  "dosya_adi": "ornek_0008.csv",
+  "imu": 0,
+  "t0": 154.554058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 20.674788759580498,
+   "amp_g": 1.7141067531502254,
+   "onset_s": 0.25942681274969526,
+   "gyro_amp": 1.8057738916776995,
+   "ring_hz": 16.905477778627862,
+   "ring_amp": 0.03852240327292531
+  }
+ },
+ {
+  "dosya_adi": "ornek_0009.csv",
+  "imu": 0,
+  "t0": 84.68806799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 24.7918402980226,
+   "amp_g": 5.2351129850736005,
+   "onset_s": 0.05729146435283565,
+   "gyro_amp": 0.9461876998640009,
+   "ring_hz": 15.028272271591959,
+   "ring_amp": 0.07621501329210867
+  }
+ },
+ {
+  "dosya_adi": "ornek_0010.csv",
+  "imu": 0,
+  "t0": 110.522058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 4.8602424069848125,
+   "amp_g": 7.1425998895401985,
+   "onset_s": 0.11540497658974733,
+   "gyro_amp": 0.7136956791447556,
+   "ring_hz": 27.222846432813263,
+   "ring_amp": 0.13640218747217642
+  }
+ },
+ {
+  "dosya_adi": "ornek_0011.csv",
+  "imu": 0,
+  "t0": 112.67740133333334,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0012.csv",
+  "imu": 0,
+  "t0": 121.32689666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0013.csv",
+  "imu": 0,
+  "t0": 87.07740133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0014.csv",
+  "imu": 0,
+  "t0": 128.433677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.674284019356904,
+   "amp_g": 1.8217831681754184,
+   "onset_s": 0.23584236834355607,
+   "gyro_amp": 1.8275751698827642,
+   "ring_hz": 31.751662820264553,
+   "ring_amp": 0.1623784041862626
+  }
+ },
+ {
+  "dosya_adi": "ornek_0015.csv",
+  "imu": 0,
+  "t0": 83.43889666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.758773065214404,
+   "amp_g": 6.180212339655291,
+   "onset_s": 0.14188009371557136,
+   "gyro_amp": 0.8755483296569502,
+   "ring_hz": 36.022092218179,
+   "ring_amp": 0.03236880483158844
+  }
+ },
+ {
+  "dosya_adi": "ornek_0016.csv",
+  "imu": 0,
+  "t0": 97.43356333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0017.csv",
+  "imu": 0,
+  "t0": 130.42673466666668,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 23.011933431214896,
+   "amp_g": 4.008342531467298,
+   "onset_s": 0.1411714349963241,
+   "gyro_amp": 1.9813994817066616,
+   "ring_hz": 22.020908611642906,
+   "ring_amp": 0.2649706148651181
+  }
+ },
+ {
+  "dosya_adi": "ornek_0018.csv",
+  "imu": 0,
+  "t0": 130.768068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0019.csv",
+  "imu": 0,
+  "t0": 126.33073466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0020.csv",
+  "imu": 0,
+  "t0": 143.290058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.030560270339182,
+   "amp_g": 6.179392941669873,
+   "onset_s": 0.24574486412783816,
+   "gyro_amp": 2.1288360169159066,
+   "ring_hz": 22.82686190923205,
+   "ring_amp": 0.11243982862067498
+  }
+ },
+ {
+  "dosya_adi": "ornek_0021.csv",
+  "imu": 0,
+  "t0": 121.44472466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0022.csv",
+  "imu": 0,
+  "t0": 119.96156333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0023.csv",
+  "imu": 0,
+  "t0": 85.82822999999999,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 24.612644842232225,
+   "amp_g": 5.987002104133389,
+   "onset_s": 0.1961217040299356,
+   "gyro_amp": 1.0861681206301175,
+   "ring_hz": 24.12200749941014,
+   "ring_amp": 0.2037847057426324
+  }
+ },
+ {
+  "dosya_adi": "ornek_0024.csv",
+  "imu": 0,
+  "t0": 96.06823,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0025.csv",
+  "imu": 0,
+  "t0": 129.79901033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0026.csv",
+  "imu": 0,
+  "t0": 111.42822999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0027.csv",
+  "imu": 0,
+  "t0": 85.82822999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0028.csv",
+  "imu": 0,
+  "t0": 117.57222999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0029.csv",
+  "imu": 0,
+  "t0": 151.82339133333335,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 10.943020668841282,
+   "amp_g": 7.912428545688828,
+   "onset_s": 0.07326478771457544,
+   "gyro_amp": 2.746154709523441,
+   "ring_hz": 34.678991838785706,
+   "ring_amp": 0.1467215830134815
+  }
+ },
+ {
+  "dosya_adi": "ornek_0030.csv",
+  "imu": 0,
+  "t0": 121.32689666666667,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.552322403620316,
+   "amp_g": 1.8313441136674908,
+   "onset_s": 0.112721473818254,
+   "gyro_amp": 2.989891718584544,
+   "ring_hz": 31.723319201233576,
+   "ring_amp": 0.14025213694592945
+  }
+ },
+ {
+  "dosya_adi": "ornek_0031.csv",
+  "imu": 0,
+  "t0": 78.544068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0032.csv",
+  "imu": 0,
+  "t0": 86.73606799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0033.csv",
+  "imu": 0,
+  "t0": 128.83623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0034.csv",
+  "imu": 0,
+  "t0": 112.67740133333334,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.62128701943374,
+   "amp_g": 5.022517213533613,
+   "onset_s": 0.2018692455696992,
+   "gyro_amp": 2.9000796829450377,
+   "ring_hz": 28.14734727309475,
+   "ring_amp": 0.3341367584815055
+  }
+ },
+ {
+  "dosya_adi": "ornek_0035.csv",
+  "imu": 0,
+  "t0": 128.03740133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0036.csv",
+  "imu": 0,
+  "t0": 120.64423,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.724213453097487,
+   "amp_g": 1.941148222545804,
+   "onset_s": 0.18568863176646141,
+   "gyro_amp": 2.3589064662710917,
+   "ring_hz": 31.201212925401485,
+   "ring_amp": 0.14029817808928127
+  }
+ },
+ {
+  "dosya_adi": "ornek_0037.csv",
+  "imu": 0,
+  "t0": 133.050058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 10.590977461864034,
+   "amp_g": 2.563997124637651,
+   "onset_s": 0.20232779561418215,
+   "gyro_amp": 1.845334241960114,
+   "ring_hz": 30.704530283569554,
+   "ring_amp": 0.006128582060435939
+  }
+ },
+ {
+  "dosya_adi": "ornek_0038.csv",
+  "imu": 0,
+  "t0": 164.273677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0039.csv",
+  "imu": 0,
+  "t0": 124.96540133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0040.csv",
+  "imu": 0,
+  "t0": 140.03901033333332,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 20.26335445310951,
+   "amp_g": 1.6905752644617154,
+   "onset_s": 0.15077877905435227,
+   "gyro_amp": 2.369427305456033,
+   "ring_hz": 15.081661108558231,
+   "ring_amp": 0.21412739664636726
+  }
+ },
+ {
+  "dosya_adi": "ornek_0041.csv",
+  "imu": 0,
+  "t0": 113.59405799999999,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 15.920576544027252,
+   "amp_g": 7.181878520935093,
+   "onset_s": 0.09385491970647991,
+   "gyro_amp": 2.803708619750889,
+   "ring_hz": 26.59493130292815,
+   "ring_amp": 0.1699457567934589
+  }
+ },
+ {
+  "dosya_adi": "ornek_0042.csv",
+  "imu": 0,
+  "t0": 143.97272466666666,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 3.3489699892250275,
+   "amp_g": 5.5035111448636185,
+   "onset_s": 0.09490056751525507,
+   "gyro_amp": 2.9303085802671536,
+   "ring_hz": 34.74232068658955,
+   "ring_amp": 0.0001588747396273682
+  }
+ },
+ {
+  "dosya_adi": "ornek_0043.csv",
+  "imu": 0,
+  "t0": 129.11634366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0044.csv",
+  "imu": 0,
+  "t0": 129.51889666666665,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 10.446868652929757,
+   "amp_g": 6.491343685290815,
+   "onset_s": 0.25901813852831673,
+   "gyro_amp": 1.867493329934092,
+   "ring_hz": 27.040043886770757,
+   "ring_amp": 0.1891077111531236
+  }
+ },
+ {
+  "dosya_adi": "ornek_0045.csv",
+  "imu": 0,
+  "t0": 133.21234366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0046.csv",
+  "imu": 0,
+  "t0": 109.15672466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0047.csv",
+  "imu": 0,
+  "t0": 92.99623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0048.csv",
+  "imu": 0,
+  "t0": 152.32701033333333,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0049.csv",
+  "imu": 0,
+  "t0": 124.05756333333332,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 20.108972864628946,
+   "amp_g": 3.906091524152348,
+   "onset_s": 0.18586863853131144,
+   "gyro_amp": 1.3289113478997714,
+   "ring_hz": 28.7078934657234,
+   "ring_amp": 0.10261633952313286
+  }
+ },
+ {
+  "dosya_adi": "ornek_0050.csv",
+  "imu": 0,
+  "t0": 158.47101033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0051.csv",
+  "imu": 0,
+  "t0": 134.074058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0052.csv",
+  "imu": 0,
+  "t0": 108.69756333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0053.csv",
+  "imu": 0,
+  "t0": 96.63473466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.765173388163676,
+   "amp_g": 7.699167662295133,
+   "onset_s": 0.0798088505598444,
+   "gyro_amp": 1.2636795545576165,
+   "ring_hz": 17.87511735377663,
+   "ring_amp": 0.10984636037268128
+  }
+ },
+ {
+  "dosya_adi": "ornek_0054.csv",
+  "imu": 0,
+  "t0": 77.86140133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0055.csv",
+  "imu": 0,
+  "t0": 77.63623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0056.csv",
+  "imu": 0,
+  "t0": 106.08472466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0057.csv",
+  "imu": 0,
+  "t0": 130.08540133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0058.csv",
+  "imu": 0,
+  "t0": 119.05539133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0059.csv",
+  "imu": 0,
+  "t0": 119.96156333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 3.6395320115351995,
+   "amp_g": 6.283186229268909,
+   "onset_s": 0.11237130989963362,
+   "gyro_amp": 1.544399116458802,
+   "ring_hz": 22.562522082307602,
+   "ring_amp": 0.32646213948759517
+  }
+ },
+ {
+  "dosya_adi": "ornek_0060.csv",
+  "imu": 0,
+  "t0": 131.90823,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0061.csv",
+  "imu": 0,
+  "t0": 139.53539133333334,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0062.csv",
+  "imu": 0,
+  "t0": 87.53489666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0063.csv",
+  "imu": 0,
+  "t0": 147.72739133333334,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.74364962948333,
+   "amp_g": 3.353289860495327,
+   "onset_s": 0.2092883012222724,
+   "gyro_amp": 1.9692542838893505,
+   "ring_hz": 34.364687973546324,
+   "ring_amp": 0.2725528281243005
+  }
+ },
+ {
+  "dosya_adi": "ornek_0064.csv",
+  "imu": 0,
+  "t0": 115.40806799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 15.659868091425853,
+   "amp_g": 1.989492538643834,
+   "onset_s": 0.2349257835159612,
+   "gyro_amp": 1.9841158925552589,
+   "ring_hz": 24.83795352793811,
+   "ring_amp": 0.2928263885126257
+  }
+ },
+ {
+  "dosya_adi": "ornek_0065.csv",
+  "imu": 0,
+  "t0": 111.65340133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0066.csv",
+  "imu": 0,
+  "t0": 148.410058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0067.csv",
+  "imu": 0,
+  "t0": 118.48006799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0068.csv",
+  "imu": 0,
+  "t0": 126.906058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0069.csv",
+  "imu": 0,
+  "t0": 155.74034366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0070.csv",
+  "imu": 0,
+  "t0": 74.90556333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0071.csv",
+  "imu": 0,
+  "t0": 78.66023,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0072.csv",
+  "imu": 0,
+  "t0": 158.650058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 17.89374364048697,
+   "amp_g": 6.886644089297617,
+   "onset_s": 0.227052643964062,
+   "gyro_amp": 0.6697538186933261,
+   "ring_hz": 31.316540760715583,
+   "ring_amp": 0.31026991767655504
+  }
+ },
+ {
+  "dosya_adi": "ornek_0073.csv",
+  "imu": 0,
+  "t0": 117.45606799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 11.790556449453138,
+   "amp_g": 3.4656326298533733,
+   "onset_s": 0.13810200261162242,
+   "gyro_amp": 1.1482552079637947,
+   "ring_hz": 37.465089088152354,
+   "ring_amp": 0.27400332641435005
+  }
+ },
+ {
+  "dosya_adi": "ornek_0074.csv",
+  "imu": 0,
+  "t0": 112.22872466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0075.csv",
+  "imu": 0,
+  "t0": 163.93234366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0076.csv",
+  "imu": 0,
+  "t0": 159.15367700000002,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0077.csv",
+  "imu": 0,
+  "t0": 154.37501033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0078.csv",
+  "imu": 0,
+  "t0": 152.32701033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 11.681071853238336,
+   "amp_g": 7.769485495360484,
+   "onset_s": 0.264855029756937,
+   "gyro_amp": 1.0718911158504336,
+   "ring_hz": 20.594761695218068,
+   "ring_amp": 0.33597905544676354
+  }
+ },
+ {
+  "dosya_adi": "ornek_0079.csv",
+  "imu": 0,
+  "t0": 116.43206799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0080.csv",
+  "imu": 0,
+  "t0": 168.369677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0081.csv",
+  "imu": 0,
+  "t0": 134.91901033333335,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.705103389537797,
+   "amp_g": 6.718966878803883,
+   "onset_s": 0.2339060785524354,
+   "gyro_amp": 1.7874104523766179,
+   "ring_hz": 32.27809701145242,
+   "ring_amp": 0.2608699541969886
+  }
+ },
+ {
+  "dosya_adi": "ornek_0082.csv",
+  "imu": 0,
+  "t0": 119.62022999999999,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.639546305664727,
+   "amp_g": 5.6634778190637585,
+   "onset_s": 0.28467496147345156,
+   "gyro_amp": 2.275967128872651,
+   "ring_hz": 27.3581242237452,
+   "ring_amp": 0.02209245323570923
+  }
+ },
+ {
+  "dosya_adi": "ornek_0083.csv",
+  "imu": 0,
+  "t0": 111.65340133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 9.455907643812905,
+   "amp_g": 3.8336076049661294,
+   "onset_s": 0.2519928791826381,
+   "gyro_amp": 0.5316374427813167,
+   "ring_hz": 23.70789994157638,
+   "ring_amp": 0.0065156745660870374
+  }
+ },
+ {
+  "dosya_adi": "ornek_0084.csv",
+  "imu": 0,
+  "t0": 93.904068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0085.csv",
+  "imu": 0,
+  "t0": 139.19405799999998,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0086.csv",
+  "imu": 0,
+  "t0": 167.345677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0087.csv",
+  "imu": 0,
+  "t0": 146.362058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0088.csv",
+  "imu": 0,
+  "t0": 131.68472466666665,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0089.csv",
+  "imu": 0,
+  "t0": 80.36689666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.270615304200821,
+   "amp_g": 6.336407477537365,
+   "onset_s": 0.1036030100044837,
+   "gyro_amp": 1.5405395349203588,
+   "ring_hz": 32.45330125932797,
+   "ring_amp": 0.15154481904975153
+  }
+ },
+ {
+  "dosya_adi": "ornek_0090.csv",
+  "imu": 0,
+  "t0": 90.94823,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0091.csv",
+  "imu": 0,
+  "t0": 153.35101033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 8.328120866327344,
+   "amp_g": 5.682929681471927,
+   "onset_s": 0.0852774762938988,
+   "gyro_amp": 2.495778030306509,
+   "ring_hz": 19.695008865892095,
+   "ring_amp": 0.10908658050383307
+  }
+ },
+ {
+  "dosya_adi": "ornek_0092.csv",
+  "imu": 0,
+  "t0": 120.07939133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0093.csv",
+  "imu": 0,
+  "t0": 155.39901033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0094.csv",
+  "imu": 0,
+  "t0": 139.697677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0095.csv",
+  "imu": 0,
+  "t0": 136.625677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.931704609475106,
+   "amp_g": 4.80846546975611,
+   "onset_s": 0.12808048256076057,
+   "gyro_amp": 2.2682424134028993,
+   "ring_hz": 25.26241780851498,
+   "ring_amp": 0.1329247328814149
+  }
+ },
+ {
+  "dosya_adi": "ornek_0096.csv",
+  "imu": 0,
+  "t0": 172.465677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0097.csv",
+  "imu": 0,
+  "t0": 91.17340133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0098.csv",
+  "imu": 0,
+  "t0": 83.32273466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0099.csv",
+  "imu": 0,
+  "t0": 130.20156333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.34756933676306,
+   "amp_g": 2.6097236300897495,
+   "onset_s": 0.14186510079650297,
+   "gyro_amp": 2.326134237957117,
+   "ring_hz": 39.29211636142979,
+   "ring_amp": 0.0642783783390346
+  }
+ },
+ {
+  "dosya_adi": "ornek_0100.csv",
+  "imu": 0,
+  "t0": 129.40273466666667,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 5.9991889797740665,
+   "amp_g": 4.414053448453493,
+   "onset_s": 0.16875529476587478,
+   "gyro_amp": 1.365751470851941,
+   "ring_hz": 17.404014326424285,
+   "ring_amp": 0.002122323766428158
+  }
+ },
+ {
+  "dosya_adi": "ornek_0101.csv",
+  "imu": 0,
+  "t0": 149.09272466666667,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.283838708057504,
+   "amp_g": 3.418722193188683,
+   "onset_s": 0.26577704690433246,
+   "gyro_amp": 0.5573125673573676,
+   "ring_hz": 25.685903614364648,
+   "ring_amp": 0.17345419569336673
+  }
+ },
+ {
+  "dosya_adi": "ornek_0102.csv",
+  "imu": 0,
+  "t0": 115.74940133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0103.csv",
+  "imu": 0,
+  "t0": 129.29539133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0104.csv",
+  "imu": 0,
+  "t0": 134.63889666666665,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0105.csv",
+  "imu": 0,
+  "t0": 104.14406799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0106.csv",
+  "imu": 0,
+  "t0": 94.36156333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0107.csv",
+  "imu": 0,
+  "t0": 111.76956333333334,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0108.csv",
+  "imu": 0,
+  "t0": 140.55939133333334,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0109.csv",
+  "imu": 0,
+  "t0": 150.62034366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0110.csv",
+  "imu": 0,
+  "t0": 116.54822999999999,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 3.156810474032585,
+   "amp_g": 3.910779258349197,
+   "onset_s": 0.2430124475218111,
+   "gyro_amp": 0.8046633324612664,
+   "ring_hz": 37.32383571607982,
+   "ring_amp": 0.2983552337275252
+  }
+ },
+ {
+  "dosya_adi": "ornek_0111.csv",
+  "imu": 0,
+  "t0": 79.68423,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0112.csv",
+  "imu": 0,
+  "t0": 173.83101033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0113.csv",
+  "imu": 0,
+  "t0": 158.47101033333334,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 22.33316368110439,
+   "amp_g": 2.849836730316466,
+   "onset_s": 0.12677016830912372,
+   "gyro_amp": 2.661495089303863,
+   "ring_hz": 29.972691435551,
+   "ring_amp": 0.029872029656692334
+  }
+ },
+ {
+  "dosya_adi": "ornek_0114.csv",
+  "imu": 0,
+  "t0": 114.15889666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0115.csv",
+  "imu": 0,
+  "t0": 132.24956333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 21.680974151866902,
+   "amp_g": 1.84535224200034,
+   "onset_s": 0.26797799246487275,
+   "gyro_amp": 2.9548011997062282,
+   "ring_hz": 36.61213915706528,
+   "ring_amp": 0.1205404580561615
+  }
+ },
+ {
+  "dosya_adi": "ornek_0116.csv",
+  "imu": 0,
+  "t0": 115.64205799999999,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0117.csv",
+  "imu": 0,
+  "t0": 160.86034366666667,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 22.486713676979175,
+   "amp_g": 2.821454382459831,
+   "onset_s": 0.20410215597340003,
+   "gyro_amp": 1.5962608480567195,
+   "ring_hz": 25.308212267126194,
+   "ring_amp": 0.16789894456477084
+  }
+ },
+ {
+  "dosya_adi": "ornek_0118.csv",
+  "imu": 0,
+  "t0": 156.76434366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0119.csv",
+  "imu": 0,
+  "t0": 127.01340133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0120.csv",
+  "imu": 0,
+  "t0": 105.74339133333334,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0121.csv",
+  "imu": 0,
+  "t0": 97.77489666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0122.csv",
+  "imu": 0,
+  "t0": 116.09073466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0123.csv",
+  "imu": 0,
+  "t0": 132.70872466666665,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 21.603651841590533,
+   "amp_g": 3.750259748238386,
+   "onset_s": 0.17612262307214177,
+   "gyro_amp": 0.41683298614802805,
+   "ring_hz": 18.198806231841576,
+   "ring_amp": 0.21087634232686936
+  }
+ },
+ {
+  "dosya_adi": "ornek_0124.csv",
+  "imu": 0,
+  "t0": 165.98034366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0125.csv",
+  "imu": 0,
+  "t0": 137.02823,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0126.csv",
+  "imu": 0,
+  "t0": 133.27356333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0127.csv",
+  "imu": 0,
+  "t0": 163.59101033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0128.csv",
+  "imu": 0,
+  "t0": 129.63672466666665,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 14.874173932821435,
+   "amp_g": 4.266239536895302,
+   "onset_s": 0.057446278138541335,
+   "gyro_amp": 2.536992209050088,
+   "ring_hz": 18.507285846335883,
+   "ring_amp": 0.34447215830309735
+  }
+ },
+ {
+  "dosya_adi": "ornek_0129.csv",
+  "imu": 0,
+  "t0": 151.14072466666667,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 5.5417502587310725,
+   "amp_g": 3.9627764802739587,
+   "onset_s": 0.18422284082396934,
+   "gyro_amp": 1.1473588767533252,
+   "ring_hz": 34.92824414756212,
+   "ring_amp": 0.26805995269145005
+  }
+ },
+ {
+  "dosya_adi": "ornek_0130.csv",
+  "imu": 0,
+  "t0": 76.496068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0131.csv",
+  "imu": 0,
+  "t0": 112.79356333333334,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0132.csv",
+  "imu": 0,
+  "t0": 130.14034366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0133.csv",
+  "imu": 0,
+  "t0": 124.74023,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 10.370305268747229,
+   "amp_g": 5.187877519314859,
+   "onset_s": 0.058267417481258924,
+   "gyro_amp": 1.0862086822298598,
+   "ring_hz": 26.629925441837358,
+   "ring_amp": 0.0553720410666331
+  }
+ },
+ {
+  "dosya_adi": "ornek_0134.csv",
+  "imu": 0,
+  "t0": 76.61223,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0135.csv",
+  "imu": 0,
+  "t0": 132.59089666666665,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0136.csv",
+  "imu": 0,
+  "t0": 151.30301033333333,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0137.csv",
+  "imu": 0,
+  "t0": 138.27740133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0138.csv",
+  "imu": 0,
+  "t0": 122.810058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0139.csv",
+  "imu": 0,
+  "t0": 119.50406799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 21.95642248031599,
+   "amp_g": 5.754496233895487,
+   "onset_s": 0.21451924036744982,
+   "gyro_amp": 1.9882068429357382,
+   "ring_hz": 34.43204507523991,
+   "ring_amp": 0.005353727098446815
+  }
+ },
+ {
+  "dosya_adi": "ornek_0140.csv",
+  "imu": 0,
+  "t0": 87.41873466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0141.csv",
+  "imu": 0,
+  "t0": 89.80806799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 20.245243069926026,
+   "amp_g": 5.490898448491851,
+   "onset_s": 0.09264013850623792,
+   "gyro_amp": 1.7005913320216752,
+   "ring_hz": 18.170808913545663,
+   "ring_amp": 0.1138728442974423
+  }
+ },
+ {
+  "dosya_adi": "ornek_0142.csv",
+  "imu": 0,
+  "t0": 134.864068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0143.csv",
+  "imu": 0,
+  "t0": 149.09272466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0144.csv",
+  "imu": 0,
+  "t0": 99.36540133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0145.csv",
+  "imu": 0,
+  "t0": 84.34673466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 24.37298111100725,
+   "amp_g": 2.2446375870481554,
+   "onset_s": 0.1718572478452446,
+   "gyro_amp": 2.0359799474401687,
+   "ring_hz": 27.57528261980265,
+   "ring_amp": 0.1648151659347995
+  }
+ },
+ {
+  "dosya_adi": "ornek_0146.csv",
+  "imu": 0,
+  "t0": 145.841677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 20.719416608257408,
+   "amp_g": 4.4891366998411435,
+   "onset_s": 0.22403459658252678,
+   "gyro_amp": 2.7331969315888194,
+   "ring_hz": 20.66853537469953,
+   "ring_amp": 0.3879217509712971
+  }
+ },
+ {
+  "dosya_adi": "ornek_0147.csv",
+  "imu": 0,
+  "t0": 139.697677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 7.106658708347776,
+   "amp_g": 5.412335053465881,
+   "onset_s": 0.15549953349823795,
+   "gyro_amp": 1.104133938271168,
+   "ring_hz": 19.346985140125714,
+   "ring_amp": 0.0364528406103569
+  }
+ },
+ {
+  "dosya_adi": "ornek_0148.csv",
+  "imu": 0,
+  "t0": 99.36540133333332,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.345467541609693,
+   "amp_g": 4.553320837166185,
+   "onset_s": 0.18854233587767358,
+   "gyro_amp": 2.3064938940832107,
+   "ring_hz": 32.881136019255145,
+   "ring_amp": 0.35157838267169667
+  }
+ },
+ {
+  "dosya_adi": "ornek_0149.csv",
+  "imu": 0,
+  "t0": 78.20273466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0150.csv",
+  "imu": 0,
+  "t0": 93.67889666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0151.csv",
+  "imu": 0,
+  "t0": 131.002058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0152.csv",
+  "imu": 0,
+  "t0": 115.52422999999999,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 17.127735123907936,
+   "amp_g": 5.415199855247947,
+   "onset_s": 0.21959413567962643,
+   "gyro_amp": 1.059801963150063,
+   "ring_hz": 21.999064558903715,
+   "ring_amp": 0.21900198480477928
+  }
+ },
+ {
+  "dosya_adi": "ornek_0153.csv",
+  "imu": 0,
+  "t0": 145.338058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0154.csv",
+  "imu": 0,
+  "t0": 137.25340133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0155.csv",
+  "imu": 0,
+  "t0": 101.41340133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0156.csv",
+  "imu": 0,
+  "t0": 146.18301033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.758791343676464,
+   "amp_g": 7.856273551017306,
+   "onset_s": 0.22082057594728763,
+   "gyro_amp": 2.192448211925121,
+   "ring_hz": 25.849301291766402,
+   "ring_amp": 0.02916887027962183
+  }
+ },
+ {
+  "dosya_adi": "ornek_0157.csv",
+  "imu": 0,
+  "t0": 129.51889666666665,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0158.csv",
+  "imu": 0,
+  "t0": 88.44273466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0159.csv",
+  "imu": 0,
+  "t0": 87.87622999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0160.csv",
+  "imu": 0,
+  "t0": 123.49272466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0161.csv",
+  "imu": 0,
+  "t0": 142.42834366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0162.csv",
+  "imu": 0,
+  "t0": 98.79889666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 20.450157127605603,
+   "amp_g": 4.609051596153514,
+   "onset_s": 0.15391869033909764,
+   "gyro_amp": 0.6128924425654798,
+   "ring_hz": 15.686722149176894,
+   "ring_amp": 0.22176222537161405
+  }
+ },
+ {
+  "dosya_adi": "ornek_0163.csv",
+  "imu": 0,
+  "t0": 107.33223,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0164.csv",
+  "imu": 0,
+  "t0": 128.37873466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0165.csv",
+  "imu": 0,
+  "t0": 157.28472466666665,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 3.843123704085528,
+   "amp_g": 5.67760757390454,
+   "onset_s": 0.1536698122703524,
+   "gyro_amp": 0.3948196228522932,
+   "ring_hz": 29.964024746044686,
+   "ring_amp": 0.18810497367840917
+  }
+ },
+ {
+  "dosya_adi": "ornek_0166.csv",
+  "imu": 0,
+  "t0": 90.14940133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0167.csv",
+  "imu": 0,
+  "t0": 121.10339133333333,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.03242892943128,
+   "amp_g": 5.352279217865462,
+   "onset_s": 0.2828194374241327,
+   "gyro_amp": 0.8701784244230104,
+   "ring_hz": 24.539175094140884,
+   "ring_amp": 0.3645045674943335
+  }
+ },
+ {
+  "dosya_adi": "ornek_0168.csv",
+  "imu": 0,
+  "t0": 112.45222999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0169.csv",
+  "imu": 0,
+  "t0": 92.880068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0170.csv",
+  "imu": 0,
+  "t0": 136.12205799999998,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0171.csv",
+  "imu": 0,
+  "t0": 99.82289666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0172.csv",
+  "imu": 0,
+  "t0": 157.44701033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0173.csv",
+  "imu": 0,
+  "t0": 127.47089666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 24.241720877265564,
+   "amp_g": 3.705071538798677,
+   "onset_s": 0.05558369055694434,
+   "gyro_amp": 0.7780983675606761,
+   "ring_hz": 22.385202755150168,
+   "ring_amp": 0.0485637037649787
+  }
+ },
+ {
+  "dosya_adi": "ornek_0174.csv",
+  "imu": 0,
+  "t0": 176.22034366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0175.csv",
+  "imu": 0,
+  "t0": 117.34872466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0176.csv",
+  "imu": 0,
+  "t0": 174.513677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0177.csv",
+  "imu": 0,
+  "t0": 141.92472466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0178.csv",
+  "imu": 0,
+  "t0": 142.94872466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0179.csv",
+  "imu": 0,
+  "t0": 79.22673466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0180.csv",
+  "imu": 0,
+  "t0": 115.52422999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0181.csv",
+  "imu": 0,
+  "t0": 76.83740133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 23.802435499481806,
+   "amp_g": 3.1311145091274835,
+   "onset_s": 0.24392288781487878,
+   "gyro_amp": 1.3317440522379076,
+   "ring_hz": 19.700479699447026,
+   "ring_amp": 0.06373565079643365
+  }
+ },
+ {
+  "dosya_adi": "ornek_0182.csv",
+  "imu": 0,
+  "t0": 130.31939133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0183.csv",
+  "imu": 0,
+  "t0": 115.40806799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0184.csv",
+  "imu": 0,
+  "t0": 162.56701033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0185.csv",
+  "imu": 0,
+  "t0": 79.568068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0186.csv",
+  "imu": 0,
+  "t0": 117.690058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0187.csv",
+  "imu": 0,
+  "t0": 136.22940133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 3.5814854052797367,
+   "amp_g": 1.6304492244949382,
+   "onset_s": 0.24527379350267922,
+   "gyro_amp": 2.2021947690175123,
+   "ring_hz": 36.228642888039644,
+   "ring_amp": 0.1217224995065883
+  }
+ },
+ {
+  "dosya_adi": "ornek_0188.csv",
+  "imu": 0,
+  "t0": 77.86140133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.299780568786638,
+   "amp_g": 7.2307396552333225,
+   "onset_s": 0.16838857899358314,
+   "gyro_amp": 2.122312780285495,
+   "ring_hz": 15.440887104868429,
+   "ring_amp": 0.26739783902744685
+  }
+ },
+ {
+  "dosya_adi": "ornek_0189.csv",
+  "imu": 0,
+  "t0": 170.417677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 18.699416858005524,
+   "amp_g": 5.0918368222753525,
+   "onset_s": 0.09456295929783387,
+   "gyro_amp": 1.7387270798075491,
+   "ring_hz": 35.162058501278594,
+   "ring_amp": 0.2023017209224765
+  }
+ },
+ {
+  "dosya_adi": "ornek_0190.csv",
+  "imu": 0,
+  "t0": 137.30834366666667,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.94515490971207,
+   "amp_g": 1.8807287579811751,
+   "onset_s": 0.11477373873561067,
+   "gyro_amp": 1.0731299696044636,
+   "ring_hz": 15.864954513846182,
+   "ring_amp": 0.027672715575188356
+  }
+ },
+ {
+  "dosya_adi": "ornek_0191.csv",
+  "imu": 0,
+  "t0": 136.625677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0192.csv",
+  "imu": 0,
+  "t0": 104.60156333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0193.csv",
+  "imu": 0,
+  "t0": 107.67356333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 11.329886412301908,
+   "amp_g": 6.301873279865417,
+   "onset_s": 0.11919274256330073,
+   "gyro_amp": 0.3510296624811331,
+   "ring_hz": 19.381189907920536,
+   "ring_amp": 0.3924677141805347
+  }
+ },
+ {
+  "dosya_adi": "ornek_0194.csv",
+  "imu": 0,
+  "t0": 168.369677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 15.244469999229068,
+   "amp_g": 2.8102529271149317,
+   "onset_s": 0.06237228956469994,
+   "gyro_amp": 1.177752893172815,
+   "ring_hz": 31.792405587272917,
+   "ring_amp": 0.30381277176637544
+  }
+ },
+ {
+  "dosya_adi": "ornek_0195.csv",
+  "imu": 0,
+  "t0": 126.04434366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0196.csv",
+  "imu": 0,
+  "t0": 158.12967700000002,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0197.csv",
+  "imu": 0,
+  "t0": 173.14834366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0198.csv",
+  "imu": 0,
+  "t0": 110.40423,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 15.813288720647376,
+   "amp_g": 6.60828834214103,
+   "onset_s": 0.10255771173453786,
+   "gyro_amp": 1.1138953160276592,
+   "ring_hz": 17.30087565082554,
+   "ring_amp": 0.34917612364442735
+  }
+ },
+ {
+  "dosya_adi": "ornek_0199.csv",
+  "imu": 0,
+  "t0": 125.08156333333332,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.191607516624526,
+   "amp_g": 7.826341782199306,
+   "onset_s": 0.1368567546503243,
+   "gyro_amp": 0.3695721272365424,
+   "ring_hz": 22.598817160124476,
+   "ring_amp": 0.09713414314746137
+  }
+ },
+ {
+  "dosya_adi": "ornek_0200.csv",
+  "imu": 0,
+  "t0": 133.95623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0201.csv",
+  "imu": 0,
+  "t0": 108.35623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0202.csv",
+  "imu": 0,
+  "t0": 105.96689666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 3.328885851498208,
+   "amp_g": 5.5063761503234305,
+   "onset_s": 0.23567482801541298,
+   "gyro_amp": 0.36320884561360123,
+   "ring_hz": 39.68557629582476,
+   "ring_amp": 0.2642091897500837
+  }
+ },
+ {
+  "dosya_adi": "ornek_0203.csv",
+  "imu": 0,
+  "t0": 135.26034366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0204.csv",
+  "imu": 0,
+  "t0": 148.06872466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0205.csv",
+  "imu": 0,
+  "t0": 168.71101033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0206.csv",
+  "imu": 0,
+  "t0": 88.55889666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0207.csv",
+  "imu": 0,
+  "t0": 109.60540133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0208.csv",
+  "imu": 0,
+  "t0": 170.75901033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0209.csv",
+  "imu": 0,
+  "t0": 142.94872466666666,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 4.6540406002091705,
+   "amp_g": 2.419765181889682,
+   "onset_s": 0.07800165359493363,
+   "gyro_amp": 0.49863919243257054,
+   "ring_hz": 30.38387671517642,
+   "ring_amp": 0.39621110550011934
+  }
+ },
+ {
+  "dosya_adi": "ornek_0210.csv",
+  "imu": 0,
+  "t0": 125.70301033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0211.csv",
+  "imu": 0,
+  "t0": 93.22140133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0212.csv",
+  "imu": 0,
+  "t0": 86.51089666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0213.csv",
+  "imu": 0,
+  "t0": 123.03356333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0214.csv",
+  "imu": 0,
+  "t0": 155.057677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0215.csv",
+  "imu": 0,
+  "t0": 147.889677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 4.349347742843205,
+   "amp_g": 1.9851538119524643,
+   "onset_s": 0.14640351639391955,
+   "gyro_amp": 0.5656921988045109,
+   "ring_hz": 39.91001349001651,
+   "ring_amp": 0.1960519895598922
+  }
+ },
+ {
+  "dosya_adi": "ornek_0216.csv",
+  "imu": 0,
+  "t0": 122.91740133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0217.csv",
+  "imu": 0,
+  "t0": 131.505677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0218.csv",
+  "imu": 0,
+  "t0": 129.457677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.819467515832924,
+   "amp_g": 6.912857372037983,
+   "onset_s": 0.11197250715392572,
+   "gyro_amp": 2.2205627723205295,
+   "ring_hz": 27.264813660250027,
+   "ring_amp": 0.1386022050802172
+  }
+ },
+ {
+  "dosya_adi": "ornek_0219.csv",
+  "imu": 0,
+  "t0": 95.61073466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0220.csv",
+  "imu": 0,
+  "t0": 146.865677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.010037681609461,
+   "amp_g": 5.329387497921491,
+   "onset_s": 0.2658743265849202,
+   "gyro_amp": 2.287039054469776,
+   "ring_hz": 24.25159597901122,
+   "ring_amp": 0.3616858524528288
+  }
+ },
+ {
+  "dosya_adi": "ornek_0221.csv",
+  "imu": 0,
+  "t0": 128.77501033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0222.csv",
+  "imu": 0,
+  "t0": 146.865677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0223.csv",
+  "imu": 0,
+  "t0": 91.856068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0224.csv",
+  "imu": 0,
+  "t0": 158.650058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0225.csv",
+  "imu": 0,
+  "t0": 88.21756333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 5.757858439988862,
+   "amp_g": 4.647911582542369,
+   "onset_s": 0.09053077579061884,
+   "gyro_amp": 2.476331228157317,
+   "ring_hz": 39.785449208667934,
+   "ring_amp": 0.017795969648173628
+  }
+ },
+ {
+  "dosya_adi": "ornek_0226.csv",
+  "imu": 0,
+  "t0": 135.888068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0227.csv",
+  "imu": 0,
+  "t0": 84.80422999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0228.csv",
+  "imu": 0,
+  "t0": 114.38406799999998,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0229.csv",
+  "imu": 0,
+  "t0": 128.09234366666666,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 5.968253051442202,
+   "amp_g": 6.881417117109542,
+   "onset_s": 0.1838459706016574,
+   "gyro_amp": 2.5373094572503434,
+   "ring_hz": 35.01573735007459,
+   "ring_amp": 0.025426258364321132
+  }
+ },
+ {
+  "dosya_adi": "ornek_0230.csv",
+  "imu": 0,
+  "t0": 118.37272466666667,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 7.2311522958744,
+   "amp_g": 2.67709599329607,
+   "onset_s": 0.24848152242584554,
+   "gyro_amp": 1.0224671930059785,
+   "ring_hz": 21.75267040468989,
+   "ring_amp": 0.2192364886608425
+  }
+ },
+ {
+  "dosya_adi": "ornek_0231.csv",
+  "imu": 0,
+  "t0": 174.85501033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.387919700629524,
+   "amp_g": 7.01808507054862,
+   "onset_s": 0.2809944438667063,
+   "gyro_amp": 2.786435243046106,
+   "ring_hz": 17.59219260377545,
+   "ring_amp": 0.11985357852189359
+  }
+ },
+ {
+  "dosya_adi": "ornek_0232.csv",
+  "imu": 0,
+  "t0": 76.61223,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 8.294923136172361,
+   "amp_g": 7.100600171888431,
+   "onset_s": 0.22753094566990362,
+   "gyro_amp": 0.638680051883912,
+   "ring_hz": 18.12187806563362,
+   "ring_amp": 0.007477637860826558
+  }
+ },
+ {
+  "dosya_adi": "ornek_0233.csv",
+  "imu": 0,
+  "t0": 81.39089666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0234.csv",
+  "imu": 0,
+  "t0": 145.15901033333333,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0235.csv",
+  "imu": 0,
+  "t0": 133.49873466666668,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0236.csv",
+  "imu": 0,
+  "t0": 158.30872466666665,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.930120518387952,
+   "amp_g": 7.3294908311185365,
+   "onset_s": 0.22265164987142683,
+   "gyro_amp": 1.7213540049966534,
+   "ring_hz": 22.7862559967256,
+   "ring_amp": 0.3960568954051754
+  }
+ },
+ {
+  "dosya_adi": "ornek_0237.csv",
+  "imu": 0,
+  "t0": 130.54289666666665,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.45534362959408,
+   "amp_g": 3.7964283577290936,
+   "onset_s": 0.0958472814535082,
+   "gyro_amp": 1.8310705391672828,
+   "ring_hz": 20.254401489127545,
+   "ring_amp": 0.10503551797261529
+  }
+ },
+ {
+  "dosya_adi": "ornek_0238.csv",
+  "imu": 0,
+  "t0": 126.56472466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0239.csv",
+  "imu": 0,
+  "t0": 153.009677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0240.csv",
+  "imu": 0,
+  "t0": 95.38556333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0241.csv",
+  "imu": 0,
+  "t0": 155.91939133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0242.csv",
+  "imu": 0,
+  "t0": 173.489677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.517367655220273,
+   "amp_g": 2.346679990375025,
+   "onset_s": 0.09877302996150893,
+   "gyro_amp": 1.3561296937364657,
+   "ring_hz": 21.46762514635001,
+   "ring_amp": 0.015654576319383384
+  }
+ },
+ {
+  "dosya_adi": "ornek_0243.csv",
+  "imu": 0,
+  "t0": 79.22673466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 9.601794248473011,
+   "amp_g": 1.7922373184289133,
+   "onset_s": 0.22730479788910743,
+   "gyro_amp": 0.5244228090839754,
+   "ring_hz": 24.10117482558671,
+   "ring_amp": 0.01608044097308241
+  }
+ },
+ {
+  "dosya_adi": "ornek_0244.csv",
+  "imu": 0,
+  "t0": 147.889677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0245.csv",
+  "imu": 0,
+  "t0": 86.16956333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0246.csv",
+  "imu": 0,
+  "t0": 137.14605799999998,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0247.csv",
+  "imu": 0,
+  "t0": 126.385677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 11.47683715645625,
+   "amp_g": 5.183560414667692,
+   "onset_s": 0.06859112615656603,
+   "gyro_amp": 1.4496458915556432,
+   "ring_hz": 34.91586532364218,
+   "ring_amp": 0.18713647212170184
+  }
+ },
+ {
+  "dosya_adi": "ornek_0248.csv",
+  "imu": 0,
+  "t0": 152.66834366666666,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.163245871614855,
+   "amp_g": 3.0309325196839083,
+   "onset_s": 0.12842122861774846,
+   "gyro_amp": 0.6512378447545049,
+   "ring_hz": 20.043170722454697,
+   "ring_amp": 0.2545138591928666
+  }
+ },
+ {
+  "dosya_adi": "ornek_0249.csv",
+  "imu": 0,
+  "t0": 116.20689666666667,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0250.csv",
+  "imu": 0,
+  "t0": 175.537677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.998238171770263,
+   "amp_g": 3.413283765392449,
+   "onset_s": 0.2197305774204161,
+   "gyro_amp": 1.9335348268349983,
+   "ring_hz": 34.15887829444959,
+   "ring_amp": 0.07507115006427503
+  }
+ },
+ {
+  "dosya_adi": "ornek_0251.csv",
+  "imu": 0,
+  "t0": 153.87139133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0252.csv",
+  "imu": 0,
+  "t0": 156.42301033333334,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 18.75020009568846,
+   "amp_g": 3.3693726585555592,
+   "onset_s": 0.06665655410525591,
+   "gyro_amp": 1.7678644716189427,
+   "ring_hz": 38.65647377461589,
+   "ring_amp": 0.06721696619638062
+  }
+ },
+ {
+  "dosya_adi": "ornek_0253.csv",
+  "imu": 0,
+  "t0": 110.288068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0254.csv",
+  "imu": 0,
+  "t0": 116.09073466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 5.89831821444899,
+   "amp_g": 4.391925839278337,
+   "onset_s": 0.17697318363157694,
+   "gyro_amp": 2.3341084237908363,
+   "ring_hz": 20.640375901479686,
+   "ring_amp": 0.20195365703918264
+  }
+ },
+ {
+  "dosya_adi": "ornek_0255.csv",
+  "imu": 0,
+  "t0": 128.15356333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0256.csv",
+  "imu": 0,
+  "t0": 132.13340133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0257.csv",
+  "imu": 0,
+  "t0": 111.546058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0258.csv",
+  "imu": 0,
+  "t0": 92.53873466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 10.860346462116702,
+   "amp_g": 3.7593158104761435,
+   "onset_s": 0.08963353921017579,
+   "gyro_amp": 2.3824669577570616,
+   "ring_hz": 32.708249718328844,
+   "ring_amp": 0.3828810786473956
+  }
+ },
+ {
+  "dosya_adi": "ornek_0259.csv",
+  "imu": 0,
+  "t0": 122.57606799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0260.csv",
+  "imu": 0,
+  "t0": 118.03139133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0261.csv",
+  "imu": 0,
+  "t0": 111.546058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 19.720768646624947,
+   "amp_g": 6.745904986986878,
+   "onset_s": 0.24678916014543661,
+   "gyro_amp": 2.094138429139117,
+   "ring_hz": 29.48207560323568,
+   "ring_amp": 0.3844556556877284
+  }
+ },
+ {
+  "dosya_adi": "ornek_0262.csv",
+  "imu": 0,
+  "t0": 96.63473466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0263.csv",
+  "imu": 0,
+  "t0": 105.402058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 5.271091936059909,
+   "amp_g": 7.684469195722543,
+   "onset_s": 0.2093008200192182,
+   "gyro_amp": 1.812447340361,
+   "ring_hz": 36.94336822867836,
+   "ring_amp": 0.1475241368295035
+  }
+ },
+ {
+  "dosya_adi": "ornek_0264.csv",
+  "imu": 0,
+  "t0": 121.21073466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0265.csv",
+  "imu": 0,
+  "t0": 100.048068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0266.csv",
+  "imu": 0,
+  "t0": 141.40434366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0267.csv",
+  "imu": 0,
+  "t0": 137.82872466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0268.csv",
+  "imu": 0,
+  "t0": 171.441677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 10.189733371055773,
+   "amp_g": 3.4204149661242558,
+   "onset_s": 0.13221266833167886,
+   "gyro_amp": 1.9548081846408822,
+   "ring_hz": 37.57373285705327,
+   "ring_amp": 0.050690362960595085
+  }
+ },
+ {
+  "dosya_adi": "ornek_0269.csv",
+  "imu": 0,
+  "t0": 92.19740133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 20.370694158433825,
+   "amp_g": 4.376349824989118,
+   "onset_s": 0.2730518201046969,
+   "gyro_amp": 1.4009247943325795,
+   "ring_hz": 27.197697434109372,
+   "ring_amp": 0.17083007529284333
+  }
+ },
+ {
+  "dosya_adi": "ornek_0270.csv",
+  "imu": 0,
+  "t0": 144.99672466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0271.csv",
+  "imu": 0,
+  "t0": 149.434058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 4.2030818719544145,
+   "amp_g": 2.2683544886423266,
+   "onset_s": 0.13881996688442663,
+   "gyro_amp": 0.7214534600667166,
+   "ring_hz": 30.37058492076049,
+   "ring_amp": 0.22212572895610966
+  }
+ },
+ {
+  "dosya_adi": "ornek_0272.csv",
+  "imu": 0,
+  "t0": 114.27672466666667,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.62196448558234,
+   "amp_g": 5.048233500807977,
+   "onset_s": 0.11433254150896417,
+   "gyro_amp": 2.1796531829964523,
+   "ring_hz": 23.506651237030262,
+   "ring_amp": 0.37170895595058945
+  }
+ },
+ {
+  "dosya_adi": "ornek_0273.csv",
+  "imu": 0,
+  "t0": 85.37073466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0274.csv",
+  "imu": 0,
+  "t0": 124.28273466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0275.csv",
+  "imu": 0,
+  "t0": 129.86023,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0276.csv",
+  "imu": 0,
+  "t0": 124.337677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0277.csv",
+  "imu": 0,
+  "t0": 106.87473466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0278.csv",
+  "imu": 0,
+  "t0": 110.62940133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.721639259936172,
+   "amp_g": 2.2489304325404724,
+   "onset_s": 0.0651091872240397,
+   "gyro_amp": 2.7722927881707764,
+   "ring_hz": 25.245947644962975,
+   "ring_amp": 0.07768713683457094
+  }
+ },
+ {
+  "dosya_adi": "ornek_0279.csv",
+  "imu": 0,
+  "t0": 103.12006799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0280.csv",
+  "imu": 0,
+  "t0": 146.02072466666667,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 11.829151954039558,
+   "amp_g": 3.9551002118090333,
+   "onset_s": 0.2654241450056495,
+   "gyro_amp": 2.7574308221154133,
+   "ring_hz": 18.34702586931178,
+   "ring_amp": 0.3507940678497907
+  }
+ },
+ {
+  "dosya_adi": "ornek_0281.csv",
+  "imu": 0,
+  "t0": 102.21222999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0282.csv",
+  "imu": 0,
+  "t0": 89.46673466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0283.csv",
+  "imu": 0,
+  "t0": 103.91889666666665,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 18.67562019321289,
+   "amp_g": 4.45145051436198,
+   "onset_s": 0.07176540952304226,
+   "gyro_amp": 1.5873123494466295,
+   "ring_hz": 15.553175207328335,
+   "ring_amp": 0.026409352554768797
+  }
+ },
+ {
+  "dosya_adi": "ornek_0284.csv",
+  "imu": 0,
+  "t0": 122.35089666666667,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.276403630765781,
+   "amp_g": 3.019224760792971,
+   "onset_s": 0.23917622556580095,
+   "gyro_amp": 1.7675050598184223,
+   "ring_hz": 15.473422859228565,
+   "ring_amp": 0.27271657913944586
+  }
+ },
+ {
+  "dosya_adi": "ornek_0285.csv",
+  "imu": 0,
+  "t0": 119.738058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 17.84108044854279,
+   "amp_g": 6.02942344947731,
+   "onset_s": 0.22417758569546867,
+   "gyro_amp": 2.457574878844109,
+   "ring_hz": 24.06316747907943,
+   "ring_amp": 0.19422677966404378
+  }
+ },
+ {
+  "dosya_adi": "ornek_0286.csv",
+  "imu": 0,
+  "t0": 95.26940133333332,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.982900579449117,
+   "amp_g": 7.72101417543045,
+   "onset_s": 0.2138551052913473,
+   "gyro_amp": 2.7379838786070017,
+   "ring_hz": 32.969588050425926,
+   "ring_amp": 0.27162191587257845
+  }
+ },
+ {
+  "dosya_adi": "ornek_0287.csv",
+  "imu": 0,
+  "t0": 105.62556333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 17.431035175278556,
+   "amp_g": 4.3786391668013005,
+   "onset_s": 0.15708950902901905,
+   "gyro_amp": 2.1743894004753077,
+   "ring_hz": 19.529402203789505,
+   "ring_amp": 0.04420309477032341
+  }
+ },
+ {
+  "dosya_adi": "ornek_0288.csv",
+  "imu": 0,
+  "t0": 133.553677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0289.csv",
+  "imu": 0,
+  "t0": 80.36689666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0290.csv",
+  "imu": 0,
+  "t0": 113.47622999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0291.csv",
+  "imu": 0,
+  "t0": 135.20540133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 9.205806568496973,
+   "amp_g": 5.27701300589226,
+   "onset_s": 0.2890012492890744,
+   "gyro_amp": 2.2215236580048416,
+   "ring_hz": 21.635016929960354,
+   "ring_amp": 0.3657516200921591
+  }
+ },
+ {
+  "dosya_adi": "ornek_0292.csv",
+  "imu": 0,
+  "t0": 135.78072466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0293.csv",
+  "imu": 0,
+  "t0": 110.97073466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0294.csv",
+  "imu": 0,
+  "t0": 104.60156333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 11.489763142222497,
+   "amp_g": 5.19404661036422,
+   "onset_s": 0.23399437641986992,
+   "gyro_amp": 1.1566774803678515,
+   "ring_hz": 23.01618208952219,
+   "ring_amp": 0.15401978837012417
+  }
+ },
+ {
+  "dosya_adi": "ornek_0295.csv",
+  "imu": 0,
+  "t0": 142.769677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 14.03487622560463,
+   "amp_g": 2.1624331689325524,
+   "onset_s": 0.22499126365905447,
+   "gyro_amp": 1.5604847098367547,
+   "ring_hz": 15.519204211885288,
+   "ring_amp": 0.389054649428397
+  }
+ },
+ {
+  "dosya_adi": "ornek_0296.csv",
+  "imu": 0,
+  "t0": 102.89489666666665,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0297.csv",
+  "imu": 0,
+  "t0": 161.54301033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0298.csv",
+  "imu": 0,
+  "t0": 110.62940133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0299.csv",
+  "imu": 0,
+  "t0": 135.94301033333335,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0300.csv",
+  "imu": 0,
+  "t0": 154.71634366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0301.csv",
+  "imu": 0,
+  "t0": 87.19356333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0302.csv",
+  "imu": 0,
+  "t0": 90.60689666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0303.csv",
+  "imu": 0,
+  "t0": 156.42301033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0304.csv",
+  "imu": 0,
+  "t0": 121.44472466666666,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 8.55188488187916,
+   "amp_g": 3.0792128228754914,
+   "onset_s": 0.15077626177146355,
+   "gyro_amp": 1.7465792060380285,
+   "ring_hz": 34.38510677078368,
+   "ring_amp": 0.16622015734114753
+  }
+ },
+ {
+  "dosya_adi": "ornek_0305.csv",
+  "imu": 0,
+  "t0": 114.50022999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0306.csv",
+  "imu": 0,
+  "t0": 137.99101033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0307.csv",
+  "imu": 0,
+  "t0": 82.98140133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0308.csv",
+  "imu": 0,
+  "t0": 143.63139133333334,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 22.187729615808212,
+   "amp_g": 3.463511860246664,
+   "onset_s": 0.2875082684438313,
+   "gyro_amp": 1.733915492051547,
+   "ring_hz": 38.75643724940993,
+   "ring_amp": 0.3775301632704307
+  }
+ },
+ {
+  "dosya_adi": "ornek_0309.csv",
+  "imu": 0,
+  "t0": 145.50034366666665,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 14.332870074306493,
+   "amp_g": 3.2436318951618732,
+   "onset_s": 0.2247165361920511,
+   "gyro_amp": 1.4171656675681157,
+   "ring_hz": 23.78436073112357,
+   "ring_amp": 0.03533553842043165
+  }
+ },
+ {
+  "dosya_adi": "ornek_0310.csv",
+  "imu": 0,
+  "t0": 160.17767700000002,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0311.csv",
+  "imu": 0,
+  "t0": 93.33756333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0312.csv",
+  "imu": 0,
+  "t0": 156.602058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0313.csv",
+  "imu": 0,
+  "t0": 159.33272466666665,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.522698184468943,
+   "amp_g": 5.171879687337986,
+   "onset_s": 0.25740801302291727,
+   "gyro_amp": 1.4633178457730391,
+   "ring_hz": 25.732796733876725,
+   "ring_amp": 0.010354667876558699
+  }
+ },
+ {
+  "dosya_adi": "ornek_0314.csv",
+  "imu": 0,
+  "t0": 106.64956333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0315.csv",
+  "imu": 0,
+  "t0": 169.393677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0316.csv",
+  "imu": 0,
+  "t0": 95.952068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0317.csv",
+  "imu": 0,
+  "t0": 124.28273466666667,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 19.016967613415336,
+   "amp_g": 7.056682359780878,
+   "onset_s": 0.0951315741392894,
+   "gyro_amp": 0.6838661965337891,
+   "ring_hz": 22.910998360876654,
+   "ring_amp": 0.2335865559103696
+  }
+ },
+ {
+  "dosya_adi": "ornek_0318.csv",
+  "imu": 0,
+  "t0": 131.56689666666665,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0319.csv",
+  "imu": 0,
+  "t0": 120.18673466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0320.csv",
+  "imu": 0,
+  "t0": 108.01489666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.43427844676115,
+   "amp_g": 3.6813627451138284,
+   "onset_s": 0.1154671121006816,
+   "gyro_amp": 2.4158030994649446,
+   "ring_hz": 37.75505790590539,
+   "ring_amp": 0.1479480820487391
+  }
+ },
+ {
+  "dosya_adi": "ornek_0321.csv",
+  "imu": 0,
+  "t0": 117.11473466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0322.csv",
+  "imu": 0,
+  "t0": 126.22339133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0323.csv",
+  "imu": 0,
+  "t0": 109.03889666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.109237141657186,
+   "amp_g": 2.8800830461810496,
+   "onset_s": 0.1934953760363289,
+   "gyro_amp": 2.1602893971667516,
+   "ring_hz": 31.403672679160657,
+   "ring_amp": 0.2680661561052138
+  }
+ },
+ {
+  "dosya_adi": "ornek_0324.csv",
+  "imu": 0,
+  "t0": 139.35634366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0325.csv",
+  "imu": 0,
+  "t0": 127.81223,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0326.csv",
+  "imu": 0,
+  "t0": 136.68689666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 21.29557837951978,
+   "amp_g": 4.660342137566101,
+   "onset_s": 0.17133763127846532,
+   "gyro_amp": 1.9635619661997514,
+   "ring_hz": 30.627863713351204,
+   "ring_amp": 0.2004095451406152
+  }
+ },
+ {
+  "dosya_adi": "ornek_0327.csv",
+  "imu": 0,
+  "t0": 125.42289666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0328.csv",
+  "imu": 0,
+  "t0": 136.34556333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0329.csv",
+  "imu": 0,
+  "t0": 124.67901033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0330.csv",
+  "imu": 0,
+  "t0": 168.02834366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0331.csv",
+  "imu": 0,
+  "t0": 127.409677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0332.csv",
+  "imu": 0,
+  "t0": 149.937677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 15.478406655849811,
+   "amp_g": 6.966401354857657,
+   "onset_s": 0.26852131904004384,
+   "gyro_amp": 2.411756151925406,
+   "ring_hz": 16.96853539377614,
+   "ring_amp": 0.09363535680513389
+  }
+ },
+ {
+  "dosya_adi": "ornek_0333.csv",
+  "imu": 0,
+  "t0": 136.68689666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0334.csv",
+  "imu": 0,
+  "t0": 134.23634366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0335.csv",
+  "imu": 0,
+  "t0": 78.88540133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0336.csv",
+  "imu": 0,
+  "t0": 112.570058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0337.csv",
+  "imu": 0,
+  "t0": 96.976068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0338.csv",
+  "imu": 0,
+  "t0": 83.78022999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0339.csv",
+  "imu": 0,
+  "t0": 114.04273466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 16.94548293164378,
+   "amp_g": 2.7017310110546005,
+   "onset_s": 0.20072484471363228,
+   "gyro_amp": 1.9207675837453362,
+   "ring_hz": 32.41277544681988,
+   "ring_amp": 0.04136021169167963
+  }
+ },
+ {
+  "dosya_adi": "ornek_0340.csv",
+  "imu": 0,
+  "t0": 98.45756333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 16.82029980851068,
+   "amp_g": 5.335696708515207,
+   "onset_s": 0.057524750984311195,
+   "gyro_amp": 1.6191188507880094,
+   "ring_hz": 34.72724504339794,
+   "ring_amp": 0.22367129576724665
+  }
+ },
+ {
+  "dosya_adi": "ornek_0341.csv",
+  "imu": 0,
+  "t0": 111.20472466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0342.csv",
+  "imu": 0,
+  "t0": 132.026058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0343.csv",
+  "imu": 0,
+  "t0": 172.465677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 7.380960968730464,
+   "amp_g": 3.4624704964644875,
+   "onset_s": 0.20815423175202713,
+   "gyro_amp": 0.5496547432166392,
+   "ring_hz": 35.25562444600537,
+   "ring_amp": 0.3419170005472201
+  }
+ },
+ {
+  "dosya_adi": "ornek_0344.csv",
+  "imu": 0,
+  "t0": 127.75101033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 3.562880069731849,
+   "amp_g": 4.471164225588776,
+   "onset_s": 0.20954150811022976,
+   "gyro_amp": 2.2677850583589927,
+   "ring_hz": 31.722198173244625,
+   "ring_amp": 0.3293653003456287
+  }
+ },
+ {
+  "dosya_adi": "ornek_0345.csv",
+  "imu": 0,
+  "t0": 141.242058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.22549559114062,
+   "amp_g": 5.553956111179245,
+   "onset_s": 0.19604277505762172,
+   "gyro_amp": 1.1031597422336403,
+   "ring_hz": 29.605863979652455,
+   "ring_amp": 0.08888634717274675
+  }
+ },
+ {
+  "dosya_adi": "ornek_0346.csv",
+  "imu": 0,
+  "t0": 172.12434366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0347.csv",
+  "imu": 0,
+  "t0": 102.096068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0348.csv",
+  "imu": 0,
+  "t0": 133.553677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 14.481114345940075,
+   "amp_g": 7.419280407426953,
+   "onset_s": 0.2443535213737856,
+   "gyro_amp": 2.510991918983447,
+   "ring_hz": 18.589564057108007,
+   "ring_amp": 0.1632666126151503
+  }
+ },
+ {
+  "dosya_adi": "ornek_0349.csv",
+  "imu": 0,
+  "t0": 91.28956333333332,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 6.889626843832596,
+   "amp_g": 1.6742818782842726,
+   "onset_s": 0.1115075294114528,
+   "gyro_amp": 0.6951241822821563,
+   "ring_hz": 16.010673588839005,
+   "ring_amp": 0.039787227321515545
+  }
+ },
+ {
+  "dosya_adi": "ornek_0350.csv",
+  "imu": 0,
+  "t0": 157.626058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 7.11706624568756,
+   "amp_g": 4.486854856772886,
+   "onset_s": 0.28511517984400636,
+   "gyro_amp": 2.8090913750744915,
+   "ring_hz": 31.363268106387096,
+   "ring_amp": 0.01109906178661273
+  }
+ },
+ {
+  "dosya_adi": "ornek_0351.csv",
+  "imu": 0,
+  "t0": 156.26072466666665,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0352.csv",
+  "imu": 0,
+  "t0": 124.39889666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0353.csv",
+  "imu": 0,
+  "t0": 144.65539133333334,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 14.357221042881767,
+   "amp_g": 1.6126034267114344,
+   "onset_s": 0.23854079475405426,
+   "gyro_amp": 2.0072753309992257,
+   "ring_hz": 30.579714343173336,
+   "ring_amp": 0.3233117931652847
+  }
+ },
+ {
+  "dosya_adi": "ornek_0354.csv",
+  "imu": 0,
+  "t0": 105.85073466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0355.csv",
+  "imu": 0,
+  "t0": 83.43889666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0356.csv",
+  "imu": 0,
+  "t0": 127.35473466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 15.02931423018887,
+   "amp_g": 4.2366421752520935,
+   "onset_s": 0.24550282236694485,
+   "gyro_amp": 2.7690998365275394,
+   "ring_hz": 26.752129481144486,
+   "ring_amp": 0.017906550786149066
+  }
+ },
+ {
+  "dosya_adi": "ornek_0357.csv",
+  "imu": 0,
+  "t0": 143.793677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0358.csv",
+  "imu": 0,
+  "t0": 126.906058,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.727147476297223,
+   "amp_g": 6.4478694797578715,
+   "onset_s": 0.18012695180378607,
+   "gyro_amp": 0.8520211629335201,
+   "ring_hz": 33.50013815357201,
+   "ring_amp": 0.3440108269387691
+  }
+ },
+ {
+  "dosya_adi": "ornek_0359.csv",
+  "imu": 0,
+  "t0": 131.56689666666665,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 22.47809007171224,
+   "amp_g": 3.173488929676553,
+   "onset_s": 0.11312255707610303,
+   "gyro_amp": 0.5477442474611255,
+   "ring_hz": 23.585133251126347,
+   "ring_amp": 0.26895315449517704
+  }
+ },
+ {
+  "dosya_adi": "ornek_0360.csv",
+  "imu": 0,
+  "t0": 85.14556333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.001786353534346,
+   "amp_g": 1.6556161825071034,
+   "onset_s": 0.19898950031638368,
+   "gyro_amp": 1.0866629023996275,
+   "ring_hz": 15.57114009226533,
+   "ring_amp": 0.11176229163484513
+  }
+ },
+ {
+  "dosya_adi": "ornek_0361.csv",
+  "imu": 0,
+  "t0": 112.11089666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0362.csv",
+  "imu": 0,
+  "t0": 105.16806799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0363.csv",
+  "imu": 0,
+  "t0": 130.82301033333334,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0364.csv",
+  "imu": 0,
+  "t0": 92.65489666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.191780410009194,
+   "amp_g": 4.706813281194746,
+   "onset_s": 0.12937626683230913,
+   "gyro_amp": 2.485796376463242,
+   "ring_hz": 28.80336808994966,
+   "ring_amp": 0.1282741162010792
+  }
+ },
+ {
+  "dosya_adi": "ornek_0365.csv",
+  "imu": 0,
+  "t0": 117.45606799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0366.csv",
+  "imu": 0,
+  "t0": 105.28423,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0367.csv",
+  "imu": 0,
+  "t0": 114.50022999999999,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 10.618911148855394,
+   "amp_g": 7.714227794950567,
+   "onset_s": 0.21085359839714726,
+   "gyro_amp": 1.841982227030458,
+   "ring_hz": 33.22280202991547,
+   "ring_amp": 0.2897029442324822
+  }
+ },
+ {
+  "dosya_adi": "ornek_0368.csv",
+  "imu": 0,
+  "t0": 122.69223,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0369.csv",
+  "imu": 0,
+  "t0": 128.09234366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0370.csv",
+  "imu": 0,
+  "t0": 127.06834366666666,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0371.csv",
+  "imu": 0,
+  "t0": 129.40273466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0372.csv",
+  "imu": 0,
+  "t0": 137.14605799999998,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 10.126653175257148,
+   "amp_g": 4.991963357821233,
+   "onset_s": 0.2037936121444213,
+   "gyro_amp": 1.4893260126851826,
+   "ring_hz": 29.884406970271474,
+   "ring_amp": 0.1167167654862265
+  }
+ },
+ {
+  "dosya_adi": "ornek_0373.csv",
+  "imu": 0,
+  "t0": 157.28472466666665,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0374.csv",
+  "imu": 0,
+  "t0": 110.288068,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 7.556858558443414,
+   "amp_g": 3.127584503271036,
+   "onset_s": 0.21437482400560018,
+   "gyro_amp": 1.928766485263697,
+   "ring_hz": 18.020135520793023,
+   "ring_amp": 0.32881846803352643
+  }
+ },
+ {
+  "dosya_adi": "ornek_0375.csv",
+  "imu": 0,
+  "t0": 134.41539133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0376.csv",
+  "imu": 0,
+  "t0": 107.55740133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.531081239645124,
+   "amp_g": 4.622658250216518,
+   "onset_s": 0.16060167806058034,
+   "gyro_amp": 0.6837973502080703,
+   "ring_hz": 30.68426810893836,
+   "ring_amp": 0.3368624731015293
+  }
+ },
+ {
+  "dosya_adi": "ornek_0377.csv",
+  "imu": 0,
+  "t0": 113.93539133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0378.csv",
+  "imu": 0,
+  "t0": 138.673677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0379.csv",
+  "imu": 0,
+  "t0": 134.98023,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 15.342308463068683,
+   "amp_g": 6.7531744690145405,
+   "onset_s": 0.05733731097194639,
+   "gyro_amp": 2.2662262459172124,
+   "ring_hz": 17.01081608711045,
+   "ring_amp": 0.3515921038280717
+  }
+ },
+ {
+  "dosya_adi": "ornek_0380.csv",
+  "imu": 0,
+  "t0": 111.99473466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0381.csv",
+  "imu": 0,
+  "t0": 95.04423,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0382.csv",
+  "imu": 0,
+  "t0": 105.50940133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.63231262901323,
+   "amp_g": 1.8495720651085252,
+   "onset_s": 0.06554449768177414,
+   "gyro_amp": 2.9218906360897146,
+   "ring_hz": 29.479839156514352,
+   "ring_amp": 0.18128478690296343
+  }
+ },
+ {
+  "dosya_adi": "ornek_0383.csv",
+  "imu": 0,
+  "t0": 154.89539133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0384.csv",
+  "imu": 0,
+  "t0": 123.15139133333332,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 8.237269569274549,
+   "amp_g": 5.90718629032855,
+   "onset_s": 0.2566379586150822,
+   "gyro_amp": 1.8274550061244688,
+   "ring_hz": 16.55014842424346,
+   "ring_amp": 0.04492342814864574
+  }
+ },
+ {
+  "dosya_adi": "ornek_0385.csv",
+  "imu": 0,
+  "t0": 108.474058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0386.csv",
+  "imu": 0,
+  "t0": 141.58339133333334,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0387.csv",
+  "imu": 0,
+  "t0": 126.672068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0388.csv",
+  "imu": 0,
+  "t0": 80.592068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0389.csv",
+  "imu": 0,
+  "t0": 76.83740133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0390.csv",
+  "imu": 0,
+  "t0": 113.70140133333334,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0391.csv",
+  "imu": 0,
+  "t0": 176.22034366666668,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.282399793576772,
+   "amp_g": 7.514839706896652,
+   "onset_s": 0.14217198911560144,
+   "gyro_amp": 2.0338923885678573,
+   "ring_hz": 27.11824926599312,
+   "ring_amp": 0.06035162306926894
+  }
+ },
+ {
+  "dosya_adi": "ornek_0392.csv",
+  "imu": 0,
+  "t0": 150.27901033333333,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 21.38629411779868,
+   "amp_g": 2.0796129968324832,
+   "onset_s": 0.17362445863408246,
+   "gyro_amp": 1.792958097773925,
+   "ring_hz": 34.08362858847822,
+   "ring_amp": 0.3239598690620507
+  }
+ },
+ {
+  "dosya_adi": "ornek_0393.csv",
+  "imu": 0,
+  "t0": 89.80806799999999,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0394.csv",
+  "imu": 0,
+  "t0": 172.12434366666668,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 14.813157709296934,
+   "amp_g": 4.973400420895105,
+   "onset_s": 0.2175269144288939,
+   "gyro_amp": 0.5345101763968088,
+   "ring_hz": 38.120558397680284,
+   "ring_amp": 0.2379371314891986
+  }
+ },
+ {
+  "dosya_adi": "ornek_0395.csv",
+  "imu": 0,
+  "t0": 127.409677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.268372176842883,
+   "amp_g": 1.7078494141689236,
+   "onset_s": 0.21764652204922558,
+   "gyro_amp": 1.6849731261065637,
+   "ring_hz": 23.437608418069512,
+   "ring_amp": 0.31648933241771504
+  }
+ },
+ {
+  "dosya_adi": "ornek_0396.csv",
+  "imu": 0,
+  "t0": 169.05234366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0397.csv",
+  "imu": 0,
+  "t0": 133.840068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0398.csv",
+  "imu": 0,
+  "t0": 86.39473466666666,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0399.csv",
+  "imu": 0,
+  "t0": 123.25873466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0400.csv",
+  "imu": 0,
+  "t0": 133.89501033333335,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0401.csv",
+  "imu": 0,
+  "t0": 77.520068,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 5.260934251569952,
+   "amp_g": 6.418567272065868,
+   "onset_s": 0.055084566161553376,
+   "gyro_amp": 1.2288406407662924,
+   "ring_hz": 25.25566825177343,
+   "ring_amp": 0.33407189621516964
+  }
+ },
+ {
+  "dosya_adi": "ornek_0402.csv",
+  "imu": 0,
+  "t0": 117.91356333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0403.csv",
+  "imu": 0,
+  "t0": 134.52273466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0404.csv",
+  "imu": 0,
+  "t0": 131.45073466666668,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 16.56870254598999,
+   "amp_g": 3.723907071774101,
+   "onset_s": 0.18080724775034246,
+   "gyro_amp": 0.9700130252441432,
+   "ring_hz": 28.60345189100819,
+   "ring_amp": 0.10126625127857479
+  }
+ },
+ {
+  "dosya_adi": "ornek_0405.csv",
+  "imu": 0,
+  "t0": 118.714058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0406.csv",
+  "imu": 0,
+  "t0": 123.71623,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0407.csv",
+  "imu": 0,
+  "t0": 131.792068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0408.csv",
+  "imu": 0,
+  "t0": 120.07939133333333,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.23845106934318,
+   "amp_g": 3.442268566999849,
+   "onset_s": 0.06160101438814748,
+   "gyro_amp": 2.7790451338477977,
+   "ring_hz": 39.22057357720904,
+   "ring_amp": 0.004962444213448692
+  }
+ },
+ {
+  "dosya_adi": "ornek_0409.csv",
+  "imu": 0,
+  "t0": 127.930058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0410.csv",
+  "imu": 0,
+  "t0": 125.98940133333332,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 20.045900941007588,
+   "amp_g": 2.1397529051500594,
+   "onset_s": 0.1618208623729044,
+   "gyro_amp": 2.9254990092866495,
+   "ring_hz": 29.730731332009448,
+   "ring_amp": 0.14720622749780313
+  }
+ },
+ {
+  "dosya_adi": "ornek_0411.csv",
+  "imu": 0,
+  "t0": 164.61501033333332,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0412.csv",
+  "imu": 0,
+  "t0": 109.38023,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 16.594824954147622,
+   "amp_g": 6.741461559056813,
+   "onset_s": 0.24448341460223333,
+   "gyro_amp": 1.9641857433020562,
+   "ring_hz": 19.305146843233977,
+   "ring_amp": 0.3198746894405579
+  }
+ },
+ {
+  "dosya_adi": "ornek_0413.csv",
+  "imu": 0,
+  "t0": 107.33223,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 16.367038823140817,
+   "amp_g": 5.657748564657308,
+   "onset_s": 0.27467814339758906,
+   "gyro_amp": 0.6049754060937935,
+   "ring_hz": 16.110185263432477,
+   "ring_amp": 0.3479345702504178
+  }
+ },
+ {
+  "dosya_adi": "ornek_0414.csv",
+  "imu": 0,
+  "t0": 121.10339133333333,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0415.csv",
+  "imu": 0,
+  "t0": 104.82673466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0416.csv",
+  "imu": 0,
+  "t0": 156.081677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0417.csv",
+  "imu": 0,
+  "t0": 116.32472466666667,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0418.csv",
+  "imu": 0,
+  "t0": 150.961677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0419.csv",
+  "imu": 0,
+  "t0": 131.45073466666668,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0420.csv",
+  "imu": 0,
+  "t0": 111.76956333333334,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 3.495746810876482,
+   "amp_g": 6.068445332895671,
+   "onset_s": 0.09045259798696391,
+   "gyro_amp": 1.1776637118355784,
+   "ring_hz": 19.298589586129864,
+   "ring_amp": 0.16002455254385245
+  }
+ },
+ {
+  "dosya_adi": "ornek_0421.csv",
+  "imu": 0,
+  "t0": 151.482058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0422.csv",
+  "imu": 0,
+  "t0": 102.55356333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.898518493453818,
+   "amp_g": 6.298335545627199,
+   "onset_s": 0.16209943652883643,
+   "gyro_amp": 0.3816999427990374,
+   "ring_hz": 15.944477667563003,
+   "ring_amp": 0.18554560393076872
+  }
+ },
+ {
+  "dosya_adi": "ornek_0423.csv",
+  "imu": 0,
+  "t0": 143.11101033333333,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0424.csv",
+  "imu": 0,
+  "t0": 107.79139133333334,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0425.csv",
+  "imu": 0,
+  "t0": 106.426058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0426.csv",
+  "imu": 0,
+  "t0": 137.36956333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 14.609596637529785,
+   "amp_g": 1.8205305848103817,
+   "onset_s": 0.21858210438010417,
+   "gyro_amp": 1.7799682133689405,
+   "ring_hz": 19.23325888820255,
+   "ring_amp": 0.3019033460216399
+  }
+ },
+ {
+  "dosya_adi": "ornek_0427.csv",
+  "imu": 0,
+  "t0": 149.937677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0428.csv",
+  "imu": 0,
+  "t0": 123.15139133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0429.csv",
+  "imu": 0,
+  "t0": 135.601677,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.747131484271993,
+   "amp_g": 3.301725722083392,
+   "onset_s": 0.14374377784066572,
+   "gyro_amp": 2.9767028617277327,
+   "ring_hz": 31.139679928473257,
+   "ring_amp": 0.23138332991153804
+  }
+ },
+ {
+  "dosya_adi": "ornek_0430.csv",
+  "imu": 0,
+  "t0": 107.450058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0431.csv",
+  "imu": 0,
+  "t0": 141.745677,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0432.csv",
+  "imu": 0,
+  "t0": 111.312068,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 11.986070827488568,
+   "amp_g": 5.1997096521118,
+   "onset_s": 0.18878205552907829,
+   "gyro_amp": 1.7771008315294747,
+   "ring_hz": 23.657045770278934,
+   "ring_amp": 0.17805688854406992
+  }
+ },
+ {
+  "dosya_adi": "ornek_0433.csv",
+  "imu": 0,
+  "t0": 130.88423,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0434.csv",
+  "imu": 0,
+  "t0": 137.82872466666666,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 16.091899991263404,
+   "amp_g": 6.437120148706604,
+   "onset_s": 0.2098308135329629,
+   "gyro_amp": 2.319108537202561,
+   "ring_hz": 30.68291069885659,
+   "ring_amp": 0.21575966260712318
+  }
+ },
+ {
+  "dosya_adi": "ornek_0435.csv",
+  "imu": 0,
+  "t0": 109.264068,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0436.csv",
+  "imu": 0,
+  "t0": 148.57234366666665,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 19.833671136459103,
+   "amp_g": 2.953199957501421,
+   "onset_s": 0.09172316527131488,
+   "gyro_amp": 1.0327549599998966,
+   "ring_hz": 35.035543215591794,
+   "ring_amp": 0.12411405542402615
+  }
+ },
+ {
+  "dosya_adi": "ornek_0437.csv",
+  "imu": 0,
+  "t0": 155.23672466666665,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0438.csv",
+  "imu": 0,
+  "t0": 84.46289666666667,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 23.46500217876642,
+   "amp_g": 7.2602255810856215,
+   "onset_s": 0.18916163956530188,
+   "gyro_amp": 0.9423927711999311,
+   "ring_hz": 20.056642775495277,
+   "ring_amp": 0.05064261287369268
+  }
+ },
+ {
+  "dosya_adi": "ornek_0439.csv",
+  "imu": 0,
+  "t0": 153.87139133333332,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 11.278803183268238,
+   "amp_g": 4.45991455467267,
+   "onset_s": 0.23723527987515017,
+   "gyro_amp": 1.0167557309094197,
+   "ring_hz": 28.47297843604789,
+   "ring_amp": 0.09391283089809987
+  }
+ },
+ {
+  "dosya_adi": "ornek_0440.csv",
+  "imu": 0,
+  "t0": 137.59473466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0441.csv",
+  "imu": 0,
+  "t0": 163.59101033333332,
+  "flight": "FAULT_M4_5",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 22.777959639007406,
+   "amp_g": 7.299349766442883,
+   "onset_s": 0.2177374250011755,
+   "gyro_amp": 2.889198380101908,
+   "ring_hz": 26.77605487767591,
+   "ring_amp": 0.16036443898171937
+  }
+ },
+ {
+  "dosya_adi": "ornek_0442.csv",
+  "imu": 0,
+  "t0": 107.10872466666666,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0443.csv",
+  "imu": 0,
+  "t0": 150.458058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0444.csv",
+  "imu": 0,
+  "t0": 153.530058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0445.csv",
+  "imu": 0,
+  "t0": 109.83939133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0446.csv",
+  "imu": 0,
+  "t0": 116.54822999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0447.csv",
+  "imu": 0,
+  "t0": 174.17234366666668,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0448.csv",
+  "imu": 0,
+  "t0": 96.75089666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0449.csv",
+  "imu": 0,
+  "t0": 109.72156333333334,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0450.csv",
+  "imu": 0,
+  "t0": 154.554058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0451.csv",
+  "imu": 0,
+  "t0": 85.71206799999999,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 23.278136476594813,
+   "amp_g": 5.65043182109222,
+   "onset_s": 0.15499897870782703,
+   "gyro_amp": 0.3614671877603891,
+   "ring_hz": 36.6160499629696,
+   "ring_amp": 0.1476726959662283
+  }
+ },
+ {
+  "dosya_adi": "ornek_0452.csv",
+  "imu": 0,
+  "t0": 117.00739133333333,
+  "flight": "NO_FAULT5",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 14.959740656584577,
+   "amp_g": 4.019780426309914,
+   "onset_s": 0.1883733279735092,
+   "gyro_amp": 1.2583393958496287,
+   "ring_hz": 16.811091165952277,
+   "ring_amp": 0.36534938086519425
+  }
+ },
+ {
+  "dosya_adi": "ornek_0453.csv",
+  "imu": 0,
+  "t0": 114.84156333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0454.csv",
+  "imu": 0,
+  "t0": 81.95740133333332,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0455.csv",
+  "imu": 0,
+  "t0": 104.26022999999999,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0456.csv",
+  "imu": 0,
+  "t0": 149.25501033333333,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0457.csv",
+  "imu": 0,
+  "t0": 121.89340133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0458.csv",
+  "imu": 0,
+  "t0": 125.882058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0459.csv",
+  "imu": 0,
+  "t0": 118.93756333333333,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 13.622454978872229,
+   "amp_g": 5.0409030827932115,
+   "onset_s": 0.06555233221074891,
+   "gyro_amp": 1.9594653339138919,
+   "ring_hz": 38.664885809358495,
+   "ring_amp": 0.12871645110809232
+  }
+ },
+ {
+  "dosya_adi": "ornek_0460.csv",
+  "imu": 0,
+  "t0": 120.98556333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0461.csv",
+  "imu": 0,
+  "t0": 98.68273466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 13.599880850002286,
+   "amp_g": 1.5663338332475831,
+   "onset_s": 0.17486175532167272,
+   "gyro_amp": 0.4971714214822963,
+   "ring_hz": 26.01145998688267,
+   "ring_amp": 0.270549327867039
+  }
+ },
+ {
+  "dosya_adi": "ornek_0462.csv",
+  "imu": 0,
+  "t0": 76.27089666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0463.csv",
+  "imu": 0,
+  "t0": 103.80273466666667,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0464.csv",
+  "imu": 0,
+  "t0": 76.496068,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 8.246203566056435,
+   "amp_g": 6.737297336563621,
+   "onset_s": 0.2744839302516201,
+   "gyro_amp": 1.4110281711226236,
+   "ring_hz": 23.738772392082616,
+   "ring_amp": 0.17971771752010388
+  }
+ },
+ {
+  "dosya_adi": "ornek_0465.csv",
+  "imu": 0,
+  "t0": 161.88434366666667,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0466.csv",
+  "imu": 0,
+  "t0": 75.24689666666666,
+  "flight": "FAULT_M4_10",
+  "base_label": "abnormal_vibration",
+  "impact": {
+   "dur_ms": 12.42389249007024,
+   "amp_g": 4.452611408372402,
+   "onset_s": 0.23264905576220898,
+   "gyro_amp": 1.960937913593649,
+   "ring_hz": 31.49417666834144,
+   "ring_amp": 0.047879190475642375
+  }
+ },
+ {
+  "dosya_adi": "ornek_0467.csv",
+  "imu": 0,
+  "t0": 91.63089666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0468.csv",
+  "imu": 0,
+  "t0": 146.52434366666665,
+  "flight": "FAULT_M4_5"
+ },
+ {
+  "dosya_adi": "ornek_0469.csv",
+  "imu": 0,
+  "t0": 136.57073466666665,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0470.csv",
+  "imu": 0,
+  "t0": 135.20540133333333,
+  "flight": "NO_FAULT6"
+ },
+ {
+  "dosya_adi": "ornek_0471.csv",
+  "imu": 0,
+  "t0": 80.02556333333332,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0472.csv",
+  "imu": 0,
+  "t0": 89.92423,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0473.csv",
+  "imu": 0,
+  "t0": 156.94339133333332,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0474.csv",
+  "imu": 0,
+  "t0": 124.858058,
+  "flight": "NO_FAULT5"
+ },
+ {
+  "dosya_adi": "ornek_0475.csv",
+  "imu": 0,
+  "t0": 135.54673466666665,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 9.518130045517402,
+   "amp_g": 3.1308841677781722,
+   "onset_s": 0.14839531570039177,
+   "gyro_amp": 2.4247465895499976,
+   "ring_hz": 29.084432183539462,
+   "ring_amp": 0.051886954013482534
+  }
+ },
+ {
+  "dosya_adi": "ornek_0476.csv",
+  "imu": 0,
+  "t0": 119.84540133333333,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 18.024328569004,
+   "amp_g": 7.29129495049348,
+   "onset_s": 0.227435459401483,
+   "gyro_amp": 2.565864938917755,
+   "ring_hz": 33.253000495892934,
+   "ring_amp": 0.1595968229759203
+  }
+ },
+ {
+  "dosya_adi": "ornek_0477.csv",
+  "imu": 0,
+  "t0": 118.13873466666666,
+  "flight": "NO_FAULT6",
+  "base_label": "normal",
+  "impact": {
+   "dur_ms": 21.96946240703741,
+   "amp_g": 2.620186494880279,
+   "onset_s": 0.13718438915333453,
+   "gyro_amp": 2.9687406722806933,
+   "ring_hz": 17.355551918732573,
+   "ring_amp": 0.06297653316671555
+  }
+ },
+ {
+  "dosya_adi": "ornek_0478.csv",
+  "imu": 0,
+  "t0": 95.72689666666666,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0479.csv",
+  "imu": 0,
+  "t0": 102.55356333333333,
+  "flight": "FAULT_M4_10"
+ },
+ {
+  "dosya_adi": "ornek_0480.csv",
+  "imu": 0,
+  "t0": 110.74556333333334,
+  "flight": "FAULT_M4_10"
+ }
+]

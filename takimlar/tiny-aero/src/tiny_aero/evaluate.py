@@ -64,7 +64,9 @@ def load_test_set(test_dir: Path) -> Dict[str, object]:
         label = int(r["sinif_no"])
         if not 0 <= label < len(classes):
             raise TestSetError(f"{name}: sinif_no {label} out of range")
-        items.append({"path": path, "label": label, "group": r.get("grup", ""), "sha256": r.get("sha256", "")})
+        hz = r.get("ornekleme_hz", "")
+        items.append({"path": path, "label": label, "group": r.get("grup", ""), "sha256": r.get("sha256", ""),
+                      "rate_hz": float(hz) if hz not in ("", None) else None})
     if not items:
         raise TestSetError("empty test set")
     return {"classes": classes, "items": items}
@@ -78,6 +80,9 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
     m = model.manifest
     vcfg = ValidatorConfig(sample_rate_hz=m.sample_rate_hz)
     normal_idx = classes.index(m.normal_class)
+    rates = {it["rate_hz"] for it in ts["items"] if it["rate_hz"] is not None}  # type: ignore[union-attr]
+    if any(abs(r - m.sample_rate_hz) > 0.5 for r in rates):
+        raise TestSetError(f"test set sampling rate {sorted(rates)} Hz != model {m.sample_rate_hz} Hz")
 
     # Load + preprocess everything first so latency measures inference only.
     tensors, labels, names, valid_flags, issues_all = [], [], [], [], []

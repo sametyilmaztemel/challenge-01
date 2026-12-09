@@ -63,15 +63,20 @@ class ValidatorConfig:
     max_gap_factor: float = 3.0  # gap > factor * nominal period -> timestamp gap
     max_jitter_ratio: float = 0.5  # std(dt)/nominal above this -> excessive jitter
     freeze_min_run: int = 25  # identical consecutive vectors on a channel group -> frozen
-    accel_limit: float = 16 * 9.80665 * 0.999  # near full-scale -> saturation (m/s^2)
+    accel_limit: float = 8 * 9.80665 * 0.999  # near ICM-20948 full scale (+-8 g) -> saturation (m/s^2)
     gyro_limit: float = 2000 * np.pi / 180 * 0.999  # rad/s
     accel_impossible: float = 64 * 9.80665  # physically implausible for the sensor range
     gyro_impossible: float = 80.0  # rad/s
 
 
+# Soft findings are reported but do not invalidate a window: a hard knock may legitimately clip
+# the sensor, and the model should still classify it (as impact) instead of SENSOR_INVALID.
+SOFT_ISSUES = frozenset({"saturation", "excessive_jitter"})
+
+
 @dataclass
 class ValidationReport:
-    ok: bool
+    ok: bool  # False only for hard issues
     issues: List[str] = field(default_factory=list)
     stats: Dict[str, float] = field(default_factory=dict)
 
@@ -112,7 +117,7 @@ def validate_window(t: Optional[np.ndarray], x: np.ndarray, cfg: ValidatorConfig
         if len(pos) > 2 and pos.std() / nominal > cfg.max_jitter_ratio:
             issues.append("excessive_jitter")
             stats["jitter_ratio"] = float(pos.std() / nominal)
-    return ValidationReport(not issues, issues, stats)
+    return ValidationReport(not any(i not in SOFT_ISSUES for i in issues), issues, stats)
 
 
 def _longest_true_run(mask: np.ndarray) -> int:

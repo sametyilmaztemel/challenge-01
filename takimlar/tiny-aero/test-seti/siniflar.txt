@@ -1,0 +1,3 @@
+normal
+abnormal_vibration
+impact_or_shock

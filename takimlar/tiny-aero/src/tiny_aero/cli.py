@@ -119,6 +119,38 @@ def cmd_synth(a) -> int:
     return 0
 
 
+def cmd_record(a) -> int:
+    """Record raw ICM-20948 data to CSV (SI units) for later labelling / fine-tuning. No inference."""
+    import time
+
+    import numpy as np
+
+    from .io_csv import write_imu_csv
+    from .runtime import StopFlag
+    from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
+
+    stop = StopFlag().install()
+    cfg = Icm20948Config(sample_rate_div=divider_for_rate(a.rate))
+    ts, xs = [], []
+    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+        print(f"[tiny-aero] RECORDING live {prov.source_id} @ {prov.nominal_rate_hz:.2f} Hz for {a.seconds} s "
+              f"(label: {a.label})", file=sys.stderr)
+        t_end = time.monotonic() + a.seconds
+        for s in prov:
+            if stop or s.t_mono >= t_end:
+                break
+            ts.append(s.t_mono)
+            xs.append(s.vector())
+        stats = dict(prov.stats.__dict__) if hasattr(prov.stats, "__dict__") else {}
+    t = np.asarray(ts) - ts[0]
+    write_imu_csv(Path(a.out), t, np.asarray(xs, dtype=np.float32))
+    meta = {"label": a.label, "rate_hz": prov.nominal_rate_hz, "samples": len(ts), "source": "icm20948-spi",
+            "note": a.note, "stats": stats}
+    Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps(meta), file=sys.stderr)
+    return 0
+
+
 def cmd_benchmark(a) -> int:
     from .metrics import latency_summary
     from .runtime import peak_rss_mb
@@ -185,6 +217,16 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--seconds", type=float, default=10.0)
             p.add_argument("--seed", type=int, default=0)
         p.set_defaults(func=func)
+
+    p = sub.add_parser("record", help="record raw live IMU data to CSV (no inference)")
+    p.add_argument("--out", required=True)
+    p.add_argument("--seconds", type=float, default=30.0)
+    p.add_argument("--rate", type=float, default=375.0)
+    p.add_argument("--label", default="unlabelled")
+    p.add_argument("--note", default="")
+    p.add_argument("--device", default="/dev/spidev0.3")
+    p.add_argument("--spi-hz", type=int, default=1_000_000)
+    p.set_defaults(func=cmd_record)
 
     p = sub.add_parser("benchmark", help="inference latency benchmark")
     _add_model_args(p)
