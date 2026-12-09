@@ -15,9 +15,9 @@ from typing import Callable, Deque, Dict, Iterable, Optional
 import numpy as np
 
 from .contracts import VALID_ALL, SensorSample
-from .events import EventConfig, EventStateMachine, JsonlLogger, WindowResult
+from .events import EventConfig, JsonlLogger, WindowResult
 from .inference import OnnxModel
-from .preprocessing import StreamWindower, ValidatorConfig, is_idle, to_input_tensor, validate_window
+from .preprocessing import StreamWindower, ValidatorConfig, validate_window
 
 
 def peak_rss_mb() -> float:
@@ -131,14 +131,17 @@ class ThreadedSource:
 def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlLogger,
                stride: int = 32, event_cfg: Optional[EventConfig] = None,
                stop: Optional[StopFlag] = None, on_result: Optional[Callable[[WindowResult, object], None]] = None,
-               max_windows: Optional[int] = None, measure_e2e: bool = True) -> RuntimeStats:
+               max_windows: Optional[int] = None, measure_e2e: bool = True,
+               monitor=None, snapshot_every_s: float = 1.0) -> RuntimeStats:
+    from .monitor import Monitor  # local import: monitor imports runtime helpers indirectly
+
     m = model.manifest
     nominal = 1.0 / m.sample_rate_hz
     win = StreamWindower(window=m.window, stride=stride, max_dt=5 * nominal)
     vcfg = ValidatorConfig(sample_rate_hz=m.sample_rate_hz)
-    ecfg = event_cfg or EventConfig(latency_budget_ms=1000.0 * stride / m.sample_rate_hz, normal_class=m.normal_class)
-    fsm = EventStateMachine(ecfg)
+    mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg)
     stats = RuntimeStats()
+    t_snap = None
     for s in samples:
         if stop is not None and stop:
             break
@@ -153,34 +156,27 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
             rep.ok = False
         elif win.last_valid_min < VALID_ALL:
             rep.issues.append("sensor_flag_partial")
-        xin = to_input_tensor(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), model.mean, model.std,
-                              m.accel_dc_removal)
-        probs, dt_ns = model.predict_window(xin)
-        k = int(np.argmax(probs))
-        conf = float(probs[k])
-        label = m.classes[k] if conf >= m.unknown_threshold else "unknown"
-        if rep.ok and is_idle(x, m.idle_gate):  # rule-based gate, reported as such (never model accuracy)
-            label = "idle"
-        infer_ms = dt_ns / 1e6
+        r, records = mon.process(float(t[-1]), x, rep, s.source)
         e2e_ms = (time.monotonic() - s.t_mono) * 1000.0
-        r = WindowResult(t_mono=float(t[-1]), source=s.source, predicted=label, confidence=conf,
-                         probs={c: round(float(p), 4) for c, p in zip(m.classes, probs)}, valid=rep.ok,
-                         issues=rep.issues, latency_ms=infer_ms, backend=model.info.active,
-                         model_version=m.model_version)
         stats.windows += 1
         stats.invalid_windows += 0 if rep.ok else 1
-        stats.infer_ms.append(infer_ms)
+        stats.infer_ms.append(r.latency_ms)
         if measure_e2e:  # only meaningful when t_mono is the live monotonic clock
             stats.e2e_ms.append(e2e_ms)
         logger.write("window", r)
-        ev = fsm.update(r)
-        if ev is not None:
-            logger.write("event", ev)
+        for kind, payload in records:
+            logger.write(kind, payload)
+        if t_snap is None or r.t_mono - t_snap >= snapshot_every_s:
+            t_snap = r.t_mono
+            logger.write("health", {"t_mono": r.t_mono, **mon.snapshot()})
         if on_result is not None:
-            on_result(r, fsm.state)
+            on_result(r, mon.fsm.state)
         if max_windows is not None and stats.windows >= max_windows:
             break
     overflow = getattr(samples, "overflow", 0)
-    logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped, "queue_overflow": overflow, "window_resets": win.resets,
-                             "backend": model.info.active, "model_version": m.model_version})
+    logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped, "queue_overflow": overflow,
+                             "window_resets": win.resets, "backend": model.info.active,
+                             "model_version": m.model_version, "explanations": mon.n_explanations,
+                             **{k: v for k, v in mon.snapshot().items() if k in ("health_index", "sensor_health",
+                                                                                   "novel_episodes")}})
     return stats
