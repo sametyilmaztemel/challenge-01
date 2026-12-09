@@ -30,7 +30,7 @@ from .contracts import read_lines
 from .inference import OnnxModel, softmax
 from .io_csv import read_imu_csv
 from .metrics import classification_report, latency_summary
-from .preprocessing import ValidatorConfig, fit_window, to_input_tensor, validate_window
+from .preprocessing import ValidatorConfig, fit_window, is_idle, to_input_tensor, validate_window
 from .runtime import peak_rss_mb
 
 PRIMARY_METRIC = "macro_f1"
@@ -85,7 +85,7 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         raise TestSetError(f"test set sampling rate {sorted(rates)} Hz != model {m.sample_rate_hz} Hz")
 
     # Load + preprocess everything first so latency measures inference only.
-    tensors, labels, names, valid_flags, issues_all = [], [], [], [], []
+    tensors, labels, names, valid_flags, issues_all, idle_flags = [], [], [], [], [], []
     for it in ts["items"]:  # type: ignore[union-attr]
         if verify_checksums and it["sha256"]:
             digest = hashlib.sha256(Path(it["path"]).read_bytes()).hexdigest()
@@ -94,6 +94,7 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         t, x = read_imu_csv(it["path"])
         rep = validate_window(t, x, vcfg)
         x = fit_window(np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0), m.window)
+        idle_flags.append(is_idle(x, m.idle_gate))  # reported only; the metric uses the model output
         tensors.append(to_input_tensor(x, model.mean, model.std, m.accel_dc_removal))
         labels.append(it["label"])
         names.append(Path(it["path"]).name)
@@ -146,6 +147,7 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         "tidl_aktif": 1.0 if model.info.active == "tidl" else 0.0,
         "gecersiz_pencere_orani": float(1.0 - np.mean(valid_flags)),
         "bilinmeyen_orani": unknown_rate,
+        "bosta_kapisi_orani": float(np.mean(idle_flags)) if idle_flags else 0.0,
     }
     if agreement:
         ek.update(agreement)

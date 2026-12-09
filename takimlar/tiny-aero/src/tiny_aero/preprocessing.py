@@ -214,3 +214,19 @@ class StreamWindower:
             self.last_valid_min = min(b.valid for b in self._buf)
             return t, x
         return None
+
+
+def ac_rms(x: np.ndarray):
+    """(accel AC RMS m/s^2, gyro AC RMS rad/s) of a window x[N,6] (vector norm, mean removed)."""
+    x = np.asarray(x, dtype=np.float64)
+    a = x[:, :3] - x[:, :3].mean(axis=0)
+    g = x[:, 3:] - x[:, 3:].mean(axis=0)
+    return float(np.sqrt((a ** 2).sum(axis=1).mean())), float(np.sqrt((g ** 2).sum(axis=1).mean()))
+
+
+def is_idle(x: np.ndarray, gate) -> bool:
+    """True when both accel and gyro AC energy are below the idle gate (machine not operating)."""
+    if not gate:
+        return False
+    a, g = ac_rms(x)
+    return a < float(gate["acc_ac_rms"]) and g < float(gate["gyro_ac_rms"])

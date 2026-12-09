@@ -115,7 +115,7 @@ class EventStateMachine:
                 return self.state, ""
             self._anom_run = self._norm_run = 0
             return State.UNKNOWN, f"low confidence {r.confidence:.2f}"
-        if r.predicted == c.normal_class:
+        if r.predicted in (c.normal_class, "idle"):  # idle = machine at rest (rule-based gate)
             self._norm_run += 1
             self._anom_run = 0
             if self.state == State.ANOMALY and self._norm_run < c.exit_count:

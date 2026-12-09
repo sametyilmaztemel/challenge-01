@@ -17,7 +17,7 @@ import numpy as np
 from .contracts import VALID_ALL, SensorSample
 from .events import EventConfig, EventStateMachine, JsonlLogger, WindowResult
 from .inference import OnnxModel
-from .preprocessing import StreamWindower, ValidatorConfig, to_input_tensor, validate_window
+from .preprocessing import StreamWindower, ValidatorConfig, is_idle, to_input_tensor, validate_window
 
 
 def peak_rss_mb() -> float:
@@ -159,6 +159,8 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
         k = int(np.argmax(probs))
         conf = float(probs[k])
         label = m.classes[k] if conf >= m.unknown_threshold else "unknown"
+        if rep.ok and is_idle(x, m.idle_gate):  # rule-based gate, reported as such (never model accuracy)
+            label = "idle"
         infer_ms = dt_ns / 1e6
         e2e_ms = (time.monotonic() - s.t_mono) * 1000.0
         r = WindowResult(t_mono=float(t[-1]), source=s.source, predicted=label, confidence=conf,

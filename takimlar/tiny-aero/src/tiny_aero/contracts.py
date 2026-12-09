@@ -63,6 +63,9 @@ class ModelManifest:
     unknown_threshold: float = 0.0  # max-softmax below this -> UNKNOWN (chosen on validation)
     normal_class: str = "normal"
     accel_dc_removal: bool = False  # subtract per-window accel mean (gravity/orientation) before normalization
+    # Rule-based idle gate (not part of the model): windows whose AC RMS is below these limits (derived
+    # from the TRAIN split: half the minimum seen while the machine operates) are reported as "idle".
+    idle_gate: Optional[Dict[str, float]] = None
     extra: Dict[str, object] = field(default_factory=dict)
 
     @classmethod

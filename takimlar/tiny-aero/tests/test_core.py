@@ -373,3 +373,15 @@ def test_evaluate_rejects_path_traversal(tmp_path):
     (ts / "etiketler.csv").write_text("dosya_adi,sinif_no\n../../etc/passwd,0\n")
     with pytest.raises(TestSetError):
         load_test_set(ts)
+
+
+def test_idle_gate():
+    from tiny_aero.preprocessing import ac_rms, is_idle
+
+    t, x = rest_window(375, 375.0)
+    x[:, 3:] = RNG.normal(0, 0.003, (len(x), 3))  # quiet gyro, like a board resting on a desk
+    gate = {"acc_ac_rms": 0.06, "gyro_ac_rms": 0.02}
+    assert ac_rms(x)[0] < 0.06 and is_idle(x, gate)
+    xv = x.copy()
+    xv[:, 0] += 2.0 * np.sin(2 * np.pi * 50 * t)
+    assert not is_idle(xv, gate) and not is_idle(x, None)

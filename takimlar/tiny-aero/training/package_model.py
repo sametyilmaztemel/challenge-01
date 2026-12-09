@@ -57,11 +57,20 @@ def main() -> None:
         input_shape=[1, 6, 1, int(ck["window"])], tidl_artifacts_dir="tidl",
         unknown_threshold=round(float(run["unknown_threshold"]), 4), normal_class="normal",
         accel_dc_removal=bool(ck.get("accel_dc_removal", False)),
+        idle_gate=None,
         extra={"experiment_id": run["experiment_id"], "seed": run["seed"], "git_sha": run["git_sha"],
                "params": count_params(ref), "macs": count_macs(ref, int(ck["window"])),
                "val_macro_f1": run["val"]["macro_f1"], "checkpoint_sha256": run["checkpoint_sha256"],
                "onnx_parity_max_abs": err, "dataset_sha256": run["dataset_sha256"]},
     )
+    # idle gate from TRAIN operating windows only: half of the minimum AC RMS
+    from tiny_aero.preprocessing import ac_rms
+
+    dtr = np.load(Path(run["config"]["data_dir"]).expanduser() / "train.npz")
+    rms = np.array([ac_rms(w) for w in dtr["x"][dtr["y"] < 2]])
+    man.idle_gate = {"acc_ac_rms": round(0.5 * float(rms[:, 0].min()), 5),
+                     "gyro_ac_rms": round(0.5 * float(rms[:, 1].min()), 5),
+                     "source": "0.5 x min over train operating windows"}
     man.save(a.model_dir / "manifest.json")
 
     # calibration tensors from TRAIN only, normalized exactly like the runtime does
