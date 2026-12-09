@@ -2,8 +2,9 @@
 
 T3 Gemstone O1'in kart üstü ICM-20948 IMU'sundan gelen 6 eksenli ivme/açısal hız verisini, tamamen kart
 üzerinde çalışan ve sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, 21 bin parametre) ile
-**normal / anormal mekanik titreşim / darbe** olarak sınıflandıran, internet gerektirmeyen sistem sağlığı izleme
-uygulaması.
+**normal / anormal mekanik titreşim / darbe** olarak sınıflandıran ve bunun üzerine sürekli **sağlık skoru,
+açıklanabilir alarm, bilinmeyen örüntü tespiti ve sensör sağlığı** katmanları ekleyen, internet gerektirmeyen
+sistem sağlığı izleme uygulaması.
 
 > **Durum:** Yazılım hazır. Gerçek O1 üzerinde doğrulama ve demo videosu donanım erişimi bekliyor
 > ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her
@@ -147,11 +148,28 @@ sonra **bir kez** değerlendirildi ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 
 | Soru | Bulgu |
 |---|---|
+| Kapsam dışı bırakılanlar | Barometre/pusula füzyonu ve ArduPilot/JSBSim dijital ikizi bu teslimde yok: etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)). |
 | Örnekleme hızı | 100 Hz'de val macro F1 0,686 ± 0,004, 375 Hz'de 0,982 ± 0,004. Kırık kanadın 1× rotor imzası ≈100–108 Hz'dedir; 100 Hz'de (Nyquist 50 Hz) kaybolur. |
 | H1: küçük CNN ↔ klasik yöntemler | TinyMotionNet 0,98 ↔ en iyi klasik (RandomForest, 112 öznitelik) 0,847; eşik kuralları ≤ 0,652; IsolationForest ikili 0,30 |
 | H2: çok eksen ↔ alt kümeler | 6 eksen 0,847 > yalnız ivme 0,826 > tek eksen 0,766 > yalnız jiroskop 0,728 |
 | H5: uçuş bazlı ↔ rastgele pencere bölme | Rastgele bölme başarımı şişiriyor: RF 0,946 → 0,641, CNN 0,959 → 0,775 |
 | Yönelim dayanıklılığı | İlk model (E03) temiz 0,98 iken ters montajda 0,17'ye düşüyordu. Seçilen model temiz 0,919 / ters 0,914 / düzlem içi + ters 0,915 (3 tohum). Düz montajda daha yüksek skorlu E05dc (0,987) önceden yazılan dayanıklılık kuralını geçemediği için seçilmedi. |
+
+### Sistem sağlığı katmanı (model üzerinde, kart CPU'sunda)
+
+Model her pencereye bir sınıf verir. `src/tiny_aero/monitor.py` bunu bir izleme ürününe çevirir; çalışma zamanı
+ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerçek uçuş akışlarından gelir
+([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md#sistem-sağlığı-katmanı-test-seti-kullanılmadı)).
+
+| Katman | Ne yapar | Doğrulama sonucu |
+|---|---|---|
+| Olay durum makinesi | Histerezisli NORMAL / ŞÜPHELİ / ANOMALİ / SENSÖR GEÇERSİZ / BİLİNMEYEN | Arızalı doğrulama uçuşlarında ilk alarm 0,42 s; sağlam uçuşta 43 s'de 1 yanlış alarm epizodu |
+| Sağlık skoru (0–100) | Zamana dayalı, aykırıya dayanıklı sürekli şiddet göstergesi + eğilim (puan/dk) | Eşikler yalnızca eğitim uçuşlarından; sağlam doğrulama uçuşunda yanlış uyarı 0. Sentetik kademeli bozulmada sınıflandırıcıdan **daha erken değil** (dürüst sonuç) |
+| Açıklanabilir alarm | Alarm anında: hangi sensör/eksen, model hangi frekans bandına dayanıyor, olay pencerenin neresinde; Türkçe tek cümle | Titreşim alarmlarının %64'ünde model 95–140 Hz bandına dayanıyor (kırık kanadın ≈100–108 Hz rotor imzası). Darbe yönü sinyal kanıtıyla %99,2 doğru |
+| Bilinmeyen örüntü | Modelin eğitimde görmediği örüntüler (bant enerjilerinde Mahalanobis + 4 pencere doğrulaması) | Sentetik gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalanıyor. CNN'in "normal" sandığı gürültü patlamalarının %98,8'i işaretleniyor |
+| Sensör sağlığı | Donma, doyma, zaman boşluğu, geçersiz değer (kural); boştayken jiroskop sapma/kayma izleme | Sentetik bozulmalarda tüm sensör grubunun donması, doyma ve zaman boşluğu %100; tek eksen donmasını kural yakalamıyor (bilinmeyen örüntü katmanı %76). Jiroskop sapma/kayması sentetik testlerde %5 hata payıyla ölçülüyor |
+
+Çevrimdışı pano (`python -m tiny_aero.dashboard`) bu katmanları gösterir; jüri değerlendirmesi panoya bağlı değildir.
 
 Hızlandırıcılı ve yalnız CPU çalışmanın kart üzerindeki karşılaştırması (hız kazanımı, doğruluk farkı) kart
 erişimiyle birlikte eklenecektir. Ölçüm kategorileri: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).

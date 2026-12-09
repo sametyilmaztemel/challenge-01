@@ -113,3 +113,48 @@ def test_missing_file_and_bad_lines(tmp_path):
         httpd.shutdown()
         tailer.stop()
         httpd.server_close()
+
+
+def _health_rec(t, hi):
+    return {"t_mono": t, "fsm_state": "NORMAL", "health_index": hi, "sensor_health": 97.0, "slope_per_min": -3.2,
+            "early_warning": hi < 60, "reason": "trend", "top_contributor": "impact_or_shock",
+            "gyro_bias_dps": [0.1, -0.2, 0.3], "gyro_drift_dps_per_min": 0.05,
+            "novel_pattern_active": True, "novel_episodes": 1}
+
+
+def test_health_records(srv):
+    port, log = srv
+    _wait(port, lambda s: s["total_windows"] == 3)
+    s0 = json.loads(_get(port, "/api/state")[1])
+    assert s0["health"] is None and s0["explanations"] == [] and s0["novelty"] == []
+    with open(log, "a") as fh:
+        lg = JsonlLogger(fh)
+        for i in range(700):  # more than the 600 history cap
+            lg.write("health", _health_rec(float(i), 100.0 - i * 0.1))
+        lg.write("health_event", {"t_mono": 5.0, "state": "EARLY_WARNING", "reason": "trend",
+                                  "health_index": 55.0, "slope_per_min": -3.2})
+        lg.write("health_event", {"t_mono": 6.0, "kind": "sensor", "flag": "gyro_bias_drift", "active": True,
+                                  "reason": "drift"})
+        for i in range(25):
+            lg.write("explanation", {"t_mono": float(i), "state": "ANOMALY", "target_class": "impact_or_shock",
+                                     "summary_tr": f"ozet {i}",
+                                     "axis_attribution": {"ax": {"share": 0.5, "drop": 0.2}},
+                                     "sensor_attribution": {"accel": {"share": 0.8, "drop": 0.3},
+                                                            "gyro": {"share": 0.2, "drop": 0.1}},
+                                     "frequency_attribution": {"axis": "ax", "bands": [{"band_hz": [0, 25], "drop": 0.1}],
+                                                               "model_band_hz": [0, 25]}})
+        lg.write("novelty", {"t_mono": 7.0, "state": "NOVEL_PATTERN", "score": 9.0, "threshold": 5.0,
+                             "nearest_class": "normal", "top_features": [{"feature": "ax_rms", "z": 4.0}],
+                             "cnn_prediction": "normal"})
+        lg.write("novelty", {"t_mono": 8.0, "state": "NOVEL_PATTERN_END"})
+    s = _wait(port, lambda s: len(s["novelty"]) == 2 and s["health"] is not None
+              and s["health"]["t_mono"] == 699.0 and len(s["explanations"]) == 20)
+    assert len(s["health_history"]) == 600 and s["health_history"][-1]["t_mono"] == 699.0
+    assert s["health"]["gyro_bias_dps"] == [0.1, -0.2, 0.3] and s["health"]["early_warning"] is True
+    assert s["explanations"][-1]["summary_tr"] == "ozet 24" and s["explanations"][0]["summary_tr"] == "ozet 5"
+    assert [e["state"] for e in s["novelty"]] == ["NOVEL_PATTERN", "NOVEL_PATTERN_END"]
+    assert s["novelty"][0]["top_features"][0]["feature"] == "ax_rms"
+    assert s["health_events"][0]["state"] == "EARLY_WARNING" and s["health_events"][1]["flag"] == "gyro_bias_drift"
+    assert s["total_windows"] == 3  # existing panels unaffected
+    code, body = _get(port, "/")
+    assert code == 200 and "Sistem sağlığı".encode() in body

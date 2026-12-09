@@ -18,10 +18,29 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--mut)}dd{margin:0;text-align:right}
 canvas{width:100%;height:90px;display:block;background:#12151a;border-radius:3px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+
+.gauge{font-size:56px;font-weight:700;line-height:1}.trend{font-size:28px;margin-left:6px}
+.banner{padding:10px 14px;border-radius:5px;font-weight:700;margin-bottom:10px;border:1px solid}
+.banner.ew{background:#3a2a0c;border-color:var(--warn);color:var(--warn)}.banner.okb{background:#10281e;border-color:#245c43;color:var(--ok)}
+.banner.nv{background:#2a1838;border-color:#b060d0;color:#d9a8ee}
+.summ{font-size:17px;font-weight:600;line-height:1.4;margin:4px 0 10px}
+.bar .f.hot{background:var(--warn)}.bar .f.gyro{background:#b060d0}
+.bands{display:flex;gap:6px;margin:6px 0}.band{flex:1;padding:6px 4px;border:1px solid var(--line);border-radius:4px;text-align:center;font-size:12px;background:#12151a}
+.band.model{border-color:var(--warn);background:#3a2a0c;color:var(--warn);font-weight:700}
+.sub{margin:10px 0 4px;color:var(--mut);font-size:12px}
+.tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700;background:var(--line);margin-left:6px}
 footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 </style></head><body>
 <header><h1>Tiny-Aero</h1><span id="src" class="pill nosrc">NO SOURCE</span><span id="conn" class="mut mono"></span></header>
 <main>
+<section class="card"><h2>Sistem sağlığı</h2><div id="hbanner"></div>
+<div><span id="hgauge" class="gauge">-</span><span class="mut"> / 100</span><span id="htrend" class="trend mut"></span></div>
+<dl id="hinfo" style="margin-top:10px"></dl></section>
+<section class="card"><h2>Sağlık eğilimi (son ~10 dk)</h2><canvas id="c3" width="600" height="90"></canvas><div id="hnote" class="mut mono" style="margin-top:6px"></div></section>
+<section class="card"><h2>Sensör sağlığı ve jiroskop bias</h2><div><span id="sgauge" class="big">-</span><span class="mut"> / 100</span></div><dl id="sinfo" style="margin-top:10px"></dl></section>
+<section class="card"><h2>Bilinmeyen örüntü</h2><div id="nov" class="mut">veri yok</div></section>
+<section class="card span2"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
+<section class="card span2"><h2>Sağlık ve örüntü olayları</h2><table><thead><tr><th>Zaman (s)</th><th>Tür</th><th>Durum</th><th>Neden</th></tr></thead><tbody id="hev"></tbody></table></section>
 <section class="card"><h2>Health state</h2><span id="badge" class="badge">UNKNOWN</span>
 <div style="margin-top:12px"><div class="mut">Predicted class</div><div><span id="pred" class="big">-</span> <span id="conf" class="mut"></span></div></div></section>
 <section class="card"><h2>Class probabilities</h2><div id="probs" class="mut">no windows yet</div></section>
@@ -30,7 +49,7 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <section class="card"><h2>Anomaly probability (1 - P(normal))</h2><canvas id="c2" width="600" height="90"></canvas></section>
 <section class="card span2"><h2>Event timeline</h2><table><thead><tr><th>Time (s, window clock)</th><th>Transition</th><th>Label</th><th>Conf.</th><th>Reason</th></tr></thead><tbody id="ev"></tbody></table></section>
 </main>
-<footer>Inference runs on the device; this dashboard only visualises the runtime JSONL log (no raw samples are logged, so no signal plots). Offline: no external requests.</footer>
+<footer>Sağlık indeksi, erken uyarı ve bilinmeyen örüntü katmanları modelin üstünde çalışan kural/istatistik katmanlarıdır; docs içinde anlatıldığı şekilde doğrulanmıştır, model doğruluğu değildir. Inference runs on the device; this dashboard only visualises the runtime JSONL log (no raw samples are logged, so no signal plots). Offline: no external requests.</footer>
 <script>
 "use strict";
 const COL={NORMAL:"#3fb27f",SUSPECTED_ANOMALY:"#e0a030",ANOMALY:"#e05555",SENSOR_INVALID:"#b060d0",UNKNOWN:"#8a94a3",DEGRADED:"#d07a30",INITIALIZING:"#4f8fe0"};
@@ -43,7 +62,71 @@ function spark(cv,vals,color){
   if(vals.length<2)return;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();
   vals.forEach((v,i)=>{const x=i/(vals.length-1)*(w-2)+1,y=h-4-Math.min(1,Math.max(0,v))*(h-8);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
 }
+
+const AX=["ax","ay","az","gx","gy","gz"];
+function sparkH(cv,vals,color){
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
+  c.strokeStyle="#2a303a";c.lineWidth=1;for(const g of[0,.5,1]){const y=h-4-g*(h-8);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+  if(vals.length<2)return;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();let first=true;
+  vals.forEach((v,i)=>{if(typeof v!=="number")return;const x=i/(vals.length-1)*(w-2)+1,y=h-4-Math.min(1,Math.max(0,v/100))*(h-8);first?c.moveTo(x,y):c.lineTo(x,y);first=false});c.stroke();
+}
+function hcol(v){return typeof v!=="number"?"#8a94a3":v>=80?"#3fb27f":v>=50?"#e0a030":"#e05555"}
+function dl(rows){return rows.map(r=>"<dt>"+esc(r[0])+"</dt><dd class='mono'>"+esc(r[1]==null?"-":r[1])+"</dd>").join("")}
+function barRow(n,v,cls){return '<div class="bar"><span class="n mono">'+esc(n)+'</span><span class="t"><span class="f '+(cls||"")+'" style="display:block;width:'+(Math.max(0,Math.min(1,v||0))*100)+'%"></span></span><span class="v mono">%'+f((v||0)*100,0)+'</span></div>'}
+function renderHealth(s){
+  const h=s.health;
+  if(!h){$("hbanner").innerHTML="";$("hgauge").textContent="-";$("htrend").textContent="";$("hinfo").innerHTML=dl([["Durum","sağlık verisi yok"]]);
+    $("sgauge").textContent="-";$("sinfo").innerHTML="";sparkH($("c3"),[],"#3fb27f");$("hnote").textContent="";}
+  else{
+    const hi=h.health_index,sl=h.slope_per_min;
+    const g=$("hgauge");g.textContent=f(hi,0);g.style.color=hcol(hi);
+    const tr=$("htrend");
+    if(typeof sl==="number"){tr.textContent=sl<-0.5?"↘":sl>0.5?"↗":"→";tr.style.color=sl<-0.5?"#e0a030":sl>0.5?"#3fb27f":"#8a94a3"}else tr.textContent="";
+    let bn="";
+    if(h.early_warning)bn='<div class="banner ew">ERKEN UYARI (EARLY_WARNING): '+esc(h.reason||"")+'</div>';
+    else bn='<div class="banner okb">Sağlık normal (erken uyarı yok)</div>';
+    $("hbanner").innerHTML=bn;
+    $("hinfo").innerHTML=dl([["Eğim (puan/dk)",f(sl,2)],["FSM durumu",h.fsm_state],["En büyük katkı",h.top_contributor?h.top_contributor+(typeof h.top_contributor_p==="number"?" (%"+f(h.top_contributor_p*100,0)+")":""):"-"],["Pencere (geçerli/toplam)",(h.n_valid==null?"-":h.n_valid)+" / "+(h.n_windows==null?"-":h.n_windows)]]);
+    const sh=h.sensor_health;$("sgauge").textContent=f(sh,0);$("sgauge").style.color=hcol(sh);
+    const b=h.gyro_bias_dps,bt=Array.isArray(b)?b.map(v=>f(v,3)).join(", ")+" °/s":"-";
+    const fl=(h.sensor_flags||[]).length?'<span class="tag" style="background:#3a2a0c;color:#e0a030">gyro_bias_drift</span>':"";
+    $("sinfo").innerHTML=dl([["Jiroskop bias (x, y, z)",bt],["Bias normu",f(h.gyro_bias_norm_dps,3)+" °/s"],["Bias kayması",f(h.gyro_drift_dps_per_min,3)+" °/s/dk"+(h.gyro_drift_valid===false?" (henüz geçersiz)":"")],["Bayrak",(h.sensor_flags||[]).length?h.sensor_flags.join(", "):"yok"]])+(fl?"<div style='margin-top:6px'>"+fl+" "+esc(h.sensor_reason||"")+"</div>":"");
+    sparkH($("c3"),(s.health_history||[]).map(p=>p.health_index),hcol(hi));
+    $("hnote").textContent=(s.health_history||[]).length+" nokta, y: 0-100";
+  }
+  // novelty
+  const nv=$("nov"),hn=s.novelty||[],ln=hn.length?hn[hn.length-1]:null,active=h?h.novel_pattern_active:(ln&&ln.state==="NOVEL_PATTERN");
+  let t="";
+  if(active)t+='<div class="banner nv">BİLİNMEYEN ÖRÜNTÜ AKTİF</div>';
+  else t+='<div class="banner okb">Bilinmeyen örüntü yok</div>';
+  if(h&&h.novel_episodes!=null)t+='<div class="mut">Toplam bölüm: <span class="mono">'+esc(h.novel_episodes)+'</span></div>';
+  const lastN=[...hn].reverse().find(e=>e.state==="NOVEL_PATTERN");
+  if(lastN){t+='<dl style="margin-top:8px">'+dl([["Son tespit (s)",f(lastN.t_mono,2)],["Skor / eşik",f(lastN.score,3)+" / "+f(lastN.threshold,3)],["En yakın sınıf",lastN.nearest_class],["CNN tahmini",lastN.cnn_prediction]])+'</dl>';
+    const tf=lastN.top_features||[];if(tf.length)t+='<div class="sub">Öne çıkan özellikler (z)</div><div class="mono">'+tf.slice(0,5).map(x=>esc(x.feature)+" "+f(x.z,1)).join("<br>")+'</div>'}
+  nv.innerHTML=t;
+  // explanation
+  const ex=(s.explanations||[]).slice(-1)[0],ee=$("expl");
+  if(!ex){ee.innerHTML='<span class="mut">Henüz alarm açıklaması yok.</span>'}
+  else{
+    let x='<div class="summ">'+esc(ex.summary_tr||"")+'</div><div class="mono mut">t='+f(ex.t_mono,2)+' s · durum '+esc(ex.state)+' · hedef sınıf '+esc(ex.target_class)+' (p='+f(ex.target_prob,3)+')'+(ex.time_focus?' · odak '+f(ex.time_focus.start_s,2)+'-'+f(ex.time_focus.end_s,2)+' s':'')+'</div>';
+    const aa=ex.axis_attribution||{};
+    x+='<div class="sub">Eksen payları</div>'+AX.map(a=>barRow(a,(aa[a]||{}).share,a[0]==="g"?"gyro":"")).join("");
+    const sa=ex.sensor_attribution||{};
+    x+='<div class="sub">Sensör payı</div>'+barRow("ivmeölçer",(sa.accel||{}).share)+barRow("jiroskop",(sa.gyro||{}).share,"gyro");
+    const fa=ex.frequency_attribution;
+    if(fa&&Array.isArray(fa.bands)){const mb=fa.model_band_hz||[];
+      x+='<div class="sub">Frekans bantları ('+esc(fa.axis)+' ekseni; modelin dayandığı bant vurgulu)</div><div class="bands">'+fa.bands.map(b=>{const hit=mb.length===2&&b.band_hz[0]===mb[0]&&b.band_hz[1]===mb[1];return '<div class="band'+(hit?' model':'')+'">'+esc(b.band_hz[0])+"-"+esc(b.band_hz[1])+' Hz<br><span class="mono">düşüş '+f(b.drop,3)+'</span></div>'}).join("")+'</div>'}
+    ee.innerHTML=x;
+  }
+  // events
+  const rows=[];
+  (s.health_events||[]).forEach(e=>rows.push([e.t_mono,e.kind==="sensor"?"sensör":"sağlık",e.kind==="sensor"?(e.flag+(e.active?" AÇIK":" KAPALI")):(e.state+(typeof e.health_index==="number"?" (sağlık "+f(e.health_index,0)+")":"")),e.reason]));
+  (s.novelty||[]).forEach(e=>rows.push([e.t_mono,"örüntü",e.state,e.state==="NOVEL_PATTERN"?"skor "+f(e.score,2)+" / en yakın "+(e.nearest_class||"-"):""]));
+  rows.sort((a,b)=>(b[0]||0)-(a[0]||0));
+  $("hev").innerHTML=rows.slice(0,40).map(r=>"<tr><td class='mono'>"+f(r[0],2)+"</td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td><td class='mut'>"+esc(r[3])+"</td></tr>").join("")||"<tr><td colspan=4 class='mut'>olay yok</td></tr>";
+}
 function render(s){
+  renderHealth(s);
   const st=s.state||"UNKNOWN",lw=s.last_window,sm=s.summary;
   const b=$("badge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
   const p=$("src");

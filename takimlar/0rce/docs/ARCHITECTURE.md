@@ -187,3 +187,13 @@ BatchNorm dışa aktarımda Conv'a katlanır, opset 11, statik şekil. Standart 
   (10 000 değer), pano (`max_windows`, varsayılan 600).
 - `StopFlag` SIGINT/SIGTERM'de döngüyü durdurur; sağlayıcılar `with` bloğuyla kapatılır, son olarak
   `summary` kaydı yazılır.
+
+## Sistem sağlığı katmanı (`src/tiny_aero/monitor.py`)
+
+`Monitor.process(t, x, rapor, kaynak)` her pencere için sırayla şunları çalıştırır: model (TIDL/CPU) → boşta
+kapısı → olay durum makinesi → `HealthTracker` (sağlık skoru, eğilim, erken uyarı, jiroskop sapması) →
+`NoveltyDetector` + `NoveltyMonitor` (bilinmeyen örüntü; geçerli, boşta olmayan ve darbe dışı pencerelerde) →
+alarm girişinde `explain_window`. Çıktılar JSONL'e yazılır: `window`, `event`, `explanation`,
+`health_event`, `novelty`, saniyede bir `health` anlık görüntüsü ve `summary`. Bu katmanların hepsi ARM CPU'da
+çalışır; yalnızca CNN hızlandırıcıdadır. Açıklama, alarm girişinde 27 ek çıkarım yapar. Kalibrasyon dosyaları:
+`model/health_calibration.json` (eğitim uçuşları) ve `model/ood.json` (eğitim pencereleri, ONNX SHA256'ya bağlı).

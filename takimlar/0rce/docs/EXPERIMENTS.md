@@ -83,3 +83,48 @@ doyuyor. INT16 ve kırpma ayarı bunu değiştirmiyor; sınıf kararını nadire
 - Karışıklık matrisi (CPU): normal 153/7/0, titreşim 17/143/0, darbe 0/0/160.
 - INT8 ↔ FP32: macro F1 farkı ≈0,00005 (0,949951 − 0,949904); pencere bazında argmax uyumu 0,983 (H3 destekleniyor).
 - Bu ölçümlerin hiçbiri O1 üzerinde değildir; kart üstü TIDL çalıştırma BLOCKED (B1/B2).
+
+## Sistem sağlığı katmanı (test seti kullanılmadı)
+
+Kodlar: `src/tiny_aero/monitor.py`, `health.py`, `explain.py`, `ood.py`. Çalışma zamanı ile doğrulama aynı
+`Monitor` sınıfını kullanır. Doğrulama betikleri: `training/validate_monitor.py`, `training/validate_explain.py`,
+`training/fit_ood.py`.
+
+### Gerçek uçuş akışlarında uçtan uca (IMU 0, 375 Hz, adım 32; eşikler yalnızca eğitim sağlıklı uçuşlarından)
+Kalibrasyon (`model/health_calibration.json`): `warn_level` 72,66, `slope_k` 10, `slope_h_max` 82,66.
+
+| Küme | Uçuş | Süre (s) | Ort. P(normal) | ANOMALY'de geçen süre | ANOMALY epizodu/dk | İlk ANOMALY (s) | Erken uyarı | Yeni örüntü epizodu/dk |
+|---|---|---|---|---|---|---|---|---|
+| val | NO_FAULT4 (sağlam) | 43,1 | 0,89 | %1,4 | 1,39 | 24,5 | 0 | 0 |
+| val | FAULT_M3_5 | 42,7 | 0,20 | %88,8 | 11,2 | 0,42 | 0 | 1,40 |
+| val | FAULT_M3_10 | 57,3 | 0,05 | %99,9 | 1,05 | 0,42 | 0 | 0 |
+| train | NO_FAULT1–3 (sağlam) | 35–47 | 0,88–0,96 | %0–1,8 | 0–2,56 | — / 0,42 | 0 | 0–1,69 |
+| train | 8 arızalı uçuş | 36–101 | 0,03–0,37 | %76–100 | 0,6–20,6 | 0,42–0,85 | 0–1 | 0 |
+
+- Arızalı doğrulama uçuşlarında alarm ilk 0,42 s içinde geliyor. Sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm
+  epizodu var (1,39/dk).
+- **Erken uyarı (kademeli kötüleşme vekili, SENTETİK):** Sağlam bir doğrulama uçuşunun titreşim bileşeni,
+  60–180 s arasında arızalı uçuşunkine doğru karıştırıldı. İlk gerçek ANOMALY 92,1 s'de geldi (arıza karışımı
+  %26,7). EARLY_WARNING 94,9 s'de geldi, yani alarmdan sonra. Bu veride sağlık indeksi ayrı bir öncü süre
+  kazandırmıyor; değeri sürekli şiddet/eğilim göstergesi olması (geçişte 8 kez açılıp kapanan pencere alarmını
+  tek eğriye çeviriyor). Veri setinde gerçek kademeli bozulma uçuşu yoktur.
+
+### Açıklanabilir alarm (`training/validate_explain.py`, doğrulama verisi)
+- Eksen örtme, sinyali zayıflatan/kaldıran işlemlerle tutarlı: en çok katkı veren ekseni yarıya indirmek ya da
+  ~94–105 Hz'i süzmek, rastgele bir ekseni değiştirmekten daha fazla olasılık düşürüyor (%75,5'inde; n=2932).
+  Zaman permütasyonu ve gürültüyle değiştirme bunu doğrulamıyor. Bu yüzden "kanıtlanmış sadakat" değil,
+  "zayıflatma/kaldırma altında tutarlı" diye raporlanır.
+- Darbe yönü için model değil sinyal kanıtı kullanılır: en yüksek enerjili ivme ekseni = gerçek darbe yönü
+  %99,2 (n=600; şans %33). Yalnızca model örtmesiyle bu oran %40,3'tür.
+- Frekans: bant-durdurma örtmesiyle, titreşim alarmlarında modelin en çok dayandığı bant %64 (176/275)
+  95–140 Hz, %21 50–95 Hz, %13 25–50 Hz. Bu, kırık kanadın ≈100–108 Hz'lik 1× rotor imzasıyla tutarlı.
+  Açıklama başına 27 ek çıkarım; yalnızca alarm girişlerinde çalışır.
+
+### Bilinmeyen örüntü (`training/fit_ood.py`; eğitimden fit, doğrulamada raporlama)
+- 32 öznitelik (6 eksen × 5 bant log enerji + 2 AC RMS), sınıf ortalamaları + ortak Ledoit-Wolf kovaryansı,
+  eşik = eğitim skorlarının 99,5. yüzdeliği. Pencere bazında yanlış "yeni" oranı: val normal %1,15, val titreşim
+  %2,18. Çalışma zamanında 4 ardışık pencere şartı (debounce) var; gerçek doğrulama akışlarında sağlam uçuşta
+  0 epizod.
+- Sentetik "görülmemiş" ailelerden: gürültü patlamaları %99,6, tek eksen donması %76,2, 30 Hz/0,5 m/s² zayıf
+  sinüs %27,6 yakalandı. Gürültü patlamalarının %33'ünü CNN emin biçimde "normal" diyordu; OOD bunların %98,8'ini
+  yakaladı. Jiroskop sapması tek pencerede görünmüyor (%0,6); bunu sağlık katmanındaki sapma izleyicisi yapar.

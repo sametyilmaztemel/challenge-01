@@ -23,11 +23,16 @@ NON_LIVE_PREFIXES = ("synthetic:", "csv-replay:")
 class DashboardState:
     """Thread-safe bounded store of the parsed log."""
 
-    def __init__(self, max_windows: int = 600, max_events: int = 200):
+    def __init__(self, max_windows: int = 600, max_events: int = 200, max_health: int = 600):
         self.lock = threading.Lock()
         self.windows: Deque[dict] = deque(maxlen=max_windows)
         self.events: Deque[dict] = deque(maxlen=max_events)
         self.summary: Optional[dict] = None
+        self.health: Optional[dict] = None
+        self.health_history: Deque[dict] = deque(maxlen=max_health)
+        self.explanations: Deque[dict] = deque(maxlen=20)
+        self.health_events: Deque[dict] = deque(maxlen=50)
+        self.novelty: Deque[dict] = deque(maxlen=50)
         self.total_windows = 0
         self.bad_lines = 0
         self.resets = 0
@@ -39,6 +44,11 @@ class DashboardState:
             self.windows.clear()
             self.events.clear()
             self.summary = None
+            self.health = None
+            self.health_history.clear()
+            self.explanations.clear()
+            self.health_events.clear()
+            self.novelty.clear()
             self.total_windows = 0
             self.resets += 1
             self.version += 1
@@ -64,6 +74,16 @@ class DashboardState:
                 self.events.append(rec)
             elif kind == "summary":
                 self.summary = rec
+            elif kind == "health":
+                self.health = rec
+                self.health_history.append({"t_mono": rec.get("t_mono"), "health_index": rec.get("health_index"),
+                                            "sensor_health": rec.get("sensor_health")})
+            elif kind == "explanation":
+                self.explanations.append(rec)
+            elif kind == "health_event":
+                self.health_events.append(rec)
+            elif kind == "novelty":
+                self.novelty.append(rec)
             else:
                 return
             self.version += 1
@@ -86,6 +106,11 @@ class DashboardState:
                 "windows": wins,
                 "events": ev,
                 "summary": self.summary,
+                "health": self.health,
+                "health_history": list(self.health_history),
+                "explanations": list(self.explanations),
+                "health_events": list(self.health_events),
+                "novelty": list(self.novelty),
                 "total_windows": self.total_windows,
                 "bad_lines": self.bad_lines,
                 "log_resets": self.resets,
