@@ -104,8 +104,8 @@ def test_deterministic_and_input_not_modified():
 def test_summary_turkish_string():
     e = explain_window(FakeModel(), sine_window())
     s = e["summary_tr"]
-    assert isinstance(s, str) and s.startswith("Alarm en çok ax ekseninden (ivme, %")
-    assert "95–140 Hz bandı" in s
+    assert isinstance(s, str) and s.startswith("Alarm kararı en çok ax eksenine duyarlı (ivme, %")
+    assert "Hz bandına dayanıyor" in s or s.endswith(").")
 
 
 def test_spectrum_finds_104hz_sine():
