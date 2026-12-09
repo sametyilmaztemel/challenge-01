@@ -1,0 +1,224 @@
+{
+  "model_version": "tmn-w-375hz-dcyf-v1",
+  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+  "split": "val",
+  "thresholds": {
+    "p99": 8.04855,
+    "p99.5": 8.62037,
+    "p99.9": 9.60408
+  },
+  "threshold_used": 8.62037,
+  "train_false_novel_rate": {
+    "p99": 0.01006423982869379,
+    "p99.5": 0.005067808708065668,
+    "p99.9": 0.0010706638115631692
+  },
+  "train_lofo_false_novel_rate_p99_5": {
+    "mean_over_flights": 0.010833735682587999,
+    "per_flight": {
+      "FAULT_M1_10": 0.0,
+      "FAULT_M1_5": 0.008,
+      "FAULT_M2_10": 0.053763440860215055,
+      "FAULT_M2_5": 0.008359456635318705,
+      "FAULT_M5_10": 0.012944983818770227,
+      "FAULT_M5_5": 0.004796163069544364,
+      "FAULT_M6_10": 0.006459948320413436,
+      "FAULT_M6_5": 0.0011037527593818985,
+      "NO_FAULT1": 0.0014184397163120568,
+      "NO_FAULT2": 0.0167427701674277,
+      "NO_FAULT3": 0.005582137161084529
+    }
+  },
+  "val_false_novel_rate": {
+    "normal": {
+      "n": 954,
+      "p99": 0.020964360587002098,
+      "p99.5": 0.011530398322851153,
+      "p99.9": 0.0020964360587002098
+    },
+    "abnormal_vibration": {
+      "n": 2932,
+      "p99": 0.036834924965893585,
+      "p99.5": 0.021828103683492497,
+      "p99.9": 0.006480218281036835
+    },
+    "impact_or_shock": {
+      "n": 1942,
+      "p99": 0.9933058702368692,
+      "p99.5": 0.9881565396498455,
+      "p99.9": 0.976313079299691
+    },
+    "note": "impact_or_shock windows are a KNOWN CNN class but are not in the OOD fit (operating windows only); flagging them is expected"
+  },
+  "base_clean_val_normal": {
+    "n": 500,
+    "ood_detect": 0.004,
+    "cnn_pred": {
+      "normal": 0.882,
+      "abnormal_vibration": 0.118,
+      "impact_or_shock": 0.0
+    }
+  },
+  "families": {
+    "sine_30Hz_0.5ms2": {
+      "n": 500,
+      "ood_detection_rate": 0.276,
+      "ood_detection_rate_p99_9": 0.08,
+      "auroc_vs_val_operating": 0.8991188883170355,
+      "cnn_pred": {
+        "normal": 0.976,
+        "abnormal_vibration": 0.024,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.032,
+      "cnn_silent_normal": 0.95,
+      "ood_flags_among_cnn_silent_normal": 0.27789473684210525,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "sine_30Hz_2ms2": {
+      "n": 500,
+      "ood_detection_rate": 1.0,
+      "ood_detection_rate_p99_9": 1.0,
+      "auroc_vs_val_operating": 1.0,
+      "cnn_pred": {
+        "normal": 0.0,
+        "abnormal_vibration": 0.0,
+        "impact_or_shock": 1.0
+      },
+      "cnn_unknown_rate": 0.0,
+      "cnn_silent_normal": 0.0,
+      "ood_flags_among_cnn_silent_normal": null,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "sine_160Hz_0.5ms2": {
+      "n": 500,
+      "ood_detection_rate": 1.0,
+      "ood_detection_rate_p99_9": 1.0,
+      "auroc_vs_val_operating": 1.0,
+      "cnn_pred": {
+        "normal": 0.0,
+        "abnormal_vibration": 1.0,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.0,
+      "cnn_silent_normal": 0.0,
+      "ood_flags_among_cnn_silent_normal": null,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "sine_160Hz_2ms2": {
+      "n": 500,
+      "ood_detection_rate": 1.0,
+      "ood_detection_rate_p99_9": 1.0,
+      "auroc_vs_val_operating": 1.0,
+      "cnn_pred": {
+        "normal": 0.0,
+        "abnormal_vibration": 0.35,
+        "impact_or_shock": 0.65
+      },
+      "cnn_unknown_rate": 0.094,
+      "cnn_silent_normal": 0.0,
+      "ood_flags_among_cnn_silent_normal": null,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "noise_burst": {
+      "n": 500,
+      "ood_detection_rate": 0.996,
+      "ood_detection_rate_p99_9": 0.986,
+      "auroc_vs_val_operating": 0.9997025218733917,
+      "cnn_pred": {
+        "normal": 0.574,
+        "abnormal_vibration": 0.17,
+        "impact_or_shock": 0.256
+      },
+      "cnn_unknown_rate": 0.476,
+      "cnn_silent_normal": 0.334,
+      "ood_flags_among_cnn_silent_normal": 0.9880239520958084,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "gyro_bias_0.5-2dps": {
+      "n": 500,
+      "ood_detection_rate": 0.006,
+      "ood_detection_rate_p99_9": 0.002,
+      "auroc_vs_val_operating": 0.3640838908903757,
+      "cnn_pred": {
+        "normal": 0.88,
+        "abnormal_vibration": 0.12,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.078,
+      "cnn_silent_normal": 0.834,
+      "ood_flags_among_cnn_silent_normal": 0.007194244604316547,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "gyro_bias_2-5dps": {
+      "n": 500,
+      "ood_detection_rate": 0.006,
+      "ood_detection_rate_p99_9": 0.002,
+      "auroc_vs_val_operating": 0.3640128667009779,
+      "cnn_pred": {
+        "normal": 0.884,
+        "abnormal_vibration": 0.116,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.072,
+      "cnn_silent_normal": 0.838,
+      "ood_flags_among_cnn_silent_normal": 0.00477326968973747,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "freeze_one_axis": {
+      "n": 500,
+      "ood_detection_rate": 0.762,
+      "ood_detection_rate_p99_9": 0.676,
+      "auroc_vs_val_operating": 0.9601322696860525,
+      "cnn_pred": {
+        "normal": 0.78,
+        "abnormal_vibration": 0.22,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.092,
+      "cnn_silent_normal": 0.734,
+      "ood_flags_among_cnn_silent_normal": 0.7602179836512262,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "impact_semisynthetic(ref)": {
+      "n": 500,
+      "ood_detection_rate": 0.982,
+      "ood_detection_rate_p99_9": 0.964,
+      "auroc_vs_val_operating": 0.997560988162635,
+      "cnn_pred": {
+        "normal": 0.002,
+        "abnormal_vibration": 0.002,
+        "impact_or_shock": 0.996
+      },
+      "cnn_unknown_rate": 0.006,
+      "cnn_silent_normal": 0.0,
+      "ood_flags_among_cnn_silent_normal": null,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 0.0
+    },
+    "desk_rest": {
+      "n": 500,
+      "ood_detection_rate": 1.0,
+      "ood_detection_rate_p99_9": 1.0,
+      "auroc_vs_val_operating": 1.0,
+      "cnn_pred": {
+        "normal": 0.0,
+        "abnormal_vibration": 1.0,
+        "impact_or_shock": 0.0
+      },
+      "cnn_unknown_rate": 0.0,
+      "cnn_silent_normal": 0.0,
+      "ood_flags_among_cnn_silent_normal": null,
+      "validator_invalid_rate": 0.0,
+      "idle_gate_rate": 1.0
+    }
+  }
+}

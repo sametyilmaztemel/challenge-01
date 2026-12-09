@@ -15,8 +15,10 @@ LOG="${TINY_AERO_DEMO_LOG:-/tmp/tiny-aero-canli.jsonl}"
 PORT="${TINY_AERO_DASH_PORT:-8765}"
 
 if [ -f /opt/t3-edgeai-env ]; then
+    set +u  # the vendor env file may expand unset variables (e.g. LD_LIBRARY_PATH under sudo)
     # shellcheck disable=SC1091
-    source /opt/t3-edgeai-env >/dev/null 2>&1 || true
+    source /opt/t3-edgeai-env
+    set -u
 fi
 export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
 
@@ -24,12 +26,13 @@ echo "== ortam"
 python3 -m tiny_aero info
 [ "$(id -u)" -eq 0 ] || echo "UYARI: root değil; TIDL hızlandırıcısı root ister (sudo ile çalıştırın)."
 [ -e /dev/spidev0.3 ] || { echo "HATA: /dev/spidev0.3 yok (kart üstü IMU)."; exit 1; }
-python3 - <<'EOF'
+if python3 - <<'EOF'
 import onnxruntime as ort, sys
 p = ort.get_available_providers()
 print("providers:", p)
 sys.exit(0 if "TIDLExecutionProvider" in p else 2)
 EOF
+then :; else echo "HATA: TIDLExecutionProvider yok (Edge AI paketi / overlay / root kontrol edin)"; exit 2; fi
 [ "${1:-}" = "--check" ] && { echo "kontrol tamam"; exit 0; }
 
 : > "$LOG"

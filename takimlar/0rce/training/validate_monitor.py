@@ -112,7 +112,9 @@ def main() -> None:
         calib = {"config": {"warn_level": round(warn_level, 2), "slope_k": round(slope_k, 2),
                             "slope_h_max": round(min(95.0, min(hmins)), 2)},
                  "fitted_on": "TRAIN healthy flights only: " + ", ".join(f for f in cfg["split"]["train"] if f.startswith("NO_FAULT")),
-                 "rule": "warn_level = min(H after warm-up) - 10; slope_k = 1.5 x |most negative slope|; slope_h_max = min(H)",
+                 "rule": "warn_level = max(10, min(H after warm-up) - 10); slope_k = max(10, 1.5 x |most negative slope|); "
+                         "slope_h_max = min(95, min(H))",
+                 "onnx_sha256": model.manifest.onnx_sha256,
                  "observed": {"min_health_index": [round(v, 2) for v in hmins], "min_slope_per_min": [round(v, 2) for v in slopes]},
                  "model_version": model.manifest.model_version}
         calib_path.write_text(json.dumps(calib, indent=2) + "\n")

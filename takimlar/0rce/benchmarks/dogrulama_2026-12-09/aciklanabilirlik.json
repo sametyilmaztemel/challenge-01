@@ -1,0 +1,178 @@
+{
+  "model_version": "tmn-w-375hz-dcyf-v1",
+  "split": "val",
+  "impact_direction": {
+    "n": 600,
+    "seed": 0,
+    "base_windows": "val y in {normal, abnormal_vibration}",
+    "n_flights": 3,
+    "chance": 0.3333333333333333,
+    "model_predicts_impact_rate": 1.0,
+    "occlusion_top_accel_axis": {
+      "acc": 0.4033333333333333,
+      "se": 0.020027296187768148,
+      "z_vs_chance": 3.637306695894643
+    },
+    "occlusion_top_accel_axis_by_amplitude": {
+      "1.5-3 g": {
+        "n": 131,
+        "acc": 0.5648854961832062
+      },
+      "3-5 g": {
+        "n": 171,
+        "acc": 0.3567251461988304
+      },
+      "5-8 g": {
+        "n": 298,
+        "acc": 0.35906040268456374
+      }
+    },
+    "spearman_per_window_accel_shares_vs_abs_d": {
+      "n": 457,
+      "mean": 0.19961144828082156,
+      "median": 0.5,
+      "std": 0.7013316879585464,
+      "n_undefined_constant_shares": 143
+    },
+    "spearman_pooled_accel_shares_vs_abs_d": 0.10594462824275713,
+    "top_overall_axis_is_accel_rate": 0.6316666666666667,
+    "signal_evidence_top_accel_axis": {
+      "acc": 0.9916666666666667,
+      "se": 0.003711219226635379,
+      "z_vs_chance": 34.20800344948533
+    },
+    "time_focus_contains_onset_rate": 0.61,
+    "time_focus_chance_contains_onset": 0.25
+  },
+  "deletion": {
+    "n": 2932,
+    "windows": "all val abnormal_vibration windows",
+    "target": "predicted class",
+    "predicted_is_vibration_rate": 0.9297407912687585,
+    "operators": {
+      "zero": {
+        "top1_drop_mean": 0.19333006480218282,
+        "random_axis_drop_mean": 0.02816412687585266,
+        "top1_gt_random_rate": 0.8318553888130968,
+        "mean_diff": 0.16516593792633014,
+        "paired_diff_se": 0.003731124244508241,
+        "circular": true,
+        "random_other_axis_drop_mean": -0.010834965893587994
+      },
+      "half": {
+        "top1_drop_mean": 0.09740663643932808,
+        "random_axis_drop_mean": 0.011878919272425717,
+        "top1_gt_random_rate": 0.7551159618008185,
+        "mean_diff": 0.08552771716690237,
+        "paired_diff_se": 0.002493673359543825,
+        "circular": false
+      },
+      "lowpass_ma4": {
+        "top1_drop_mean": 0.14895279514003382,
+        "random_axis_drop_mean": 0.028339046099991348,
+        "top1_gt_random_rate": 0.754774897680764,
+        "mean_diff": 0.12061374904004245,
+        "paired_diff_se": 0.0032443318476886333,
+        "circular": false
+      },
+      "time_permute": {
+        "top1_drop_mean": 0.023451672201512633,
+        "random_axis_drop_mean": 0.03677097785525582,
+        "top1_gt_random_rate": 0.507162346521146,
+        "mean_diff": -0.013319305653743183,
+        "paired_diff_se": 0.0037047462187269607,
+        "circular": false
+      },
+      "noise_replace": {
+        "top1_drop_mean": 0.056895948889326364,
+        "random_axis_drop_mean": 0.10393110429940054,
+        "top1_gt_random_rate": 0.4921555252387449,
+        "mean_diff": -0.04703515541007418,
+        "paired_diff_se": 0.005403876463494889,
+        "circular": false
+      }
+    }
+  },
+  "frequency": {
+    "band_hz": [
+      95.0,
+      140.0
+    ],
+    "top_attributed_axis": {
+      "abnormal_vibration": {
+        "n": 2932,
+        "mean": 0.14487036152796726,
+        "median": 0.1101,
+        "std": 0.12243907316484938
+      },
+      "normal": {
+        "n": 954,
+        "mean": 0.10694475890985324,
+        "median": 0.055150000000000005,
+        "std": 0.12495909407825795
+      }
+    },
+    "fixed_axis_ax_reference": {
+      "abnormal_vibration": {
+        "n": 2932,
+        "mean": 0.15816579126875854,
+        "median": 0.12465000000000001,
+        "std": 0.14129384095300682
+      },
+      "normal": {
+        "n": 954,
+        "mean": 0.13933595387840672,
+        "median": 0.11315,
+        "std": 0.13555540004517766
+      }
+    }
+  },
+  "frequency_attribution_band_stop": {
+    "abnormal_vibration": {
+      "n": 2726,
+      "model_band_share": {
+        "0-25": 0.0103,
+        "25-50": 0.1163,
+        "50-95": 0.2395,
+        "95-140": 0.6277,
+        "140-187.5": 0.0062
+      },
+      "model_band_counts": {
+        "0-25": 28,
+        "25-50": 317,
+        "50-95": 653,
+        "95-140": 1711,
+        "140-187.5": 17
+      }
+    },
+    "normal": {
+      "n": 843,
+      "model_band_share": {
+        "0-25": 0.0391,
+        "25-50": 0.1352,
+        "50-95": 0.0641,
+        "95-140": 0.7616
+      },
+      "model_band_counts": {
+        "0-25": 33,
+        "25-50": 114,
+        "50-95": 54,
+        "95-140": 642
+      }
+    },
+    "note": "windows whose predicted class equals the true class; the 95-140 Hz rotor band dominates for both classes, so it is not a fault-specific signature"
+  },
+  "timing": {
+    "calls": 4486,
+    "mean_ms": 1.2188272583815325,
+    "median_ms": 1.2003749143332243,
+    "p95_ms": 1.2938125291839242,
+    "max_ms": 4.7710000071674585,
+    "backend": "cpu",
+    "threads": 1,
+    "inferences_per_call": [
+      27
+    ],
+    "machine": "dev host (not the board)"
+  }
+}

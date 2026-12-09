@@ -1,0 +1,748 @@
+{
+  "experiment_id": "E01_hypotheses_H2_H5",
+  "sklearn_n_jobs": 2,
+  "H2": {
+    "rate_hz": 375,
+    "model": "RandomForest(300 trees, min_samples_leaf=2, balanced, seed 0)",
+    "axis_selection": {
+      "method": "5-fold StratifiedGroupKFold by flight on TRAIN, 3-class macro-F1",
+      "per_axis": {
+        "ax": {
+          "cv_macro_f1_mean": 0.8323900517147012,
+          "cv_macro_f1_folds": [
+            0.778290291131821,
+            0.7885287016214634,
+            0.9606830973128988,
+            0.7220394934975275,
+            0.9124086750097952
+          ]
+        },
+        "ay": {
+          "cv_macro_f1_mean": 0.8588189632496457,
+          "cv_macro_f1_folds": [
+            0.7682154162030542,
+            0.8598437410207161,
+            0.9720472899807446,
+            0.8299466047970311,
+            0.8640417642466822
+          ]
+        },
+        "az": {
+          "cv_macro_f1_mean": 0.8187167018024896,
+          "cv_macro_f1_folds": [
+            0.705617313096451,
+            0.7377855775101715,
+            0.9607164278839415,
+            0.8191741430166464,
+            0.8702900475052373
+          ]
+        },
+        "gx": {
+          "cv_macro_f1_mean": 0.6924337085875303,
+          "cv_macro_f1_folds": [
+            0.6236082973073386,
+            0.6813368766457861,
+            0.8060806793407833,
+            0.5601239871989417,
+            0.7910187024448017
+          ]
+        },
+        "gy": {
+          "cv_macro_f1_mean": 0.7048676842967824,
+          "cv_macro_f1_folds": [
+            0.6284671412945361,
+            0.6167752217083139,
+            0.838265832145275,
+            0.6612921516151479,
+            0.7795380747206389
+          ]
+        },
+        "gz": {
+          "cv_macro_f1_mean": 0.7256325259180663,
+          "cv_macro_f1_folds": [
+            0.6158316774150138,
+            0.5901137509787716,
+            0.9008245348657369,
+            0.6381599393424429,
+            0.8832327269883663
+          ]
+        }
+      },
+      "best_axis": "ay"
+    },
+    "val": {
+      "all6_axes": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "gx",
+          "gy",
+          "gz"
+        ],
+        "n_features": 84,
+        "3class": {
+          "macro_f1": 0.8474882101766607,
+          "balanced_accuracy": 0.8488456731332996,
+          "accuracy": 0.8860672614962252,
+          "anomaly_precision": 0.9338689740420272,
+          "anomaly_recall": 0.9300369306524415,
+          "false_positive_rate": 0.33647798742138363,
+          "false_negative_rate": 0.06996306934755847,
+          "per_class_f1": {
+            "normal": 0.6566390041493775,
+            "abnormal_vibration": 0.8863402944197192,
+            "impact_or_shock": 0.9994853319608853
+          },
+          "confusion_matrix": [
+            [
+              633,
+              321,
+              0
+            ],
+            [
+              341,
+              2589,
+              2
+            ],
+            [
+              0,
+              0,
+              1942
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.7773797034667123,
+          "balanced_accuracy": 0.7782639907791135,
+          "accuracy": 0.8345342254246011,
+          "anomaly_precision": 0.891549777625727,
+          "anomaly_recall": 0.8888130968622101,
+          "false_positive_rate": 0.33228511530398325,
+          "false_negative_rate": 0.11118690313778991,
+          "per_class_f1": {
+            "normal": 0.6645800730307773,
+            "abnormal_vibration": 0.8901793339026474
+          },
+          "confusion_matrix": [
+            [
+              637,
+              317
+            ],
+            [
+              326,
+              2606
+            ]
+          ]
+        }
+      },
+      "all6_axes+magnitudes": {
+        "channels": [
+          "ax",
+          "ay",
+          "az",
+          "gx",
+          "gy",
+          "gz",
+          "acc_mag",
+          "gyr_mag"
+        ],
+        "n_features": 112,
+        "3class": {
+          "macro_f1": 0.834780870543956,
+          "balanced_accuracy": 0.8339515865320907,
+          "accuracy": 0.8781743308167468,
+          "anomaly_precision": 0.9259410801963993,
+          "anomaly_recall": 0.9286007386130488,
+          "false_positive_rate": 0.37945492662473795,
+          "false_negative_rate": 0.07139926138695117,
+          "per_class_f1": {
+            "normal": 0.6251319957761351,
+            "abnormal_vibration": 0.8792106158557332,
+            "impact_or_shock": 1.0
+          },
+          "confusion_matrix": [
+            [
+              592,
+              362,
+              0
+            ],
+            [
+              348,
+              2584,
+              0
+            ],
+            [
+              0,
+              0,
+              1942
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.7499781111954869,
+          "balanced_accuracy": 0.7483068347247606,
+          "accuracy": 0.8160061760164694,
+          "anomaly_precision": 0.875635377838021,
+          "anomaly_recall": 0.8813096862210096,
+          "false_positive_rate": 0.38469601677148846,
+          "false_negative_rate": 0.11869031377899045,
+          "per_class_f1": {
+            "normal": 0.621492853361567,
+            "abnormal_vibration": 0.8784633690294068
+          },
+          "confusion_matrix": [
+            [
+              587,
+              367
+            ],
+            [
+              348,
+              2584
+            ]
+          ]
+        }
+      },
+      "accel_only": {
+        "channels": [
+          "ax",
+          "ay",
+          "az"
+        ],
+        "n_features": 42,
+        "3class": {
+          "macro_f1": 0.8258651626965121,
+          "balanced_accuracy": 0.8281618383808916,
+          "accuracy": 0.8690803019903912,
+          "anomaly_precision": 0.9253360910031023,
+          "anomaly_recall": 0.9179318834632745,
+          "false_positive_rate": 0.37840670859538783,
+          "false_negative_rate": 0.08206811653672548,
+          "per_class_f1": {
+            "normal": 0.6091422701592194,
+            "abnormal_vibration": 0.8689678859694314,
+            "impact_or_shock": 0.9994853319608853
+          },
+          "confusion_matrix": [
+            [
+              593,
+              361,
+              0
+            ],
+            [
+              400,
+              2530,
+              2
+            ],
+            [
+              0,
+              0,
+              1942
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.7415846045325022,
+          "balanced_accuracy": 0.7432158985931284,
+          "accuracy": 0.8072568193515183,
+          "anomaly_precision": 0.8746996223824236,
+          "anomaly_recall": 0.869031377899045,
+          "false_positive_rate": 0.38259958071278827,
+          "false_negative_rate": 0.13096862210095497,
+          "per_class_f1": {
+            "normal": 0.6113129216398546,
+            "abnormal_vibration": 0.8718562874251498
+          },
+          "confusion_matrix": [
+            [
+              589,
+              365
+            ],
+            [
+              384,
+              2548
+            ]
+          ]
+        }
+      },
+      "gyro_only": {
+        "channels": [
+          "gx",
+          "gy",
+          "gz"
+        ],
+        "n_features": 42,
+        "3class": {
+          "macro_f1": 0.7276234211475142,
+          "balanced_accuracy": 0.7172628449448967,
+          "accuracy": 0.8152024708304736,
+          "anomaly_precision": 0.8750718528453727,
+          "anomaly_recall": 0.9370127205580632,
+          "false_positive_rate": 0.6834381551362684,
+          "false_negative_rate": 0.06298727944193681,
+          "per_class_f1": {
+            "normal": 0.3864363403710813,
+            "abnormal_vibration": 0.8315355329949238,
+            "impact_or_shock": 0.9648983900765373
+          },
+          "confusion_matrix": [
+            [
+              302,
+              649,
+              3
+            ],
+            [
+              295,
+              2621,
+              16
+            ],
+            [
+              12,
+              102,
+              1828
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.6103130532145074,
+          "balanced_accuracy": 0.600636438518366,
+          "accuracy": 0.7527020072053525,
+          "anomaly_precision": 0.7983651226158038,
+          "anomaly_recall": 0.8993860845839018,
+          "false_positive_rate": 0.6981132075471698,
+          "false_negative_rate": 0.10061391541609822,
+          "per_class_f1": {
+            "normal": 0.3747560182173065,
+            "abnormal_vibration": 0.8458700882117082
+          },
+          "confusion_matrix": [
+            [
+              288,
+              666
+            ],
+            [
+              295,
+              2637
+            ]
+          ]
+        }
+      },
+      "magnitudes_only": {
+        "channels": [
+          "acc_mag",
+          "gyr_mag"
+        ],
+        "n_features": 28,
+        "3class": {
+          "macro_f1": 0.729180042127065,
+          "balanced_accuracy": 0.727001448554608,
+          "accuracy": 0.8014756348661634,
+          "anomaly_precision": 0.8796672077922078,
+          "anomaly_recall": 0.8894132129667625,
+          "false_positive_rate": 0.6215932914046122,
+          "false_negative_rate": 0.11058678703323759,
+          "per_class_f1": {
+            "normal": 0.38942826321467094,
+            "abnormal_vibration": 0.8066633013629481,
+            "impact_or_shock": 0.9914485618035761
+          },
+          "confusion_matrix": [
+            [
+              361,
+              593,
+              0
+            ],
+            [
+              531,
+              2397,
+              4
+            ],
+            [
+              8,
+              21,
+              1913
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.5939256725164027,
+          "balanced_accuracy": 0.5916668811724025,
+          "accuracy": 0.7071538857436953,
+          "anomaly_precision": 0.7984031936127745,
+          "anomaly_recall": 0.8185538881309686,
+          "false_positive_rate": 0.6352201257861635,
+          "false_negative_rate": 0.18144611186903137,
+          "per_class_f1": {
+            "normal": 0.37949836423118866,
+            "abnormal_vibration": 0.8083529808016168
+          },
+          "confusion_matrix": [
+            [
+              348,
+              606
+            ],
+            [
+              532,
+              2400
+            ]
+          ]
+        }
+      },
+      "single_best_axis(ay)": {
+        "channels": [
+          "ay"
+        ],
+        "n_features": 14,
+        "3class": {
+          "macro_f1": 0.7660910903418917,
+          "balanced_accuracy": 0.7639697212726263,
+          "accuracy": 0.8184625943719973,
+          "anomaly_precision": 0.9048205128205128,
+          "anomaly_recall": 0.9050061551087403,
+          "false_positive_rate": 0.4863731656184486,
+          "false_negative_rate": 0.09499384489125974,
+          "per_class_f1": {
+            "normal": 0.5138961719979025,
+            "abnormal_vibration": 0.8264686022957463,
+            "impact_or_shock": 0.9579084967320263
+          },
+          "confusion_matrix": [
+            [
+              490,
+              460,
+              4
+            ],
+            [
+              437,
+              2448,
+              47
+            ],
+            [
+              26,
+              84,
+              1832
+            ]
+          ]
+        },
+        "binary": {
+          "macro_f1": 0.6864046732009077,
+          "balanced_accuracy": 0.6838131826645044,
+          "accuracy": 0.7709727225939269,
+          "anomaly_precision": 0.8435397039030955,
+          "anomaly_recall": 0.8550477489768077,
+          "false_positive_rate": 0.48742138364779874,
+          "false_negative_rate": 0.14495225102319237,
+          "per_class_f1": {
+            "normal": 0.5235546038543898,
+            "abnormal_vibration": 0.8492547425474255
+          },
+          "confusion_matrix": [
+            [
+              489,
+              465
+            ],
+            [
+              425,
+              2507
+            ]
+          ]
+        }
+      }
+    },
+    "seconds": 419.1899061203003
+  },
+  "H5": {
+    "rate_hz": 375,
+    "n_windows": 17896,
+    "class_counts": [
+      4227,
+      13669
+    ],
+    "flights": [
+      "FAULT_M1_10",
+      "FAULT_M1_5",
+      "FAULT_M2_10",
+      "FAULT_M2_5",
+      "FAULT_M3_10",
+      "FAULT_M3_5",
+      "FAULT_M5_10",
+      "FAULT_M5_5",
+      "FAULT_M6_10",
+      "FAULT_M6_5",
+      "NO_FAULT1",
+      "NO_FAULT2",
+      "NO_FAULT3",
+      "NO_FAULT4"
+    ],
+    "protocols": {
+      "random": {
+        "folds": [
+          {
+            "n_train": 14316,
+            "n_test": 3580,
+            "test_flights": "mixed",
+            "test_class_counts": [
+              846,
+              2734
+            ]
+          },
+          {
+            "n_train": 14317,
+            "n_test": 3579,
+            "test_flights": "mixed",
+            "test_class_counts": [
+              846,
+              2733
+            ]
+          },
+          {
+            "n_train": 14317,
+            "n_test": 3579,
+            "test_flights": "mixed",
+            "test_class_counts": [
+              845,
+              2734
+            ]
+          },
+          {
+            "n_train": 14317,
+            "n_test": 3579,
+            "test_flights": "mixed",
+            "test_class_counts": [
+              845,
+              2734
+            ]
+          },
+          {
+            "n_train": 14317,
+            "n_test": 3579,
+            "test_flights": "mixed",
+            "test_class_counts": [
+              845,
+              2734
+            ]
+          }
+        ],
+        "random_forest": {
+          "fold_macro_f1": [
+            0.9442852026169228,
+            0.9438828567706086,
+            0.9417726546734863,
+            0.9504028602541613,
+            0.9487733834780516
+          ],
+          "mean_macro_f1": 0.9458233915586461,
+          "std_macro_f1": 0.003231536961093895,
+          "pooled_oof": {
+            "macro_f1": 0.9458263053386315,
+            "balanced_accuracy": 0.9299159798281251,
+            "accuracy": 0.9623379526151096,
+            "anomaly_precision": 0.9605869426525838,
+            "anomaly_recall": 0.9913673275294462,
+            "false_positive_rate": 0.1315353678731961,
+            "false_negative_rate": 0.008632672470553809,
+            "per_class_f1": {
+              "normal": 0.9159181636726547,
+              "abnormal_vibration": 0.9757344470046083
+            },
+            "confusion_matrix": [
+              [
+                3671,
+                556
+              ],
+              [
+                118,
+                13551
+              ]
+            ]
+          },
+          "seconds": 93.97937822341919
+        },
+        "tinymotionnet_8_16_32": {
+          "fold_macro_f1": [
+            0.9676793685866305,
+            0.9491617225037983,
+            0.9650852746224985,
+            0.9537322257542642,
+            0.9576324444307835
+          ],
+          "mean_macro_f1": 0.958658207179595,
+          "std_macro_f1": 0.006902017856607043,
+          "pooled_oof": {
+            "macro_f1": 0.9586062960615374,
+            "balanced_accuracy": 0.9775375988274466,
+            "accuracy": 0.9689316048278945,
+            "anomaly_precision": 0.9980250664641094,
+            "anomaly_recall": 0.9612261321237837,
+            "false_positive_rate": 0.006150934468890466,
+            "false_negative_rate": 0.038773867876216256,
+            "per_class_f1": {
+              "normal": 0.9379325742353204,
+              "abnormal_vibration": 0.9792800178877543
+            },
+            "confusion_matrix": [
+              [
+                4201,
+                26
+              ],
+              [
+                530,
+                13139
+              ]
+            ]
+          },
+          "seconds": 404.64477801322937
+        }
+      },
+      "grouped": {
+        "folds": [
+          {
+            "n_train": 13398,
+            "n_test": 4498,
+            "test_flights": [
+              "FAULT_M3_5",
+              "FAULT_M5_10",
+              "NO_FAULT2"
+            ],
+            "test_class_counts": [
+              1314,
+              3184
+            ]
+          },
+          {
+            "n_train": 14983,
+            "n_test": 2913,
+            "test_flights": [
+              "NO_FAULT1",
+              "NO_FAULT3",
+              "NO_FAULT4"
+            ],
+            "test_class_counts": [
+              2913,
+              0
+            ]
+          },
+          {
+            "n_train": 15562,
+            "n_test": 2334,
+            "test_flights": [
+              "FAULT_M1_5",
+              "FAULT_M5_5"
+            ],
+            "test_class_counts": [
+              0,
+              2334
+            ]
+          },
+          {
+            "n_train": 14149,
+            "n_test": 3747,
+            "test_flights": [
+              "FAULT_M3_10",
+              "FAULT_M6_10",
+              "FAULT_M6_5"
+            ],
+            "test_class_counts": [
+              0,
+              3747
+            ]
+          },
+          {
+            "n_train": 13492,
+            "n_test": 4404,
+            "test_flights": [
+              "FAULT_M1_10",
+              "FAULT_M2_10",
+              "FAULT_M2_5"
+            ],
+            "test_class_counts": [
+              0,
+              4404
+            ]
+          }
+        ],
+        "random_forest": {
+          "fold_macro_f1": [
+            0.8815336634579812,
+            0.19740099009900988,
+            0.9954809554551323,
+            0.9822083389922586,
+            0.898035781308645
+          ],
+          "mean_macro_f1": 0.7909319458626054,
+          "std_macro_f1": 0.3001285904881789,
+          "pooled_oof": {
+            "macro_f1": 0.6411881073958853,
+            "balanced_accuracy": 0.6272400168206841,
+            "accuracy": 0.7758158247653106,
+            "anomaly_precision": 0.8178945289354138,
+            "anomaly_recall": 0.9088448313702538,
+            "false_positive_rate": 0.6543647977288858,
+            "false_negative_rate": 0.09115516862974614,
+            "per_class_f1": {
+              "normal": 0.42140178828958746,
+              "abnormal_vibration": 0.8609744265021831
+            },
+            "confusion_matrix": [
+              [
+                1461,
+                2766
+              ],
+              [
+                1246,
+                12423
+              ]
+            ]
+          },
+          "seconds": 117.9740309715271
+        },
+        "tinymotionnet_8_16_32": {
+          "fold_macro_f1": [
+            0.9555544033957817,
+            0.9250922509225092,
+            0.9617437722419928,
+            0.9176776429809359,
+            0.6820290288792458
+          ],
+          "mean_macro_f1": 0.8884194196840932,
+          "std_macro_f1": 0.10457676636242941,
+          "pooled_oof": {
+            "macro_f1": 0.7745736312780038,
+            "balanced_accuracy": 0.8392504452709635,
+            "accuracy": 0.8076106392489942,
+            "anomaly_precision": 0.9615454053078173,
+            "anomaly_recall": 0.7792815860706709,
+            "false_positive_rate": 0.10078069552874379,
+            "false_negative_rate": 0.22071841392932914,
+            "per_class_f1": {
+              "normal": 0.6882752376641014,
+              "abnormal_vibration": 0.8608720248919062
+            },
+            "confusion_matrix": [
+              [
+                3801,
+                426
+              ],
+              [
+                3017,
+                10652
+              ]
+            ]
+          },
+          "seconds": 384.778071641922
+        }
+      }
+    },
+    "gap_random_minus_grouped": {
+      "random_forest": {
+        "mean_macro_f1": 0.15489144569604074,
+        "pooled_oof_macro_f1": 0.30463819794274627
+      },
+      "tinymotionnet_8_16_32": {
+        "mean_macro_f1": 0.07023878749550183,
+        "pooled_oof_macro_f1": 0.18403266478353353
+      }
+    },
+    "seconds": 1002.4855072498322
+  }
+}

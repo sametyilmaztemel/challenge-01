@@ -5,7 +5,8 @@
     "slope_h_max": 82.66
   },
   "fitted_on": "TRAIN healthy flights only: NO_FAULT1, NO_FAULT2, NO_FAULT3",
-  "rule": "warn_level = min(H after warm-up) - 10; slope_k = 1.5 x |most negative slope|; slope_h_max = min(H)",
+  "rule": "warn_level = max(10, min(H after warm-up) - 10); slope_k = max(10, 1.5 x |most negative slope|); slope_h_max = min(95, min(H))",
+  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
   "observed": {
     "min_health_index": [
       82.66,

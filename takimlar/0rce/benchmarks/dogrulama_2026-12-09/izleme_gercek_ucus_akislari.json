@@ -1,0 +1,410 @@
+{
+  "model_version": "tmn-w-375hz-dcyf-v1",
+  "stride": 32,
+  "health_config": {
+    "tau_s": 10.0,
+    "sensor_tau_s": 10.0,
+    "nominal_dt_s": 0.08533333333333333,
+    "normal_class": "normal",
+    "trend_horizon_s": 60.0,
+    "trend_min_span_s": 15.0,
+    "trend_points": 240,
+    "warn_level": 72.66,
+    "hold_s": 5.0,
+    "slope_k": 10.0,
+    "slope_h_max": 82.66,
+    "clear_margin": 5.0,
+    "persist_count": 2,
+    "exit_count": 3,
+    "warmup_s": 30.0,
+    "max_dt_s": 1.0,
+    "soft_issue_weight": 0.3,
+    "bias_tau_s": 5.0,
+    "bias_max_dt_s": 1.0,
+    "bias_limit_dps": 1.0,
+    "bias_abs_limit_dps": 5.0,
+    "gyro_baseline_s": 10.0,
+    "drift_limit_dpm": 0.5,
+    "drift_horizon_s": 120.0,
+    "drift_min_span_s": 30.0,
+    "drift_points": 240,
+    "min_idle_windows": 3
+  },
+  "novelty_k": 4,
+  "flights": [
+    {
+      "flight": "NO_FAULT1",
+      "kind": "train",
+      "duration_s": 40.4,
+      "windows": 470,
+      "state_fraction": {
+        "NORMAL": 0.9426,
+        "SUSPECTED_ANOMALY": 0.0128,
+        "UNKNOWN": 0.0447
+      },
+      "anomaly_episodes": 0,
+      "anomaly_episodes_per_min": 0.0,
+      "t_first_anomaly_s": null,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.8753,
+      "health_index_after_warmup": {
+        "min": 82.66,
+        "median": 86.57
+      },
+      "explanations": 4
+    },
+    {
+      "flight": "NO_FAULT2",
+      "kind": "train",
+      "duration_s": 35.4,
+      "windows": 412,
+      "state_fraction": {
+        "NORMAL": 0.9976,
+        "UNKNOWN": 0.0024
+      },
+      "anomaly_episodes": 0,
+      "anomaly_episodes_per_min": 0.0,
+      "t_first_anomaly_s": null,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 1,
+      "novelty_episodes_per_min": 1.694,
+      "mean_p_normal": 0.959,
+      "health_index_after_warmup": {
+        "min": 95.85,
+        "median": 96.21
+      },
+      "explanations": 0
+    },
+    {
+      "flight": "NO_FAULT3",
+      "kind": "train",
+      "duration_s": 47.0,
+      "windows": 547,
+      "state_fraction": {
+        "ANOMALY": 0.0183,
+        "NORMAL": 0.9653,
+        "SUSPECTED_ANOMALY": 0.0037,
+        "UNKNOWN": 0.0128
+      },
+      "anomaly_episodes": 2,
+      "anomaly_episodes_per_min": 2.555,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.9382,
+      "health_index_after_warmup": {
+        "min": 90.58,
+        "median": 92.28
+      },
+      "explanations": 2
+    },
+    {
+      "flight": "FAULT_M1_5",
+      "kind": "train",
+      "duration_s": 35.5,
+      "windows": 412,
+      "state_fraction": {
+        "ANOMALY": 0.9976,
+        "SUSPECTED_ANOMALY": 0.0024
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 1.692,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0751,
+      "health_index_after_warmup": {
+        "min": 6.2,
+        "median": 6.58
+      },
+      "explanations": 1
+    },
+    {
+      "flight": "FAULT_M1_10",
+      "kind": "train",
+      "duration_s": 95.8,
+      "windows": 1119,
+      "state_fraction": {
+        "ANOMALY": 0.9875,
+        "NORMAL": 0.008,
+        "SUSPECTED_ANOMALY": 0.0045
+      },
+      "anomaly_episodes": 5,
+      "anomaly_episodes_per_min": 3.133,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 1,
+      "early_warnings_per_min": 0.627,
+      "t_first_early_warning_s": 66.47,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.1281,
+      "health_index_after_warmup": {
+        "min": 6.74,
+        "median": 11.58
+      },
+      "explanations": 5
+    },
+    {
+      "flight": "FAULT_M2_5",
+      "kind": "train",
+      "duration_s": 52.3,
+      "windows": 610,
+      "state_fraction": {
+        "ANOMALY": 0.7623,
+        "NORMAL": 0.1492,
+        "SUSPECTED_ANOMALY": 0.041,
+        "UNKNOWN": 0.0475
+      },
+      "anomaly_episodes": 18,
+      "anomaly_episodes_per_min": 20.634,
+      "t_first_anomaly_s": 0.85,
+      "early_warnings": 1,
+      "early_warnings_per_min": 1.146,
+      "t_first_early_warning_s": 36.95,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.3707,
+      "health_index_after_warmup": {
+        "min": 31.03,
+        "median": 37.73
+      },
+      "explanations": 22
+    },
+    {
+      "flight": "FAULT_M2_10",
+      "kind": "train",
+      "duration_s": 100.7,
+      "windows": 1177,
+      "state_fraction": {
+        "ANOMALY": 0.9992,
+        "SUSPECTED_ANOMALY": 0.0008
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 0.596,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0421,
+      "health_index_after_warmup": {
+        "min": 3.43,
+        "median": 4.02
+      },
+      "explanations": 1
+    },
+    {
+      "flight": "FAULT_M5_5",
+      "kind": "train",
+      "duration_s": 47.7,
+      "windows": 556,
+      "state_fraction": {
+        "ANOMALY": 0.9928,
+        "NORMAL": 0.0018,
+        "SUSPECTED_ANOMALY": 0.0036,
+        "UNKNOWN": 0.0018
+      },
+      "anomaly_episodes": 2,
+      "anomaly_episodes_per_min": 2.515,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.1146,
+      "health_index_after_warmup": {
+        "min": 8.88,
+        "median": 10.49
+      },
+      "explanations": 2
+    },
+    {
+      "flight": "FAULT_M5_10",
+      "kind": "train",
+      "duration_s": 53.6,
+      "windows": 624,
+      "state_fraction": {
+        "ANOMALY": 0.9984,
+        "SUSPECTED_ANOMALY": 0.0016
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 1.12,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0254,
+      "health_index_after_warmup": {
+        "min": 2.01,
+        "median": 2.21
+      },
+      "explanations": 1
+    },
+    {
+      "flight": "FAULT_M6_5",
+      "kind": "train",
+      "duration_s": 48.9,
+      "windows": 570,
+      "state_fraction": {
+        "ANOMALY": 0.9982,
+        "SUSPECTED_ANOMALY": 0.0018
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 1.226,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0289,
+      "health_index_after_warmup": {
+        "min": 2.31,
+        "median": 2.7
+      },
+      "explanations": 1
+    },
+    {
+      "flight": "FAULT_M6_10",
+      "kind": "train",
+      "duration_s": 88.3,
+      "windows": 1032,
+      "state_fraction": {
+        "ANOMALY": 0.9913,
+        "NORMAL": 0.0029,
+        "SUSPECTED_ANOMALY": 0.0019,
+        "UNKNOWN": 0.0039
+      },
+      "anomaly_episodes": 2,
+      "anomaly_episodes_per_min": 1.358,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0572,
+      "health_index_after_warmup": {
+        "min": 3.97,
+        "median": 4.84
+      },
+      "explanations": 2
+    },
+    {
+      "flight": "NO_FAULT4",
+      "kind": "val",
+      "duration_s": 43.1,
+      "windows": 501,
+      "state_fraction": {
+        "ANOMALY": 0.014,
+        "NORMAL": 0.9361,
+        "SUSPECTED_ANOMALY": 0.01,
+        "UNKNOWN": 0.0399
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 1.392,
+      "t_first_anomaly_s": 24.49,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.8922,
+      "health_index_after_warmup": {
+        "min": 85.87,
+        "median": 88.17
+      },
+      "explanations": 3
+    },
+    {
+      "flight": "FAULT_M3_5",
+      "kind": "val",
+      "duration_s": 42.7,
+      "windows": 498,
+      "state_fraction": {
+        "ANOMALY": 0.8876,
+        "NORMAL": 0.0803,
+        "SUSPECTED_ANOMALY": 0.0161,
+        "UNKNOWN": 0.0161
+      },
+      "anomaly_episodes": 8,
+      "anomaly_episodes_per_min": 11.228,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 1,
+      "novelty_episodes_per_min": 1.404,
+      "mean_p_normal": 0.204,
+      "health_index_after_warmup": {
+        "min": 13.03,
+        "median": 21.17
+      },
+      "explanations": 8
+    },
+    {
+      "flight": "FAULT_M3_10",
+      "kind": "val",
+      "duration_s": 57.3,
+      "windows": 667,
+      "state_fraction": {
+        "ANOMALY": 0.9985,
+        "SUSPECTED_ANOMALY": 0.0015
+      },
+      "anomaly_episodes": 1,
+      "anomaly_episodes_per_min": 1.048,
+      "t_first_anomaly_s": 0.42,
+      "early_warnings": 0,
+      "early_warnings_per_min": 0.0,
+      "t_first_early_warning_s": null,
+      "novelty_episodes": 0,
+      "novelty_episodes_per_min": 0.0,
+      "mean_p_normal": 0.0489,
+      "health_index_after_warmup": {
+        "min": 4.25,
+        "median": 4.74
+      },
+      "explanations": 1
+    }
+  ],
+  "gradual_degradation_proxy": {
+    "description": "SYNTHETIC: vibration component of a healthy val flight cross-faded into a faulty val flight (10% chip) from t=60.0s over 120.0s; slow dynamics (<5 Hz) kept from the healthy flight; both flights looped to 220 s",
+    "t_first_early_warning_s": 94.89,
+    "t_first_anomaly_s": 24.49,
+    "t_mean_p_normal_below_0_5_s": 92.84,
+    "early_warnings": 1,
+    "anomaly_episodes": 8,
+    "t_first_anomaly_after_ramp_start_s": 92.07,
+    "anomaly_times_s": [
+      24.49,
+      92.07,
+      97.11,
+      98.22,
+      102.4,
+      105.3,
+      107.35,
+      108.46
+    ],
+    "early_warning_times_s": [
+      94.89
+    ],
+    "fault_mix_at_first_anomaly_after_ramp": 0.267
+  },
+  "wall_s": 6.2
+}

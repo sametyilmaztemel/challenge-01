@@ -1,0 +1,54 @@
+{
+  "ortam": "ARM64 Neoverse-N1 sunucu, ubuntu:22.04 konteyner, CPU, 1 iş parçacığı (O1 DEĞİLDİR)",
+  "komut": "python -m tiny_aero synth --mode <mod> --seconds 1200 --backend cpu",
+  "modlar": {
+    "impact": {
+      "kind": "summary",
+      "samples": 450000.0,
+      "windows": 14059.0,
+      "invalid_windows": 0.0,
+      "peak_rss_mb": 45.3515625,
+      "elapsed_s": 15.958983351942152,
+      "infer_mean_ms": 0.1270366698,
+      "infer_p95_ms": 0.14660299999999998,
+      "infer_p99_ms": 0.1705250000000001,
+      "dropped_out_of_order": 0,
+      "queue_overflow": 0,
+      "window_resets": 0,
+      "backend": "cpu",
+      "model_version": "tmn-w-375hz-dcyf-v1"
+    },
+    "rest": {
+      "kind": "summary",
+      "samples": 450000.0,
+      "windows": 14059.0,
+      "invalid_windows": 0.0,
+      "peak_rss_mb": 45.375,
+      "elapsed_s": 15.93121577333659,
+      "infer_mean_ms": 0.1261147174,
+      "infer_p95_ms": 0.14668299999999998,
+      "infer_p99_ms": 0.16912300000000005,
+      "dropped_out_of_order": 0,
+      "queue_overflow": 0,
+      "window_resets": 0,
+      "backend": "cpu",
+      "model_version": "tmn-w-375hz-dcyf-v1"
+    },
+    "vibration": {
+      "kind": "summary",
+      "samples": 450000.0,
+      "windows": 14059.0,
+      "invalid_windows": 0.0,
+      "peak_rss_mb": 45.375,
+      "elapsed_s": 16.110843393951654,
+      "infer_mean_ms": 0.12618204989999998,
+      "infer_p95_ms": 0.144881,
+      "infer_p99_ms": 0.1620418,
+      "dropped_out_of_order": 0,
+      "queue_overflow": 0,
+      "window_resets": 0,
+      "backend": "cpu",
+      "model_version": "tmn-w-375hz-dcyf-v1"
+    }
+  }
+}

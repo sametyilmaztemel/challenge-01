@@ -83,7 +83,7 @@ function renderHealth(s){
     const tr=$("htrend");
     if(typeof sl==="number"){tr.textContent=sl<-0.5?"↘":sl>0.5?"↗":"→";tr.style.color=sl<-0.5?"#e0a030":sl>0.5?"#3fb27f":"#8a94a3"}else tr.textContent="";
     let bn="";
-    if(h.early_warning)bn='<div class="banner ew">ERKEN UYARI (EARLY_WARNING): '+esc(h.reason||"")+'</div>';
+    if(h.early_warning)bn='<div class="banner ew">SAĞLIK UYARISI (kademeli düşüş): '+esc(h.reason||"")+'</div>';
     else bn='<div class="banner okb">Sağlık normal (erken uyarı yok)</div>';
     $("hbanner").innerHTML=bn;
     $("hinfo").innerHTML=dl([["Eğim (puan/dk)",f(sl,2)],["FSM durumu",h.fsm_state],["En büyük katkı",h.top_contributor?h.top_contributor+(typeof h.top_contributor_p==="number"?" (%"+f(h.top_contributor_p*100,0)+")":""):"-"],["Pencere (geçerli/toplam)",(h.n_valid==null?"-":h.n_valid)+" / "+(h.n_windows==null?"-":h.n_windows)]]);

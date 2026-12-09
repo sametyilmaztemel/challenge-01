@@ -1,0 +1,18 @@
+{
+  "ortam": "geliştirme makinesi (Apple M2, macOS) CPU; O1 DEĞİLDİR",
+  "backend": "cpu",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "iterations": 3000,
+  "warmup": 50,
+  "threads": 1,
+  "mean_ms": 0.05355659733333333,
+  "median_ms": 0.034375,
+  "p95_ms": 0.08996009999999999,
+  "p99_ms": 0.15160091999999958,
+  "max_ms": 2.847416,
+  "throughput_per_s": 18671.835960302982,
+  "peak_rss_mb": 53.28125,
+  "model_version": "tmn-w-375hz-dcyf-v1"
+}

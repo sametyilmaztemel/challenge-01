@@ -1,0 +1,239 @@
+{
+  "E03_s1": {
+    "clean_macro_f1": 0.9803687134337968,
+    "flip180x_macro_f1": 0.16662376662376663,
+    "rot_random_macro_f1": 0.21681772675967856,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 0,
+      "impact_or_shock": 400
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E03_s2": {
+    "clean_macro_f1": 0.9863117319926816,
+    "flip180x_macro_f1": 0.16662376662376663,
+    "rot_random_macro_f1": 0.24763635001944506,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 0,
+      "impact_or_shock": 400
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E05dc_s1": {
+    "clean_macro_f1": 0.9888420535170471,
+    "flip180x_macro_f1": 0.6231329474895543,
+    "rot_random_macro_f1": 0.6907292649585669,
+    "yaw_flip_macro_f1": 0.724180156609804,
+    "desk_rest_pred_normal": 0.57,
+    "desk_rest_unknown": 0.43,
+    "desk_rest_pred_counts": {
+      "normal": 400,
+      "abnormal_vibration": 0,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E07dc_s1": {
+    "clean_macro_f1": 0.8301827224811676,
+    "flip180x_macro_f1": 0.8264053367696732,
+    "rot_random_macro_f1": 0.8521374165584997,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 0.99,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yf_s1": {
+    "clean_macro_f1": 0.8917299748423219,
+    "flip180x_macro_f1": 0.882564910179973,
+    "rot_random_macro_f1": 0.7648308222423167,
+    "yaw_flip_macro_f1": 0.8946538921702043,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yf_s2": {
+    "clean_macro_f1": 0.9034407801293834,
+    "flip180x_macro_f1": 0.8971763630721346,
+    "rot_random_macro_f1": 0.7664635640976177,
+    "yaw_flip_macro_f1": 0.8944195007750104,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E05dc_s2": {
+    "clean_macro_f1": 0.9873124876518012,
+    "flip180x_macro_f1": 0.6280366379273062,
+    "rot_random_macro_f1": 0.7111533451035444,
+    "yaw_flip_macro_f1": 0.7249846514222883,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.4675,
+    "desk_rest_pred_counts": {
+      "normal": 19,
+      "abnormal_vibration": 381,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yf_s3": {
+    "clean_macro_f1": 0.8793787385971111,
+    "flip180x_macro_f1": 0.8671039334602062,
+    "rot_random_macro_f1": 0.7487513558226956,
+    "yaw_flip_macro_f1": 0.8784663008579457,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E05dc_s3": {
+    "clean_macro_f1": 0.9843214520413314,
+    "flip180x_macro_f1": 0.627866842230742,
+    "rot_random_macro_f1": 0.6744471390702907,
+    "yaw_flip_macro_f1": 0.7133780744925177,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0125,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yfw_s1": {
+    "clean_macro_f1": 0.9167906601463057,
+    "flip180x_macro_f1": 0.9152930451379343,
+    "rot_random_macro_f1": 0.7649486090139382,
+    "yaw_flip_macro_f1": 0.9137780327966922,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yfw_s2": {
+    "clean_macro_f1": 0.9279086802783386,
+    "flip180x_macro_f1": 0.925780275172491,
+    "rot_random_macro_f1": 0.7109657871005425,
+    "yaw_flip_macro_f1": 0.9282744913543883,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  },
+  "E08yfw_s3": {
+    "clean_macro_f1": 0.9109611916338568,
+    "flip180x_macro_f1": 0.9013240808350385,
+    "rot_random_macro_f1": 0.7541861559388169,
+    "yaw_flip_macro_f1": 0.904227009043431,
+    "desk_rest_pred_normal": 0.0,
+    "desk_rest_unknown": 0.0,
+    "desk_rest_pred_counts": {
+      "normal": 0,
+      "abnormal_vibration": 400,
+      "impact_or_shock": 0
+    },
+    "desk_knock_pred_impact": 1.0,
+    "validator_detection_rate": {
+      "freeze": 1.0,
+      "saturation": 1.0,
+      "gap": 1.0,
+      "clean_false_alarm": 0.0
+    }
+  }
+}

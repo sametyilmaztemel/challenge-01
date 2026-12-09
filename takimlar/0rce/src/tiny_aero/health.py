@@ -15,8 +15,9 @@ tens of seconds, and is it getting worse?".
 * Sensor-health index S in [0, 100]: time-based EWMA of per-window data quality. An invalid window
   (hard validator issue) contributes 0; each soft issue costs 30 points (``soft_issue_weight``).
 * Trend: least-squares slope of H over a sliding time horizon, in points per minute.
-* EARLY_WARNING: raised on gradual degradation before the per-window predictions become
-  persistently anomalous (i.e. before the FSM would latch ANOMALY):
+* EARLY_WARNING ("sağlık uyarısı"): slow-degradation indicator on the health index. Designed to fire
+  before per-window predictions become persistently anomalous, but in the synthetic gradual proxy
+  (training/validate_monitor.py) it fired AFTER the first ANOMALY, so no lead time is claimed:
     - level rule: H < ``warn_level`` continuously for >= ``hold_s``, or
     - trend rule: slope <= -``slope_k`` points/min while H < ``slope_h_max``.
   Cleared with hysteresis: H > warn_level + ``clear_margin`` and slope > -slope_k / 2.

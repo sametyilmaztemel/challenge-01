@@ -222,13 +222,32 @@ def main() -> None:
         "top_attributed_axis": {k: stats(v) for k, v in band_share.items()},
         "fixed_axis_ax_reference": {k: stats(v) for k, v in band_share_ax.items()},
     }
+    # (d) frequency attribution (band-stop occlusion) for BOTH classes: which band does the model rely on?
+    import collections
+
+    band_counts = {"abnormal_vibration": collections.Counter(), "normal": collections.Counter()}
+    n_inf = set()
+    for k_cls, cname in ((1, "abnormal_vibration"), (0, "normal")):
+        for i in np.where(Y == k_cls)[0]:
+            e = explain_window(model, X[i])
+            n_inf.add(int(e["n_inferences"]))
+            if e["target_class"] != cname:
+                continue
+            band_counts[cname][tuple(e["frequency_attribution"]["model_band_hz"])] += 1
+    res_d = {cls: {"n": int(sum(c.values())),
+                   "model_band_share": {f"{lo:g}-{hi:g}": round(v / max(1, sum(c.values())), 4)
+                                        for (lo, hi), v in sorted(c.items())},
+                   "model_band_counts": {f"{lo:g}-{hi:g}": int(v) for (lo, hi), v in sorted(c.items())}}
+             for cls, c in band_counts.items()}
+    res_d["note"] = ("windows whose predicted class equals the true class; the 95-140 Hz rotor band dominates for both "
+                     "classes, so it is not a fault-specific signature")
     tt = np.asarray(times) * 1e3
     res_t = {"calls": int(len(tt)), "mean_ms": float(tt.mean()), "median_ms": float(np.median(tt)),
              "p95_ms": float(np.percentile(tt, 95)), "max_ms": float(tt.max()),
-             "backend": model.info.active, "threads": 1, "inferences_per_call": 22,
+             "backend": model.info.active, "threads": 1, "inferences_per_call": sorted(n_inf),
              "machine": "dev host (not the board)"}
     out = {"model_version": man.model_version, "split": "val", "impact_direction": res_a,
-           "deletion": res_b, "frequency": res_c, "timing": res_t}
+           "deletion": res_b, "frequency": res_c, "frequency_attribution_band_stop": res_d, "timing": res_t}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

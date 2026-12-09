@@ -9,13 +9,17 @@ of the window drove this alarm?" for a single raw window x[N,6] (SI units):
 * sensor_attribution: the same with the 3 accel axes / the 3 gyro axes occluded together. 2 inferences.
 * spectrum: Hann-windowed rfft (DC removed) of the two most attributed axes: dominant frequency and
   the energy share in fixed bands. No inference.
+* frequency_attribution: band-stop occlusion of each of the 5 bands on the top axis (FFT bins of the
+  band zeroed in the normalized input). The band whose removal lowers the target probability most is
+  the band the MODEL relies on. 5 inferences. Note (validation): on this UAV data the model relies on
+  the 95-140 Hz rotor band for normal windows as well, so the band is not a fault-specific signature.
 * time_focus: the 25%-length segment (all axes, stride 8 samples) whose occlusion drops the target
   probability the most. ceil((N - N/4) / 8) + 1 inferences (13 for N=128).
 * signal_evidence: model-INDEPENDENT per-axis AC energy shares (accel / gyro) inside the time_focus
   segment. Single-axis occlusion saturates when a strong event (e.g. a shock) is visible on several
   accel axes, so the event direction is read from the signal, not from the attribution. No inference.
 
-Total inferences for N=128: 1 (baseline) + 6 + 2 + 13 = 22 (budget: 30). Deterministic; the input
+Total inferences for N=128: 1 (baseline) + 6 + 2 + 5 + 13 = 27 (budget: 30). Deterministic; the input
 array is never modified. The explanation describes the MODEL's sensitivity, not ground-truth physics.
 """
 
@@ -202,8 +206,8 @@ def explain_window(model, x: np.ndarray, target: Optional[int] = None,
         mb = freq_attr["model_band_hz"]
         band_txt = (f"; model en çok {_fmt_hz(mb[0])}–{_fmt_hz(mb[1])} Hz bandına dayanıyor"
                     if freq_attr["model_band_drop"] > 0 else "")
-        summary = (f"{subject} en çok {ch} ekseninden ({kind}, %{round(100 * float(shares[top]))}) "
-                   f"kaynaklanıyor{band_txt}.")
+        summary = (f"{subject} kararı en çok {ch} eksenine duyarlı ({kind}, %{round(100 * float(shares[top]))})"
+                   f"{band_txt}.")
         if cls == "impact_or_shock":
             acc = evidence.get("accel_energy_share", {})
             if acc:

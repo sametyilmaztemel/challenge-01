@@ -1,0 +1,1264 @@
+{
+  "E02": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.9457756843375554,
+    "val_macro_f1_std": 0.006206579732974754,
+    "runs": [
+      {
+        "run": "E02_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9524006073593668,
+        "val_balanced_accuracy": 0.9516736826856173,
+        "per_class_f1": {
+          "normal": 0.9024517475221701,
+          "abnormal_vibration": 0.969379123667738,
+          "impact_or_shock": 0.9853709508881923
+        },
+        "params": 3427,
+        "macs": 249952,
+        "best_epoch": 59,
+        "train_seconds": 110.8,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32
+            ],
+            "kernels": [
+              7,
+              5
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E02_s2",
+        "seed": 2,
+        "val_macro_f1": 0.9448305901826126,
+        "val_balanced_accuracy": 0.950571719666088,
+        "per_class_f1": {
+          "normal": 0.8837209302325582,
+          "abnormal_vibration": 0.9614395886889461,
+          "impact_or_shock": 0.9893312516263336
+        },
+        "params": 3427,
+        "macs": 249952,
+        "best_epoch": 49,
+        "train_seconds": 110.0,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32
+            ],
+            "kernels": [
+              7,
+              5
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E02_s3",
+        "seed": 3,
+        "val_macro_f1": 0.940095855470687,
+        "val_balanced_accuracy": 0.9477489822568073,
+        "per_class_f1": {
+          "normal": 0.8772455089820359,
+          "abnormal_vibration": 0.9589981128838566,
+          "impact_or_shock": 0.984043944546168
+        },
+        "params": 3427,
+        "macs": 249952,
+        "best_epoch": 54,
+        "train_seconds": 107.0,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32
+            ],
+            "kernels": [
+              7,
+              5
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E03": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.9821229042660784,
+    "val_macro_f1_std": 0.00364355046667484,
+    "runs": [
+      {
+        "run": "E03_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9803687134337968,
+        "val_balanced_accuracy": 0.9758495932534822,
+        "per_class_f1": {
+          "normal": 0.9572192513368982,
+          "abnormal_vibration": 0.9864682002706361,
+          "impact_or_shock": 0.9974186886938565
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 32,
+        "train_seconds": 630.5,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E03_s2",
+        "seed": 2,
+        "val_macro_f1": 0.9863117319926816,
+        "val_balanced_accuracy": 0.9873515101041314,
+        "per_class_f1": {
+          "normal": 0.9702970297029703,
+          "abnormal_vibration": 0.990443686006826,
+          "impact_or_shock": 0.9981944802682486
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 45,
+        "train_seconds": 732.9,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E03_s3",
+        "seed": 3,
+        "val_macro_f1": 0.9796882673717567,
+        "val_balanced_accuracy": 0.9763856592631363,
+        "per_class_f1": {
+          "normal": 0.9547631718999467,
+          "abnormal_vibration": 0.9850746268656716,
+          "impact_or_shock": 0.9992270033496522
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 42,
+        "train_seconds": 630.1,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E03_tmn_standard": {
+    "n_runs": 1,
+    "val_macro_f1_mean": 0.6862719321612828,
+    "val_macro_f1_std": 0.0,
+    "runs": [
+      {
+        "run": "E03_tmn_standard_s1",
+        "seed": 1,
+        "val_macro_f1": 0.6862719321612828,
+        "val_balanced_accuracy": 0.6883263944927913,
+        "per_class_f1": {
+          "normal": 0.3156899810964083,
+          "abnormal_vibration": 0.7505922165820642,
+          "impact_or_shock": 0.992533598805376
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 20,
+        "train_seconds": 102.8,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_100hz_w128"
+        }
+      }
+    ]
+  },
+  "E03np": {
+    "n_runs": 1,
+    "val_macro_f1_mean": 0.9750351421543625,
+    "val_macro_f1_std": 0.0,
+    "runs": [
+      {
+        "run": "E03np_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9750351421543625,
+        "val_balanced_accuracy": 0.9765553964074689,
+        "per_class_f1": {
+          "normal": 0.948024948024948,
+          "abnormal_vibration": 0.98224043715847,
+          "impact_or_shock": 0.9948400412796696
+        },
+        "params": 9795,
+        "macs": 1200320,
+        "best_epoch": 51,
+        "train_seconds": 1339.0,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": false
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E05dc": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.9868253310700599,
+    "val_macro_f1_std": 0.0022993369863748316,
+    "runs": [
+      {
+        "run": "E05dc_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9888420535170471,
+        "val_balanced_accuracy": 0.9890116654527444,
+        "per_class_f1": {
+          "normal": 0.9759162303664921,
+          "abnormal_vibration": 0.9921555252387448,
+          "impact_or_shock": 0.9984544049459042
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 45,
+        "train_seconds": 1049.4,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E05dc_s2",
+        "seed": 2,
+        "val_macro_f1": 0.9873124876518012,
+        "val_balanced_accuracy": 0.9881060538508336,
+        "per_class_f1": {
+          "normal": 0.9739039665970773,
+          "abnormal_vibration": 0.9911262798634811,
+          "impact_or_shock": 0.9969072164948453
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 57,
+        "train_seconds": 460.2,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E05dc_s3",
+        "seed": 3,
+        "val_macro_f1": 0.9843214520413314,
+        "val_balanced_accuracy": 0.9816696900757996,
+        "per_class_f1": {
+          "normal": 0.9660657476139979,
+          "abnormal_vibration": 0.9894772572980312,
+          "impact_or_shock": 0.9974213512119648
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 44,
+        "train_seconds": 464.2,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E06": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.9788066176198991,
+    "val_macro_f1_std": 0.0026937289953917597,
+    "runs": [
+      {
+        "run": "E06_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9759980128286588,
+        "val_balanced_accuracy": 0.9828930877894545,
+        "per_class_f1": {
+          "normal": 0.947795235681703,
+          "abnormal_vibration": 0.9822627862924057,
+          "impact_or_shock": 0.9979360165118679
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 27,
+        "train_seconds": 100.2,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {},
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E06_s2",
+        "seed": 2,
+        "val_macro_f1": 0.979053344857881,
+        "val_balanced_accuracy": 0.9791189387722458,
+        "per_class_f1": {
+          "normal": 0.9544740973312402,
+          "abnormal_vibration": 0.9850085178875639,
+          "impact_or_shock": 0.9976774193548387
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 44,
+        "train_seconds": 142.9,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {},
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E06_s3",
+        "seed": 3,
+        "val_macro_f1": 0.9813684951731574,
+        "val_balanced_accuracy": 0.9842011756273181,
+        "per_class_f1": {
+          "normal": 0.959173126614987,
+          "abnormal_vibration": 0.9864795481773061,
+          "impact_or_shock": 0.9984528107271788
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 34,
+        "train_seconds": 128.5,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {},
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E07": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.7465027819879388,
+    "val_macro_f1_std": 0.028113691339860795,
+    "runs": [
+      {
+        "run": "E07_s1",
+        "seed": 1,
+        "val_macro_f1": 0.7215734724293846,
+        "val_balanced_accuracy": 0.7534705437498168,
+        "per_class_f1": {
+          "normal": 0.45729013254786455,
+          "abnormal_vibration": 0.7089758797943851,
+          "impact_or_shock": 0.9984544049459042
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 47,
+        "train_seconds": 487.6,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E07_s2",
+        "seed": 2,
+        "val_macro_f1": 0.7769751235829426,
+        "val_balanced_accuracy": 0.7899852589517907,
+        "per_class_f1": {
+          "normal": 0.5228817399184414,
+          "abnormal_vibration": 0.8114019361778415,
+          "impact_or_shock": 0.9966416946525446
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 38,
+        "train_seconds": 384.7,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E07_s3",
+        "seed": 3,
+        "val_macro_f1": 0.7409597499514892,
+        "val_balanced_accuracy": 0.7644000869361139,
+        "per_class_f1": {
+          "normal": 0.4764940239043825,
+          "abnormal_vibration": 0.7520817562452687,
+          "impact_or_shock": 0.9943034697048162
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 29,
+        "train_seconds": 306.2,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E07dc": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.8545890758271453,
+    "val_macro_f1_std": 0.023427810731767564,
+    "runs": [
+      {
+        "run": "E07dc_s1",
+        "seed": 1,
+        "val_macro_f1": 0.8301827224811676,
+        "val_balanced_accuracy": 0.8613840098296381,
+        "per_class_f1": {
+          "normal": 0.6482412060301508,
+          "abnormal_vibration": 0.8446259513643958,
+          "impact_or_shock": 0.9976810100489565
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 49,
+        "train_seconds": 208.4,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E07dc_s2",
+        "seed": 2,
+        "val_macro_f1": 0.876897189558176,
+        "val_balanced_accuracy": 0.89217678489511,
+        "per_class_f1": {
+          "normal": 0.7321005215742059,
+          "abnormal_vibration": 0.9006529027704253,
+          "impact_or_shock": 0.9979381443298968
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 49,
+        "train_seconds": 207.6,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E07dc_s3",
+        "seed": 3,
+        "val_macro_f1": 0.8566873154420923,
+        "val_balanced_accuracy": 0.8816046710038563,
+        "per_class_f1": {
+          "normal": 0.6961913197519929,
+          "abnormal_vibration": 0.8764492753623189,
+          "impact_or_shock": 0.9974213512119648
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 49,
+        "train_seconds": 215.6,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E08yf": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.8915164978562722,
+    "val_macro_f1_std": 0.01203244114853171,
+    "runs": [
+      {
+        "run": "E08yf_s1",
+        "seed": 1,
+        "val_macro_f1": 0.8917299748423219,
+        "val_balanced_accuracy": 0.898772041971474,
+        "per_class_f1": {
+          "normal": 0.7602808425275828,
+          "abnormal_vibration": 0.9167099567099567,
+          "impact_or_shock": 0.9981991252894263
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 50,
+        "train_seconds": 220.4,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E08yf_s2",
+        "seed": 2,
+        "val_macro_f1": 0.9034407801293834,
+        "val_balanced_accuracy": 0.9238681799371569,
+        "per_class_f1": {
+          "normal": 0.7919962773382969,
+          "abnormal_vibration": 0.9211647727272727,
+          "impact_or_shock": 0.9971612903225806
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 45,
+        "train_seconds": 215.1,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E08yf_s3",
+        "seed": 3,
+        "val_macro_f1": 0.8793787385971111,
+        "val_balanced_accuracy": 0.904287500639185,
+        "per_class_f1": {
+          "normal": 0.7427031881454872,
+          "abnormal_vibration": 0.8974959466762745,
+          "impact_or_shock": 0.9979370809695719
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 48,
+        "train_seconds": 210.6,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "E08yfw": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.9185535106861671,
+    "val_macro_f1_std": 0.008610172725220267,
+    "runs": [
+      {
+        "run": "E08yfw_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9167906601463057,
+        "val_balanced_accuracy": 0.9217440967179563,
+        "per_class_f1": {
+          "normal": 0.8146639511201629,
+          "abnormal_vibration": 0.9375107591668101,
+          "impact_or_shock": 0.9981972701519443
+        },
+        "params": 21219,
+        "macs": 940320,
+        "best_epoch": 50,
+        "train_seconds": 297.5,
+        "config": {
+          "model": {
+            "widths": [
+              24,
+              48,
+              96
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E08yfw_s2",
+        "seed": 2,
+        "val_macro_f1": 0.9279086802783386,
+        "val_balanced_accuracy": 0.936937974905795,
+        "per_class_f1": {
+          "normal": 0.8404785643070788,
+          "abnormal_vibration": 0.9450511353787485,
+          "impact_or_shock": 0.9981963411491884
+        },
+        "params": 21219,
+        "macs": 940320,
+        "best_epoch": 51,
+        "train_seconds": 296.0,
+        "config": {
+          "model": {
+            "widths": [
+              24,
+              48,
+              96
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      },
+      {
+        "run": "E08yfw_s3",
+        "seed": 3,
+        "val_macro_f1": 0.9109611916338568,
+        "val_balanced_accuracy": 0.9253887477461274,
+        "per_class_f1": {
+          "normal": 0.8059845559845559,
+          "abnormal_vibration": 0.9294736842105263,
+          "impact_or_shock": 0.9974253347064882
+        },
+        "params": 21219,
+        "macs": 940320,
+        "best_epoch": 44,
+        "train_seconds": 291.9,
+        "config": {
+          "model": {
+            "widths": [
+              24,
+              48,
+              96
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 1.0,
+            "rotate_mode": "yaw_flip",
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "preprocess": {
+            "accel_dc_removal": true
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "R100": {
+    "n_runs": 3,
+    "val_macro_f1_mean": 0.685744352693075,
+    "val_macro_f1_std": 0.004153339722750454,
+    "runs": [
+      {
+        "run": "R100_s1",
+        "seed": 1,
+        "val_macro_f1": 0.6813519280618004,
+        "val_balanced_accuracy": 0.6827043395915036,
+        "per_class_f1": {
+          "normal": 0.3021718602455146,
+          "abnormal_vibration": 0.7468739438999662,
+          "impact_or_shock": 0.9950099800399202
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 24,
+        "train_seconds": 56.2,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_100hz_w128"
+        }
+      },
+      {
+        "run": "R100_s2",
+        "seed": 2,
+        "val_macro_f1": 0.6862731762578486,
+        "val_balanced_accuracy": 0.6858399798994163,
+        "per_class_f1": {
+          "normal": 0.25868263473053893,
+          "abnormal_vibration": 0.8036386449184442,
+          "impact_or_shock": 0.9964982491245623
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 20,
+        "train_seconds": 49.8,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_100hz_w128"
+        }
+      },
+      {
+        "run": "R100_s3",
+        "seed": 3,
+        "val_macro_f1": 0.6896079537595758,
+        "val_balanced_accuracy": 0.6885776232735035,
+        "per_class_f1": {
+          "normal": 0.3005181347150259,
+          "abnormal_vibration": 0.7758169934640523,
+          "impact_or_shock": 0.9924887330996494
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 18,
+        "train_seconds": 46.5,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_100hz_w128"
+        }
+      }
+    ]
+  },
+  "R375_poolfalse": {
+    "n_runs": 1,
+    "val_macro_f1_mean": 0.9750351421543625,
+    "val_macro_f1_std": 0.0,
+    "runs": [
+      {
+        "run": "R375_poolfalse_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9750351421543625,
+        "val_balanced_accuracy": 0.9765553964074689,
+        "per_class_f1": {
+          "normal": 0.948024948024948,
+          "abnormal_vibration": 0.98224043715847,
+          "impact_or_shock": 0.9948400412796696
+        },
+        "params": 9795,
+        "macs": 1200320,
+        "best_epoch": 51,
+        "train_seconds": 1229.7,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": false
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  },
+  "R375_pooltrue": {
+    "n_runs": 1,
+    "val_macro_f1_mean": 0.9803687134337968,
+    "val_macro_f1_std": 0.0,
+    "runs": [
+      {
+        "run": "R375_pooltrue_s1",
+        "seed": 1,
+        "val_macro_f1": 0.9803687134337968,
+        "val_balanced_accuracy": 0.9758495932534822,
+        "per_class_f1": {
+          "normal": 0.9572192513368982,
+          "abnormal_vibration": 0.9864682002706361,
+          "impact_or_shock": 0.9974186886938565
+        },
+        "params": 9795,
+        "macs": 446656,
+        "best_epoch": 32,
+        "train_seconds": 598.9,
+        "config": {
+          "model": {
+            "widths": [
+              16,
+              32,
+              64
+            ],
+            "kernels": [
+              7,
+              5,
+              3
+            ],
+            "dropout": 0.1,
+            "pool": true
+          },
+          "augment": {
+            "rotate": 0.0,
+            "scale": 0.1,
+            "noise": 0.02
+          },
+          "data_dir": "<yol>/uavfd_375hz_w128"
+        }
+      }
+    ]
+  }
+}
