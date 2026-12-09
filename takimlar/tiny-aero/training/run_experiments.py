@@ -33,6 +33,12 @@ EXPERIMENTS = {
     "E07dc": ("TinyMotionNet standard + accel DC removal + random 3D rotation augmentation, 375 Hz",
               [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}',
                'augment={"rotate":1.0,"scale":0.1,"noise":0.02}']),
+    "E08yf": ("TinyMotionNet standard + accel DC removal + yaw/flip rotation augmentation (flat mounting), 375 Hz",
+              [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}',
+               'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']),
+    "E08yfw": ("E08yf with wider net (24-48-96), 375 Hz",
+               [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}', "model.widths=[24,48,96]",
+                'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']),
     "R100": ("TinyMotionNet standard at 100 Hz (sample-rate ablation)", [f"data_dir={D100}"]),
 }
 

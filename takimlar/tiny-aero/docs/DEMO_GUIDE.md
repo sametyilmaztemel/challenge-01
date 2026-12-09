@@ -1,0 +1,87 @@
+# Demo videosu rehberi
+
+Son güncelleme: 2026-12-09. Durum: **BLOCKED** — takımın kendi O1 kartı gerekir; uzaktan erişim kartlarıyla
+demo yapılamaz ([`BLOCKERS.md`](BLOCKERS.md) B5).
+
+Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek
+O1 üzerinde gerçek zamanlı canlı çalışma; kart ve düzenek görünür; YouTube'a liste dışı ya da herkese açık.
+Hedef süre: **60–75 s**.
+
+İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (komutlar),
+[`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
+
+## 1. Kurallar
+
+- **Oynatma ya da sentetik akış asla canlı diye gösterilmez.** Videoda yalnızca `live` komutu çalışır;
+  ekrandaki her satırda kaynak `icm20948-spi` görünmelidir. `replay`/`synth` çıktısı (`csv-replay:`,
+  `synthetic:`) videoya girmez.
+- Kesme, hızlandırma, sonradan eklenen grafik/yazı yok. Sesli anlatım ya da çekim öncesi hazırlanmış
+  basılı etiket kullanılabilir.
+- Kişisel veri yok: yüz, ad, ekranda kullanıcı adı/ana makine adı görünmemeli (kabuk istemini
+  `PS1='$ '` yapın).
+- Titreşim kaynağı güvenli ve düşük enerjili olmalı; karta doğrudan vurulmaz.
+
+## 2. Çekim öncesi kontrol listesi
+
+- [ ] Kart referans ortamda; `source /opt/t3-edgeai-env` → `SDK: 11_00_00`.
+- [ ] `PYTHONPATH=src python3 -m tiny_aero info` → `available_providers` içinde `TIDLExecutionProvider`.
+- [ ] `model/` final paket; `model/tidl/` artefaktları final ONNX'ten derlenmiş (`compile_report.json` →
+      `onnx_sha256` = `manifest.json` → `onnx_sha256`).
+- [ ] 30 s prova: `live --backend tidl --seconds 30` hatasız; başlangıç satırı `@ 375.0 Hz`;
+      `summary` → `invalid_windows` düşük, `window_resets` = 0.
+- [ ] **Masada davranış önceden denendi** (bkz. §4): kart sabitken çoğunlukla `NORMAL`; titreşim kaynağıyla
+      `abnormal_vibration`; masaya vuruşta `impact_or_shock`. Denenmeden çekime geçilmez.
+- [ ] Titreşim kaynağı hazır ve kapalı (ör. bir kanadına bant yapıştırılarak dengesizleştirilmiş küçük USB
+      fan, kart kutusuna/standına temas edecek şekilde; ya da telefon titreşimi). Fan kafesli olmalı.
+- [ ] Terminal yazı tipi büyük (videoda okunur), tek terminal penceresi, istem sade.
+- [ ] Kamera sabit; kart, IMU'nun yeri, titreşim kaynağı, masa ve ekran aynı karede ya da tek pan hareketiyle
+      görülebilir.
+- [ ] Kart üstü ICM-20948'in yeri bir etiketle işaretli (kartın IMU sayfasındaki konum).
+
+## 3. Çekim akışı (tek çekim)
+
+| Zaman | Görüntü | Ekranda görünmesi gereken |
+|---|---|---|
+| 0–8 s | Kart masada; kamera IMU konumunu ve titreşim kaynağını gösterir | — |
+| 8–18 s | `PYTHONPATH=src python3 -m tiny_aero info` | `"machine": "aarch64"`, `available_providers` içinde `TIDLExecutionProvider` |
+| 18–25 s | `PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/tiny-aero-live.jsonl` | `backend=tidl providers=[...TIDLExecutionProvider...]`, `LIVE sensor: icm20948-spi @ 375.0 Hz` |
+| 25–35 s | Kart sabit | Satırlar `[NORMAL ...] icm20948-spi normal conf=... backend=tidl infer=...ms` |
+| 35–48 s | Titreşim kaynağı açılır, karta/kutuya temas eder | `SUSPECTED_ANOMALY` → `ANOMALY`, tahmin `abnormal_vibration` |
+| 48–55 s | Kaynak kapatılır | En az 3 normal pencereden sonra `NORMAL` (histerezis) |
+| 55–63 s | Kartın yanında masaya iki-üç kez parmak boğumuyla vurulur | `impact_or_shock` pencereleri, `ANOMALY` |
+| 63–72 s | Sakin bekleme, `Ctrl+C` | `NORMAL`; ardından `summary` JSON (`backend":"tidl"`, `infer_*`, `e2e_*`) |
+
+Durum satırı biçimi (`src/tiny_aero/cli.py`, `_print_state`):
+`[DURUM] kaynak tahmin conf=0.00 valid=1 infer=0.00ms backend=tidl`.
+
+`--log` verilmezse JSONL stdout'a da yazılır ve ekranı doldurur; demoda `--log` ile dosyaya yönlendirin.
+İsteğe bağlı: aynı JSONL'yi `python3 -m tiny_aero.dashboard --log /tmp/tiny-aero-live.jsonl` ile (kart
+üzerinde, 127.0.0.1) görselleştirmek mümkündür; terminal çıktısı tek başına yeterlidir.
+
+## 4. Masada davranış ve yedek plan
+
+Model İHA uçuş verisiyle (UAV-FD, hexarotor gövdesi) eğitilmiştir; masadaki kart farklı montaj, yönelim ve
+titreşim ortamıdır ([ADR-0004](adr/0004-dataset-and-taxonomy.md), [ADR-0006](adr/0006-model-selection-rule.md)).
+Bu yüzden:
+
+1. Çekimden önce §2'deki masa denemesi **zorunludur**. Sonuçlar not edilir; test seti metriğiyle
+   karşılaştırılmaz ve README'de "masada gözlem" olarak ayrıca yazılır.
+2. Masada model güvenilir değilse yedek plan **kart üstü ince ayardır**:
+   ```bash
+   # kartta, her sınıf için birkaç ayrı kayıt (her dosya bir grup)
+   PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/normal_01.csv --seconds 30 --label normal
+   PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/vib_01.csv --seconds 30 --label abnormal_vibration
+   PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/knock_01.csv --seconds 30 --label impact_or_shock
+   # geliştirme makinesinde
+   python -m training.finetune_device --base runs/<seçilen_deney> --recordings <kayıt_klasörü> --out runs/FT_device_s1
+   ```
+   `finetune_device.py` kayıt başına grup ayrımıyla (bir-kayıt-dışarıda) değerlendirir.
+3. İnce ayar kayıtları **`test-seti/`'ne asla eklenmez** ve repoya ham olarak konmaz; resmî test seti yalnızca
+   UAV-FD'dir. İnce ayarlı model kullanılırsa README ve `manifest.extra` bunu açıkça belirtir, paket ve TIDL
+   derlemesi yeniden yapılır, test seti yeniden değerlendirilip raporlanır.
+
+## 5. Yükleme
+
+- YouTube: liste dışı ya da herkese açık; başlıkta takım adı ve "T3 Gemstone O1 canlı demo".
+- Açıklamaya: repo bağlantısı, kullanılan commit, model sürümü (`manifest.model_version`).
+- Bağlantı README "Demo videosu" başlığına ve başvuru formuna eklenir.

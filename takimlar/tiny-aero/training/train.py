@@ -49,12 +49,22 @@ def random_rotation(rng: np.random.Generator) -> np.ndarray:
                      [2*(b*d-a*c), 2*(c*d+a*b), a*a-b*b-c*c+d*d]])
 
 
+def yaw_flip_rotation(rng: np.random.Generator) -> np.ndarray:
+    """Board lying flat: arbitrary in-plane (yaw) angle, optionally upside down (180 deg about x)."""
+    th = rng.uniform(0, 2 * np.pi)
+    c, s = np.cos(th), np.sin(th)
+    rz = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    flip = np.diag([1.0, -1.0, -1.0]) if rng.random() < 0.5 else np.eye(3)
+    return rz @ flip
+
+
 def augment_batch(x: np.ndarray, rng: np.random.Generator, cfg: dict) -> np.ndarray:
     """x[B,W,6] in SI units. Rigid rotations keep accel/gyro physically consistent."""
     x = x.copy()
     if cfg.get("rotate"):
         for i in range(len(x)):
-            R = random_rotation(rng) if rng.random() < cfg["rotate"] else None
+            gen = yaw_flip_rotation if cfg.get("rotate_mode", "so3") == "yaw_flip" else random_rotation
+            R = gen(rng) if rng.random() < cfg["rotate"] else None
             if R is not None:
                 x[i, :, :3] = x[i, :, :3] @ R.T
                 x[i, :, 3:] = x[i, :, 3:] @ R.T

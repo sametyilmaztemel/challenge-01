@@ -29,7 +29,7 @@ from tiny_aero.metrics import classification_report  # noqa: E402
 from tiny_aero.preprocessing import ValidatorConfig, batch_to_input, validate_window  # noqa: E402
 from training.prepare_data import inject_impact  # noqa: E402
 from training.tinymotionnet import TinyMotionNet  # noqa: E402
-from training.train import random_rotation  # noqa: E402
+from training.train import random_rotation, yaw_flip_rotation  # noqa: E402
 
 G0 = 9.80665
 
@@ -71,6 +71,8 @@ def evaluate_run(run: Path, unknown_threshold: float):
     rng = np.random.default_rng(0)
     xr = np.stack([rotate(xi[None], random_rotation(rng))[0] for xi in x])
     out["rot_random_macro_f1"] = classification_report(y, probs(model, ck, xr).argmax(1), classes)["macro_f1"]
+    xyf = np.stack([rotate(xi[None], yaw_flip_rotation(rng))[0] for xi in x])
+    out["yaw_flip_macro_f1"] = classification_report(y, probs(model, ck, xyf).argmax(1), classes)["macro_f1"]
 
     # desk-rest proxy: ICM-20948 noise density ~230 ug/sqrtHz (accel), 0.015 dps/sqrtHz (gyro) at ~24/51 Hz BW
     n, W = 400, int(ck["window"])

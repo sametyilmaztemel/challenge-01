@@ -1,0 +1,101 @@
+# Güvenlik
+
+Son güncelleme: 2026-12-09. Kapsam: kartta çalışan kod (`src/tiny_aero/`, `degerlendir.sh`), eğitim ve
+derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md),
+[`TESTING.md`](TESTING.md), [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) §4.
+
+## 1. Tehdit modeli (kısa)
+
+| Girdi | Güvenilirlik | Risk |
+|---|---|---|
+| `test-seti/` (CSV, `etiketler.csv`, `siniflar.txt`) | Repoda, ama değerlendirme ortamında değiştirilmiş olabilir | Bozuk/dev dosya, yol geçişi, etiket kurcalama |
+| `model/` (manifest, ONNX, TIDL artefaktları) | Repoda | Değiştirilmiş model, artefakt dizininin dışarı işaret etmesi |
+| Canlı sensör (`/dev/spidev0.3`) | Fiziksel | Bozuk/ölü veri yolu, doyma, zaman boşluğu |
+| Oynatılan CSV | Kullanıcı verisi | Bozuk biçim, aşırı boyut |
+| Eğitim checkpoint'leri (`runs/*/best.pt`) | Yalnızca takımın kendi ürettiği | Pickle ile kod çalıştırma |
+
+## 2. Girdi doğrulama ve boyut sınırları
+
+| Denetim | Yer | Davranış |
+|---|---|---|
+| CSV boyutu | `io_csv.py`, `MAX_CSV_BYTES` | 64 MiB üstü dosya reddedilir |
+| CSV satır sayısı | `read_imu_csv(max_rows=2_000_000)` | Aşılırsa `CsvFormatError` |
+| CSV biçimi | `read_imu_csv` | Başlık tam olarak `t,ax,ay,az,gx,gy,gz`; sütun sayısı ve sayısal değer satır satır denetlenir |
+| Sonlu olmayan değer | `validate_window` (`non_finite`), `to_input_tensor` öncesi `np.nan_to_num` | Pencere geçersiz işaretlenir; modele NaN/Inf girmez |
+| Fiziksel olmayan değer | `ValidatorConfig.accel_impossible`, `gyro_impossible` | `impossible_value` → sert bulgu |
+| Pencere şekli | `validate_window` | `[N,6]` değilse `bad_shape` |
+| Etiket aralığı | `load_test_set` | `sinif_no` 0..C−1 dışında → `TestSetError` |
+| Sınıf ve hız eşleşmesi | `evaluate` | `siniflar.txt` ≠ manifest sınıfları ya da `ornekleme_hz` ≠ `sample_rate_hz` → hata |
+| Test örneği bütünlüğü | `evaluate(verify_checksums=True)` | `etiketler.csv` → `sha256` uyuşmazsa `TestSetError` (yalnızca `--no-checksum` ile kapatılır) |
+| Manifest | `ModelManifest.load` / `validate` | Bilinmeyen anahtar, yanlış kanal sırası, `std ≤ 0`, şekil uyuşmazlığı reddedilir |
+| SPI parametreleri | `Icm20948Provider` | `speed_hz` (0, 7 MHz] dışında `ValueError`; ardışık 10 okuma hatasında `SensorError` |
+
+## 3. Yol geçişi korumaları
+
+- `etiketler.csv` → `dosya_adi` yalın dosya adı olmalı (`Path(name).name == name`, boş/`.`/`..` değil);
+  çözümlenmiş yol `ornekler/` altında kalmalı (`is_relative_to`). Test: `test_evaluate_rejects_path_traversal`.
+- `manifest.onnx_file` yalın dosya adı olmalı (`ModelManifest.validate`).
+- `manifest.tidl_artifacts_dir` çözümlendikten sonra `model/` altında kalmalı; değilse `ModelIntegrityError`
+  (`inference.py`, `_tidl_session`).
+- Pano yalnızca sabit yolları sunar (`/`, `/index.html`, `/api/state`, `/api/stream`); diğer her yol 404,
+  `GET` dışı yöntemler 405 (`dashboard/server.py`). Test: `test_traversal_and_methods`.
+
+## 4. Model bütünlüğü
+
+- `OnnxModel` ONNX dosyasının SHA256'sını `manifest.onnx_sha256` ile karşılaştırır; uyuşmazlıkta oturum
+  açılmadan `ModelIntegrityError` (test: `test_backend_policy`).
+- Paketleme (`training/package_model.py`) ONNX'i yazdıktan sonra PyTorch ile parite denetler
+  (`max_abs > 1e-4` → durur) ve özeti manifeste yazar.
+- TIDL artefaktları `compile_report.json` içinde SHA256'larıyla ve kaynak ONNX özetiyle (`onnx_sha256`)
+  kaydedilir; karta kopyalamadan önce manifestle eşleştirilir ([`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §2).
+- Derleme imajı `ubuntu:22.04` özetine (digest) sabitlenir; TI wheel'i ve `tidl_tools.tar.gz` SHA256 ile
+  doğrulanır (`training/tidl/Dockerfile`).
+
+## 5. Seri hâle getirme (pickle)
+
+- Kartta çalışan kod pickle kullanmaz: girdiler CSV, JSON ve ONNX'tir.
+- `np.load(..., allow_pickle=False)`: `training/train.py`, `training/baselines.py`
+  (`training/package_model.py` numpy varsayılanına, yani `allow_pickle=False`'a dayanır).
+- `torch.load(..., weights_only=False)` yalnızca **takımın kendi ürettiği** checkpoint'ler için, yalnızca
+  geliştirme makinesinde kullanılır: `training/train.py`, `training/package_model.py`,
+  `training/robustness.py`, `training/export_onnx.py`, `training/finetune_device.py`. Güvenilmeyen
+  kaynaktan gelen `.pt` dosyası bu betiklere verilmez; `*.pt` repoya girmez (`.gitignore`).
+
+## 6. Ağ
+
+- Çıkarım sırasında ağ kullanılmaz. Değerlendirme kodu (`evaluate`, `inference`, `runtime`, `sensors`) ağ
+  kitaplığı içe aktarmaz; `olcum/calistir.py` `degerlendir.sh`'ı `unshare --net` ile ağsız çalıştırır.
+- Tek ağ bileşeni isteğe bağlı panodur (`src/tiny_aero/dashboard/`, `http.server`): varsayılan olarak
+  yalnızca `127.0.0.1`'e bağlanır, salt okunurdur, tek statik sayfa sunar, `Content-Security-Policy` ve
+  `X-Content-Type-Options: nosniff` başlıkları gönderir; değerlendirme boru hattında kullanılmaz.
+- `requirements.txt` boştur; kurulumda paket indirilmez ([ADR-0001](adr/0001-runtime-python-numpy-ort.md)).
+- Geliştirme konteynerleri ağsız çalışır: TIDL derleme/emülasyon `--network=none`, ARM64 doğrulama
+  `--network none` ve repo salt okunur bağlanır.
+
+## 7. Gizli bilgi ve kişisel veri
+
+- `python3 olcum/kontrol.py --takim tiny-aero` her dosyada GitHub/HuggingFace belirteci, AWS anahtarı,
+  `sk-` önekli API anahtarı, Kaggle anahtarı ve özel anahtar bloklarını tarar (`GIZLI_BILGILER`); aynı
+  denetim fork'ta GitHub Actions ile her commit'te çalışır.
+- Uzak makineler betiklere ortam değişkeniyle verilen ssh takma adlarıyla bildirilir (`TIDL_HOST`,
+  `ARM64_HOST`); ana makine adı, adres, kullanıcı adı repoda tutulmaz ([`INFRASTRUCTURE.md`](INFRASTRUCTURE.md)).
+- Uzaktan erişim bağlantı bilgileri repoya eklenmez (şartname md. 4). Veri yalnızca İHA telemetrisidir;
+  kişisel veri içermez.
+
+## 8. Sinyaller, kaynaklar ve donanım
+
+- `StopFlag` SIGINT ve SIGTERM'i yakalar; akış döngüsü bir sonraki örnekte durur, sağlayıcı `with` bloğuyla
+  kapatılır, `summary` kaydı yazılır. Sağlayıcıların beklemeleri `stop_event.wait` ile kesilebilir.
+- Bellek sınırlıdır: `StreamWindower` 128 örnek, `RuntimeStats` gecikme geçmişi 10 000 değer, pano
+  `max_windows` (600) ve 1 MiB satır sınırı.
+- ICM-20948 sürücüsü yalnızca IMU yazmaçlarına yazar; manyetometreye (yardımcı I2C) dokunmaz.
+- TIDL root yetkisi ister (`olcum/README.md`); root kabuk yalnızca değerlendirme ve canlı çalıştırma için
+  açılır, kart sistem paketleri değiştirilmez.
+
+## 9. Bilinen açıklar
+
+- `--no-checksum` test seti bütünlük denetimini kapatır; yalnızca geliştirme içindir, `degerlendir.sh`
+  kullanmaz.
+- `SensorSample.valid` bitleri pencere doğrulayıcısında kullanılmıyor; doyma pencere düzeyinde eşikle
+  ayrıca tespit ediliyor (`ValidatorConfig.accel_limit`).
+- Kart üzerinde izinler (`/dev/spidev0.3`) ve root gereksinimi doğrulanmadı ([`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) S5).
