@@ -293,12 +293,12 @@ class HealthTracker:
                         else f"H falling {sl:.1f} pts/min (H {H:.1f})")
                 self.reason = f"{rule}; main contributor {cls or 'n/a'} (ewma p={p:.2f})"
                 self.early_warning = True
-                return {"t_mono": t, "kind": "health", "state": "EARLY_WARNING", "previous": "OK",
+                return {"t_mono": t, "category": "health", "state": "EARLY_WARNING", "previous": "OK",
                         "reason": self.reason, "health_index": _f(H), "slope_per_min": _f(sl)}
         elif H > c.warn_level + c.clear_margin and sl > -c.slope_k / 2.0:
             self.early_warning = False
             self.reason = f"cleared: H {H:.1f}, slope {sl:.1f} pts/min"
-            return {"t_mono": t, "kind": "health", "state": "OK", "previous": "EARLY_WARNING",
+            return {"t_mono": t, "category": "health", "state": "OK", "previous": "EARLY_WARNING",
                     "reason": self.reason, "health_index": _f(H), "slope_per_min": _f(sl)}
         return None
 
@@ -346,7 +346,7 @@ class HealthTracker:
         self.gyro_flag = flag
         self.gyro_reason = "; ".join(reasons)
         if changed:
-            return {"t_mono": t, "kind": "sensor", "flag": "gyro_bias_drift", "active": flag,
+            return {"t_mono": t, "category": "sensor", "flag": "gyro_bias_drift", "active": flag,
                     "reason": self.gyro_reason or "gyro bias/drift back within limits"}
         return None
 

@@ -80,7 +80,9 @@ class DashboardState:
                                             "sensor_health": rec.get("sensor_health")})
             elif kind == "explanation":
                 self.explanations.append(rec)
-            elif kind == "health_event":
+            elif kind == "health_event" or (kind == "sensor" and "flag" in rec):
+                # health.py's gyro-flag event carries its own "kind": "sensor", which overrides the
+                # logger's "health_event" tag, so such records arrive as kind "sensor".
                 self.health_events.append(rec)
             elif kind == "novelty":
                 self.novelty.append(rec)
