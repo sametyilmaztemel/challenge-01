@@ -11,3 +11,5 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0005](0005-backend-policy.md) | Backend politikası: TIDL öncelikli, CPU'ya geçiş yalnızca açık bayrakla ve raporlanarak | Kabul |
 | [0006](0006-model-selection-rule.md) | Final model seçim kuralı (sonuçlardan önce sabitlendi) | Değiştirildi (0007) |
 | [0007](0007-mounting-constrained-robustness.md) | Montaja göre kısıtlı dayanıklılık şartı | Kabul |
+| [0008](0008-damage-severity-head.md) | Hasar şiddeti başlığı (ön kayıt) | Kabul (deney sürüyor) |
+| [0009](0009-device-baseline-learning.md) | "Öğren ve izle": etiketsiz cihaz tabanı (ön kayıt) | Kabul (deney sürüyor) |
