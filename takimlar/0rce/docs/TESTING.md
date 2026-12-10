@@ -25,6 +25,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_core.py` | 28 passed |
 | `tests/test_dashboard.py` | 9 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
+| `tests/test_device_update.py` | 7 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_health.py` | 12 passed |
@@ -34,7 +35,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_sensors.py` | 51 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
-| **Toplam** (`pytest tests -q`) | **186 passed** |
+| **Toplam** (`pytest tests -q`) | **193 passed** |
 
 ## 2. Envanter
 
@@ -127,6 +128,12 @@ paketin üç çıkışı ve manifesti.
 
 Sinüsün doğru bantta tepe vermesi, JSON uyumluluğu ve DC çıkarımı, sentetik titreşimde baskın frekans,
 hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
+
+### `tests/test_device_update.py` — kart günü araçları
+- `device_update`: yalnızca başlık eğitilir; şiddet/gömme çıkışı dağıtılan modelle aynı; aday manifestte TIDL
+  ve sıcaklık temizlenir, yan dosyalar yeni ONNX'e bağlanır; `model/` üzerine yazma ve geçersiz ağırlık reddedilir.
+- `scripts/live_summary.py`: canlı olmayan kaynak veya dinlenmede yüksek alarm oranı → çıkış kodu 3.
+- `board_day.sh`, `demo.sh` sözdizimi.
 
 ### `tests/test_ood.py` — bilinmeyen örüntü dedektörü
 

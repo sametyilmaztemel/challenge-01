@@ -15,3 +15,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0009](0009-device-baseline-learning.md) | "Öğren ve izle": etiketsiz cihaz tabanı (ön kayıt) | Kabul, uygulandı (bands öznitelikleri; seçim kuralı değiştirildi, ayrıntı "Sonuç" bölümünde) |
 | [0010](0010-confidence-calibration.md) | Güven kalibrasyonu (ön kayıt) | Kabul, uygulandı (çevrimdışı analiz) |
 | [0011](0011-fault-isolation-research.md) | Arızalı motorun konumu, araştırma (ön kayıt) | Tamamlandı: eşik altı, sınırlama |
+| [0012](0012-board-day-adaptation.md) | Kart günü uyarlaması: jüri modeli / demo modeli ayrımı | Kabul, uygulandı (araçlar; gerçek kart kaydı yok) |

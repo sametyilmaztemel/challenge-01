@@ -41,7 +41,8 @@ def main() -> None:
     if rep["onnx_sha256"] != man.onnx_sha256:
         raise SystemExit(f"artifacts compiled from {rep['onnx_sha256'][:12]}…, manifest ONNX is {man.onnx_sha256[:12]}…")
     src = a.compile_dir / "artifacts"
-    dst = a.model_dir / (man.tidl_artifacts_dir or "tidl")
+    man.tidl_artifacts_dir = man.tidl_artifacts_dir or "tidl"  # e.g. a device_update candidate (None until now)
+    dst = a.model_dir / man.tidl_artifacts_dir
     if dst.exists():
         shutil.rmtree(dst)
     dst.mkdir(parents=True)

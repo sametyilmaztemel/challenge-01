@@ -284,3 +284,20 @@ Sentetik akış, 2000 pencere, ısınma hariç, CPU, 1 iş parçacığı (O1 de�
 
 Bütçe 32/375 s = 85,3 ms. JSONL yazımı ve şiddet EWMA'sı sayılmaz; yenilik skoru her pencerede hesaplanır
 (çalışma zamanında kapılı), yani toplam temkinlidir. Ham çıktılar: `asama_gecikme_profili_*.json`.
+
+## Kart günü uyarlaması (ADR-0012; sentetik masa kayıtları, boru hattı denemesi)
+
+`training/device_update.py`, 6 sentetik fan kaydı (6 × 30 s, 48–52 Hz; **gerçek kart kaydı değil**).
+İnce ayarsız macro F1 0,00; başlık uyarlaması LORO 1,00; şiddet/gömme çıkışı farkı 0. Tekrar verisi
+taraması (yalnızca UAV doğrulama; test seti okunmadı):
+
+| Kayıp payı w | Pencere/sınıf | UAV doğrulama sonrası (önce 0,928) | Sentetik LORO |
+|---|---|---|---|
+| 0,5 | 200 | 0,878 | 1,000 |
+| **0,5** | **600** | **0,906** (seçilen) | **1,000** |
+| 0,7 | 600 | 0,914 | 0,994 |
+| 0,85 | 600 | 0,919 | 0,961 |
+
+Aday model TIDL 11_00_06_00 ile derlendi: 1 alt çizge, 14/14 düğüm; x86 emülasyonu ↔ CPU karar uyumu
+64/64. Kaynak: `benchmarks/dogrulama_2026-12-09/kart_uyarlama_sentetik.json`.
+

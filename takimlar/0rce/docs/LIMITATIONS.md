@@ -10,8 +10,10 @@
    boşta kapısından gelir (çıktıda `idle` etiketi). 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` olarak
    sınıflanıyor; bu yüzden masaya yerleştirilmiş bir fanın titreşimine verilecek sınıf garanti değildir ve kartta
    ölçülmeden bilinemez (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`).
-   Planlanan önlem kart üstü kayıtlarla ince ayardır (`tiny_aero record`, `training/finetune_device.py`); bu
-   kayıtlar `test-seti/`'ne konmaz.
+   Planlanan önlem kart üstü kayıtlarla başlık uyarlamasıdır (`tiny_aero record`, `training/device_update.py`,
+   [ADR-0012](adr/0012-board-day-adaptation.md)); bu kayıtlar `test-seti/`'ne konmaz ve uyarlanmış model yalnızca
+   demoda kullanılır (jüri modeli değişmez). Uyarlama UAV doğrulama başarısını sentetik denemede 0,928 → 0,906
+   düşürdü; gerçek kayıtlarla etkisi kartta ölçülecek.
 4. **Montaj varsayımı.** Dayanıklılık düz montaj (düzlem içi açı serbest, ters olabilir) için sağlandı. Tam 3B
    rastgele yönelimde doğrulama F1 0,743'tür.
 5. **Küçük veri.** Uçuş başına yaklaşık 1 dakikalık havada kalma süresi var; doğrulama = 1 hatasız uçuş +

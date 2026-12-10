@@ -66,6 +66,7 @@ PYTHONPATH=src python3 -m tiny_aero info                                # TIDLEx
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 #   isteğe bağlı çevrimdışı pano: PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/canli.jsonl
 #   tek komutla canlı izleme + pano: sudo bash scripts/demo.sh (docs/DEMO_GUIDE.md)
+#   tüm kart doğrulama ölçümleri tek komutla: sudo bash scripts/board_day.sh → benchmarks/o1_<tarih>/ (ADR-0012)
 # Öğren ve izle (ADR-0009): makine normal çalışırken 60 s öğren, sonra tabanla canlı izle
 PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl          # → device_baseline.json
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --baseline device_baseline.json --log /tmp/canli.jsonl

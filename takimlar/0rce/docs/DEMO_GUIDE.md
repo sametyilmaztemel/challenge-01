@@ -104,19 +104,25 @@ NORMAL durumu kural tabanlı boşta kapısından gelir (`idle`). Bu yüzden:
 
 1. Çekimden önce §2'deki masa denemesi **zorunludur**. Sonuçlar not edilir; test seti metriğiyle
    karşılaştırılmaz ve README'de "masada gözlem" olarak ayrıca yazılır.
-2. Masada model güvenilir değilse planlanan önlem **kart üstü ince ayardır**:
+2. Masada model güvenilir değilse **kart üstü uyarlama** yapılır ([ADR-0012](adr/0012-board-day-adaptation.md)):
    ```bash
-   # kartta, her sınıf için birkaç ayrı kayıt (her dosya bir grup)
+   # kartta, her sınıf için en az 2 ayrı kayıt (her dosya bir grup)
    PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/normal_01.csv --seconds 30 --label normal
    PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/vib_01.csv --seconds 30 --label abnormal_vibration
-   PYTHONPATH=src python3 -m tiny_aero record --out /tmp/rec/knock_01.csv --seconds 30 --label impact_or_shock
-   # geliştirme makinesinde
-   python -m training.finetune_device --base runs/<seçilen_deney> --recordings <kayıt_klasörü> --out runs/FT_device_s1
+   # geliştirme makinesinde (kayıtlar kopyalandıktan sonra)
+   python -m training.device_update --recordings <kayıt_klasörü> --out <aday>
+   TIDL_HOST=<x86-docker-host> training/tidl/run_on_host.sh <aday>/tinymotionnet.onnx <aday>/calib.npy <derleme> 64 8
+   python -m training.tidl.install_artifacts --compile-dir <derleme> --model-dir <aday>
+   # aday klasör karta kopyalanır; demo:
+   TINY_AERO_MODEL_DIR=<aday> sudo -E bash scripts/demo.sh --learn 60
    ```
-   `finetune_device.py` kayıt başına grup ayrımıyla (bir-kayıt-dışarıda) değerlendirir.
-3. İnce ayar kayıtları **`test-seti/`'ne asla eklenmez** ve repoya ham olarak konmaz; resmî test seti yalnızca
-   UAV-FD'dir. İnce ayarlı model kullanılırsa README ve `manifest.extra` bunu açıkça belirtir, paket ve TIDL
-   derlemesi yeniden yapılır, test seti yeniden değerlendirilip raporlanır.
+   Yalnızca sınıflandırma başlığı uyarlanır; hasar şiddeti ve gömme çıkışı değişmez. Betik bunu doğrular ve
+   UAV doğrulama başarısının ne kadar düştüğünü (`uav_forgetting`) ve kayıt-dışarıda sonucu
+   `device_update.json`'a yazar. Boru hattı sentetik kayıtlarla uçtan uca denendi: TIDL 14/14 düğüm,
+   emülasyon uyumu 1,00 (`benchmarks/dogrulama_2026-12-09/kart_uyarlama_sentetik.json`).
+3. **Jüri modeli değişmez.** `model/` ve `degerlendir.sh` dokunulmadan kalır; uyarlanmış model test setinde
+   değerlendirilmez. Videoda ve README'de demo modelinin sürümü (`...-ftdev`) ve uyarlamanın yapıldığı açıkça
+   söylenir. Kart kayıtları **`test-seti/`'ne asla eklenmez** ve repoya ham olarak konmaz.
 
 ## 5. Yükleme
 

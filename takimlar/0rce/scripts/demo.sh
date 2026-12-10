@@ -16,6 +16,11 @@ cd "$HERE"
 LOG="${TINY_AERO_DEMO_LOG:-/tmp/tiny-aero-canli.jsonl}"
 BASELINE="${TINY_AERO_BASELINE:-$HERE/device_baseline.json}"
 PORT="${TINY_AERO_DASH_PORT:-8765}"
+# Karta uyarlanmış demo modeli (training/device_update.py çıktısı, TIDL derlenmiş) için:
+#   TINY_AERO_MODEL_DIR=/yol/aday_model sudo -E bash scripts/demo.sh ...
+# Jüri değerlendirmesi her zaman model/ klasörünü kullanır; bu değişken onu etkilemez.
+MODEL_ARG=()
+[ -n "${TINY_AERO_MODEL_DIR:-}" ] && MODEL_ARG=(--model-dir "$TINY_AERO_MODEL_DIR")
 
 if [ -f /opt/t3-edgeai-env ]; then
     set +u  # the vendor env file may expand unset variables (e.g. LD_LIBRARY_PATH under sudo)
@@ -40,7 +45,7 @@ then :; else echo "HATA: TIDLExecutionProvider yok (Edge AI paketi / overlay / r
 if [ "${1:-}" = "--learn" ]; then
     SECS="${2:-60}"
     echo "== makinenin normali öğreniliyor (${SECS} s çalışma süresi; makine normal çalışıyor olmalı)"
-    python3 -m tiny_aero learn --backend tidl --seconds "$SECS" --out "$BASELINE"
+    python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --seconds "$SECS" --out "$BASELINE"
 fi
 BASE_ARG=()
 [ -f "$BASELINE" ] && { BASE_ARG=(--baseline "$BASELINE"); echo "== öğren-izle tabanı: $BASELINE"; }
@@ -51,4 +56,4 @@ DASH=$!
 trap 'kill $DASH 2>/dev/null || true' EXIT INT TERM
 echo "== pano: http://127.0.0.1:$PORT (kartta; bilgisayardan SSH tüneliyle)"
 echo "== canlı izleme başlıyor (Ctrl+C ile durdurun)"
-python3 -m tiny_aero live --backend tidl --log "$LOG" ${BASE_ARG[@]+"${BASE_ARG[@]}"}
+python3 -m tiny_aero live ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --log "$LOG" ${BASE_ARG[@]+"${BASE_ARG[@]}"}

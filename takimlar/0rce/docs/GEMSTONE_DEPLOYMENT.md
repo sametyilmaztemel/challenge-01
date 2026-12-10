@@ -115,6 +115,7 @@ cd <fork-adi>
 
 | Amaç | Komut (repo kökünden) |
 |---|---|
+| **Tüm kart günü ölçümleri tek komutla** | `cd takimlar/0rce && sudo bash scripts/board_day.sh` → `benchmarks/o1_<tarih>/OZET.md` (kart hareketsiz durmalı) |
 | Takım klasörü denetimi | `python3 olcum/kontrol.py --takim 0rce` |
 | Resmî değerlendirme | `python3 olcum/calistir.py --takim 0rce` (root kabukta; değilse `sudo python3 ...`) |
 | Yalnızca-TIDL değerlendirme (elle) | `cd takimlar/0rce && TINY_AERO_BACKEND=tidl TEST_SETI=$PWD/test-seti CIKTI_DIZINI=/tmp/tiny-aero-cikti bash degerlendir.sh` |
