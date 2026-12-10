@@ -5,7 +5,7 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 163 otomatik test.
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 186 otomatik test.
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -17,6 +17,8 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 - Hasar şiddeti başlığı (ADR-0008): görülmemiş M4 motorunda tek seferlik test macro F1 0,801; `test-seti/` gerçek örneklerinde 0,802 CPU / 0,789 TIDL INT8 emülasyonu.
 - Öğren ve izle (ADR-0009): `tiny_aero learn` + `--baseline`; bands öznitelikleri (değiştirilmiş seçim kuralı belgelendi); test (bir kez): diğer sağlam uçuşta yanlış alarm 0, AUROC 0,937.
 - Canlı spektrogram, pano kartları ("Hasar şiddeti", "Öğren ve izle"); oynatma panoda hiçbir zaman CANLI görünmez.
+
+- Güven kalibrasyonu (ADR-0010, çevrimdışı analiz; ECE `degerlendir.sh` çıktısında), arızalı motor konumu araştırması (ADR-0011, eşik altı → sınırlama), `tiny_aero profile` (ARM64 1,48 ms/pencere), TIDL karışık hassasiyet çalışması (INT8 korundu).
 
 ## Bekleyenler (donanım)
 - O1 erişimi (uzaktan erişim talebi ve/veya kart temini) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, gerçek fanda `learn` + `live --baseline`, masa/fan davranışı (sentetik vekillerde model durağan kartı titreşim sayıyor; planlanan önlem kart üstü ince ayar), demo videosu ([BLOCKERS.md](BLOCKERS.md)).

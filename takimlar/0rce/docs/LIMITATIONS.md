@@ -61,3 +61,8 @@
 21. **Boşta kapısı ve çok sessiz makineler.** `learn` ve cihaz tabanı izlemesi boşta kapısının altındaki
     pencereleri atlar (ivme AC RMS < 0,0604 m/s² ve jiro AC RMS < 0,0205 rad/s). Titreşimi bu düzeyin altında
     kalan bir makinede öğrenme bitmez; `--ignore-idle-gate` ile öğrenilebilir ama bu durum doğrulanmadı.
+22. **Güven kalibrasyonu çevrimdışı.** Sıcaklık CPU FP32 logitlerinden doğrulamada uyduruldu; çalışma zamanı
+    kararları kalibrasyonsuz olasılıklarla doğrulandığı için T=1 kullanıyor. TIDL INT8 çıktılarında kalibrasyon
+    ölçülmedi.
+23. **Arızalı motor konumu üründe yok.** Araştırmada şiddetler arası macro F1 0,42–0,70 (ort. 0,56); eşik 0,6
+    altında. Sabit montaj gerektirir ve masa demosuna aktarılamaz.

@@ -21,17 +21,20 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 |---|---|
 | `tests/test_baseline.py` | 12 passed |
 | `tests/test_baselines.py` | 14 passed |
+| `tests/test_calibration.py` | 9 passed |
 | `tests/test_core.py` | 28 passed |
 | `tests/test_dashboard.py` | 9 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
 | `tests/test_explain.py` | 10 passed |
+| `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_health.py` | 12 passed |
 | `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
+| `tests/test_profiler.py` | 5 passed |
 | `tests/test_sensors.py` | 51 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
-| **Toplam** (`pytest tests -q`) | **163 passed** |
+| **Toplam** (`pytest tests -q`) | **186 passed** |
 
 ## 2. Envanter
 

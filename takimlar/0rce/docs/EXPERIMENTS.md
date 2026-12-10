@@ -257,3 +257,30 @@ eğitim ve test AUROC'larıyla karşılaştırılamaz.
 
 Masa senaryosunda embedding daha duyarlıdır; uçuşlar arası sağlam uçuşlarda ise yanlış alarmı kabul edilemez
 düzeydedir. Varsayılan `bands`; `learn --features embedding` seçeneği kodda durur ama doğrulanmış varsayılan değildir.
+
+## Güven kalibrasyonu (ADR-0010)
+Sıcaklık ölçekleme doğrulamada uyduruldu: sınıflandırma T = 0,671 (model az emin), şiddet T = 0,971. ECE
+(sınıflandırma) doğrulama 0,0434 → 0,0077, `test-seti/` 0,0611 → 0,0163; şiddette önemli değişiklik yok. Sınıf
+kararları değişmez. Ayrıntı ve uygulama kapsamı: [adr/0010](adr/0010-confidence-calibration.md#sonuç-2026-12-10).
+
+## Arızalı motorun konumu (ADR-0011, araştırma)
+Şiddetler arası iki katlı protokol, resmî test uçuşları hariç 5 motor: CNN 0,703 / 0,420 (ort. 0,561), lojistik
+regresyon 0,520 / 0,533 (ort. 0,527); şans 0,20, eşik 0,6 → sınırlama. Ayrıntı:
+[adr/0011](adr/0011-fault-isolation-research.md#sonuç-2026-12-10).
+
+## TIDL karışık hassasiyet (şiddet başlığı)
+258 doğrulama penceresinde, x86 emülasyonu: gerçek pencerelerde şiddet argmax uyumu INT8 0,936; şiddet katmanları
+16-bit 0,942; gövdenin son katmanlarıyla birlikte 16-bit 0,948 (172 pencerede en fazla 2 pencere fark). INT8 korundu.
+Kayıp esas olarak gövde kuantalamasından geliyor. Ham çıktı:
+[`tidl_karisik_hassasiyet.json`](../benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json).
+
+## Aşama aşama gecikme profili (`python -m tiny_aero profile`)
+Sentetik akış, 2000 pencere, ısınma hariç, CPU, 1 iş parçacığı (O1 değil):
+
+| Ortam | Toplam/pencere ort. (ms) | p99 | Çıkarım ort. | Açıklama (alarm girişi) | Bütçe payı (p99) |
+|---|---|---|---|---|---|
+| Geliştirme makinesi (Apple M2, boşta) | 0,42 | 0,46 | 0,038 | 1,25 | ×185 |
+| ARM64 sunucu konteyneri | 1,48 | 3,43 | 0,152 | 3,96 | ×25 |
+
+Bütçe 32/375 s = 85,3 ms. JSONL yazımı ve şiddet EWMA'sı sayılmaz; yenilik skoru her pencerede hesaplanır
+(çalışma zamanında kapılı), yani toplam temkinlidir. Ham çıktılar: `asama_gecikme_profili_*.json`.
