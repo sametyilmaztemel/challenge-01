@@ -45,3 +45,19 @@
     etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu.
 16. **Kaynak izlenebilirliği.** `run.json` dosyalarında ve `manifest.extra` içinde `git_sha` "unknown"dır;
     sonuçlar modele yalnızca `onnx_sha256` (ve kontrol noktası SHA256'sı) ile bağlıdır.
+17. **Hasar şiddeti uçuş koşullarıyla karışabilir.** Her motor için yalnızca bir %5 ve bir %10 uçuşu var; başlık
+    hasar düzeyi yerine uçuşa özgü koşulları (batarya, rüzgâr) da öğrenmiş olabilir. Görülmemiş M4 motorunda
+    FAULT_M4_10 pencerelerinin %32'si (60/187) `hafif` sayıldı (uçuş doğruluğu 0,679); baskın hata ağırın hafif
+    sayılmasıdır. Şiddet yalnızca bu iki hasar düzeyi ve bu İHA için anlamlıdır; başka makinede kalibre değildir.
+18. **Şiddette INT8 kaybı daha büyük.** x86 emülasyonunda `severity_logits` argmax uyumu 0,915 (`logits` 0,992);
+    `test-seti/` şiddet macro F1'i 0,802 (FP32) → 0,789 (INT8 emülasyonu). Kartta ölçülmedi.
+19. **Cihaz tabanı uçuşlar arasında yanlış alarm verebilir.** Eğitim uçuşlarında NO_FAULT1'den öğrenilen taban,
+    sağlam NO_FAULT2'de 5,1 epizot/dk (zamanın %5,6'sı) alarm verdi. Taban öğrenildiği koşula (yük, hız, montaj)
+    bağlıdır; koşul değişince yeniden `learn` gerekir. Kartın elle oynatılması (sentetik 30° eğme) eğilme
+    sırasında bir epizot üretir.
+20. **Cihaz tabanının sabit eşikte duyarlılığı düşük olabilir.** Testte M4 arızalı uçuşlarında alarm süresi %5,8
+    (%5 hasar) ve %2,4 (%10 hasar); pencere AUROC'u 0,937 olsa da sabit eşik (99,5. yüzdelik × 1,5) yanlış alarmı
+    düşük tutmak için tutucudur. Sentetik masa senaryosunda 1× genliğin ×1,25 artışı yakalanmadı.
+21. **Boşta kapısı ve çok sessiz makineler.** `learn` ve cihaz tabanı izlemesi boşta kapısının altındaki
+    pencereleri atlar (ivme AC RMS < 0,0604 m/s² ve jiro AC RMS < 0,0205 rad/s). Titreşimi bu düzeyin altında
+    kalan bir makinede öğrenme bitmez; `--ignore-idle-gate` ile öğrenilebilir ama bu durum doğrulanmadı.

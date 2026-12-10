@@ -6,10 +6,10 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 |---|---|---|
 | [0001](0001-runtime-python-numpy-ort.md) | Kart üzerinde runtime: Python 3.10 + numpy + sistemdeki onnxruntime; `requirements.txt` boş | Kabul |
 | [0002](0002-test-set-format.md) | Test seti biçimi: `ornekler/*.csv` pencereleri + `etiketler.csv` + `siniflar.txt` | Kabul |
-| [0003](0003-tidl-friendly-architecture.md) | TinyMotionNet: NCHW `[1,6,1,128]`, Conv(1×k); havuzlama TIDL derleme sonucuna göre seçilir | Kabul (x86 derleyici raporu: 11/11 düğüm C7x, MaxPool(1,2) kabul edildi; kartta doğrulanmadı) |
+| [0003](0003-tidl-friendly-architecture.md) | TinyMotionNet: NCHW `[1,6,1,128]`, Conv(1×k); havuzlama TIDL derleme sonucuna göre seçilir | Kabul (x86 derleyici raporu: 11/11 düğüm C7x, MaxPool(1,2) kabul edildi; v2'de 14/14; kartta doğrulanmadı) |
 | [0004](0004-dataset-and-taxonomy.md) | Veri: UAV-FD (CC BY 4.0), uçuş bazlı ayrım; sınıflar normal / anormal titreşim / darbe | Kabul |
 | [0005](0005-backend-policy.md) | Backend politikası: TIDL öncelikli, CPU'ya geçiş yalnızca açık bayrakla ve raporlanarak | Kabul |
 | [0006](0006-model-selection-rule.md) | Final model seçim kuralı (sonuçlardan önce sabitlendi) | Değiştirildi (0007) |
 | [0007](0007-mounting-constrained-robustness.md) | Montaja göre kısıtlı dayanıklılık şartı | Kabul |
-| [0008](0008-damage-severity-head.md) | Hasar şiddeti başlığı (ön kayıt) | Kabul (deney sürüyor) |
-| [0009](0009-device-baseline-learning.md) | "Öğren ve izle": etiketsiz cihaz tabanı (ön kayıt) | Kabul (deney sürüyor) |
+| [0008](0008-damage-severity-head.md) | Hasar şiddeti başlığı (ön kayıt) | Kabul, uygulandı (`tmn-w-375hz-dcyf-sev-v2`; test macro F1 0,801; sapmalar ADR'nin "Sonuç" bölümünde) |
+| [0009](0009-device-baseline-learning.md) | "Öğren ve izle": etiketsiz cihaz tabanı (ön kayıt) | Kabul, uygulandı (bands öznitelikleri; seçim kuralı değiştirildi, ayrıntı "Sonuç" bölümünde) |

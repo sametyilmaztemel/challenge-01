@@ -32,7 +32,7 @@ SHA256 doğrulamasına bağlıdır (`training/tidl/Dockerfile`).
 
 | İş | Makine | Durum |
 |---|---|---|
-| Eğitilmiş modelin TIDL derlemesi (`11_00_06_00`, `c7x_firmware_version=11_00_00_00`); alt-graf/düğüm raporu | x86-64 derleme | Tamamlandı: 1 alt-graf, 11/11 düğüm (`model/manifest.json` → `extra.tidl`) |
+| Eğitilmiş modelin TIDL derlemesi (`11_00_06_00`, `c7x_firmware_version=11_00_00_00`); alt-graf/düğüm raporu | x86-64 derleme | Tamamlandı: 1 alt-graf, 11/11 düğüm (v1); v2 (`tmn-w-375hz-dcyf-sev-v2`) 1 alt-graf, 14/14 düğüm (`model/manifest.json` → `extra.tidl`) |
 | Host emülasyonunda TIDL ↔ ONNX FP32 çıktı karşılaştırması | x86-64 derleme | Tamamlandı (`docs/EXPERIMENTS.md`, `benchmarks/final_test_2026-12-09/x86_tidl_*`) |
 | `degerlendir.sh`'ın ağsız, Python 3.10 / numpy 1.21 ile uçtan uca çalıştırılması | ARM64 doğrulama | Tamamlandı (`benchmarks/final_test_2026-12-09/arm64_*`) |
 | `sudo python3 olcum/calistir.py --takim 0rce`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | BLOCKED: B1 (uzaktan erişim talebi ya da kart) |

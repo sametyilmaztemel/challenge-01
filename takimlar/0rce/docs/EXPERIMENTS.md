@@ -12,6 +12,8 @@ seti kullanılmamıştır. Ham çıktılar repoda: [`benchmarks/dogrulama_2026-1
 | `izleme_gercek_ucus_akislari.json` | Olay durum makinesi, sağlık skoru, sentetik kademeli bozulma vekili |
 | `aciklanabilirlik.json`, `bilinmeyen_oruntu.json` | Açıklama doğrulaması, bilinmeyen örüntü dedektörü |
 | `uzun_sureli_akis_arm64.json`, `gelistirme_makinesi_gecikme.json` | 20 dk akış testi, geliştirme makinesi gecikmesi |
+| `hasar_siddeti_secim.json`, `hasar_siddeti_test_tek_sefer.json` | Hasar şiddeti başlığı: doğrulamada seçim, tek seferlik test (ADR-0008) |
+| `ogren_izle_cihaz_tabani.json` | Öğren ve izle: öznitelik seçimi, doğrulama, sentetik masa senaryosu, tek seferlik test (ADR-0009) |
 
 Bu belgedeki "H" etiketleri çalışma hipotezlerinin kısa adlarıdır: H1 küçük CNN klasik yöntemleri geçer,
 H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 rastgele pencere bölmesi başarımı
@@ -22,6 +24,9 @@ H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 r
 | Tarih | Ne oldu | Etki |
 |---|---|---|
 | 2026-12-09 | Bağımsız kod inceleme ajanı, `degerlendir.sh` / `olcum/calistir.py` uyumluluğunu sınamak için E03_s1 modelini `test-seti/` üzerinde çalıştırdı ve test macro F1 = 0,9459 (CPU) gördü. | E03, test sonucundan önce ADR-0006 dayanıklılık şartıyla zaten elenmişti (ters montaj 0,167, rastgele rotasyon 0,217). Bu sayı model seçiminde, eşik ayarında ya da herhangi bir kararda kullanılmadı. Final aday seçildikten sonra test seti değerlendirildi (aşağıda). |
+| 2026-12-10 | Hasar şiddeti başlığı seçilip dondurulduktan sonra test bölmesinde (M4 + NO_FAULT5/6) bir kez değerlendirildi (`training/severity.py test`, ikinci koşuyu reddeder). | Ön kayıtlı (ADR-0008 md. 5); sonuç hiçbir seçimde kullanılmadı. |
+| 2026-12-10 | Cihaz tabanı, öznitelik türü ve tüm ayarlar sabitlendikten sonra test uçuşlarında yalnızca `bands` için bir kez değerlendirildi. | Ön kayıtlı (ADR-0009 md. 4); seçim kuralındaki değişiklik testten önce yapıldı (ADR-0009 "Sonuç"). |
+| 2026-12-10 | v2 modeli (`tmn-w-375hz-dcyf-sev-v2`) resmî betikle `test-seti/` üzerinde çalıştırıldı (ARM64 CPU, x86 TIDL emülasyonu). | Sınıflandırma çıktısı v1 ile bit düzeyinde aynı; şiddet metriği ön kayıtlı ek metriktir (ADR-0008 md. 5). |
 
 ## Örnekleme hızı (E-RATE)
 | Konfigürasyon | Val macro F1 (3 tohum) |
@@ -171,3 +176,84 @@ Kalibrasyon (`model/health_calibration.json`): `warn_level` 72,66, `slope_k` 10,
 - Sentetik "görülmemiş" ailelerden: gürültü patlamaları %99,6, tek eksen donması %76,2, 30 Hz/0,5 m/s² zayıf
   sinüs %27,6 yakalandı. Gürültü patlamalarının %33'ünü CNN emin biçimde "normal" diyordu; OOD bunların %98,8'ini
   yakaladı. Jiroskop sapması tek pencerede görünmüyor (%0,6); bunu sağlık katmanındaki sapma izleyicisi yapar.
+
+## Hasar şiddeti başlığı (ADR-0008; `training/severity.py`)
+
+Dondurulmuş E08yfw tohum 2 gövdesinin GAP çıkışı (96 boyut) üzerinde ayrı bir başlık; etiketler uçuş kimliğinden
+(yok = NO_FAULT*, hafif = FAULT_M*_5, ağır = FAULT_M*_10), yalnızca gerçek pencereler. Eğitim 14.010 gerçek
+pencere (3.273 / 4.197 / 6.540), doğrulama 3.886 (954 / 1.639 / 1.293). AdamW lr 1e-3, en fazla 30 epoch,
+sınıf ağırlıklı kayıp, artırım yaw/ters + ölçek + gürültü. Ham çıktı: `hasar_siddeti_secim.json`.
+
+| Aday (doğrulama macro F1) | Tohum 1 | Tohum 2 | Tohum 3 | Ort. ± std |
+|---|---|---|---|---|
+| linear, Gemm(96→3) | 0,811 | 0,814 | 0,812 | 0,812 ± 0,002 |
+| **mlp32**, Gemm(96→32)–ReLU–Gemm(32→3) | 0,811 | 0,811 | **0,818** | 0,813 ± 0,004 |
+| Bant enerjisi (32) + lojistik regresyon (C doğrulamada seçildi: 0,1) | — | — | — | 0,583 |
+
+Seçilen mlp32 tohum 3, doğrulamada uçuş bazında doğruluk: NO_FAULT4 0,827, FAULT_M3_5 0,802, FAULT_M3_10 0,821.
+İki başlık arasındaki fark tohumlar arası sapmanın altındadır.
+
+**Tek seferlik test** (`hasar_siddeti_test_tek_sefer.json`; M4 + NO_FAULT5/6, n = 682):
+
+| | yok | hafif | ağır |
+|---|---|---|---|
+| Gerçek yok (342) | 319 | 18 | 5 |
+| Gerçek hafif (153) | 19 | 123 | 11 |
+| Gerçek ağır (187) | 0 | 60 | 127 |
+
+Macro F1 0,801, doğruluk 0,834, dengeli doğruluk 0,805. Uçuş bazında doğruluk: NO_FAULT5 0,950, NO_FAULT6 0,918,
+FAULT_M4_5 0,804, FAULT_M4_10 0,679. Ağır hasarın hafif sayılması baskın hata türüdür.
+
+**`test-seti/` (320 gerçek örnek; `benchmarks/final_test_2026-12-10_v2/`):**
+
+| Ortam | Şiddet macro F1 | Doğruluk | F1 yok / hafif / ağır |
+|---|---|---|---|
+| ARM64 CPU FP32, resmî `calistir.py` | 0,802 | 0,834 | 0,937 / 0,715 / 0,755 |
+| x86 TIDL INT8 emülasyonu | 0,789 | 0,825 | 0,935 / 0,686 / 0,747 |
+
+INT8 paritesi (x86 emülasyonu, 258 doğrulama penceresi; orkestrasyon sırasında ölçüldü, dosyada yok):
+`logits` argmax uyumu 0,992, `severity_logits` argmax uyumu 0,915 (kosinüs 0,975), `embedding` kosinüsü 0,974.
+
+## Öğren ve izle: cihaz tabanı (ADR-0009; `training/validate_baseline.py`)
+
+Gerçek sürekli uçuş akışları (IMU 0, 375 Hz, adım 32); her bölmede bir sağlam uçuşun ilk 20 s'si öğrenilir.
+Eşik = öğrenme skorlarının 99,5. yüzdeliği × 1,5; epizot için 4 ardışık pencere. Ham çıktı:
+`ogren_izle_cihaz_tabani.json`.
+
+**Öznitelik seçimi (yalnızca eğitim; NO_FAULT1'den öğren):**
+
+| Uçuş | bands alarm süresi | bands epizot/dk | embedding alarm süresi | embedding epizot/dk |
+|---|---|---|---|---|
+| NO_FAULT1 kalanı (sağlam) | %0 | 0 | %0 | 0 |
+| NO_FAULT2 (sağlam) | %5,6 | 5,1 | %96,4 | 6,8 |
+| NO_FAULT3 (sağlam) | %0,9 | 1,3 | %48,8 | 26,8 |
+| 8 arızalı uçuş | %0–99,8 | 0–15,7 | %32,6–99,8 | 0,6–17,2 |
+| AUROC (959 sağlam ↔ 6.100 arızalı pencere) | 0,688 | | 0,722 | |
+
+Değiştirilmiş kural (alarm süresi ≤ %10 şartı, ardından AUROC) bands'i seçti; değişikliğin zamanı ve gerekçesi
+ADR-0009 "Sonuç" bölümündedir.
+
+**Doğrulama ve test:**
+
+| Bölme | Tür | Sağlam: epizot/dk | %5 hasar: alarm süresi | %10 hasar: alarm süresi | AUROC |
+|---|---|---|---|---|---|
+| val (NO_FAULT4'ten öğren) | bands | kalan 0 | M3_5 %22,7 | M3_10 %99,6 | 0,992 |
+| val | embedding | kalan 0 | M3_5 %87,8 | M3_10 %99,6 | 0,993 |
+| **test** (NO_FAULT5'ten öğren, bir kez) | bands | kalan 0, NO_FAULT6 0 | M4_5 %5,8 (ilk epizot 15,3 s) | M4_10 %2,4 (ilk epizot 30,4 s) | 0,937 |
+
+Doğrulamada başka sağlam uçuş olmadığı için val AUROC'u yalnızca öğrenilen uçuşun kalanıyla hesaplanır;
+eğitim ve test AUROC'larıyla karşılaştırılamaz.
+
+**Sentetik masa senaryosu (SENTETİK; 40 Hz dengeli fan, 60 s öğrenme, değişiklik 180 s'de, 5 tohum):**
+
+| Dengesizlik | bands | embedding |
+|---|---|---|
+| 1× ×3 + 2× harmonik | 5/5, 0,39 s | 5/5, 0,31 s |
+| 1× ×2 | 5/5, 0,39 s | 5/5, 0,31 s |
+| 1× ×1,5 | 5/5, medyan 0,48 s (en kötü 6,2 s) | 5/5, 0,31 s |
+| 1× ×1,25 | 0/5 | 5/5, medyan 0,48 s |
+| Değişiklik öncesi yanlış alarm (toplam 10 dk) | 0 | 0 |
+| Kart 30° eğilip tutuluyor (arızasız) | eğilme sırasında 1 epizot, sonra 0 (5/5) | aynı (5/5) |
+
+Masa senaryosunda embedding daha duyarlıdır; uçuşlar arası sağlam uçuşlarda ise yanlış alarmı kabul edilemez
+düzeydedir. Varsayılan `bands`; `learn --features embedding` seçeneği kodda durur ama doğrulanmış varsayılan değildir.

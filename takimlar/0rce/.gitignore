@@ -9,3 +9,4 @@ data/cache/
 !model/**
 .local/
 cikti/
+device_baseline.json

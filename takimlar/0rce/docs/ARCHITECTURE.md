@@ -1,6 +1,6 @@
 # Mimari
 
-Son güncelleme: 2026-12-09. Bu belge kodun bugünkü hâlini anlatır; alan adları doğrudan kaynak koddan
+Son güncelleme: 2026-12-10. Bu belge kodun bugünkü hâlini anlatır; alan adları doğrudan kaynak koddan
 alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCKERS.md`](BLOCKERS.md) B1).
 
 İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (kart kurulumu ve derleme),
@@ -30,8 +30,8 @@ alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCK
  to_input_tensor ── NaN/Inf → 0; manifest.accel_dc_removal ise ivmeden pencere ortalaması çıkarılır;
    │                sabit train istatistikleriyle (norm_mean/norm_std) normalizasyon; NCHW [1,6,1,128]
    ▼
- OnnxModel.predict_window ── ONNX Runtime; TIDLExecutionProvider (C7x) ya da CPUExecutionProvider
-   │                         → logit → softmax (numpy, CPU)
+ OnnxModel.outputs ── ONNX Runtime; TIDLExecutionProvider (C7x) ya da CPUExecutionProvider; tek çıkarım
+   │                    → logits, severity_logits, embedding → softmax (numpy, CPU)
    ▼
  Karar ── argmax; max olasılık < manifest.unknown_threshold ise predicted="unknown";
    │       kural tabanlı boşta kapısı (geçerli ve durağan pencere) → predicted="idle" (model kararı değil)
@@ -40,7 +40,10 @@ alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCK
  EventStateMachine ── INITIALIZING / NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID /
    │                  UNKNOWN / DEGRADED; histerezis enter_count=2, exit_count=3, invalid_count=2
    ▼
- Çıktılar ── JsonlLogger (kind=window|event|summary) → dosya ya da stdout
+ Monitor katmanları (CPU) ── şiddet yumuşatma, sağlık, bilinmeyen örüntü, açıklama, cihaz tabanı (--baseline)
+   │                          + en fazla 4 Hz'de window_spectrum (yalnızca gösterim)
+   ▼
+ Çıktılar ── JsonlLogger (kind=window|event|health|spectrum|device|… |summary) → dosya ya da stdout
              CLI durum satırı (stderr) · isteğe bağlı yerel pano: python -m tiny_aero.dashboard --log <jsonl>
 ```
 
@@ -75,8 +78,10 @@ Tasarım kuralları (`src/tiny_aero/preprocessing.py` başlığı):
 | `src/tiny_aero/health.py` | `HealthTracker`: sağlık skoru, eğilim, sağlık uyarısı (kademeli düşüş), jiroskop sapma/kayma |
 | `src/tiny_aero/explain.py` | `explain_window`: alarm açıklaması (eksen/sensör/bant/zaman örtmesi + sinyal kanıtı; 27 çıkarım) |
 | `src/tiny_aero/ood.py` | `NoveltyDetector`, `NoveltyMonitor`: bant enerjilerinde Mahalanobis bilinmeyen örüntü dedektörü |
-| `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `benchmark`, `info` alt komutları |
-| `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, yalnızca loopback); değerlendirmede kullanılmaz |
+| `src/tiny_aero/baseline.py` | "Öğren ve izle" (ADR-0009): `BaselineLearner`, `DeviceBaseline` (Ledoit-Wolf, Mahalanobis, `device_baseline.json`), `DeviceAnomalyMonitor` (`DEVICE_ANOMALY` epizotları) |
+| `src/tiny_aero/spectrum.py` | `window_spectrum`: pano spektrogramı için pencere başına ivme/jiro güç spektrumu (48 bant, log10); karar için kullanılmaz |
+| `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `learn`, `benchmark`, `info` alt komutları; `replay`/`live`/`synth` için `--baseline` |
+| `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, yalnızca loopback); "Hasar şiddeti", "Öğren ve izle" ve spektrogram kartları; yalnızca `icm20948` ile başlayan kaynak CANLI gösterilir (izin listesi); değerlendirmede kullanılmaz |
 | `degerlendir.sh` | `olcum/calistir.py` giriş noktası → `python3 -m tiny_aero evaluate` |
 | `training/` | Veri hazırlama, eğitim, ONNX dışa aktarma, paketleme, ince ayar (yalnızca geliştirme makinesi) |
 | `training/tidl/` | x86_64 TIDL derlemesi ve host emülasyonu (Docker) |
@@ -116,7 +121,7 @@ Kart üzerinde çalışan kod yalnızca Python standart kütüphanesi, numpy ve 
 | `unknown_threshold` | 0.0 | Doğrulamada seçilir; altındaki max-softmax → `unknown` |
 | `normal_class` | `normal` | Durum makinesi ve ikili anomali metrikleri için |
 | `accel_dc_removal` | False | Pencere başına ivme ortalaması çıkarımı |
-| `extra` | `{}` | Deney kimliği, tohum, parametre/MAC, doğrulama F1, parite hatası vb. (`training/package_model.py`) |
+| `extra` | `{}` | Deney kimliği, tohum, parametre/MAC, doğrulama F1, parite hatası vb. (`training/package_model.py`); v2'de `outputs`, `severity` (sınıflar, başlık, seçim sonuçları), `embedding_dim`, `params_onnx_after_bn_fold`, `tidl` |
 
 Bilinmeyen anahtar içeren manifest reddedilir (`ModelManifest.load`).
 
@@ -131,11 +136,12 @@ Bilinmeyen anahtar içeren manifest reddedilir (`ModelManifest.load`).
 | `fps` | Örnek sayısı / çıkarım duvar saati süresi |
 | `gecikme_ort_ms`, `gecikme_p95_ms` | Yalnızca model çıkarımı, batch 1, ısınma (10 pencere) sonrası |
 | `ornek_sayisi` | Pencere sayısı |
-| `ek_metrikler` | `accuracy`, `balanced_accuracy`, `weighted_f1`, `macro_precision`, `macro_recall`, `anomaly_precision`, `anomaly_recall`, `false_positive_rate`, `false_negative_rate`, `gecikme_p99_ms`, `gecikme_medyan_ms`, `peak_rss_mb`, `tidl_aktif` (1/0), `gecersiz_pencere_orani`, `bilinmeyen_orani`, sınıf başına `f1_<sınıf>` ve `recall_<sınıf>` |
+| `ek_metrikler` | `accuracy`, `balanced_accuracy`, `weighted_f1`, `macro_precision`, `macro_recall`, `anomaly_precision`, `anomaly_recall`, `false_positive_rate`, `false_negative_rate`, `gecikme_p99_ms`, `gecikme_medyan_ms`, `peak_rss_mb`, `tidl_aktif` (1/0), `gecersiz_pencere_orani`, `bilinmeyen_orani`, `siddet_macro_f1`, `siddet_dogruluk`, `siddet_ornek_sayisi` (model `severity_logits` veriyorsa; yalnızca gerçek örnekler, etiket `grup` sütunundan), sınıf başına `f1_<sınıf>` ve `recall_<sınıf>` |
 
 **`sonuc_meta.json`:** `tiny_aero_version`, `model_version`, `onnx_sha256`, `classes`, `backend`
 (`BackendInfo`: `requested`, `active`, `session_providers`, `available_providers`, `fallback_reason`,
-`onnxruntime_version`, `extra`), `confusion_matrix`, `per_class`, `latency`, `platform`, `note`.
+`onnxruntime_version`, `extra`), `severity` (şiddet karışıklık matrisi ve sınıf başına metrikler), `confusion_matrix`,
+`per_class`, `latency`, `platform`, `note`.
 
 **`tahminler.csv`:** `dosya_adi,gercek,tahmin,guven,gecerli,dogrulayici_bulgulari`.
 
@@ -145,7 +151,10 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 
 | `kind` | Alanlar |
 |---|---|
-| `window` | `t_mono`, `source`, `predicted` (sınıf, `unknown` ya da `idle`), `confidence`, `probs` (sınıf→olasılık), `valid`, `issues`, `latency_ms` (yalnızca çıkarım), `backend`, `model_version` |
+| `window` | `t_mono`, `source`, `predicted` (sınıf, `unknown` ya da `idle`), `confidence`, `probs` (sınıf→olasılık), `valid`, `issues`, `latency_ms` (yalnızca çıkarım), `backend`, `model_version`, `severity` (yalnızca `predicted == "abnormal_vibration"` iken: `class`, `p_window`, `p_smoothed`; aksi hâlde `null`) |
+| `spectrum` | `t_mono`, `freq_edges` (49 kenar, Hz), `accel`, `gyro` (48 bant log10 güç), `dominant_hz_accel`, `dominant_hz_gyro`, `fs_hz`; en fazla 4 Hz (0,25 s'de bir) |
+| `device` | `--baseline` verildiyse: `t_mono`, `state` (`DEVICE_ANOMALY` / `DEVICE_ANOMALY_END`); başlangıç kaydında ayrıca `feature_kind`, `score`, `threshold`, `top_features` |
+| `health` | Saniyede bir `Monitor.snapshot()`: durum, sağlık skoru, eğilim; v2'de `severity` ve (taban varsa) `device_baseline` |
 | `event` | `t_mono`, `t_wall`, `state`, `previous`, `label` (yalnızca ANOMALY/SUSPECTED_ANOMALY), `confidence`, `reason` |
 | `summary` | `samples`, `windows`, `invalid_windows`, `peak_rss_mb`, `elapsed_s`, `infer_mean_ms`, `infer_p95_ms`, `infer_p99_ms`, `e2e_mean_ms`, `e2e_p95_ms`, `e2e_p99_ms` (yalnızca canlı/gerçek zamanlı), `dropped_out_of_order`, `window_resets`, `backend`, `model_version` |
 
@@ -177,14 +186,16 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 |---|---|---|
 | SPI okuma, `StreamWindower`, doğrulayıcı | ARM Cortex-A53 (CPU, Python) | |
 | DC çıkarımı, normalizasyon, NCHW dönüşümü | CPU (numpy) | Model grafiğinin dışında |
-| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP → Flatten | **C7x/MMA** (TIDL alt grafı) | Final derlemede (11_00_06_00) 11/11 düğüm tek alt grafta (x86 derleyici raporu; kartta doğrulanmadı) |
+| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP → Flatten | **C7x/MMA** (TIDL alt grafı) | v1 derlemesinde (11_00_06_00) 11/11, v2'de 14/14 düğüm tek alt grafta (x86 derleyici raporu; kartta doğrulanmadı) |
 | Gemm (96→3, sınıflandırma başı) | **C7x/MMA** | Aynı alt grafta; `--deny-op Gemm` yalnızca yedek seçenek ([`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5) |
-| softmax, `unknown` eşiği, boşta kapısı, `EventStateMachine`, sağlık katmanı, JSONL | CPU | |
+| Gemm (96→32) → ReLU → Gemm (32→3) (şiddet başı); `embedding` çıkışı (GAP) | **C7x/MMA** | v2: aynı alt grafta, toplam 14/14 düğüm (x86 derleyici raporu; kartta doğrulanmadı) |
+| softmax, `unknown` eşiği, boşta kapısı, `EventStateMachine`, sağlık katmanı, şiddet yumuşatma, cihaz tabanı skoru, spektrum, JSONL | CPU | |
 
-Seçilen model TinyMotionNet-W (`training/tinymotionnet.py`, `tmn-w-375hz-dcyf-v1`): girdi `[1,6,1,128]`,
-genişlikler 24-48-96, çekirdekler 7/5/3; BatchNorm dışa aktarımda Conv'a katlanır, opset 11, statik şekil.
-21.219 öğrenilebilir parametre (BN katlandıktan sonra ONNX'te 21.051), 940.320 MAC (`model/manifest.json` →
-`extra`). Ablasyonlarda kullanılan standart varyant (16-32-64) 9795 parametredir.
+Seçilen model TinyMotionNet-W (`training/tinymotionnet.py`; gövde `tmn-w-375hz-dcyf-v1`, repodaki paket
+`tmn-w-375hz-dcyf-sev-v2`): girdi `[1,6,1,128]`, genişlikler 24-48-96, çekirdekler 7/5/3; BatchNorm dışa
+aktarımda Conv'a katlanır, opset 11, statik şekil. Gövde + sınıflandırma 21.219 öğrenilebilir parametre (BN
+katlandıktan sonra ONNX'te 21.051), 940.320 MAC; şiddet başlığıyla v2 ONNX'te 24.254 parametre, 943.488 MAC
+(`model/manifest.json` → `extra`). Ablasyonlarda kullanılan standart varyant (16-32-64) 9795 parametredir.
 
 ## 7. Bellek ve sonlandırma
 
@@ -198,8 +209,12 @@ genişlikler 24-48-96, çekirdekler 7/5/3; BatchNorm dışa aktarımda Conv'a ka
 `Monitor.process(t, x, rapor, kaynak)` her pencere için sırayla şunları çalıştırır: model (TIDL/CPU) → boşta
 kapısı → olay durum makinesi → `HealthTracker` (sağlık skoru, eğilim, sağlık uyarısı (kademeli düşüş), jiroskop sapması) →
 `NoveltyDetector` + `NoveltyMonitor` (bilinmeyen örüntü; geçerli, boşta olmayan ve darbe dışı pencerelerde) →
-alarm girişinde `explain_window`. Çıktılar JSONL'e yazılır: `window`, `event`, `explanation`,
-`health_event`, `novelty`, saniyede bir `health` anlık görüntüsü ve `summary`. Bu katmanların hepsi ARM CPU'da
+alarm girişinde `explain_window` → şiddet yumuşatma (`severity_logits` softmax'ı, 3 s zaman sabitli üstel
+ortalama; yalnızca geçerli ve boşta olmayan pencerelerde güncellenir, yalnızca `abnormal_vibration` iken
+raporlanır) → isteğe bağlı `DeviceAnomalyMonitor` (`--baseline`; bands özniteliklerinde Mahalanobis skoru,
+4 ardışık pencereyle `DEVICE_ANOMALY`; sınıflandırıcının kararını değiştirmez). `run_stream` ayrıca 0,25 s'de
+bir `spectrum` kaydı yazar. Çıktılar JSONL'e yazılır: `window`, `event`, `explanation`,
+`health_event`, `novelty`, `device`, `spectrum`, saniyede bir `health` anlık görüntüsü ve `summary`. Bu katmanların hepsi ARM CPU'da
 çalışır; yalnızca CNN hızlandırıcıdadır (derleyici raporuna göre). Açıklama, alarm girişinde 27 çıkarım yapar
 (1 + 6 + 2 + 5 bant + 13 zaman). Kalibrasyon dosyaları:
 `model/health_calibration.json` (eğitim uçuşları) ve `model/ood.json` (eğitim pencereleri, ONNX SHA256'ya bağlı).

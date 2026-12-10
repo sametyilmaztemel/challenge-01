@@ -38,7 +38,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) README'de üçüncü taraf lisans özeti ve [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) bağlantısı — No 14
 - [x] (Yazılım) Kişisel veri, ana makine adı, kullanıcı adı, IP taraması temiz (`scripts/arm64/` dahil) — No 37
 - [x] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
-- [x] (Yazılım) `python -m pytest tests -q` geçti, 135 passed ([`TESTING.md`](TESTING.md))
+- [x] (Yazılım) `python -m pytest tests -q` geçti, 163 passed (2026-12-10) ([`TESTING.md`](TESTING.md))
 
 ## E. Demo videosu (BLOCKED: kart)
 

@@ -1,6 +1,6 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-09. Durum: **BLOCKED** — takımın kendi O1 kartı gerekir; uzaktan erişim kartlarıyla
+Son güncelleme: 2026-12-10. Durum: **BLOCKED** — takımın kendi O1 kartı gerekir; uzaktan erişim kartlarıyla
 demo yapılamaz ([`BLOCKERS.md`](BLOCKERS.md) B5).
 
 Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek
@@ -39,7 +39,41 @@ Hedef süre: **60–75 s**.
       görülebilir.
 - [ ] Kart üstü ICM-20948'in yeri bir etiketle işaretli (kartın IMU sayfasındaki konum).
 
-## 3. Çekim akışı (tek çekim)
+## 3. Önerilen akış: öğren ve izle (v2)
+
+Sınıflandırıcı İHA verisiyle eğitildiği için masadaki fana vereceği sınıf garanti değildir (§4). Bu yüzden
+demonun ana hikâyesi, makinenin kendi normalinden sapmayı izleyen **öğren ve izle** katmanıdır
+([ADR-0009](adr/0009-device-baseline-learning.md)); sınıflandırıcı ve hasar şiddeti kartları ikincil gösterilir.
+
+1. **Çekimden hemen önce (kamera dışı ya da çekimin başında):** dengeli kanatlı fan çalışırken, kart son
+   konumunda, 60 s öğrenme:
+   ```bash
+   PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl --out /tmp/device_baseline.json
+   ```
+   Çıktı satırı `saved`, `windows`, `threshold` içerir. Fan titreşimi boşta kapısının altında kalırsa öğrenme
+   bitmez ve neden yazılır; bu durumda `--ignore-idle-gate` eklenir. Öğrenmeden sonra kart ve fan yerinden
+   oynatılmaz (taban öğrenildiği koşula bağlıdır; [LIMITATIONS.md](LIMITATIONS.md) md. 19).
+   60 s öğrenme ve izleme birlikte 90 s'lik çekime sığmayabilir; öğrenme çekimden önce yapılırsa anlatımda
+   bu açıkça söylenir.
+2. **Pano ve canlı izleme tabanla** (`scripts/demo.sh` şu an `--baseline` geçirmez; elle başlatılır):
+   ```bash
+   : > /tmp/tiny-aero-canli.jsonl
+   PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/tiny-aero-canli.jsonl --port 8765 &
+   PYTHONPATH=src python3 -m tiny_aero live --backend tidl --baseline /tmp/device_baseline.json \
+       --log /tmp/tiny-aero-canli.jsonl
+   ```
+3. **Normal:** dengeli fan çalışıyor; "Öğren ve izle" kartında skor eşiğin altında, `DEVICE_ANOMALY` yok.
+4. **Arıza:** fan kapatılır, bir kanadına bant yapıştırılır, yeniden açılır. Beklenen: `DEVICE_ANOMALY`
+   kaydı ve spektrogramda dengesizlik çizgisinin (1× ve harmonik) güçlenmesi. Sentetik masa senaryosunda
+   1× genliğin ×1,5 ve üstü artışı 5/5 tohumda yakalandı, ×1,25 yakalanmadı
+   ([EXPERIMENTS.md](EXPERIMENTS.md)); gerçek fanda kartta doğrulanmadı.
+5. **İkincil kartlar:** sınıflandırıcı durumu ve "Hasar şiddeti" kartı (yalnızca sınıflandırıcı
+   `abnormal_vibration` derken dolu). Fan için bu kartların göstereceği değer garanti değildir; anlatımda
+   böyle söylenir.
+6. **Kaynak:** pano yalnızca `icm20948` ile başlayan kaynağı CANLI gösterir; oynatma ve sentetik akış hiçbir
+   zaman CANLI görünmez. Videoda yalnızca `live` kullanılır.
+
+## 3b. Çekim akışı (tek çekim; sınıflandırıcı odaklı yedek akış)
 
 | Zaman | Görüntü | Ekranda görünmesi gereken |
 |---|---|---|
@@ -99,6 +133,15 @@ sudo bash scripts/demo.sh             # canlı izleme (TIDL) + kartta pano (127.
 ```
 Bilgisayarda ayrı terminal: `ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart-adresi>`, ardından tarayıcıda
 `http://127.0.0.1:8765`. Panoda sağlık skoru, durum, sağlık uyarısı (kademeli düşüş), alarm açıklaması
-("Alarm kararı en çok … eksenine duyarlı (…); model en çok … Hz bandına dayanıyor") ve bilinmeyen örüntü
-göstergesi canlı izlenir. Kaynak etiketi `icm20948-spi`
+("Alarm kararı en çok … eksenine duyarlı (…); model en çok … Hz bandına dayanıyor"), bilinmeyen örüntü
+göstergesi, ivme/jiroskop spektrogramı ve "Hasar şiddeti" kartı canlı izlenir. "Öğren ve izle" kartı için
+`--baseline` gerekir; `demo.sh` bunu geçirmediğinden §3'teki elle başlatma kullanılır. Kaynak etiketi `icm20948-spi`
 olmalıdır; `csv-replay` ya da `synthetic` görünüyorsa çekim yapılmaz.
+
+## Öğren-izle ile tek komut
+
+```bash
+sudo bash scripts/demo.sh --learn 60    # dengeli fan çalışırken 60 s normal öğrenilir, ardından canlı izleme başlar
+```
+Öğrenilen taban `device_baseline.json` olarak kaydedilir (repoya girmez) ve sonraki `sudo bash scripts/demo.sh`
+çalıştırmalarında otomatik kullanılır. Öğrenme çekimden hemen önce yapılır; videoda bu söylenir.

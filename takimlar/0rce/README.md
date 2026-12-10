@@ -1,10 +1,12 @@
 # Tiny-Aero Edge AI
 
 T3 Gemstone O1'in kart üstü ICM-20948 IMU'sundan gelen 6 eksenli ivme/açısal hız verisini, tamamen kart
-üzerinde çalışmak üzere tasarlanmış ve sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, 21 bin parametre) ile
-**normal / anormal mekanik titreşim / darbe** olarak sınıflandıran ve bunun üzerine sürekli **sağlık skoru,
-açıklanabilir alarm, bilinmeyen örüntü tespiti ve sensör sağlığı** katmanları ekleyen, internet gerektirmeyen
-sistem sağlığı izleme uygulaması.
+üzerinde çalışmak üzere tasarlanmış ve sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, ONNX'te 24 bin
+parametre) ile **normal / anormal mekanik titreşim / darbe** olarak sınıflandıran, titreşim varsa **hasar şiddetini**
+(yok / hafif / ağır) aynı çıkarımda tahmin eden ve bunun üzerine sürekli **sağlık skoru, açıklanabilir alarm,
+bilinmeyen örüntü tespiti, sensör sağlığı, canlı spektrogram ve "öğren ve izle"** (makinenin kendi normalini
+etiketsiz öğrenip ondan sapmayı izleme) katmanları ekleyen, internet gerektirmeyen sistem sağlığı izleme
+uygulaması.
 
 > **Durum:** Yazılım hazır. Gerçek O1 üzerinde doğrulama ve demo videosu donanım erişimi bekliyor
 > ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her
@@ -21,9 +23,9 @@ Uçta çalışmanın gerekçesi:
 - **Gecikme:** 375 Hz akışta her 85 ms'de bir pencere değerlendirilir. Buluta gidip gelme bu döngüye sığmaz.
 - **Bağlantı:** Sahadaki araç ya da makinede sürekli internet yoktur. Sistem kurulumdan sonra tamamen çevrimdışıdır.
 - **Bant genişliği ve gizlilik:** Ham 375 Hz × 6 kanal veri dışarı gönderilmez; yalnızca olaylar kaydedilir.
-- **Kaynak:** Model 86 KB'lık bir ONNX dosyası. x86 derleyici raporuna göre (TIDL 11_00_06_00) grafiğin
-  tamamı tek bir TIDL alt-grafı olarak C7x/MMA'ya atanır; kart üstünde henüz çalıştırılmadı. Önişleme ve
-  durum makinesi CPU'dadır.
+- **Kaynak:** Model 98 KB'lık bir ONNX dosyası. x86 derleyici raporuna göre (TIDL 11_00_06_00) grafiğin
+  tamamı (14/14 düğüm) tek bir TIDL alt-grafı olarak C7x/MMA'ya atanır; kart üstünde henüz çalıştırılmadı.
+  Önişleme, durum makinesi ve sağlık katmanları CPU'dadır.
 
 ## Donanım düzeneği
 
@@ -64,6 +66,9 @@ PYTHONPATH=src python3 -m tiny_aero info                                # TIDLEx
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 #   isteğe bağlı çevrimdışı pano: PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/canli.jsonl
 #   tek komutla canlı izleme + pano: sudo bash scripts/demo.sh (docs/DEMO_GUIDE.md)
+# Öğren ve izle (ADR-0009): makine normal çalışırken 60 s öğren, sonra tabanla canlı izle
+PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl          # → device_baseline.json
+PYTHONPATH=src python3 -m tiny_aero live --backend tidl --baseline device_baseline.json --log /tmp/canli.jsonl
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim 0rce
@@ -71,7 +76,9 @@ sudo python3 olcum/calistir.py --takim 0rce
 
 Diğer komutlar: `replay --input kayit.csv` (kayıtlı veri), `record --out kayit.csv --label normal`
 (kart üstü ham kayıt), `benchmark --backend tidl` (gecikme ölçümü). Canlı kaynak her zaman `icm20948-spi`,
-kayıt oynatma `csv-replay:<dosya>` olarak etiketlenir; ikisi asla karıştırılmaz.
+kayıt oynatma `csv-replay:<dosya>` olarak etiketlenir; ikisi asla karıştırılmaz. Pano yalnızca `icm20948`
+ile başlayan kaynağı CANLI gösterir (izin listesi); oynatma ve sentetik akış hiçbir zaman CANLI görünmez.
+`learn` çok sessiz makinelerde boşta kapısına takılırsa `--ignore-idle-gate` ile çalıştırılabilir.
 
 **Backend politikası (ADR-0005):** `degerlendir.sh` önce TIDL'yi dener. TIDL kullanılamazsa, örneğin artefakt
 ya da firmware uyumsuzluğunda, CPU'ya geçer. Bu geçiş stderr'e, `sonuc_meta.json`'a ve
@@ -79,16 +86,21 @@ ya da firmware uyumsuzluğunda, CPU'ya geçer. Bu geçiş stderr'e, `sonuc_meta.
 için: `TINY_AERO_BACKEND=tidl`. TIDL etkin olduğunda aynı pencereler FP32 CPU ile de çalıştırılır ve uyum
 oranı (`tidl_cpu_argmax_uyumu`) raporlanır. Bu oran INT8 çıktısının FP32 referansla tutarlılığını gösterir.
 Hızlandırıcı kullanımının kanıtı: `sonuc_meta.json` → `backend.session_providers` içinde
-`TIDLExecutionProvider`, 11/11 düğümlü `allowedNode.txt` ve sıfırdan büyük `tidl_cpu_max_logit_farki`.
+`TIDLExecutionProvider`, 14/14 düğümlü `allowedNode.txt` ve sıfırdan büyük `tidl_cpu_max_logit_farki`.
 
 ## Model
 
 - **Mimari:** TinyMotionNet-W. Giriş NCHW `[1, 6, 1, 128]` (6 eksen × 128 örnek = 375 Hz'de 0,341 s).
   Katmanlar: Conv(1×7, 24) → ReLU → MaxPool(1×2) → Conv(1×5, 48) → ReLU → MaxPool(1×2) → Conv(1×3, 96) →
-  ReLU → GlobalAveragePool → Gemm(3). BatchNorm dışa aktarımda Conv'a katlanmıştır. **21.219 öğrenilebilir
-  parametre** (eğitimde; BN katlandıktan sonra ONNX'te 21.051), **0,94 M MAC.**
+  ReLU → GlobalAveragePool → Gemm(3). BatchNorm dışa aktarımda Conv'a katlanmıştır. Gövde + sınıflandırma
+  başlığı: **21.219 öğrenilebilir parametre** (eğitimde; BN katlandıktan sonra ONNX'te 21.051).
+- **Çok çıkışlı ONNX (`tmn-w-375hz-dcyf-sev-v2`, ADR-0008):** dondurulmuş gövdenin (GAP çıkışı, 96 boyut)
+  üstüne ayrı bir hasar şiddeti başlığı eklendi: Gemm(96→32)–ReLU–Gemm(32→3). Tek çıkarım üç çıkış verir:
+  `logits` (sınıflandırma), `severity_logits` (yok / hafif / ağır) ve `embedding` (96 boyut). ONNX'te toplam
+  **24.254 parametre**, **0,94 M MAC** (943.488). Sınıflandırma yolu v1 ile **bit düzeyinde aynıdır**: 5.828
+  doğrulama penceresinin tamamında `logits` maks. mutlak farkı 0,0 (`model/manifest.json` → `extra`).
 - **Model biçimi:** ONNX (opset 11, statik şekil, batch 1) + TIDL INT8 artefaktları.
-- **Model dosyaları:** [`model/tinymotionnet.onnx`](model/tinymotionnet.onnx) (86 KB),
+- **Model dosyaları:** [`model/tinymotionnet.onnx`](model/tinymotionnet.onnx) (98 KB),
   [`model/tidl/`](model/tidl/) (1,5 MB), [`model/manifest.json`](model/manifest.json) (normalizasyon
   istatistikleri, sınıflar, eşikler, SHA256 bağları), `model/ood.json` ve `model/health_calibration.json`
   (sağlık katmanı kalibrasyonu; birincil metriği etkilemez). Repo dışında dosya yoktur.
@@ -128,8 +140,8 @@ Hızlandırıcı kullanımının kanıtı: `sonuc_meta.json` → `backend.sessio
 
   | Nerede (derleyici raporuna göre; kartta doğrulanmadı) | Ne |
   |---|---|
-  | C7x/MMA (TIDL, 1 alt-graf) | ONNX grafiğinin **11/11 düğümü**: 3× Conv(+ReLU füzyonu), 2× MaxPool, GlobalAveragePool, Flatten, Gemm |
-  | ARM Cortex-A53 CPU | SPI sensör okuma (ayrı iş parçacığı), halka tampon/pencereleme, kural tabanlı doğrulayıcı, ivme DC çıkarımı + normalizasyon, softmax, UNKNOWN eşiği ve boşta kapısı, olay durum makinesi, JSONL kayıt |
+  | C7x/MMA (TIDL, 1 alt-graf) | ONNX grafiğinin **14/14 düğümü**: 3× Conv(+ReLU füzyonu), 2× MaxPool, GlobalAveragePool, Flatten, sınıflandırma Gemm(96→3), şiddet başlığı Gemm(96→32)–ReLU–Gemm(32→3); `embedding` çıkışı da aynı alt-graftan gelir |
+  | ARM Cortex-A53 CPU | SPI sensör okuma (ayrı iş parçacığı), halka tampon/pencereleme, kural tabanlı doğrulayıcı, ivme DC çıkarımı + normalizasyon, softmax, UNKNOWN eşiği ve boşta kapısı, olay durum makinesi, şiddet yumuşatma, sağlık/bilinmeyen örüntü katmanları, cihaz tabanı ("öğren ve izle") skoru, spektrum hesabı, JSONL kayıt |
 
   Kart üzerindeki gerçek bölümleme ve gecikme henüz ölçülmedi (BLOCKED). Sentetik "masada duran kart"
   vekilinde model tek başına pencereleri titreşim olarak sınıflar; durağan durumda NORMAL kararı modelden
@@ -144,18 +156,26 @@ tamamlanıp model dondurulduktan sonra değerlendirildi (aynı dondurulmuş mode
 hiçbir seçim ya da eşik kararında kullanılmadı. Öncesindeki tek erişim (seçilmemiş E03 modeli, uyumluluk
 denemesi) [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) erişim kaydındadır. Çıktılar
 [`benchmarks/final_test_2026-12-09/`](benchmarks/final_test_2026-12-09/) (ortam açıklaması `olcum_ortami`
-alanı sonradan eklenmiştir).
+alanı sonradan eklenmiştir). Şiddet satırları ve v2 yeniden koşusu:
+[`benchmarks/final_test_2026-12-10_v2/`](benchmarks/final_test_2026-12-10_v2/).
 
 | | ARM64 sunucu, Ubuntu 22.04 konteyner, resmî `calistir.py`, internetsiz, CPU FP32 | x86 sunucu, TI TIDL 11_00_06_00 **emülasyonu**, INT8 | **T3 Gemstone O1** |
 |---|---|---|---|
 | Macro F1 (3 sınıf) | **0,9500** | **0,9499** | kartta ölçülecek |
 | Gerçek veri macro F1 (normal ↔ titreşim) | 0,9249 | 0,9249 | kartta ölçülecek |
+| Hasar şiddeti macro F1 (yok / hafif / ağır; 320 gerçek örnek, v2) | 0,802 | 0,789 | kartta ölçülecek |
+| Hasar şiddeti doğruluk (320 gerçek örnek, v2) | 0,834 | 0,825 | kartta ölçülecek |
 | FPS | 8614 | (emülasyon, anlamsız) | kartta ölçülecek |
 | Gecikme ortalama / p95 (ms) | 0,092 / 0,111 | (emülasyon, anlamsız) | kartta ölçülecek |
 
 - Sınıf bazında F1 (CPU): normal 0,927, titreşim 0,923, darbe 1,000. Karışıklık matrisi: normal 153/7/0,
   titreşim 17/143/0, darbe 0/0/160.
 - **FP32 ↔ INT8:** macro F1 farkı ≈0,00005 (0,005 yüzde puanı); pencere bazında argmax uyumu 0,983. 8-bit kuantalama başarımı korudu.
+- **v2 (çok çıkışlı) model:** resmî betik 2026-12-10'da v2 ile yeniden çalıştırıldı (ARM64 CPU `basarili`).
+  Sınıflandırma sonucu değişmedi (macro F1 0,949951 CPU / 0,949904 TIDL emülasyonu); üç çıkışın tek çıkarımda
+  hesaplandığı bu koşuda FPS 7662, gecikme ort. / p95 0,102 / 0,124 ms. Şiddet etiketleri `etiketler.csv` →
+  `grup` sütunundaki uçuş kimliğinden türetilir; yarı sentetik darbe örnekleri şiddete katılmaz. Şiddette
+  INT8 kaybı sınıflandırmadan büyüktür (0,802 → 0,789; [docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
 - **Kaynak kullanımı (ARM64 CPU, 1 iş parçacığı):** tepe RSS 45–47 MB. 20 dakikalık sentetik akış (450.000
   örnek, 14.059 pencere) üç modda koşturuldu; bellek sabit kaldı, örnek kaybı ya da kuyruk taşması olmadı
   ([`benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json`](benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json)).
@@ -186,7 +206,16 @@ ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerç
 | Bilinmeyen örüntü | Modelin eğitimde görmediği örüntüler (bant enerjilerinde Mahalanobis + 4 pencere doğrulaması) | Sentetik gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalanıyor. CNN'in "normal" sandığı gürültü patlamalarının %98,8'i işaretleniyor |
 | Sensör sağlığı | Donma, doyma, zaman boşluğu, geçersiz değer (kural); boştayken jiroskop sapma/kayma izleme | Sentetik bozulmalarda tüm sensör grubunun donması, doyma ve zaman boşluğu %100; tek eksen donmasını kural yakalamıyor (bilinmeyen örüntü katmanı %76). Jiroskop sapma/kayması sentetik testlerde %5 hata payıyla ölçülüyor |
 
-Çevrimdışı pano (`python -m tiny_aero.dashboard`) bu katmanları gösterir; jüri değerlendirmesi panoya bağlı değildir.
+### Teşhis ve uyarlama (v2; ADR-0008 / ADR-0009, protokoller sonuçlardan önce yazıldı)
+
+| Yetenek | Ne yapar | Doğrulama sonucu |
+|---|---|---|
+| Hasar şiddeti | Aynı çıkarımın `severity_logits` çıkışı: yok / hafif (%5 kanat hasarı) / ağır (%10). Çalışma zamanında 3 s zaman sabitiyle yumuşatılır ve yalnızca sınıflandırıcı `abnormal_vibration` derken raporlanır | Başlık türü doğrulamada seçildi (mlp32, val macro F1 0,818; bant enerjisi + lojistik regresyon referansı 0,583). Hiç görülmemiş M4 motorunda tek seferlik ön kayıtlı test: macro F1 **0,801** (n=682 gerçek pencere). `test-seti/` gerçek örnekleri: 0,802 CPU / 0,789 TIDL INT8 emülasyonu |
+| Öğren ve izle (cihaz tabanı) | `learn` makinenin kendi normalini etiketsiz öğrenir (32 bant enerjisi özniteliği, Ledoit-Wolf kovaryans, Mahalanobis skoru, eşik = 99,5. yüzdelik × 1,5); `live --baseline` sapmayı `DEVICE_ANOMALY` epizotları olarak kaydeder (4 ardışık pencere). Sınıflandırıcının kararını değiştirmez | Öznitelik türü yalnızca eğitim uçuşlarında seçildi (bant enerjisi). Test (bir kez): diğer sağlam uçuşta yanlış alarm 0, pencere AUROC 0,937; sabit eşikte M4 arızalı uçuşlarda alarm süresi düşük (%5,8 / %2,4). Sentetik masa senaryosunda (60 s öğrenme) ×3 + 2× harmonik dengesizlik 5/5 tohumda 0,39 s'de, ×1,5 5/5'te yakalandı; ×1,25 yakalanmadı; değişiklik öncesi 10 dk'da yanlış alarm 0 |
+| Canlı spektrogram | Pencere başına ivme ve jiroskop güç spektrumu (DC çıkarılmış, Hann, 48 bant, 0–187,5 Hz), en fazla 4 Hz'de `spectrum` kaydı; yalnızca gösterim, karar vermez | Birim testleri (sinüs doğru bantta); kartta doğrulanmadı |
+
+Çevrimdışı pano (`python -m tiny_aero.dashboard`) bu katmanları gösterir ("Hasar şiddeti", "Öğren ve izle" ve
+spektrogram kartları dahil); jüri değerlendirmesi panoya bağlı değildir.
 
 Hızlandırıcılı ve yalnız CPU çalışmanın kart üzerindeki karşılaştırması (hız kazanımı, doğruluk farkı) kart
 erişimiyle birlikte eklenecektir. Ölçüm kategorileri: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
@@ -208,7 +237,8 @@ referans olarak kullanıldı; kod, model ya da veri alınmadı.
 
 Geliştirmede **Claude (Anthropic), Claude Code** kodlama ve araştırma asistanı olarak kullanıldı: kod yazımı,
 deneylerin düzenlenmesi ve koşturulması, kod incelemesi ve dokümantasyon. Raporlanan tüm sayılar gerçekten
-çalıştırılmış betiklerin çıktılarından gelir: final test [`benchmarks/final_test_2026-12-09/`](benchmarks/final_test_2026-12-09/),
+çalıştırılmış betiklerin çıktılarından gelir: final test [`benchmarks/final_test_2026-12-09/`](benchmarks/final_test_2026-12-09/)
+ve v2 yeniden koşusu [`benchmarks/final_test_2026-12-10_v2/`](benchmarks/final_test_2026-12-10_v2/),
 doğrulama tarafı [`benchmarks/dogrulama_2026-12-09/`](benchmarks/dogrulama_2026-12-09/README.md) (yerel `runs/`
 klasöründen `training/collect_results.py` ile toplanmış özetler), ayrıntı `docs/EXPERIMENTS.md`.
 

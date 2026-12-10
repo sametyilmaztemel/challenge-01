@@ -1,6 +1,6 @@
 # Testler
 
-Son güncelleme: 2026-12-09. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
+Son güncelleme: 2026-12-10. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
 [`INFRASTRUCTURE.md`](INFRASTRUCTURE.md).
 
 ## 1. Çalıştırma
@@ -15,20 +15,23 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-09 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda):
+2026-12-10 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`):
 
 | Dosya | Sonuç |
 |---|---|
+| `tests/test_baseline.py` | 12 passed |
 | `tests/test_baselines.py` | 14 passed |
 | `tests/test_core.py` | 28 passed |
-| `tests/test_dashboard.py` | 6 passed |
+| `tests/test_dashboard.py` | 9 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_health.py` | 12 passed |
-| `tests/test_monitor.py` | 3 passed |
+| `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_sensors.py` | 51 passed |
-| **Toplam** (`pytest tests -q`) | **135 passed** |
+| `tests/test_severity.py` | 6 passed |
+| `tests/test_spectrum.py` | 4 passed |
+| **Toplam** (`pytest tests -q`) | **163 passed** |
 
 ## 2. Envanter
 
@@ -77,7 +80,9 @@ bant enerjisinin doğru bantta olması, büyüklük kanalları, eşik kuralını
 
 Durum ve sayfa sunumu, sınırlı pencere belleği, yol geçişi ve izin verilmeyen HTTP yöntemleri, kayıt
 dosyasının kesilmesi, eksik dosya ve bozuk satırlar, sağlık/açıklama/bilinmeyen örüntü kayıtlarının sunulması
-(`test_health_records`).
+(`test_health_records`), spektrogram kayıtları (`test_spectrogram_records`), şiddet ve cihaz tabanı kayıtları
+(`test_severity_and_device_records`), şiddetin son pencereden alınması, son pencerede şiddet yoksa temizlenmesi
+(`test_severity_latest_window_and_clear`).
 
 ### `tests/test_explain.py` — alarm açıklaması
 
@@ -98,7 +103,27 @@ skoru koruması; jiroskop sapması yokken bayrak olmaması, basamak sapma ve do�
 ### `tests/test_monitor.py` — `Monitor` tümleşik akışı
 
 Bilinmeyen örüntü 4 pencere doğrulaması (debounce), alarm girişinde açıklama ve sağlık kaydı, durağan pencerenin
-`idle` olarak etiketlenmesi.
+`idle` olarak etiketlenmesi, şiddetin yalnızca titreşim sırasında raporlanması
+(`test_severity_only_reported_during_vibration`), `test-seti/` `grup` sütunundan şiddet etiketi
+(`test_evaluate_severity_labels`), `learn` komutu ve cihaz tabanı katmanı (`test_learn_cli_and_device_layer`).
+
+### `tests/test_baseline.py` — öğren ve izle (cihaz tabanı)
+
+Ledoit-Wolf kestiriminin scikit-learn ile aynı sonucu vermesi (üç boyut), eşik kuralı (yüzdelik × çarpan),
+JSON gidiş-dönüş, `bands` öznitelik fonksiyonu, embedding tabanının öznitelik fonksiyonu istemesi, 4 pencere
+debounce'u, öğrenicinin süreyi biriktirip boşta/geçersiz pencereleri atlaması, sabit özniteliklerde çökmeme,
+ham pencerelerle izleme.
+
+### `tests/test_severity.py` — hasar şiddeti başlığı
+
+Uçuş kimliğinden etiket eşlemesi, darbe pencerelerinin şiddetten çıkarılması, gövde ve sınıflandırma başlığının
+dondurulması, çok çıkışlı ONNX dışa aktarımı ve `logits` özdeşlik denetimi (farkı yakalaması dahil), aday
+paketin üç çıkışı ve manifesti.
+
+### `tests/test_spectrum.py` — pano spektrumu
+
+Sinüsün doğru bantta tepe vermesi, JSON uyumluluğu ve DC çıkarımı, sentetik titreşimde baskın frekans,
+hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
 
 ### `tests/test_ood.py` — bilinmeyen örüntü dedektörü
 
@@ -127,3 +152,6 @@ olması, numpy AUROC hesabı.
 - Masadaki gerçek titreşim/darbe kaynaklarına model tepkisi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §4). Sentetik
   vekillerde seçilen model durağan kartı titreşim sayar (NORMAL boşta kapısından gelir) ve 30 Hz / 2 m/s² sinüsü
   darbe sayar ([`LIMITATIONS.md`](LIMITATIONS.md) md. 3).
+- `learn` + `live --baseline` akışının gerçek bir fanda davranışı (öğrenmenin boşta kapısını geçmesi, bantlı
+  kanatta `DEVICE_ANOMALY`); yalnızca sentetik masa senaryosu ve UAV-FD uçuşlarıyla doğrulandı
+  ([`EXPERIMENTS.md`](EXPERIMENTS.md)).

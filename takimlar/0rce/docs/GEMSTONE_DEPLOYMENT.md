@@ -1,6 +1,6 @@
 # T3 Gemstone O1 üzerinde kurulum ve çalıştırma
 
-Son güncelleme: 2026-12-09.
+Son güncelleme: 2026-12-10.
 
 > **Durum: KARTTA HENÜZ ÇALIŞTIRILMADI.** Aşağıdaki kart komutları kodun ve resmî belgelerin okunmasıyla
 > yazılmıştır; gerçek O1 erişimi olmadığı için doğrulanmamıştır ([`BLOCKERS.md`](BLOCKERS.md) B1–B4).
@@ -149,13 +149,19 @@ Kaynak: `model/manifest.json` → `extra.tidl` (x86 derleyici raporu; **kartta d
 | MaxPool | (1,2) / (1,2) | C7x/MMA |
 | Conv (+ReLU) | 1×3, 48→96 | C7x/MMA |
 | GlobalAveragePool, Flatten | — | C7x/MMA |
-| Gemm | 96→3 | C7x/MMA |
-| **Özet** | 1 alt-graf, 11/11 düğüm devredildi, CPU'da kalan düğüm yok | |
+| Gemm | 96→3 (sınıflandırma, `logits`) | C7x/MMA |
+| Gemm | 96→32 (şiddet başlığı, v2) | C7x/MMA |
+| Relu | — (şiddet başlığı, v2) | C7x/MMA |
+| Gemm | 32→3 (şiddet, `severity_logits`, v2) | C7x/MMA |
+| `embedding` çıkışı | GAP/Flatten çıkışı, 96 boyut (v2) | C7x/MMA (aynı alt-graftan çıkış) |
+| **Özet** | v2 (`tmn-w-375hz-dcyf-sev-v2`): 1 alt-graf, **14/14** düğüm devredildi, CPU'da kalan düğüm yok (v1: 11/11) | |
 | Araç | `tidl_tools_tag` 11_00_06_00, `c7x_firmware_version` 11_00_00_00, INT8, 64 kalibrasyon karesi | |
 
-Ön ve son işleme (DC çıkarımı, normalizasyon, softmax, eşik, boşta kapısı, durum makinesi) CPU'dadır
-([`ARCHITECTURE.md`](ARCHITECTURE.md) §6). 258 doğrulama penceresinde x86 emülasyonu ↔ CPU FP32 argmax uyumu
-0,992 ([`EXPERIMENTS.md`](EXPERIMENTS.md)). Eğitilmemiş yer tutucu modellerle yapılan ilk denemeler (11_00_08_00)
+Ön ve son işleme (DC çıkarımı, normalizasyon, softmax, eşik, boşta kapısı, durum makinesi, şiddet yumuşatma,
+cihaz tabanı skoru, spektrum) CPU'dadır ([`ARCHITECTURE.md`](ARCHITECTURE.md) §6). 258 doğrulama penceresinde
+x86 emülasyonu ↔ CPU FP32 argmax uyumu: `logits` 0,992 (v1 ve v2), `severity_logits` 0,915 (kosinüs 0,975),
+`embedding` kosinüsü 0,974 (v2 şiddet/embedding değerleri orkestrasyon sırasında ölçüldü, dosyada yok;
+[`EXPERIMENTS.md`](EXPERIMENTS.md)). Eğitilmemiş yer tutucu modellerle yapılan ilk denemeler (11_00_08_00)
 tarihsel kayıt olarak [`training/tidl/README.md`](../training/tidl/README.md)'dedir.
 
 ## 6. Sorun giderme
