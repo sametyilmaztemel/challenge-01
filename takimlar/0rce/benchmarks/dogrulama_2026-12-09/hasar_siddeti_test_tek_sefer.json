@@ -1,0 +1,82 @@
+{
+  "label": "SINGLE PRE-REGISTERED TEST EVALUATION (ADR-0008 step 5); head frozen before this run",
+  "head": "mlp32",
+  "seed": 3,
+  "n": 682,
+  "counts": [
+    342,
+    153,
+    187
+  ],
+  "test": {
+    "macro_f1": 0.8009491726839683,
+    "accuracy": 0.8343108504398827,
+    "balanced_accuracy": 0.8052714972219617,
+    "confusion_matrix": [
+      [
+        319,
+        18,
+        5
+      ],
+      [
+        19,
+        123,
+        11
+      ],
+      [
+        0,
+        60,
+        127
+      ]
+    ],
+    "per_class_f1": {
+      "yok": 0.9382352941176471,
+      "hafif": 0.6949152542372882,
+      "agir": 0.7696969696969698
+    }
+  },
+  "per_flight": {
+    "FAULT_M4_10": {
+      "n": 187,
+      "label": "agir",
+      "accuracy": 0.679144385026738,
+      "pred_counts": {
+        "yok": 0,
+        "hafif": 60,
+        "agir": 127
+      }
+    },
+    "FAULT_M4_5": {
+      "n": 153,
+      "label": "hafif",
+      "accuracy": 0.803921568627451,
+      "pred_counts": {
+        "yok": 19,
+        "hafif": 123,
+        "agir": 11
+      }
+    },
+    "NO_FAULT5": {
+      "n": 160,
+      "label": "yok",
+      "accuracy": 0.95,
+      "pred_counts": {
+        "yok": 152,
+        "hafif": 8,
+        "agir": 0
+      }
+    },
+    "NO_FAULT6": {
+      "n": 182,
+      "label": "yok",
+      "accuracy": 0.9175824175824175,
+      "pred_counts": {
+        "yok": 167,
+        "hafif": 10,
+        "agir": 5
+      }
+    }
+  },
+  "onnx_candidate_argmax_agreement": 1.0,
+  "onnx_candidate_test_macro_f1": 0.8009491726839683
+}

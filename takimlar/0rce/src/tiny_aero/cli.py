@@ -70,7 +70,7 @@ def cmd_replay(a) -> int:
     stop = StopFlag().install()
     with CsvReplayProvider(Path(a.input), realtime=a.realtime, speed=a.speed) as prov:
         stats = run_stream(prov, model, logger, stride=a.stride, stop=stop, on_result=None if a.quiet else _print_state,
-                           measure_e2e=a.realtime and a.speed == 1.0)
+                           measure_e2e=a.realtime and a.speed == 1.0, device_baseline=a.baseline)
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
@@ -96,6 +96,7 @@ def cmd_live(a) -> int:
         print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
         src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
         stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
+                           device_baseline=a.baseline,
                            on_result=None if a.quiet else _print_state)
     if fh:
         fh.close()
@@ -113,7 +114,8 @@ def cmd_synth(a) -> int:
     prov = SyntheticProvider(mode=a.mode, n_samples=int(a.seconds * rate), rate_hz=rate, seed=a.seed)
     with prov:
         stats = run_stream(prov, model, logger, stride=a.stride, stop=StopFlag().install(),
-                           on_result=None if a.quiet else _print_state, measure_e2e=False)
+                           on_result=None if a.quiet else _print_state, measure_e2e=False,
+                           device_baseline=a.baseline)
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
@@ -158,6 +160,80 @@ def cmd_record(a) -> int:
             "note": a.note, "stats": stats}
     Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(meta), file=sys.stderr)
+    return 0
+
+
+def cmd_learn(a) -> int:
+    """Learn this machine's own normal (no labels) and save device_baseline.json (ADR-0009)."""
+    import time
+
+    from .baseline import BaselineLearner, bands_feature_fn
+    from .preprocessing import StreamWindower, ValidatorConfig, is_idle, to_input_tensor, validate_window
+    from .runtime import StopFlag
+
+    model = _open_model(a)
+    m = model.manifest
+    if a.features == "embedding":
+        if "embedding" not in model.output_names:
+            print("[tiny-aero] ERROR: model has no 'embedding' output", file=sys.stderr)
+            return 2
+
+        def feat(x):
+            return model.outputs(to_input_tensor(x, model.mean, model.std, m.accel_dc_removal))["embedding"][0]
+    else:
+        feat = bands_feature_fn(m.sample_rate_hz)
+    gate = None if a.ignore_idle_gate else m.idle_gate
+    learner = BaselineLearner(a.seconds, feat, kind=a.features, fs=m.sample_rate_hz, idle_gate=gate,
+                              meta={"onnx_sha256": m.onnx_sha256, "model_version": m.model_version,
+                                    "source": a.source, "note": a.note})
+    if a.source == "live":
+        from .runtime import ThreadedSource
+        from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
+
+        prov = Icm20948Provider(config=Icm20948Config(sample_rate_div=divider_for_rate(m.sample_rate_hz)),
+                                device=a.device)
+    elif a.source == "replay":
+        from .sensors.csv_replay import CsvReplayProvider
+
+        prov = CsvReplayProvider(Path(a.input), realtime=False)
+    else:
+        from .sensors.synthetic import SyntheticProvider
+
+        prov = SyntheticProvider(mode=a.mode, n_samples=int((a.seconds * 3 + 30) * m.sample_rate_hz),
+                                 rate_hz=m.sample_rate_hz, seed=a.seed)
+    win = StreamWindower(window=m.window, stride=a.stride, max_dt=5.0 / m.sample_rate_hz)
+    vcfg = ValidatorConfig(sample_rate_hz=m.sample_rate_hz)
+    stop = StopFlag().install()
+    t_wall_end = time.monotonic() + (a.timeout if a.timeout > 0 else 3 * a.seconds + 30)
+    baseline, last_print = None, -1
+    with prov:
+        source = ThreadedSource(prov) if a.source == "live" else prov
+        for s in source:
+            if stop or (a.source == "live" and time.monotonic() > t_wall_end):
+                break
+            out = win.push(s)
+            if out is None:
+                continue
+            t, x = out
+            rep = validate_window(t, x, vcfg)
+            idle = bool(gate) and is_idle(x, gate)
+            baseline = learner.update(float(t[-1]), x, valid=rep.ok, idle=idle)
+            pct = int(100 * learner.progress)
+            if pct // 10 != last_print // 10:
+                last_print = pct
+                print(f"[tiny-aero] learning {pct:3d}%  windows={learner.n_windows} "
+                      f"skipped_idle={learner.skipped_idle} skipped_invalid={learner.skipped_invalid}", file=sys.stderr)
+            if baseline is not None:
+                break
+    if baseline is None:
+        st = learner.status()
+        reason = ("signal below the idle gate (machine not running? use --ignore-idle-gate for very quiet machines)"
+                  if st.get("skipped_idle", 0) > st.get("n_windows", 0) else "not enough valid operating time")
+        print(f"[tiny-aero] ERROR: learning did not finish: {reason}; status={st}", file=sys.stderr)
+        return 1
+    baseline.save(Path(a.out))
+    print(json.dumps({"saved": a.out, "feature_kind": baseline.kind, "windows": baseline.n_windows,
+                      "learn_seconds": round(baseline.learn_seconds, 1), "threshold": round(baseline.threshold, 3)}))
     return 0
 
 
@@ -214,6 +290,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--stride", type=int, default=32)
         p.add_argument("--log", default=None, help="JSONL output file ('-' = stdout)")
         p.add_argument("--quiet", action="store_true")
+        p.add_argument("--baseline", default=None,
+                       help="device_baseline.json from 'learn' (learn-and-monitor layer, ADR-0009)")
         if name == "replay":
             p.add_argument("--input", required=True)
             p.add_argument("--realtime", action="store_true")
@@ -238,6 +316,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=int, default=1_000_000)
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("learn", help="learn this machine's normal behaviour (no labels) -> device_baseline.json")
+    _add_model_args(p)
+    p.add_argument("--out", default="device_baseline.json")
+    p.add_argument("--seconds", type=float, default=60.0, help="operating time to learn")
+    p.add_argument("--source", choices=("live", "replay", "synth"), default="live")
+    p.add_argument("--input", help="CSV for --source replay")
+    p.add_argument("--mode", default="vibration", help="synthetic mode for --source synth (testing only)")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--features", choices=("bands", "embedding"), default="bands")
+    p.add_argument("--ignore-idle-gate", action="store_true", help="also learn from very quiet windows")
+    p.add_argument("--timeout", type=float, default=0.0, help="live: give up after this many seconds (0 = 3x+30)")
+    p.add_argument("--stride", type=int, default=32)
+    p.add_argument("--device", default="/dev/spidev0.3")
+    p.add_argument("--note", default="")
+    p.set_defaults(func=cmd_learn)
 
     p = sub.add_parser("benchmark", help="inference latency benchmark")
     _add_model_args(p)

@@ -63,3 +63,39 @@ def test_monitor_idle_window_is_idle(model):
     x[:, 2] = 9.80665
     r, _ = mon.process(1.0, x, ValidationReport(True, [], {}), "test")
     assert r.predicted == "idle"
+
+
+def test_severity_only_reported_during_vibration(model):
+    from tiny_aero.monitor import Monitor
+
+    mon = Monitor(model, stride=32)
+    if not mon.has_severity:
+        pytest.skip("model without severity head")
+    outs = {"severity_logits": np.array([[0.0, 2.0, 0.0]], np.float32)}
+    assert mon._severity(outs, 1.0, "normal", True) is None
+    s = mon._severity(outs, 1.1, "abnormal_vibration", True)
+    assert s["class"] in ("hafif", "agir") and abs(sum(s["p_smoothed"].values()) - 1.0) < 1e-3
+
+
+def test_learn_cli_and_device_layer(tmp_path, model):
+    from tiny_aero import cli
+    from tiny_aero.baseline import DeviceBaseline
+    from tiny_aero.monitor import Monitor
+
+    out = tmp_path / "bl.json"
+    rc = cli.main(["learn", "--source", "synth", "--mode", "vibration", "--seconds", "5", "--backend", "cpu",
+                   "--model-dir", str(ROOT / "model"), "--out", str(out)])
+    assert rc == 0 and out.is_file()
+    bl = DeviceBaseline.load(out)
+    assert bl.kind == "bands" and bl.n_windows > 0
+    mon = Monitor(model, stride=32, device_baseline=out)
+    assert mon.device is not None and "device_baseline" in mon.snapshot()
+
+
+def test_evaluate_severity_labels():
+    from tiny_aero.evaluate import severity_label
+
+    assert severity_label("no-fault5", "uavfd-gercek") == 0
+    assert severity_label("fault-m4-5", "uavfd-gercek") == 1
+    assert severity_label("fault-m4-10", "uavfd-gercek") == 2
+    assert severity_label("fault-m4-10", "uavfd-gercek+sentetik-darbe") is None

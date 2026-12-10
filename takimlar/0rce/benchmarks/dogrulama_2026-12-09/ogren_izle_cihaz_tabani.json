@@ -1,0 +1,1221 @@
+{
+  "protocol": "docs/adr/0009-device-baseline-learning.md",
+  "fs_hz": 375.0,
+  "window": 128,
+  "stride": 32,
+  "learn_s": 20.0,
+  "quantile": 0.995,
+  "multiplier": 1.5,
+  "k": 4,
+  "idle_gate": {
+    "acc_ac_rms": 0.06043,
+    "gyro_ac_rms": 0.02051,
+    "source": "0.5 x min over train operating windows"
+  },
+  "embedding_candidate": "candidate tmn-w-375hz-dcyf-sev-v2 (sha256 3f25a9a156d0)",
+  "selection": {
+    "rule": "AMENDED 2026-12-10 after seeing TRAIN (and val) embedding results, before any embedding TEST run: a kind is usable only if, on TRAIN, its time-in-alarm on every other healthy flight is <= 10%; among usable kinds the higher TRAIN AUROC wins (difference < 0.01 -> bands). Original rule (AUROC only) would pick embedding, which was in alarm 48.8-96.4% of the time on healthy train flights.",
+    "train_auroc": {
+      "bands": 0.6883,
+      "embedding": 0.7216
+    },
+    "train_max_healthy_alarm_fraction": {
+      "bands": 0.0558,
+      "embedding": 0.9636
+    },
+    "chosen": "bands",
+    "details": {
+      "bands": {
+        "split": "train-selection",
+        "feature_kind": "bands",
+        "learned_on": "NO_FAULT1",
+        "learn": {
+          "windows": 232,
+          "learned_s": 20.05,
+          "t_learn_end_s": 20.05,
+          "shrinkage": 0.0498,
+          "threshold": 10.604,
+          "train_q995_score": 7.069
+        },
+        "flights": {
+          "NO_FAULT1 (remainder)": {
+            "role": "healthy_learned_remainder",
+            "windows": 235,
+            "scored_windows": 235,
+            "ignored_windows": 0,
+            "duration_s": 20.31,
+            "episodes": 0,
+            "episodes_per_min": 0.0,
+            "frac_time_in_alarm": 0.0,
+            "frac_windows_over_threshold": 0.0,
+            "median_score_over_threshold": 0.522,
+            "t_first_episode_s": null
+          },
+          "NO_FAULT2": {
+            "role": "healthy_other",
+            "windows": 412,
+            "scored_windows": 412,
+            "ignored_windows": 0,
+            "duration_s": 35.41,
+            "episodes": 3,
+            "episodes_per_min": 5.083,
+            "frac_time_in_alarm": 0.0558,
+            "frac_windows_over_threshold": 0.1262,
+            "median_score_over_threshold": 0.875,
+            "t_first_episode_s": 5.12
+          },
+          "NO_FAULT3": {
+            "role": "healthy_other",
+            "windows": 547,
+            "scored_windows": 547,
+            "ignored_windows": 0,
+            "duration_s": 46.93,
+            "episodes": 1,
+            "episodes_per_min": 1.278,
+            "frac_time_in_alarm": 0.0091,
+            "frac_windows_over_threshold": 0.0201,
+            "median_score_over_threshold": 0.71,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M1_5": {
+            "role": "faulty",
+            "windows": 412,
+            "scored_windows": 412,
+            "ignored_windows": 0,
+            "duration_s": 35.41,
+            "episodes": 0,
+            "episodes_per_min": 0.0,
+            "frac_time_in_alarm": 0.0,
+            "frac_windows_over_threshold": 0.0291,
+            "median_score_over_threshold": 0.765,
+            "t_first_episode_s": null
+          },
+          "FAULT_M1_10": {
+            "role": "faulty",
+            "windows": 1119,
+            "scored_windows": 1119,
+            "ignored_windows": 0,
+            "duration_s": 95.74,
+            "episodes": 4,
+            "episodes_per_min": 2.507,
+            "frac_time_in_alarm": 0.0411,
+            "frac_windows_over_threshold": 0.1305,
+            "median_score_over_threshold": 0.856,
+            "t_first_episode_s": 22.53
+          },
+          "FAULT_M2_5": {
+            "role": "faulty",
+            "windows": 610,
+            "scored_windows": 610,
+            "ignored_windows": 0,
+            "duration_s": 52.31,
+            "episodes": 2,
+            "episodes_per_min": 2.294,
+            "frac_time_in_alarm": 0.0279,
+            "frac_windows_over_threshold": 0.0656,
+            "median_score_over_threshold": 0.722,
+            "t_first_episode_s": 6.82
+          },
+          "FAULT_M2_10": {
+            "role": "faulty",
+            "windows": 1177,
+            "scored_windows": 1177,
+            "ignored_windows": 0,
+            "duration_s": 100.69,
+            "episodes": 1,
+            "episodes_per_min": 0.596,
+            "frac_time_in_alarm": 0.9975,
+            "frac_windows_over_threshold": 0.9958,
+            "median_score_over_threshold": 1.366,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M5_5": {
+            "role": "faulty",
+            "windows": 556,
+            "scored_windows": 556,
+            "ignored_windows": 0,
+            "duration_s": 47.7,
+            "episodes": 3,
+            "episodes_per_min": 3.774,
+            "frac_time_in_alarm": 0.0432,
+            "frac_windows_over_threshold": 0.0899,
+            "median_score_over_threshold": 0.778,
+            "t_first_episode_s": 5.54
+          },
+          "FAULT_M5_10": {
+            "role": "faulty",
+            "windows": 624,
+            "scored_windows": 624,
+            "ignored_windows": 0,
+            "duration_s": 53.5,
+            "episodes": 14,
+            "episodes_per_min": 15.701,
+            "frac_time_in_alarm": 0.4487,
+            "frac_windows_over_threshold": 0.4615,
+            "median_score_over_threshold": 0.988,
+            "t_first_episode_s": 1.36
+          },
+          "FAULT_M6_5": {
+            "role": "faulty",
+            "windows": 570,
+            "scored_windows": 570,
+            "ignored_windows": 0,
+            "duration_s": 48.89,
+            "episodes": 2,
+            "episodes_per_min": 2.454,
+            "frac_time_in_alarm": 0.0211,
+            "frac_windows_over_threshold": 0.0298,
+            "median_score_over_threshold": 0.745,
+            "t_first_episode_s": 12.29
+          },
+          "FAULT_M6_10": {
+            "role": "faulty",
+            "windows": 1032,
+            "scored_windows": 1032,
+            "ignored_windows": 0,
+            "duration_s": 88.32,
+            "episodes": 17,
+            "episodes_per_min": 11.549,
+            "frac_time_in_alarm": 0.1386,
+            "frac_windows_over_threshold": 0.2151,
+            "median_score_over_threshold": 0.904,
+            "t_first_episode_s": 2.05
+          }
+        },
+        "auroc_healthy_vs_faulty": 0.6883,
+        "auroc_n": {
+          "healthy": 959,
+          "faulty": 6100
+        }
+      },
+      "embedding": {
+        "split": "train-selection",
+        "feature_kind": "embedding",
+        "learned_on": "NO_FAULT1",
+        "learn": {
+          "windows": 232,
+          "learned_s": 20.05,
+          "t_learn_end_s": 20.05,
+          "shrinkage": 0.0119,
+          "threshold": 12.458,
+          "train_q995_score": 8.306
+        },
+        "flights": {
+          "NO_FAULT1 (remainder)": {
+            "role": "healthy_learned_remainder",
+            "windows": 235,
+            "scored_windows": 235,
+            "ignored_windows": 0,
+            "duration_s": 20.31,
+            "episodes": 0,
+            "episodes_per_min": 0.0,
+            "frac_time_in_alarm": 0.0,
+            "frac_windows_over_threshold": 0.017,
+            "median_score_over_threshold": 0.631,
+            "t_first_episode_s": null
+          },
+          "NO_FAULT2": {
+            "role": "healthy_other",
+            "windows": 412,
+            "scored_windows": 412,
+            "ignored_windows": 0,
+            "duration_s": 35.41,
+            "episodes": 4,
+            "episodes_per_min": 6.778,
+            "frac_time_in_alarm": 0.9636,
+            "frac_windows_over_threshold": 0.9175,
+            "median_score_over_threshold": 1.414,
+            "t_first_episode_s": 0.59
+          },
+          "NO_FAULT3": {
+            "role": "healthy_other",
+            "windows": 547,
+            "scored_windows": 547,
+            "ignored_windows": 0,
+            "duration_s": 46.93,
+            "episodes": 21,
+            "episodes_per_min": 26.848,
+            "frac_time_in_alarm": 0.4881,
+            "frac_windows_over_threshold": 0.4625,
+            "median_score_over_threshold": 0.975,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M1_5": {
+            "role": "faulty",
+            "windows": 412,
+            "scored_windows": 412,
+            "ignored_windows": 0,
+            "duration_s": 35.41,
+            "episodes": 7,
+            "episodes_per_min": 11.861,
+            "frac_time_in_alarm": 0.8301,
+            "frac_windows_over_threshold": 0.8058,
+            "median_score_over_threshold": 1.239,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M1_10": {
+            "role": "faulty",
+            "windows": 1119,
+            "scored_windows": 1119,
+            "ignored_windows": 0,
+            "duration_s": 95.74,
+            "episodes": 5,
+            "episodes_per_min": 3.133,
+            "frac_time_in_alarm": 0.9714,
+            "frac_windows_over_threshold": 0.9285,
+            "median_score_over_threshold": 1.372,
+            "t_first_episode_s": 1.11
+          },
+          "FAULT_M2_5": {
+            "role": "faulty",
+            "windows": 610,
+            "scored_windows": 610,
+            "ignored_windows": 0,
+            "duration_s": 52.31,
+            "episodes": 15,
+            "episodes_per_min": 17.206,
+            "frac_time_in_alarm": 0.3262,
+            "frac_windows_over_threshold": 0.3557,
+            "median_score_over_threshold": 0.896,
+            "t_first_episode_s": 0.68
+          },
+          "FAULT_M2_10": {
+            "role": "faulty",
+            "windows": 1177,
+            "scored_windows": 1177,
+            "ignored_windows": 0,
+            "duration_s": 100.69,
+            "episodes": 1,
+            "episodes_per_min": 0.596,
+            "frac_time_in_alarm": 0.9975,
+            "frac_windows_over_threshold": 1.0,
+            "median_score_over_threshold": 2.571,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M5_5": {
+            "role": "faulty",
+            "windows": 556,
+            "scored_windows": 556,
+            "ignored_windows": 0,
+            "duration_s": 47.7,
+            "episodes": 8,
+            "episodes_per_min": 10.063,
+            "frac_time_in_alarm": 0.9155,
+            "frac_windows_over_threshold": 0.8435,
+            "median_score_over_threshold": 1.256,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M5_10": {
+            "role": "faulty",
+            "windows": 624,
+            "scored_windows": 624,
+            "ignored_windows": 0,
+            "duration_s": 53.5,
+            "episodes": 1,
+            "episodes_per_min": 1.121,
+            "frac_time_in_alarm": 0.9952,
+            "frac_windows_over_threshold": 1.0,
+            "median_score_over_threshold": 1.801,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M6_5": {
+            "role": "faulty",
+            "windows": 570,
+            "scored_windows": 570,
+            "ignored_windows": 0,
+            "duration_s": 48.89,
+            "episodes": 4,
+            "episodes_per_min": 4.909,
+            "frac_time_in_alarm": 0.9737,
+            "frac_windows_over_threshold": 0.9246,
+            "median_score_over_threshold": 1.349,
+            "t_first_episode_s": 0.59
+          },
+          "FAULT_M6_10": {
+            "role": "faulty",
+            "windows": 1032,
+            "scored_windows": 1032,
+            "ignored_windows": 0,
+            "duration_s": 88.32,
+            "episodes": 1,
+            "episodes_per_min": 0.679,
+            "frac_time_in_alarm": 0.9971,
+            "frac_windows_over_threshold": 0.9932,
+            "median_score_over_threshold": 1.693,
+            "t_first_episode_s": 0.59
+          }
+        },
+        "auroc_healthy_vs_faulty": 0.7216,
+        "auroc_n": {
+          "healthy": 959,
+          "faulty": 6100
+        }
+      }
+    }
+  },
+  "val": {
+    "bands": {
+      "split": "val",
+      "feature_kind": "bands",
+      "learned_on": "NO_FAULT4",
+      "learn": {
+        "windows": 232,
+        "learned_s": 20.05,
+        "t_learn_end_s": 20.05,
+        "shrinkage": 0.0482,
+        "threshold": 10.282,
+        "train_q995_score": 6.854
+      },
+      "flights": {
+        "NO_FAULT4 (remainder)": {
+          "role": "healthy_learned_remainder",
+          "windows": 266,
+          "scored_windows": 266,
+          "ignored_windows": 0,
+          "duration_s": 22.95,
+          "episodes": 0,
+          "episodes_per_min": 0.0,
+          "frac_time_in_alarm": 0.0,
+          "frac_windows_over_threshold": 0.0,
+          "median_score_over_threshold": 0.57,
+          "t_first_episode_s": null
+        },
+        "FAULT_M3_5": {
+          "role": "faulty",
+          "windows": 498,
+          "scored_windows": 498,
+          "ignored_windows": 0,
+          "duration_s": 42.75,
+          "episodes": 9,
+          "episodes_per_min": 12.632,
+          "frac_time_in_alarm": 0.2269,
+          "frac_windows_over_threshold": 0.2851,
+          "median_score_over_threshold": 0.918,
+          "t_first_episode_s": 3.07
+        },
+        "FAULT_M3_10": {
+          "role": "faulty",
+          "windows": 667,
+          "scored_windows": 667,
+          "ignored_windows": 0,
+          "duration_s": 57.17,
+          "episodes": 1,
+          "episodes_per_min": 1.049,
+          "frac_time_in_alarm": 0.9955,
+          "frac_windows_over_threshold": 0.973,
+          "median_score_over_threshold": 1.198,
+          "t_first_episode_s": 0.59
+        }
+      },
+      "auroc_healthy_vs_faulty": 0.9922,
+      "auroc_n": {
+        "healthy": 266,
+        "faulty": 1165
+      },
+      "note": "val has a single healthy flight: no 'other healthy flight' false-alarm figure"
+    },
+    "embedding": {
+      "split": "val",
+      "feature_kind": "embedding",
+      "learned_on": "NO_FAULT4",
+      "learn": {
+        "windows": 232,
+        "learned_s": 20.05,
+        "t_learn_end_s": 20.05,
+        "shrinkage": 0.0161,
+        "threshold": 12.069,
+        "train_q995_score": 8.046
+      },
+      "flights": {
+        "NO_FAULT4 (remainder)": {
+          "role": "healthy_learned_remainder",
+          "windows": 266,
+          "scored_windows": 266,
+          "ignored_windows": 0,
+          "duration_s": 22.95,
+          "episodes": 0,
+          "episodes_per_min": 0.0,
+          "frac_time_in_alarm": 0.0,
+          "frac_windows_over_threshold": 0.0263,
+          "median_score_over_threshold": 0.586,
+          "t_first_episode_s": null
+        },
+        "FAULT_M3_5": {
+          "role": "faulty",
+          "windows": 498,
+          "scored_windows": 498,
+          "ignored_windows": 0,
+          "duration_s": 42.75,
+          "episodes": 8,
+          "episodes_per_min": 11.228,
+          "frac_time_in_alarm": 0.8775,
+          "frac_windows_over_threshold": 0.8032,
+          "median_score_over_threshold": 1.254,
+          "t_first_episode_s": 0.59
+        },
+        "FAULT_M3_10": {
+          "role": "faulty",
+          "windows": 667,
+          "scored_windows": 667,
+          "ignored_windows": 0,
+          "duration_s": 57.17,
+          "episodes": 1,
+          "episodes_per_min": 1.049,
+          "frac_time_in_alarm": 0.9955,
+          "frac_windows_over_threshold": 1.0,
+          "median_score_over_threshold": 2.894,
+          "t_first_episode_s": 0.59
+        }
+      },
+      "auroc_healthy_vs_faulty": 0.9934,
+      "auroc_n": {
+        "healthy": 266,
+        "faulty": 1165
+      },
+      "note": "val has a single healthy flight: no 'other healthy flight' false-alarm figure"
+    }
+  },
+  "synthetic": {
+    "bands": {
+      "description": "SYNTHETIC desk scenario: ICM-20948-like noise (accel 230 ug/sqrtHz, gyro 0.015 dps/sqrtHz over 0-187.5 Hz, then 2nd-order Butterworth at the DLPF bandwidths 23.9/51.2 Hz), gravity +z, rotating fan imbalance 40.0 Hz (0.3 m/s^2 x/y, 0.005 rad/s gyro, pre-DLPF; +-0.3 Hz speed and +-5 % amplitude wander). Learn first 60 s, healthy until t=180 s, then the change; 240 s total; 5 seeds.",
+      "post_dlpf_accel_ac_rms_m_s2_healthy": 0.0992,
+      "learn_s": 60.0,
+      "change_t_s": 180.0,
+      "feature_kind": "bands",
+      "imbalance": [
+        {
+          "variant": "x3 + 2x harmonic (ADR scenario)",
+          "amp_mult_1x": 3.0,
+          "harmonic_2x_m_s2_pre_dlpf": 0.3,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.392,
+          "detection_delay_s_max": 0.392,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 10.053,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 1,
+              "threshold": 10.277,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 2,
+              "threshold": 10.28,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 3,
+              "threshold": 10.22,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 4,
+              "threshold": 10.619,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            }
+          ]
+        },
+        {
+          "variant": "x2",
+          "amp_mult_1x": 2.0,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.392,
+          "detection_delay_s_max": 0.392,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 10.053,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 1,
+              "threshold": 10.277,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 2,
+              "threshold": 10.28,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 3,
+              "threshold": 10.22,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 4,
+              "threshold": 10.619,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 1.0
+            }
+          ]
+        },
+        {
+          "variant": "x1.5",
+          "amp_mult_1x": 1.5,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.477,
+          "detection_delay_s_max": 6.195,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 10.053,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.477,
+              "frac_time_in_alarm_after_change": 0.6123
+            },
+            {
+              "seed": 1,
+              "threshold": 10.277,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 6.195,
+              "frac_time_in_alarm_after_change": 0.5293
+            },
+            {
+              "seed": 2,
+              "threshold": 10.28,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.477,
+              "frac_time_in_alarm_after_change": 0.598
+            },
+            {
+              "seed": 3,
+              "threshold": 10.22,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.477,
+              "frac_time_in_alarm_after_change": 0.5694
+            },
+            {
+              "seed": 4,
+              "threshold": 10.619,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.477,
+              "frac_time_in_alarm_after_change": 0.3391
+            }
+          ]
+        },
+        {
+          "variant": "x1.25",
+          "amp_mult_1x": 1.25,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "0/5",
+          "detection_delay_s_median": null,
+          "detection_delay_s_max": null,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 10.053,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": null,
+              "frac_time_in_alarm_after_change": 0.0
+            },
+            {
+              "seed": 1,
+              "threshold": 10.277,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": null,
+              "frac_time_in_alarm_after_change": 0.0
+            },
+            {
+              "seed": 2,
+              "threshold": 10.28,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": null,
+              "frac_time_in_alarm_after_change": 0.0
+            },
+            {
+              "seed": 3,
+              "threshold": 10.22,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": null,
+              "frac_time_in_alarm_after_change": 0.0
+            },
+            {
+              "seed": 4,
+              "threshold": 10.619,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": null,
+              "frac_time_in_alarm_after_change": 0.0
+            }
+          ]
+        }
+      ],
+      "moved_control": {
+        "description": "no fault; slow 30.0 deg tilt about sensor x over 5.0 s at t=120.0 s, then held at the new orientation",
+        "per_seed": [
+          {
+            "seed": 0,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.32
+            ],
+            "episode_end_times_s": [
+              125.61
+            ]
+          },
+          {
+            "seed": 1,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.32
+            ],
+            "episode_end_times_s": [
+              125.61
+            ]
+          },
+          {
+            "seed": 2,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.32
+            ],
+            "episode_end_times_s": [
+              125.61
+            ]
+          },
+          {
+            "seed": 3,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.32
+            ],
+            "episode_end_times_s": [
+              125.61
+            ]
+          },
+          {
+            "seed": 4,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.32
+            ],
+            "episode_end_times_s": [
+              125.61
+            ]
+          }
+        ],
+        "seeds_with_episode_during_tilt": 5,
+        "seeds_with_episode_after_tilt_held": 0,
+        "seeds_with_episode_before_tilt": 0
+      }
+    },
+    "embedding": {
+      "description": "SYNTHETIC desk scenario: ICM-20948-like noise (accel 230 ug/sqrtHz, gyro 0.015 dps/sqrtHz over 0-187.5 Hz, then 2nd-order Butterworth at the DLPF bandwidths 23.9/51.2 Hz), gravity +z, rotating fan imbalance 40.0 Hz (0.3 m/s^2 x/y, 0.005 rad/s gyro, pre-DLPF; +-0.3 Hz speed and +-5 % amplitude wander). Learn first 60 s, healthy until t=180 s, then the change; 240 s total; 5 seeds.",
+      "post_dlpf_accel_ac_rms_m_s2_healthy": 0.0992,
+      "learn_s": 60.0,
+      "change_t_s": 180.0,
+      "feature_kind": "embedding",
+      "imbalance": [
+        {
+          "variant": "x3 + 2x harmonic (ADR scenario)",
+          "amp_mult_1x": 3.0,
+          "harmonic_2x_m_s2_pre_dlpf": 0.3,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.307,
+          "detection_delay_s_max": 0.307,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 13.097,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 1,
+              "threshold": 12.539,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 2,
+              "threshold": 12.573,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 3,
+              "threshold": 13.022,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 4,
+              "threshold": 12.683,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            }
+          ]
+        },
+        {
+          "variant": "x2",
+          "amp_mult_1x": 2.0,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.307,
+          "detection_delay_s_max": 0.307,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 13.097,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 1,
+              "threshold": 12.539,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 2,
+              "threshold": 12.573,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 3,
+              "threshold": 13.022,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 4,
+              "threshold": 12.683,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            }
+          ]
+        },
+        {
+          "variant": "x1.5",
+          "amp_mult_1x": 1.5,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.307,
+          "detection_delay_s_max": 0.307,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 13.097,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 1,
+              "threshold": 12.539,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 2,
+              "threshold": 12.573,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 3,
+              "threshold": 13.022,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            },
+            {
+              "seed": 4,
+              "threshold": 12.683,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.307,
+              "frac_time_in_alarm_after_change": 1.0
+            }
+          ]
+        },
+        {
+          "variant": "x1.25",
+          "amp_mult_1x": 1.25,
+          "harmonic_2x_m_s2_pre_dlpf": 0.0,
+          "detected_seeds": "5/5",
+          "detection_delay_s_median": 0.477,
+          "detection_delay_s_max": 0.904,
+          "false_alarm_episodes_before_change_total": 0,
+          "pre_change_minutes_total": 10.0,
+          "per_seed": [
+            {
+              "seed": 0,
+              "threshold": 13.097,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.563,
+              "frac_time_in_alarm_after_change": 0.628
+            },
+            {
+              "seed": 1,
+              "threshold": 12.539,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.904,
+              "frac_time_in_alarm_after_change": 0.6609
+            },
+            {
+              "seed": 2,
+              "threshold": 12.573,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 0.9013
+            },
+            {
+              "seed": 3,
+              "threshold": 13.022,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.392,
+              "frac_time_in_alarm_after_change": 0.691
+            },
+            {
+              "seed": 4,
+              "threshold": 12.683,
+              "learn_windows": 701,
+              "ignored_idle": 0,
+              "false_alarm_episodes_before_change": 0,
+              "false_alarm_episodes_per_min_before_change": 0.0,
+              "detection_delay_s": 0.477,
+              "frac_time_in_alarm_after_change": 0.6981
+            }
+          ]
+        }
+      ],
+      "moved_control": {
+        "description": "no fault; slow 30.0 deg tilt about sensor x over 5.0 s at t=120.0 s, then held at the new orientation",
+        "per_seed": [
+          {
+            "seed": 0,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.4
+            ],
+            "episode_end_times_s": [
+              125.52
+            ]
+          },
+          {
+            "seed": 1,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.49
+            ],
+            "episode_end_times_s": [
+              125.52
+            ]
+          },
+          {
+            "seed": 2,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.49
+            ],
+            "episode_end_times_s": [
+              125.52
+            ]
+          },
+          {
+            "seed": 3,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.4
+            ],
+            "episode_end_times_s": [
+              125.52
+            ]
+          },
+          {
+            "seed": 4,
+            "episodes_before_tilt": 0,
+            "episodes_during_tilt": 1,
+            "episodes_after_tilt_held": 0,
+            "frac_time_in_alarm_5s_after_tilt_end": 0.0,
+            "episode_start_times_s": [
+              120.49
+            ],
+            "episode_end_times_s": [
+              125.52
+            ]
+          }
+        ],
+        "seeds_with_episode_during_tilt": 5,
+        "seeds_with_episode_after_tilt_held": 0,
+        "seeds_with_episode_before_tilt": 0
+      }
+    }
+  },
+  "test": {
+    "note": "TEST: evaluated once, after the feature kind and all settings were fixed",
+    "bands": {
+      "split": "TEST (single evaluation)",
+      "feature_kind": "bands",
+      "learned_on": "NO_FAULT5",
+      "learn": {
+        "windows": 232,
+        "learned_s": 20.05,
+        "t_learn_end_s": 20.05,
+        "shrinkage": 0.0385,
+        "threshold": 10.149,
+        "train_q995_score": 6.766
+      },
+      "flights": {
+        "NO_FAULT5 (remainder)": {
+          "role": "healthy_learned_remainder",
+          "windows": 404,
+          "scored_windows": 404,
+          "ignored_windows": 0,
+          "duration_s": 34.73,
+          "episodes": 0,
+          "episodes_per_min": 0.0,
+          "frac_time_in_alarm": 0.0,
+          "frac_windows_over_threshold": 0.0025,
+          "median_score_over_threshold": 0.609,
+          "t_first_episode_s": null
+        },
+        "NO_FAULT6": {
+          "role": "healthy_other",
+          "windows": 727,
+          "scored_windows": 727,
+          "ignored_windows": 0,
+          "duration_s": 62.29,
+          "episodes": 0,
+          "episodes_per_min": 0.0,
+          "frac_time_in_alarm": 0.0,
+          "frac_windows_over_threshold": 0.0014,
+          "median_score_over_threshold": 0.62,
+          "t_first_episode_s": null
+        },
+        "FAULT_M4_5": {
+          "role": "faulty",
+          "windows": 609,
+          "scored_windows": 609,
+          "ignored_windows": 0,
+          "duration_s": 52.22,
+          "episodes": 6,
+          "episodes_per_min": 6.894,
+          "frac_time_in_alarm": 0.0575,
+          "frac_windows_over_threshold": 0.1396,
+          "median_score_over_threshold": 0.852,
+          "t_first_episode_s": 15.27
+        },
+        "FAULT_M4_10": {
+          "role": "faulty",
+          "windows": 748,
+          "scored_windows": 748,
+          "ignored_windows": 0,
+          "duration_s": 64.08,
+          "episodes": 3,
+          "episodes_per_min": 2.809,
+          "frac_time_in_alarm": 0.0241,
+          "frac_windows_over_threshold": 0.115,
+          "median_score_over_threshold": 0.871,
+          "t_first_episode_s": 30.38
+        }
+      },
+      "auroc_healthy_vs_faulty": 0.9367,
+      "auroc_n": {
+        "healthy": 1131,
+        "faulty": 1357
+      }
+    }
+  },
+  "limitations": [
+    "cross-flight evaluation: battery, wind and payload conditions differ between flights",
+    "learning uses only 20 s (UAV flights are short); in-sample threshold",
+    "synthetic desk scenario is synthetic; DLPF approximated by a 2nd-order Butterworth"
+  ],
+  "wall_s": 32.8
+}

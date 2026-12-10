@@ -7,12 +7,12 @@
   "iterations": 3000,
   "warmup": 50,
   "threads": 1,
-  "mean_ms": 0.04555346800000001,
-  "median_ms": 0.034125,
-  "p95_ms": 0.08675,
-  "p99_ms": 0.11167407999999983,
-  "max_ms": 1.376917,
-  "throughput_per_s": 21952.2254595413,
-  "peak_rss_mb": 53.21875,
-  "model_version": "tmn-w-375hz-dcyf-v1"
+  "mean_ms": 0.03959532933333333,
+  "median_ms": 0.036625,
+  "p95_ms": 0.050754149999999984,
+  "p99_ms": 0.06675083999999998,
+  "max_ms": 0.144834,
+  "throughput_per_s": 25255.50404143627,
+  "peak_rss_mb": 54.515625,
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
 }

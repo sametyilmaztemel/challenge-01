@@ -9,10 +9,10 @@ from tiny_aero.dashboard.server import make_server
 from tiny_aero.events import Event, JsonlLogger, WindowResult
 
 
-def _win(t, pred="normal", src="synthetic:rest"):
+def _win(t, pred="normal", src="synthetic:rest", severity=None):
     p = 0.9
     return WindowResult(t, src, pred, p, {"normal": p, "abnormal_vibration": 0.05, "impact_or_shock": 0.05},
-                        True, [], 0.2, "cpu", "test")
+                        True, [], 0.2, "cpu", "test", severity)
 
 
 def _write(path, n=3, mode="w"):
@@ -158,3 +158,84 @@ def test_health_records(srv):
     assert s["total_windows"] == 3  # existing panels unaffected
     code, body = _get(port, "/")
     assert code == 200 and "Sistem sağlığı".encode() in body
+
+
+def test_spectrogram_records(srv):
+    import numpy as np
+
+    from tiny_aero.spectrum import window_spectrum
+    port, log = srv
+    _wait(port, lambda s: s["total_windows"] == 3)
+    assert json.loads(_get(port, "/api/state")[1])["spectrogram"]["frames"] == []
+    t = np.arange(128) / 375.0
+    with open(log, "a") as fh:
+        lg = JsonlLogger(fh)
+        for i in range(300):  # more than the 240 store cap
+            x = np.zeros((128, 6))
+            x[:, 2] = 9.81 + np.sin(2 * np.pi * (20 + i % 100) * t)
+            lg.write("spectrum", {"t_mono": float(i) * 0.25, **window_spectrum(x, 375.0)})
+    s = _wait(port, lambda s: len(s["spectrogram"]["frames"]) > 0
+              and s["spectrogram"]["frames"][-1]["t"] == 299 * 0.25)
+    sg = s["spectrogram"]
+    assert len(sg["freq_edges"]) == 49 and 0 < len(sg["frames"]) <= 120
+    fr = sg["frames"][-1]
+    assert len(fr["accel"]) == 48 and len(fr["gyro"]) == 48 and fr["dom_accel"] is not None
+    ts = [q["t"] for q in sg["frames"]]
+    assert ts == sorted(ts) and ts[0] >= (299 - 239) * 0.25  # only the last 240 are retained
+    assert s["total_windows"] == 3 and len(s["windows"]) == 3  # other panels unaffected
+    code, body = _get(port, "/")
+    assert code == 200 and "Titreşim spektrumu — ivme".encode() in body and "jiroskop".encode() in body
+
+
+def test_severity_and_device_records(tmp_path):
+    log = tmp_path / "rt.jsonl"
+    sev = {"class": "agir", "p_window": {"yok": 0.1, "hafif": 0.2, "agir": 0.7},
+           "p_smoothed": {"yok": 0.1, "hafif": 0.25, "agir": 0.65}}
+    with open(log, "w") as fh:
+        lg = JsonlLogger(fh)
+        lg.write("window", _win(0.0))
+        lg.write("window", _win(0.1, "abnormal_vibration", severity=sev))
+        lg.write("health", {"t_mono": 0.2, "health_index": 90.0, "sensor_health": 100.0, "severity": sev,
+                            "device_baseline": {"feature_kind": "bands", "threshold": 3.0, "last_score": 4.5,
+                                                "active": True, "episodes": 1, "windows": 10,
+                                                "novel_windows": 2}})
+        lg.write("device", {"t_mono": 0.2, "state": "DEVICE_ANOMALY", "feature_kind": "bands", "score": 4.5,
+                            "threshold": 3.0, "top_features": [{"feature": "ax_band_3", "z": 5.1}]})
+        lg.write("device", {"t_mono": 0.9, "state": "DEVICE_ANOMALY_END"})
+    httpd, tailer, _ = make_server(str(log), "127.0.0.1", 0, poll_interval=0.05)
+    tailer.start()
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        port = httpd.server_address[1]
+        s = _wait(port, lambda s: len(s["device_events"]) == 2)
+        assert s["device_events"][0]["top_features"][0]["feature"] == "ax_band_3"
+        assert s["device_baseline"]["active"] is True and s["device_baseline"]["episodes"] == 1
+        assert s["health"]["severity"]["class"] == "agir"
+        assert s["severity"]["class"] == "agir"
+    finally:
+        httpd.stopping.set()
+        httpd.shutdown()
+        tailer.stop()
+        httpd.server_close()
+
+
+def test_severity_latest_window_and_clear(tmp_path):
+    log = tmp_path / "rt.jsonl"
+    sev = {"class": "hafif", "p_window": {"yok": 0.1, "hafif": 0.8, "agir": 0.1},
+           "p_smoothed": {"yok": 0.1, "hafif": 0.8, "agir": 0.1}}
+    with open(log, "w") as fh:
+        lg = JsonlLogger(fh)
+        for i, sv in enumerate([sev, None]):
+            lg.write("window", _win(i * 0.1, severity=sv))
+    httpd, tailer, _ = make_server(str(log), "127.0.0.1", 0, poll_interval=0.05)
+    tailer.start()
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        port = httpd.server_address[1]
+        s = _wait(port, lambda s: s["total_windows"] == 2)
+        assert s["severity"] is None and s["device_events"] == [] and s["device_baseline"] is None
+    finally:
+        httpd.stopping.set()
+        httpd.shutdown()
+        tailer.stop()
+        httpd.server_close()

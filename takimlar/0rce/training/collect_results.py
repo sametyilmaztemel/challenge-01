@@ -69,7 +69,10 @@ def main() -> None:
     put("deneyler_dogrulama_ozeti.json", runs_summary(runs))
     for src, name in (("robustness.json", "dayaniklilik.json"), ("monitor_validation.json", "izleme_gercek_ucus_akislari.json"),
                       ("explain_validation.json", "aciklanabilirlik.json"), ("ood_validation.json", "bilinmeyen_oruntu.json"),
-                      ("baselines/baselines.json", "klasik_yontemler.json"), ("baselines/hypotheses.json", "hipotezler_h2_h5.json")):
+                      ("baselines/baselines.json", "klasik_yontemler.json"), ("baselines/hypotheses.json", "hipotezler_h2_h5.json"),
+                      ("baseline_validation.json", "ogren_izle_cihaz_tabani.json"),
+                      ("severity/selection.json", "hasar_siddeti_secim.json"),
+                      ("severity/test_once.json", "hasar_siddeti_test_tek_sefer.json")):
         p = runs / src
         if p.is_file():
             put(name, json.loads(p.read_text()))

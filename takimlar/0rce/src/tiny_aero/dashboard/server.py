@@ -17,13 +17,31 @@ from typing import Deque, Dict, Optional
 
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
 MAX_LINE = 1 << 20  # ignore absurd lines (1 MiB)
-NON_LIVE_PREFIXES = ("synthetic:", "csv-replay:")
+LIVE_PREFIXES = ("icm20948",)  # allow-list: only the real on-board sensor counts as live; anything else is replay
+
+
+API_SPECTRUM_FRAMES = 120  # frames returned by /api/state (the store keeps up to 240)
+
+
+def _spectrogram(recs: list) -> dict:
+    if not recs:
+        return {"freq_edges": [], "frames": []}
+    if len(recs) > API_SPECTRUM_FRAMES:  # keep the newest frame, thin evenly
+        step = len(recs) / API_SPECTRUM_FRAMES
+        recs = [recs[min(len(recs) - 1, int(len(recs) - 1 - i * step))] for i in range(API_SPECTRUM_FRAMES)][::-1]
+    last = recs[-1]
+    return {
+        "freq_edges": last.get("freq_edges", []),
+        "frames": [{"t": r.get("t_mono"), "accel": r["accel"], "gyro": r["gyro"],
+                    "dom_accel": r.get("dominant_hz_accel"), "dom_gyro": r.get("dominant_hz_gyro")} for r in recs],
+    }
 
 
 class DashboardState:
     """Thread-safe bounded store of the parsed log."""
 
-    def __init__(self, max_windows: int = 600, max_events: int = 200, max_health: int = 600):
+    def __init__(self, max_windows: int = 600, max_events: int = 200, max_health: int = 600,
+                 max_spectra: int = 240):
         self.lock = threading.Lock()
         self.windows: Deque[dict] = deque(maxlen=max_windows)
         self.events: Deque[dict] = deque(maxlen=max_events)
@@ -33,6 +51,9 @@ class DashboardState:
         self.explanations: Deque[dict] = deque(maxlen=20)
         self.health_events: Deque[dict] = deque(maxlen=50)
         self.novelty: Deque[dict] = deque(maxlen=50)
+        self.spectra: Deque[dict] = deque(maxlen=max_spectra)
+        self.device_events: Deque[dict] = deque(maxlen=50)
+        self.severity: Optional[dict] = None
         self.total_windows = 0
         self.bad_lines = 0
         self.resets = 0
@@ -49,6 +70,9 @@ class DashboardState:
             self.explanations.clear()
             self.health_events.clear()
             self.novelty.clear()
+            self.spectra.clear()
+            self.device_events.clear()
+            self.severity = None
             self.total_windows = 0
             self.resets += 1
             self.version += 1
@@ -69,6 +93,8 @@ class DashboardState:
         with self.lock:
             if kind == "window":
                 self.windows.append(rec)
+                sev = rec.get("severity")
+                self.severity = sev if isinstance(sev, dict) else None
                 self.total_windows += 1
             elif kind == "event":
                 self.events.append(rec)
@@ -84,6 +110,11 @@ class DashboardState:
                 # health.py's gyro-flag event carries its own "kind": "sensor", which overrides the
                 # logger's "health_event" tag, so such records arrive as kind "sensor".
                 self.health_events.append(rec)
+            elif kind == "spectrum":
+                if isinstance(rec.get("accel"), list) and isinstance(rec.get("gyro"), list):
+                    self.spectra.append(rec)
+            elif kind == "device":
+                self.device_events.append(rec)
             elif kind == "novelty":
                 self.novelty.append(rec)
             else:
@@ -96,7 +127,10 @@ class DashboardState:
             wins = list(self.windows)
             last = wins[-1] if wins else None
             ev = list(self.events)
+            spec = list(self.spectra)
             source = last.get("source") if last else None
+            health = self.health
+            dev_bl = health.get("device_baseline") if isinstance(health, dict) else None
             return {
                 "version": self.version,
                 "server_time": time.time(),
@@ -104,7 +138,7 @@ class DashboardState:
                 "state": ev[-1]["state"] if ev else ("INITIALIZING" if last is None else "NORMAL"),
                 "last_window": last,
                 "source": source,
-                "is_live": None if source is None else not source.startswith(NON_LIVE_PREFIXES),
+                "is_live": None if source is None else source.startswith(LIVE_PREFIXES),
                 "windows": wins,
                 "events": ev,
                 "summary": self.summary,
@@ -113,6 +147,10 @@ class DashboardState:
                 "explanations": list(self.explanations),
                 "health_events": list(self.health_events),
                 "novelty": list(self.novelty),
+                "spectrogram": _spectrogram(spec),
+                "severity": self.severity,
+                "device_events": list(self.device_events),
+                "device_baseline": dev_bl if isinstance(dev_bl, dict) else None,
                 "total_windows": self.total_windows,
                 "bad_lines": self.bad_lines,
                 "log_resets": self.resets,

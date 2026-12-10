@@ -132,16 +132,19 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                stride: int = 32, event_cfg: Optional[EventConfig] = None,
                stop: Optional[StopFlag] = None, on_result: Optional[Callable[[WindowResult, object], None]] = None,
                max_windows: Optional[int] = None, measure_e2e: bool = True,
-               monitor=None, snapshot_every_s: float = 1.0) -> RuntimeStats:
+               monitor=None, snapshot_every_s: float = 1.0, spectrum_every_s: float = 0.25,
+               device_baseline=None) -> RuntimeStats:
     from .monitor import Monitor  # local import: monitor imports runtime helpers indirectly
 
     m = model.manifest
     nominal = 1.0 / m.sample_rate_hz
     win = StreamWindower(window=m.window, stride=stride, max_dt=5 * nominal)
     vcfg = ValidatorConfig(sample_rate_hz=m.sample_rate_hz)
-    mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg)
+    mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg, device_baseline=device_baseline)
     stats = RuntimeStats()
     t_snap = None
+    t_spec = None
+    from .spectrum import window_spectrum
     for s in samples:
         if stop is not None and stop:
             break
@@ -166,6 +169,9 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
         logger.write("window", r)
         for kind, payload in records:
             logger.write(kind, payload)
+        if spectrum_every_s > 0 and (t_spec is None or r.t_mono - t_spec >= spectrum_every_s):
+            t_spec = r.t_mono
+            logger.write("spectrum", {"t_mono": r.t_mono, **window_spectrum(x, m.sample_rate_hz)})
         if t_snap is None or r.t_mono - t_snap >= snapshot_every_s:
             t_snap = r.t_mono
             logger.write("health", {"t_mono": r.t_mono, **mon.snapshot()})

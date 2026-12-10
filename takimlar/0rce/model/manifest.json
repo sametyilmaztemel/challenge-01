@@ -1,7 +1,7 @@
 {
-  "model_version": "tmn-w-375hz-dcyf-v1",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
   "onnx_file": "tinymotionnet.onnx",
-  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
   "classes": [
     "normal",
     "abnormal_vibration",
@@ -54,21 +54,72 @@
     "seed": 2,
     "git_sha": "unknown",
     "params": 21219,
-    "macs": 940320,
+    "macs": 943488,
     "val_macro_f1": 0.9279086802783386,
     "checkpoint_sha256": "cc5dc67f38b7bdc8c2ae8bd743d28f32ffa228b7caf691f45d0371255313e7bb",
-    "onnx_parity_max_abs": 1.6689300537109375e-06,
     "dataset_sha256": {
       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
     },
+    "outputs": [
+      "logits",
+      "severity_logits",
+      "embedding"
+    ],
+    "severity": {
+      "classes": [
+        "yok",
+        "hafif",
+        "agir"
+      ],
+      "head": "mlp32",
+      "head_arch": "Gemm(96->32)-Relu-Gemm(32->3)",
+      "seed": 3,
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "best_epoch": 4,
+      "chosen_by": "val macro F1",
+      "val_macro_f1": 0.8184019888597334,
+      "val_accuracy": 0.8144621718991251,
+      "val_confusion_matrix": [
+        [
+          789,
+          149,
+          16
+        ],
+        [
+          142,
+          1314,
+          183
+        ],
+        [
+          10,
+          221,
+          1062
+        ]
+      ],
+      "val_macro_f1_mean_3seeds": 0.8134083770205058,
+      "val_macro_f1_std_3seeds": 0.004324653096488138,
+      "lr_baseline_val_macro_f1": 0.5828444738293689,
+      "logits_vs_deployed_max_abs": 0.0,
+      "severity_parity_max_abs": 4.0531158447265625e-06,
+      "protocol": "docs/adr/0008-damage-severity-head.md",
+      "note": "trained on train real windows only; flight-level confounds (one 5%/10% flight per motor) possible"
+    },
+    "embedding_dim": 96,
+    "params_onnx_after_bn_fold": 24254,
+    "params_note": "trunk + classification head identical to tmn-w-375hz-dcyf-v1; severity head added (frozen trunk)",
+    "classification_logits_identical_to": "tmn-w-375hz-dcyf-v1 (max abs diff 0.0 on all 5828 val windows)",
     "tidl": {
-      "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+      "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
       "files": {
-        "allowedNode.txt": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685",
-        "onnxrtMetaData.txt": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c",
-        "subgraph_0_tidl_io_1.bin": "bb9cc0dedc8815eb714c19efd6fbdba2b6d5ecf34f97d39446d6b35031eb7517",
-        "subgraph_0_tidl_net.bin": "fe23182ccf7680e8fd14d10db57003b8c056234b7d7a50dfba20853b97377c97"
+        "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+        "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+        "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+        "subgraph_0_tidl_net.bin": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5"
       },
       "tools": {
         "tidl_tools_tag": "11_00_06_00",
@@ -94,24 +145,24 @@
         "advanced_options:c7x_firmware_version": "11_00_00_00"
       },
       "subgraphs": 1,
-      "nodes_delegated": 11,
-      "nodes_total": 11,
+      "nodes_delegated": 14,
+      "nodes_total": 14,
       "not_delegated_nodes": [],
       "calibration": {
-        "source": "final_full_calib.npy",
+        "source": "sev_v2_calib.npy",
         "frames_used": 64,
         "available": 120
       },
       "host_emulation_vs_cpu": {
         "n": 258,
-        "inputs": "final_full_test.npy",
+        "inputs": "sev_v2_test.npy",
         "max_abs_diff": 2.0464818477630615,
         "mean_abs_diff": 0.23907874524593353,
         "argmax_agreement": 0.9922480620155039,
         "ep_offload": {
           "subgraphs": 1,
-          "offloaded": 11,
-          "total": 11
+          "offloaded": 14,
+          "total": 14
         }
       },
       "note": "compiled on x86-64 host; on-board C7x execution not yet verified"

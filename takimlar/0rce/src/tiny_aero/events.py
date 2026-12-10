@@ -48,6 +48,7 @@ class WindowResult:
     latency_ms: float
     backend: str
     model_version: str
+    severity: Optional[Dict[str, object]] = None  # damage-severity estimate (only meaningful for abnormal_vibration)
 
 
 @dataclass

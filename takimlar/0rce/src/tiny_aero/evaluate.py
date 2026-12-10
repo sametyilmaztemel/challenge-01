@@ -66,10 +66,25 @@ def load_test_set(test_dir: Path) -> Dict[str, object]:
             raise TestSetError(f"{name}: sinif_no {label} out of range")
         hz = r.get("ornekleme_hz", "")
         items.append({"path": path, "label": label, "group": r.get("grup", ""), "sha256": r.get("sha256", ""),
+                      "source": r.get("kaynak", ""),
                       "rate_hz": float(hz) if hz not in ("", None) else None})
     if not items:
         raise TestSetError("empty test set")
     return {"classes": classes, "items": items}
+
+
+def severity_label(group: str, source: str):
+    """Damage severity from the flight id in etiketler.csv 'grup' (real samples only; ADR-0008)."""
+    if source and source != "uavfd-gercek":
+        return None
+    g = group.lower()
+    if g.startswith("no-fault"):
+        return 0
+    if g.startswith("fault-") and g.endswith("-5"):
+        return 1
+    if g.startswith("fault-") and g.endswith("-10"):
+        return 2
+    return None
 
 
 def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: bool = True) -> Dict[str, object]:
@@ -104,12 +119,16 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
     for i in range(min(WARMUP, len(tensors))):  # warm-up, excluded from timing
         model.predict_window(tensors[i])
 
-    preds, confs, lat_ns, all_logits = [], [], [], []
+    preds, confs, lat_ns, all_logits, sev_pred = [], [], [], [], []
+    has_sev = "severity_logits" in model.output_names and isinstance(m.extra, dict) and "severity" in m.extra
     t_start = time.perf_counter()
     for x in tensors:
         t0 = time.perf_counter_ns()
-        z = model.logits(x)
+        outs = model.outputs(x)
         lat_ns.append(time.perf_counter_ns() - t0)
+        z = outs[model.output_names[0]]
+        if has_sev:
+            sev_pred.append(int(np.argmax(outs["severity_logits"][0])))
         probs = softmax(z)[0]
         all_logits.append(z[0])
         preds.append(int(np.argmax(probs)))
@@ -151,6 +170,17 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
     }
     if agreement:
         ek.update(agreement)
+    sev_rep = None
+    if has_sev:  # damage severity on real test samples (pre-registered, ADR-0008)
+        sev_classes = list(m.extra["severity"]["classes"])
+        pairs = [(severity_label(it["group"], it.get("source", "")), sp)
+                 for it, sp in zip(ts["items"], sev_pred)]  # type: ignore[union-attr]
+        pairs = [(y, p) for y, p in pairs if y is not None]
+        if pairs:
+            sev_rep = classification_report([y for y, _ in pairs], [p for _, p in pairs], sev_classes, normal_index=0)
+            ek["siddet_macro_f1"] = sev_rep["macro_f1"]
+            ek["siddet_dogruluk"] = sev_rep["accuracy"]
+            ek["siddet_ornek_sayisi"] = float(len(pairs))
     # real-data-only view (excludes the semi-synthetic impact class) for transparency
     real = [i for i, y in enumerate(labels) if classes[y] != "impact_or_shock"]
     if real and "impact_or_shock" in classes:
@@ -177,6 +207,10 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
         "classes": classes,
         "backend": vars(model.info),
         "tidl_cpu_agreement": agreement,
+        "severity": None if sev_rep is None else {"classes": m.extra["severity"]["classes"],
+                                                  "confusion_matrix": sev_rep["confusion_matrix"],
+                                                  "per_class": sev_rep["per_class"],
+                                                  "note": "real test-seti samples only; label from flight id (grup)"},
         "tidl_compile": m.extra.get("tidl") if isinstance(m.extra, dict) else None,
         "confusion_matrix": rep["confusion_matrix"],
         "per_class": rep["per_class"],

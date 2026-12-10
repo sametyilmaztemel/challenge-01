@@ -6,7 +6,7 @@
   },
   "fitted_on": "TRAIN healthy flights only: NO_FAULT1, NO_FAULT2, NO_FAULT3",
   "rule": "warn_level = max(10, min(H after warm-up) - 10); slope_k = max(10, 1.5 x |most negative slope|); slope_h_max = min(95, min(H))",
-  "onnx_sha256": "a286798f8013c7754d1cd61c8d2c1b0bdd8a5cbdeddaf5e509f59ae4e1089d00",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
   "observed": {
     "min_health_index": [
       82.66,
@@ -19,5 +19,5 @@
       -1.56
     ]
   },
-  "model_version": "tmn-w-375hz-dcyf-v1"
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
 }

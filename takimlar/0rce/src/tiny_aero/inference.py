@@ -185,6 +185,16 @@ class OnnxModel:
         out = self._cpu_ref.run(None, {self._cpu_ref.get_inputs()[0].name: x_nchw})[0]
         return np.asarray(out, dtype=np.float32).reshape(x_nchw.shape[0], -1)
 
+    @property
+    def output_names(self) -> List[str]:
+        return [o.name for o in self.session.get_outputs()]
+
+    def outputs(self, x_nchw: np.ndarray) -> Dict[str, np.ndarray]:
+        """All model outputs in one inference (e.g. logits, severity_logits, embedding)."""
+        outs = self.session.run(None, {self.input_name: x_nchw})
+        return {n: np.asarray(o, dtype=np.float32).reshape(x_nchw.shape[0], -1)
+                for n, o in zip(self.output_names, outs)}
+
     def logits(self, x_nchw: np.ndarray) -> np.ndarray:
         out = self.session.run(None, {self.input_name: x_nchw})[0]
         return np.asarray(out, dtype=np.float32).reshape(x_nchw.shape[0], -1)

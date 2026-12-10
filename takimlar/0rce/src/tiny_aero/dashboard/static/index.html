@@ -19,6 +19,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:va
 canvas{width:100%;height:90px;display:block;background:#12151a;border-radius:3px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
 
+.sp{height:130px}
 .gauge{font-size:56px;font-weight:700;line-height:1}.trend{font-size:28px;margin-left:6px}
 .banner{padding:10px 14px;border-radius:5px;font-weight:700;margin-bottom:10px;border:1px solid}
 .banner.ew{background:#3a2a0c;border-color:var(--warn);color:var(--warn)}.banner.okb{background:#10281e;border-color:#245c43;color:var(--ok)}
@@ -39,6 +40,12 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <section class="card"><h2>Sağlık eğilimi (son ~10 dk)</h2><canvas id="c3" width="600" height="90"></canvas><div id="hnote" class="mut mono" style="margin-top:6px"></div></section>
 <section class="card"><h2>Sensör sağlığı ve jiroskop bias</h2><div><span id="sgauge" class="big">-</span><span class="mut"> / 100</span></div><dl id="sinfo" style="margin-top:10px"></dl></section>
 <section class="card"><h2>Bilinmeyen örüntü</h2><div id="nov" class="mut">veri yok</div></section>
+<section class="card span2"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
+<h2 style="margin-top:12px">Titreşim spektrumu — jiroskop</h2><canvas id="sp2" class="sp" width="720" height="110"></canvas>
+<div id="spnote" class="mut mono" style="margin-top:6px">spektrum verisi yok</div></section>
+<section class="card"><h2>Hasar şiddeti</h2><div id="sev" class="mut">— (titreşim alarmı yok)</div>
+<div class="mut" style="margin-top:8px;font-size:12px">İHA pervane hasarı verisinde eğitildi; teşhis tahminidir</div></section>
+<section class="card"><h2>Öğren ve izle</h2><div id="dev" class="mut">cihaz tabanı yok</div></section>
 <section class="card span2"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
 <section class="card span2"><h2>Sağlık ve örüntü olayları</h2><table><thead><tr><th>Zaman (s)</th><th>Tür</th><th>Durum</th><th>Neden</th></tr></thead><tbody id="hev"></tbody></table></section>
 <section class="card"><h2>Health state</h2><span id="badge" class="badge">UNKNOWN</span>
@@ -122,11 +129,61 @@ function renderHealth(s){
   const rows=[];
   (s.health_events||[]).forEach(e=>rows.push([e.t_mono,e.kind==="sensor"?"sensör":"sağlık",e.kind==="sensor"?(e.flag+(e.active?" AÇIK":" KAPALI")):(e.state+(typeof e.health_index==="number"?" (sağlık "+f(e.health_index,0)+")":"")),e.reason]));
   (s.novelty||[]).forEach(e=>rows.push([e.t_mono,"örüntü",e.state,e.state==="NOVEL_PATTERN"?"skor "+f(e.score,2)+" / en yakın "+(e.nearest_class||"-"):""]));
+  (s.device_events||[]).forEach(e=>rows.push([e.t_mono,"cihaz",e.state,e.state==="DEVICE_ANOMALY"?"skor "+f(e.score,2)+" / eşik "+f(e.threshold,2)+((e.top_features||[])[0]?" / "+e.top_features[0].feature:""):""]));
   rows.sort((a,b)=>(b[0]||0)-(a[0]||0));
   $("hev").innerHTML=rows.slice(0,40).map(r=>"<tr><td class='mono'>"+f(r[0],2)+"</td><td>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td><td class='mut'>"+esc(r[3])+"</td></tr>").join("")||"<tr><td colspan=4 class='mut'>olay yok</td></tr>";
 }
+const INFERNO=(()=>{const st=[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],o=[];
+  for(let i=0;i<256;i++){const t=i/255*(st.length-1),k=Math.min(st.length-2,Math.floor(t)),u=t-k;o.push(st[k].map((v,j)=>Math.round(v+(st[k+1][j]-v)*u)))}return o})();
+function drawSpec(cv,fr,key,domKey,edges){
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height,L=34,B=14,pw=w-L,ph=h-B;c.fillStyle="#12151a";c.fillRect(0,0,w,h);
+  if(!fr.length||!edges.length)return;
+  let lo=Infinity,hi=-Infinity;for(const q of fr)for(const v of q[key]){if(v<lo)lo=v;if(v>hi)hi=v}
+  hi=Math.max(hi,lo+1);const nb=fr[0][key].length,nf=fr.length,cw=pw/Math.max(nf,1),rh=ph/nb;
+  fr.forEach((q,i)=>{for(let b=0;b<nb;b++){const u=Math.max(0,Math.min(1,(q[key][b]-lo)/(hi-lo)));const k=INFERNO[Math.round(u*255)];
+    c.fillStyle="rgb("+k[0]+","+k[1]+","+k[2]+")";c.fillRect(L+i*cw,ph-(b+1)*rh,Math.ceil(cw)+.5,Math.ceil(rh)+.5)}});
+  const nyq=edges[edges.length-1];c.fillStyle="#8a94a3";c.font="10px ui-monospace,Menlo,monospace";c.strokeStyle="#2a303a";c.lineWidth=1;
+  for(const hz of[0,50,100,150]){if(hz>nyq)continue;const y=ph-hz/nyq*ph;c.fillText(hz+" Hz",1,Math.max(9,Math.min(ph,y+(hz===0?-2:3))));c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke()}
+  const d=fr[fr.length-1][domKey];
+  if(typeof d==="number"){const y=ph-d/nyq*ph;c.strokeStyle="#4f8fe0";c.lineWidth=1.5;c.beginPath();c.moveTo(L,y);c.lineTo(w,y);c.stroke();
+    c.fillStyle="#fff";c.fillText("▶ "+d.toFixed(0)+" Hz",w-58,Math.max(10,y-3))}
+  c.fillStyle="#8a94a3";c.fillText("eski",L+2,h-2);c.fillText("şimdi",w-30,h-2);
+}
+function renderSpec(s){
+  const sg=s.spectrogram||{freq_edges:[],frames:[]},fr=sg.frames||[];
+  drawSpec($("sp1"),fr,"accel","dom_accel",sg.freq_edges||[]);drawSpec($("sp2"),fr,"gyro","dom_gyro",sg.freq_edges||[]);
+  const l=fr[fr.length-1];$("spnote").textContent=l?fr.length+" kare · baskın frekans: ivme "+f(l.dom_accel,0)+" Hz, jiroskop "+f(l.dom_gyro,0)+" Hz · renk: log10 güç (kare başına normalize)":"spektrum verisi yok";
+}
+function renderSeverity(s){
+  const el=$("sev"),sv=s.severity||(s.health&&s.health.severity)||null;
+  if(!sv||typeof sv!=="object"||!sv.class){el.className="mut";el.textContent="— (titreşim alarmı yok)";return}
+  const ag=sv.class==="agir",ps=sv.p_smoothed||{},pw=sv.p_window||{};
+  const p=ps[sv.class]!=null?ps[sv.class]:pw[sv.class];
+  el.className="";
+  el.innerHTML='<span class="badge" style="background:'+(ag?"#e05555":"#e0a030")+'">'+(ag?"AĞIR (%10 sınıfı)":"HAFİF (%5 sınıfı)")+'</span>'
+    +'<div style="margin-top:8px">'+barRow("hafif",ps.hafif,"hot")+barRow("ağır",ps.agir,"")+'</div>'
+    +'<div class="mut mono">yumuşatılmış olasılık: %'+f((p||0)*100,0)+'</div>';
+}
+function renderDevice(s){
+  const el=$("dev"),b=s.device_baseline,evs=s.device_events||[];
+  if(!b){el.className="mut";el.innerHTML='Cihaz tabanı yüklü değil. Oluşturmak için cihaz sağlıklıyken:<div class="mono" style="margin-top:6px;color:var(--fg)">python -m tiny_aero learn --seconds 60<br>python -m tiny_aero live --baseline device_baseline.json</div>';return}
+  el.className="";
+  const act=!!b.active,ratio=(typeof b.last_score==="number"&&typeof b.threshold==="number"&&b.threshold>0)?b.last_score/b.threshold:null;
+  const starts=evs.filter(e=>e.state==="DEVICE_ANOMALY"),last=starts.length?starts[starts.length-1]:null;
+  let h='<span class="badge" style="background:'+(act?"#e05555":"#3fb27f")+'">'+(act?"CİHAZ ANOMALİSİ":"NORMAL")+'</span>';
+  h+='<div class="sub">Skor / eşik oranı</div>'+barRow("skor/eşik",ratio==null?0:Math.min(1,ratio/2),ratio!=null&&ratio>=1?"hot":"");
+  h+='<div class="mono mut">skor '+f(b.last_score,3)+' / eşik '+f(b.threshold,3)+(ratio==null?"":" (×"+f(ratio,2)+")")+'</div>';
+  h+='<dl style="margin-top:8px">'+dl([["Özellik türü",b.feature_kind],["Bölüm sayısı",b.episodes],["Pencere (yeni/toplam)",(b.novel_windows==null?"-":b.novel_windows)+" / "+(b.windows==null?"-":b.windows)]])+'</dl>';
+  const tf=last&&Array.isArray(last.top_features)?last.top_features:[];
+  if(tf.length)h+='<div class="sub">Son tespitte öne çıkan özellikler (z)</div><div class="mono">'+tf.slice(0,5).map(x=>esc(x.feature)+" "+f(x.z,1)).join("<br>")+'</div>';
+  el.innerHTML=h;
+}
+function safe(fn,s){try{fn(s)}catch(e){}}
 function render(s){
-  renderHealth(s);
+  safe(renderSpec,s);
+  safe(renderHealth,s);
+  safe(renderSeverity,s);
+  safe(renderDevice,s);
   const st=s.state||"UNKNOWN",lw=s.last_window,sm=s.summary;
   const b=$("badge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
   const p=$("src");
