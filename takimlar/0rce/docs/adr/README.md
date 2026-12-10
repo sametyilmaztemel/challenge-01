@@ -13,3 +13,5 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0007](0007-mounting-constrained-robustness.md) | Montaja göre kısıtlı dayanıklılık şartı | Kabul |
 | [0008](0008-damage-severity-head.md) | Hasar şiddeti başlığı (ön kayıt) | Kabul, uygulandı (`tmn-w-375hz-dcyf-sev-v2`; test macro F1 0,801; sapmalar ADR'nin "Sonuç" bölümünde) |
 | [0009](0009-device-baseline-learning.md) | "Öğren ve izle": etiketsiz cihaz tabanı (ön kayıt) | Kabul, uygulandı (bands öznitelikleri; seçim kuralı değiştirildi, ayrıntı "Sonuç" bölümünde) |
+| [0010](0010-confidence-calibration.md) | Güven kalibrasyonu (ön kayıt) | Kabul (deney sürüyor) |
+| [0011](0011-fault-isolation-research.md) | Arızalı motorun konumu, araştırma (ön kayıt) | Kabul (deney sürüyor) |
