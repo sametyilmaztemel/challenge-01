@@ -1,0 +1,110 @@
+{
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu",
+  "n_windows": 1950,
+  "warmup_windows_excluded": 50,
+  "stride": 32,
+  "window": 128,
+  "sample_rate_hz": 375.0,
+  "input": "synthetic SI stream (SyntheticProvider, mode vibration)",
+  "stages": {
+    "window_push": {
+      "mean_ms": 0.20668093948717947,
+      "median_ms": 0.190121,
+      "p95_ms": 0.225228,
+      "p99_ms": 0.43047699999999983,
+      "n": 1950
+    },
+    "validate": {
+      "mean_ms": 0.20347981128205125,
+      "median_ms": 0.19036150000000002,
+      "p95_ms": 0.231766,
+      "p99_ms": 0.36063370999999994,
+      "n": 1950
+    },
+    "input_tensor": {
+      "mean_ms": 0.07914116051282051,
+      "median_ms": 0.073201,
+      "p95_ms": 0.10088055,
+      "p99_ms": 0.13459339999999997,
+      "n": 1950
+    },
+    "inference": {
+      "mean_ms": 0.1524482046153846,
+      "median_ms": 0.14068049999999999,
+      "p95_ms": 0.174195,
+      "p99_ms": 0.2548846899999999,
+      "n": 1950
+    },
+    "softmax_gate": {
+      "mean_ms": 0.13004220358974358,
+      "median_ms": 0.11602100000000001,
+      "p95_ms": 0.154725,
+      "p99_ms": 0.2738604,
+      "n": 1950
+    },
+    "event_fsm": {
+      "mean_ms": 0.009702235897435896,
+      "median_ms": 0.00836,
+      "p95_ms": 0.00908,
+      "p99_ms": 0.02723079999999999,
+      "n": 1950
+    },
+    "health_update": {
+      "mean_ms": 0.12237643025641026,
+      "median_ms": 0.084961,
+      "p95_ms": 0.218542,
+      "p99_ms": 0.3144819999999998,
+      "n": 1950
+    },
+    "novelty": {
+      "mean_ms": 0.3004549374358974,
+      "median_ms": 0.2732015,
+      "p95_ms": 0.3512244499999999,
+      "p99_ms": 0.9841413999999998,
+      "n": 1950
+    },
+    "spectrum": {
+      "mean_ms": 0.2721859661538461,
+      "median_ms": 0.250121,
+      "p95_ms": 0.3106059999999997,
+      "p99_ms": 0.5489994899999997,
+      "n": 1950
+    }
+  },
+  "total": {
+    "mean_ms": 1.4765118892307691,
+    "median_ms": 1.3804089999999998,
+    "p95_ms": 2.018594,
+    "p99_ms": 3.4277338,
+    "n": 1950
+  },
+  "budget_ms": 85.33333333333333,
+  "headroom_factor": 24.894970937747072,
+  "max_window_rate_hz": 677.2718914718515,
+  "max_window_rate_p99_hz": 291.7379406767235,
+  "platform": {
+    "machine": "aarch64",
+    "system": "Linux",
+    "python": "3.10.12",
+    "numpy": "1.21.5",
+    "onnxruntime": "1.15.1",
+    "available_providers": [
+      "CPUExecutionProvider"
+    ],
+    "session_providers": [
+      "CPUExecutionProvider"
+    ],
+    "backend": "cpu",
+    "fallback_reason": null
+  },
+  "note": "Dev-machine / software timing only. Only on-board TIDL numbers count for the competition. Synthetic input stream; total_ms excludes explain_window (runs on alarm entry only) and counts the spectrum stage on every window (runtime computes it every 0.25 s). Not counted: JSONL logging (about 0.1 ms per window on the dev machine) and the severity EWMA; novelty is scored on every window (the runtime gates it), so the total is conservative.",
+  "explain_window": {
+    "mean_ms": 3.96241396,
+    "median_ms": 3.9462270000000004,
+    "p95_ms": 4.08405355,
+    "p99_ms": 4.27862382,
+    "n": 50
+  },
+  "olcum_ortami": "ARM64 Neoverse-N1 sunucu konteyneri, CPU, 1 is parcacigi (O1 DEGILDIR)"
+}

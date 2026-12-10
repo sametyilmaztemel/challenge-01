@@ -1,0 +1,126 @@
+{
+  "protocol": "docs/adr/0010-confidence-calibration.md",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "backend": "cpu",
+  "method": "temperature scaling (NLL), golden-section search on log T, T in [0.05, 20]",
+  "ece_bins": 15,
+  "ece_binning": "equal width, (lo, hi], confidence = max prob",
+  "brier_definition": "multi-class: mean_i sum_k (p_ik - onehot_ik)^2",
+  "fitted_on": "val",
+  "classification_head": {
+    "temperature_fitted": 0.670953500818835,
+    "accepted": true,
+    "temperature": 0.670953500818835,
+    "acceptance_rule": "ADR-0010 item 5: keep T=1 unless validation ECE decreases",
+    "at_search_boundary": false
+  },
+  "severity_head": {
+    "temperature_fitted": 0.9711876674254416,
+    "accepted": true,
+    "temperature": 0.9711876674254416,
+    "acceptance_rule": "ADR-0010 item 5: keep T=1 unless validation ECE decreases",
+    "at_search_boundary": false
+  },
+  "unknown_threshold": {
+    "rule": "2nd percentile of max-prob on correctly classified val windows",
+    "before_T1": 0.5935960197851209,
+    "after_calibrated": 0.6566436763481704
+  },
+  "parity_checks": {
+    "unknown_threshold_T1_recomputed": 0.5935960197851209,
+    "unknown_threshold_manifest": 0.5936,
+    "severity_val_accuracy_recomputed": 0.8144621718991251,
+    "severity_val_accuracy_manifest": 0.8144621718991251,
+    "classification_val_accuracy": 0.9447494852436513,
+    "argmax_unchanged_after_T_val": true
+  },
+  "val": {
+    "n_windows": 5828,
+    "n_real_windows_severity": 3886,
+    "classification": {
+      "before": {
+        "ece": 0.043350259266561976,
+        "brier": 0.08506412106955924,
+        "nll": 0.17296236049615338,
+        "accuracy": 0.9447494852436513,
+        "mean_confidence": 0.9016989121001289,
+        "n": 5828
+      },
+      "after": {
+        "ece": 0.007707906811504496,
+        "brier": 0.08227235537784516,
+        "nll": 0.1470085209194483,
+        "accuracy": 0.9447494852436513,
+        "mean_confidence": 0.9512342414780424,
+        "n": 5828
+      }
+    },
+    "severity": {
+      "before": {
+        "ece": 0.03834650513191198,
+        "brier": 0.2782170649142047,
+        "nll": 0.48367422429427515,
+        "accuracy": 0.8144621718991251,
+        "mean_confidence": 0.7893404135118846,
+        "n": 3886
+      },
+      "after": {
+        "ece": 0.03447972139452852,
+        "brier": 0.277630986251937,
+        "nll": 0.4835150320214641,
+        "accuracy": 0.8144621718991251,
+        "mean_confidence": 0.79474755335694,
+        "n": 3886
+      }
+    },
+    "unknown_rate_before": 0.035003431708991076,
+    "unknown_rate_after": 0.034660260809883325
+  },
+  "test_seti": {
+    "n_samples": 480,
+    "n_real_samples_severity": 320,
+    "classification": {
+      "before": {
+        "ece": 0.061119733321486604,
+        "brier": 0.08629168323211527,
+        "nll": 0.17875903714455188,
+        "accuracy": 0.95,
+        "mean_confidence": 0.8888802666785133,
+        "n": 480
+      },
+      "after": {
+        "ece": 0.01628301839658993,
+        "brier": 0.07731319228624006,
+        "nll": 0.14696960145473154,
+        "accuracy": 0.95,
+        "mean_confidence": 0.9372293363646463,
+        "n": 480
+      }
+    },
+    "severity": {
+      "before": {
+        "ece": 0.039431984262639115,
+        "brier": 0.23141253454097632,
+        "nll": 0.4008600605020762,
+        "accuracy": 0.834375,
+        "mean_confidence": 0.8302422560419066,
+        "n": 320
+      },
+      "after": {
+        "ece": 0.03209361769309767,
+        "brier": 0.2313934152664885,
+        "nll": 0.4007783585508524,
+        "accuracy": 0.834375,
+        "mean_confidence": 0.8347117173569216,
+        "n": 320
+      }
+    },
+    "unknown_rate_before": 0.06458333333333334,
+    "unknown_rate_after": 0.0625,
+    "unknown_rate_before_threshold": 0.5936,
+    "unknown_rate_after_threshold": 0.6566436763481704,
+    "argmax_unchanged_after_T": true,
+    "note": "reporting only; never used for any choice (ADR-0010 item 4)"
+  }
+}

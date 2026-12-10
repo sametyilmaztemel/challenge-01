@@ -72,7 +72,12 @@ def main() -> None:
                       ("baselines/baselines.json", "klasik_yontemler.json"), ("baselines/hypotheses.json", "hipotezler_h2_h5.json"),
                       ("baseline_validation.json", "ogren_izle_cihaz_tabani.json"),
                       ("severity/selection.json", "hasar_siddeti_secim.json"),
-                      ("severity/test_once.json", "hasar_siddeti_test_tek_sefer.json")):
+                      ("severity/test_once.json", "hasar_siddeti_test_tek_sefer.json"),
+                      ("tidl_mixed_precision.json", "tidl_karisik_hassasiyet.json"),
+                      ("calibration/results.json", "guven_kalibrasyonu.json"),
+                      ("fault_isolation/results.json", "ariza_izolasyonu.json"),
+                      ("profile_dev.json", "asama_gecikme_profili_gelistirme.json"),
+                      ("profile_arm64.json", "asama_gecikme_profili_arm64.json")):
         p = runs / src
         if p.is_file():
             put(name, json.loads(p.read_text()))

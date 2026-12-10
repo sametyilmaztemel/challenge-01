@@ -170,6 +170,18 @@ def evaluate(model: OnnxModel, test_dir: Path, out_dir: Path, verify_checksums: 
     }
     if agreement:
         ek.update(agreement)
+    # confidence calibration metrics (ADR-0010): raw softmax and temperature-scaled (T fitted on validation)
+    from .calibration import apply_temperature, brier, ece
+
+    zl = np.asarray(all_logits, dtype=np.float64)
+    yl = np.asarray(labels)
+    ek["ece"] = ece(apply_temperature(zl, 1.0), yl)
+    ek["brier"] = brier(apply_temperature(zl, 1.0), yl)
+    cal = m.calibration or {}
+    if cal.get("temperature_logits"):
+        pc = apply_temperature(zl, float(cal["temperature_logits"]))
+        ek["ece_kalibre"] = ece(pc, yl)
+        ek["brier_kalibre"] = brier(pc, yl)
     sev_rep = None
     if has_sev:  # damage severity on real test samples (pre-registered, ADR-0008)
         sev_classes = list(m.extra["severity"]["classes"])

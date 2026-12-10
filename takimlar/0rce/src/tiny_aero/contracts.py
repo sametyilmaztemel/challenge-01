@@ -66,6 +66,9 @@ class ModelManifest:
     # Rule-based idle gate (not part of the model): windows whose AC RMS is below these limits (derived
     # from the TRAIN split: half the minimum seen while the machine operates) are reported as "idle".
     idle_gate: Optional[Dict[str, float]] = None
+    # Temperature scaling fitted on VALIDATION (ADR-0010). Offline analysis: runtime decisions (UNKNOWN
+    # threshold, health index) use uncalibrated probabilities; evaluate.py reports ECE/Brier with both.
+    calibration: Optional[Dict[str, object]] = None
     extra: Dict[str, object] = field(default_factory=dict)
 
     @classmethod
@@ -98,6 +101,11 @@ class ModelManifest:
             raise ValueError("classes must be >=2 unique names")
         if self.normal_class not in self.classes:
             raise ValueError("normal_class must be one of classes")
+        if self.calibration is not None:
+            for k in ("temperature_logits", "temperature_severity"):
+                v = self.calibration.get(k)
+                if v is not None and not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
+                    raise ValueError(f"calibration.{k} must be a finite number > 0")
         if Path(self.onnx_file).name != self.onnx_file:
             raise ValueError("onnx_file must be a bare file name")
 

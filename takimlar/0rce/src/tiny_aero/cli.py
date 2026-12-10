@@ -254,6 +254,20 @@ def cmd_benchmark(a) -> int:
     return 0
 
 
+def cmd_profile(a) -> int:
+    from .profiler import main as profiler_main
+
+    argv = ["--model-dir", a.model_dir, "--backend", a.backend, "--threads", str(a.threads),
+            "--windows", str(a.windows)]
+    if a.allow_cpu_fallback:
+        argv.append("--allow-cpu-fallback")
+    if a.out:
+        argv += ["--out", a.out]
+    if a.no_explain:
+        argv.append("--no-explain")
+    return int(profiler_main(argv) or 0)
+
+
 def cmd_info(a) -> int:
     import platform
 
@@ -338,6 +352,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--iterations", type=int, default=2000)
     p.add_argument("--warmup", type=int, default=50)
     p.set_defaults(func=cmd_benchmark)
+
+    p = sub.add_parser("profile", help="per-stage latency profile (preprocessing, inference, health, novelty, ...)")
+    _add_model_args(p)
+    p.add_argument("--out", default=None)
+    p.add_argument("--windows", type=int, default=2000)
+    p.add_argument("--no-explain", action="store_true")
+    p.set_defaults(func=cmd_profile)
 
     p = sub.add_parser("info", help="environment info")
     p.set_defaults(func=cmd_info)

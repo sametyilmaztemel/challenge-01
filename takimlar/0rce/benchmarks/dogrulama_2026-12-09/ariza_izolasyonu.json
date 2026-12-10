@@ -1,0 +1,1429 @@
+{
+  "adr": "docs/adr/0011-fault-isolation-research.md",
+  "classes": [
+    "M1",
+    "M2",
+    "M3",
+    "M5",
+    "M6"
+  ],
+  "chance_macro_f1_reference": 0.2,
+  "forbidden_flights_never_loaded": [
+    "FAULT_M4_10",
+    "FAULT_M4_5",
+    "NO_FAULT5",
+    "NO_FAULT6"
+  ],
+  "splits_loaded": [
+    "train",
+    "val"
+  ],
+  "data": {
+    "n_windows": 13669,
+    "per_flight": {
+      "FAULT_M1_10": 1680,
+      "FAULT_M1_5": 1500,
+      "FAULT_M2_10": 1767,
+      "FAULT_M2_5": 957,
+      "FAULT_M3_10": 1293,
+      "FAULT_M3_5": 1639,
+      "FAULT_M5_10": 1545,
+      "FAULT_M5_5": 834,
+      "FAULT_M6_10": 1548,
+      "FAULT_M6_5": 906
+    },
+    "imus": [
+      0,
+      1,
+      2
+    ],
+    "window_s": 0.3413333333333333,
+    "fs_hz": 375.0,
+    "time_source": "t0 from {split}_meta.json"
+  },
+  "classical_feature_names": [
+    "ax_band0-25Hz",
+    "ax_band25-50Hz",
+    "ax_band50-95Hz",
+    "ax_band95-140Hz",
+    "ax_band140-187.5Hz",
+    "ay_band0-25Hz",
+    "ay_band25-50Hz",
+    "ay_band50-95Hz",
+    "ay_band95-140Hz",
+    "ay_band140-187.5Hz",
+    "az_band0-25Hz",
+    "az_band25-50Hz",
+    "az_band50-95Hz",
+    "az_band95-140Hz",
+    "az_band140-187.5Hz",
+    "gx_band0-25Hz",
+    "gx_band25-50Hz",
+    "gx_band50-95Hz",
+    "gx_band95-140Hz",
+    "gx_band140-187.5Hz",
+    "gy_band0-25Hz",
+    "gy_band25-50Hz",
+    "gy_band50-95Hz",
+    "gy_band95-140Hz",
+    "gy_band140-187.5Hz",
+    "gz_band0-25Hz",
+    "gz_band25-50Hz",
+    "gz_band50-95Hz",
+    "gz_band95-140Hz",
+    "gz_band140-187.5Hz",
+    "acc_ac_rms",
+    "gyro_ac_rms",
+    "coh_ax_ay_95-140Hz",
+    "cosphase_ax_ay_95-140Hz",
+    "sinphase_ax_ay_95-140Hz",
+    "coh_ax_gz_95-140Hz",
+    "cosphase_ax_gz_95-140Hz",
+    "sinphase_ax_gz_95-140Hz",
+    "coh_ay_gz_95-140Hz",
+    "cosphase_ay_gz_95-140Hz",
+    "sinphase_ay_gz_95-140Hz",
+    "coh_gx_gy_95-140Hz",
+    "cosphase_gx_gy_95-140Hz",
+    "sinphase_gx_gy_95-140Hz",
+    "coh_az_gx_95-140Hz",
+    "cosphase_az_gx_95-140Hz",
+    "sinphase_az_gx_95-140Hz",
+    "coh_az_gy_95-140Hz",
+    "cosphase_az_gy_95-140Hz",
+    "sinphase_az_gy_95-140Hz",
+    "cos2dir_axay_95-140Hz",
+    "sin2dir_axay_95-140Hz",
+    "aniso_axay_95-140Hz",
+    "cos2dir_gxgy_95-140Hz",
+    "sin2dir_gxgy_95-140Hz",
+    "aniso_gxgy_95-140Hz"
+  ],
+  "folds": {
+    "A": {
+      "train_flights": [
+        "FAULT_M1_5",
+        "FAULT_M2_5",
+        "FAULT_M3_5",
+        "FAULT_M5_5",
+        "FAULT_M6_5"
+      ],
+      "eval_flights": [
+        "FAULT_M1_10",
+        "FAULT_M2_10",
+        "FAULT_M3_10",
+        "FAULT_M5_10",
+        "FAULT_M6_10"
+      ],
+      "inner_split": {
+        "inner_train": 4585,
+        "inner_val": 1236,
+        "purged_overlap": 15,
+        "cut_t0_s": {
+          "FAULT_M1_5": 264.979093,
+          "FAULT_M2_5": 116.969199,
+          "FAULT_M3_5": 278.65854033333335,
+          "FAULT_M5_5": 117.50641199999998,
+          "FAULT_M6_5": 111.71689266666667
+        }
+      },
+      "n_eval": 7833,
+      "logreg": {
+        "inner_val_macro_f1_by_C": {
+          "0.01": 0.8780847415181509,
+          "0.1": 0.8837478984524229,
+          "1.0": 0.888936453685212,
+          "10.0": 0.8860969168776325
+        },
+        "selected_C": 1.0,
+        "refit_on": "all windows of training flights",
+        "eval": {
+          "n": 7833,
+          "macro_f1": 0.5199933084616115,
+          "accuracy": 0.5568747606281118,
+          "balanced_accuracy": 0.5638555963504476,
+          "per_class_f1": {
+            "M1": 0.5920558239398818,
+            "M2": 0.4761584956346541,
+            "M3": 0.6352178610010804,
+            "M5": 0.662431941923775,
+            "M6": 0.2341024198086663
+          },
+          "confusion_matrix": [
+            [
+              1103,
+              203,
+              365,
+              6,
+              3
+            ],
+            [
+              335,
+              709,
+              43,
+              672,
+              8
+            ],
+            [
+              311,
+              1,
+              882,
+              99,
+              0
+            ],
+            [
+              29,
+              41,
+              5,
+              1460,
+              10
+            ],
+            [
+              268,
+              257,
+              189,
+              626,
+              208
+            ]
+          ],
+          "confusion_rows": "true M1,M2,M3,M5,M6",
+          "confusion_cols": "pred M1,M2,M3,M5,M6",
+          "imu0_only": {
+            "n": 2611,
+            "macro_f1": 0.49856803146814765
+          },
+          "flight_vote_exploratory": {
+            "flights": {
+              "FAULT_M1_10": {
+                "true": "M1",
+                "vote": "M1",
+                "vote_share": 0.656547619047619
+              },
+              "FAULT_M2_10": {
+                "true": "M2",
+                "vote": "M2",
+                "vote_share": 0.4012450481041313
+              },
+              "FAULT_M3_10": {
+                "true": "M3",
+                "vote": "M3",
+                "vote_share": 0.6821345707656613
+              },
+              "FAULT_M5_10": {
+                "true": "M5",
+                "vote": "M5",
+                "vote_share": 0.9449838187702265
+              },
+              "FAULT_M6_10": {
+                "true": "M6",
+                "vote": "M5",
+                "vote_share": 0.4043927648578811
+              }
+            },
+            "n_correct": 4,
+            "n_flights": 5
+          }
+        }
+      },
+      "cnn": {
+        "selection_mean_inner_val_macro_f1_by_width": {
+          "[8, 16, 32]": 0.8594015937611715,
+          "[16, 32, 64]": 0.8849538547402324
+        },
+        "selected_widths": [
+          16,
+          32,
+          64
+        ],
+        "params": 9925,
+        "evaluated_model": "selected-epoch checkpoint trained on the inner 80 % block (no refit)",
+        "per_seed": [
+          {
+            "seed": 1,
+            "best_epoch": 26,
+            "inner_val_macro_f1": 0.8750502495706405,
+            "inner_val_history": [
+              0.2029,
+              0.2294,
+              0.2305,
+              0.2372,
+              0.2448,
+              0.3526,
+              0.4871,
+              0.5643,
+              0.686,
+              0.7019,
+              0.7302,
+              0.7983,
+              0.7871,
+              0.7302,
+              0.8596,
+              0.8515,
+              0.7913,
+              0.8076,
+              0.8448,
+              0.8313,
+              0.8511,
+              0.8533,
+              0.8604,
+              0.8584,
+              0.8671,
+              0.8635,
+              0.8751,
+              0.8737,
+              0.8681,
+              0.8687
+            ],
+            "eval": {
+              "n": 7833,
+              "macro_f1": 0.7567933284464631,
+              "accuracy": 0.7585854717222009,
+              "balanced_accuracy": 0.7628359858935089,
+              "per_class_f1": {
+                "M1": 0.7301414581066377,
+                "M2": 0.7584917419756934,
+                "M3": 0.7612095933263816,
+                "M5": 0.8343929760823493,
+                "M6": 0.6997308727412533
+              },
+              "confusion_matrix": [
+                [
+                  1342,
+                  77,
+                  219,
+                  14,
+                  28
+                ],
+                [
+                  0,
+                  1217,
+                  198,
+                  338,
+                  14
+                ],
+                [
+                  164,
+                  10,
+                  1095,
+                  1,
+                  23
+                ],
+                [
+                  3,
+                  60,
+                  26,
+                  1378,
+                  78
+                ],
+                [
+                  487,
+                  78,
+                  46,
+                  27,
+                  910
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 2611,
+                "macro_f1": 0.7318424040150924
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_10": {
+                    "true": "M1",
+                    "vote": "M1",
+                    "vote_share": 0.7988095238095239
+                  },
+                  "FAULT_M2_10": {
+                    "true": "M2",
+                    "vote": "M2",
+                    "vote_share": 0.688737973967176
+                  },
+                  "FAULT_M3_10": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.8468677494199536
+                  },
+                  "FAULT_M5_10": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.8919093851132686
+                  },
+                  "FAULT_M6_10": {
+                    "true": "M6",
+                    "vote": "M6",
+                    "vote_share": 0.5878552971576227
+                  }
+                },
+                "n_correct": 5,
+                "n_flights": 5
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "best_epoch": 24,
+            "inner_val_macro_f1": 0.9009255140557455,
+            "inner_val_history": [
+              0.2049,
+              0.2368,
+              0.2512,
+              0.2442,
+              0.2494,
+              0.2978,
+              0.4367,
+              0.5013,
+              0.5246,
+              0.6604,
+              0.7686,
+              0.7028,
+              0.7582,
+              0.8205,
+              0.7917,
+              0.8181,
+              0.8162,
+              0.8562,
+              0.8185,
+              0.8746,
+              0.8606,
+              0.8904,
+              0.8831,
+              0.8872,
+              0.9009,
+              0.8972,
+              0.8965,
+              0.9005,
+              0.9008,
+              0.9008
+            ],
+            "eval": {
+              "n": 7833,
+              "macro_f1": 0.6880212158082033,
+              "accuracy": 0.6967956083237584,
+              "balanced_accuracy": 0.7066812191725276,
+              "per_class_f1": {
+                "M1": 0.6581333333333332,
+                "M2": 0.6924577373211964,
+                "M3": 0.7144125480911512,
+                "M5": 0.838189708617483,
+                "M6": 0.5369127516778524
+              },
+              "confusion_matrix": [
+                [
+                  1234,
+                  85,
+                  347,
+                  7,
+                  7
+                ],
+                [
+                  29,
+                  1065,
+                  418,
+                  249,
+                  6
+                ],
+                [
+                  77,
+                  5,
+                  1207,
+                  1,
+                  3
+                ],
+                [
+                  10,
+                  33,
+                  79,
+                  1352,
+                  71
+                ],
+                [
+                  720,
+                  121,
+                  35,
+                  72,
+                  600
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 2611,
+                "macro_f1": 0.6335887967179942
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_10": {
+                    "true": "M1",
+                    "vote": "M1",
+                    "vote_share": 0.7345238095238096
+                  },
+                  "FAULT_M2_10": {
+                    "true": "M2",
+                    "vote": "M2",
+                    "vote_share": 0.6027164685908319
+                  },
+                  "FAULT_M3_10": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.9334880123743233
+                  },
+                  "FAULT_M5_10": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.8750809061488674
+                  },
+                  "FAULT_M6_10": {
+                    "true": "M6",
+                    "vote": "M1",
+                    "vote_share": 0.46511627906976744
+                  }
+                },
+                "n_correct": 4,
+                "n_flights": 5
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "best_epoch": 23,
+            "inner_val_macro_f1": 0.878885800594311,
+            "inner_val_history": [
+              0.1895,
+              0.2091,
+              0.2117,
+              0.2205,
+              0.2226,
+              0.2867,
+              0.3433,
+              0.4022,
+              0.4181,
+              0.5602,
+              0.6942,
+              0.7424,
+              0.8131,
+              0.7891,
+              0.8032,
+              0.8026,
+              0.8201,
+              0.7801,
+              0.8788,
+              0.8029,
+              0.824,
+              0.8462,
+              0.8565,
+              0.8789,
+              0.8501,
+              0.8697,
+              0.865,
+              0.8661,
+              0.8677,
+              0.8704
+            ],
+            "eval": {
+              "n": 7833,
+              "macro_f1": 0.6642878941708119,
+              "accuracy": 0.6699859568492277,
+              "balanced_accuracy": 0.679531647772003,
+              "per_class_f1": {
+                "M1": 0.6618512573568753,
+                "M2": 0.6047138047138048,
+                "M3": 0.7038927887683472,
+                "M5": 0.7520875323927441,
+                "M6": 0.5988940876222884
+              },
+              "confusion_matrix": [
+                [
+                  1237,
+                  124,
+                  257,
+                  56,
+                  6
+                ],
+                [
+                  37,
+                  898,
+                  366,
+                  466,
+                  0
+                ],
+                [
+                  121,
+                  26,
+                  1103,
+                  6,
+                  37
+                ],
+                [
+                  8,
+                  87,
+                  88,
+                  1306,
+                  56
+                ],
+                [
+                  655,
+                  68,
+                  27,
+                  94,
+                  704
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 2611,
+                "macro_f1": 0.6003793944095955
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_10": {
+                    "true": "M1",
+                    "vote": "M1",
+                    "vote_share": 0.7363095238095239
+                  },
+                  "FAULT_M2_10": {
+                    "true": "M2",
+                    "vote": "M2",
+                    "vote_share": 0.5082059988681381
+                  },
+                  "FAULT_M3_10": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.8530549110595514
+                  },
+                  "FAULT_M5_10": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.8453074433656957
+                  },
+                  "FAULT_M6_10": {
+                    "true": "M6",
+                    "vote": "M6",
+                    "vote_share": 0.45478036175710596
+                  }
+                },
+                "n_correct": 5,
+                "n_flights": 5
+              }
+            }
+          }
+        ],
+        "eval_macro_f1_mean": 0.703034146141826,
+        "eval_macro_f1_std": 0.039228857579876604,
+        "eval_accuracy_mean": 0.7084556789650623
+      },
+      "exploratory_logreg_plus_50_95Hz_cross": {
+        "selected_C": 0.1,
+        "eval_macro_f1": 0.5824973160288013,
+        "eval_accuracy": 0.5946636027064981
+      },
+      "physics_check_training_flights": {
+        "band_hz": [
+          95.0,
+          140.0
+        ],
+        "angle_convention": "axial (mod 180), atan2(ay, ax) in body FRD: 0 = forward, +90 = right",
+        "per_motor": {
+          "M1": {
+            "n_windows": 1500,
+            "mean_axial_angle_deg": 21.4,
+            "resultant_length": 0.712,
+            "pooled_cov_angle_deg": 14.4,
+            "median_anisotropy": 0.483
+          },
+          "M2": {
+            "n_windows": 957,
+            "mean_axial_angle_deg": -0.1,
+            "resultant_length": 0.895,
+            "pooled_cov_angle_deg": 1.5,
+            "median_anisotropy": 0.672
+          },
+          "M3": {
+            "n_windows": 1639,
+            "mean_axial_angle_deg": -24.1,
+            "resultant_length": 0.752,
+            "pooled_cov_angle_deg": -25.9,
+            "median_anisotropy": 0.577
+          },
+          "M5": {
+            "n_windows": 834,
+            "mean_axial_angle_deg": -14.5,
+            "resultant_length": 0.911,
+            "pooled_cov_angle_deg": -9.0,
+            "median_anisotropy": 0.544
+          },
+          "M6": {
+            "n_windows": 906,
+            "mean_axial_angle_deg": -6.3,
+            "resultant_length": 0.967,
+            "pooled_cov_angle_deg": -7.6,
+            "median_anisotropy": 0.728
+          }
+        },
+        "pairwise_axial_separation_deg": {
+          "M1-M2": 21.5,
+          "M1-M3": 45.5,
+          "M1-M5": 35.9,
+          "M1-M6": 27.7,
+          "M2-M3": 24.0,
+          "M2-M5": 14.4,
+          "M2-M6": 6.2,
+          "M3-M5": 9.6,
+          "M3-M6": 17.8,
+          "M5-M6": 8.2
+        },
+        "hypothesis_ardupilot_hexa_x_deg": {
+          "M1": 90.0,
+          "M2": -90.0,
+          "M3": -30.0,
+          "M5": 30.0,
+          "M6": -150.0
+        },
+        "hypothesis_note": "hexa-X arms are 60 deg apart; mod 180 opposite arms share an axis: M1/M2 (90), M5/M6 (30), M3 (150). A purely linear vibration direction therefore cannot separate opposite motors. UAV-FD motor label -> ArduPilot motor number mapping is unverified.",
+        "hypothesis_mean_abs_axial_error_deg_at_offset0": 49.0,
+        "hypothesis_best_offset_deg": 135.5,
+        "hypothesis_mean_abs_axial_error_deg_at_best_offset": 25.7,
+        "random_reference_mean_abs_axial_error_deg": 45.0
+      }
+    },
+    "B": {
+      "train_flights": [
+        "FAULT_M1_10",
+        "FAULT_M2_10",
+        "FAULT_M3_10",
+        "FAULT_M5_10",
+        "FAULT_M6_10"
+      ],
+      "eval_flights": [
+        "FAULT_M1_5",
+        "FAULT_M2_5",
+        "FAULT_M3_5",
+        "FAULT_M5_5",
+        "FAULT_M6_5"
+      ],
+      "inner_split": {
+        "inner_train": 6246,
+        "inner_val": 1572,
+        "purged_overlap": 15,
+        "cut_t0_s": {
+          "FAULT_M1_10": 1727.7884226666665,
+          "FAULT_M2_10": 159.918631,
+          "FAULT_M3_10": 168.82427966666665,
+          "FAULT_M5_10": 146.28629066666664,
+          "FAULT_M6_10": 168.99751866666668
+        }
+      },
+      "n_eval": 5836,
+      "logreg": {
+        "inner_val_macro_f1_by_C": {
+          "0.01": 0.9431687141147738,
+          "0.1": 0.957448287944026,
+          "1.0": 0.9614028477518988,
+          "10.0": 0.9578191594330846
+        },
+        "selected_C": 1.0,
+        "refit_on": "all windows of training flights",
+        "eval": {
+          "n": 5836,
+          "macro_f1": 0.5332287927653966,
+          "accuracy": 0.594928032899246,
+          "balanced_accuracy": 0.5777170153340336,
+          "per_class_f1": {
+            "M1": 0.6417466093284816,
+            "M2": 0.18469656992084435,
+            "M3": 0.708284023668639,
+            "M5": 0.6238955051863235,
+            "M6": 0.5075212557226947
+          },
+          "confusion_matrix": [
+            [
+              970,
+              37,
+              439,
+              44,
+              10
+            ],
+            [
+              223,
+              105,
+              73,
+              360,
+              196
+            ],
+            [
+              301,
+              24,
+              1197,
+              100,
+              17
+            ],
+            [
+              0,
+              3,
+              7,
+              812,
+              12
+            ],
+            [
+              29,
+              11,
+              25,
+              453,
+              388
+            ]
+          ],
+          "confusion_rows": "true M1,M2,M3,M5,M6",
+          "confusion_cols": "pred M1,M2,M3,M5,M6",
+          "imu0_only": {
+            "n": 1946,
+            "macro_f1": 0.48299383420473063
+          },
+          "flight_vote_exploratory": {
+            "flights": {
+              "FAULT_M1_5": {
+                "true": "M1",
+                "vote": "M1",
+                "vote_share": 0.6466666666666666
+              },
+              "FAULT_M2_5": {
+                "true": "M2",
+                "vote": "M5",
+                "vote_share": 0.3761755485893417
+              },
+              "FAULT_M3_5": {
+                "true": "M3",
+                "vote": "M3",
+                "vote_share": 0.7303233679072605
+              },
+              "FAULT_M5_5": {
+                "true": "M5",
+                "vote": "M5",
+                "vote_share": 0.973621103117506
+              },
+              "FAULT_M6_5": {
+                "true": "M6",
+                "vote": "M5",
+                "vote_share": 0.5
+              }
+            },
+            "n_correct": 3,
+            "n_flights": 5
+          }
+        }
+      },
+      "cnn": {
+        "selection_mean_inner_val_macro_f1_by_width": {
+          "[8, 16, 32]": 0.9829572823844289,
+          "[16, 32, 64]": 0.9918154297334584
+        },
+        "selected_widths": [
+          16,
+          32,
+          64
+        ],
+        "params": 9925,
+        "evaluated_model": "selected-epoch checkpoint trained on the inner 80 % block (no refit)",
+        "per_seed": [
+          {
+            "seed": 1,
+            "best_epoch": 25,
+            "inner_val_macro_f1": 0.9935865340447334,
+            "inner_val_history": [
+              0.2008,
+              0.2386,
+              0.3245,
+              0.4183,
+              0.5445,
+              0.7715,
+              0.9158,
+              0.8957,
+              0.9438,
+              0.9677,
+              0.9728,
+              0.9661,
+              0.9671,
+              0.9807,
+              0.9839,
+              0.9786,
+              0.9809,
+              0.9846,
+              0.9853,
+              0.9883,
+              0.9928,
+              0.9885,
+              0.9923,
+              0.989,
+              0.9884,
+              0.9936,
+              0.991,
+              0.9924,
+              0.9923,
+              0.9917
+            ],
+            "eval": {
+              "n": 5836,
+              "macro_f1": 0.43622445181320835,
+              "accuracy": 0.5059972583961617,
+              "balanced_accuracy": 0.49644400989808074,
+              "per_class_f1": {
+                "M1": 0.4783127735773975,
+                "M2": 0.06793206793206794,
+                "M3": 0.723249469536223,
+                "M5": 0.634493670886076,
+                "M6": 0.27713427713427713
+              },
+              "confusion_matrix": [
+                [
+                  601,
+                  5,
+                  427,
+                  22,
+                  445
+                ],
+                [
+                  114,
+                  34,
+                  24,
+                  191,
+                  594
+                ],
+                [
+                  277,
+                  5,
+                  1193,
+                  129,
+                  35
+                ],
+                [
+                  4,
+                  0,
+                  0,
+                  802,
+                  28
+                ],
+                [
+                  17,
+                  0,
+                  16,
+                  550,
+                  323
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 1946,
+                "macro_f1": 0.40810786859582837
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_5": {
+                    "true": "M1",
+                    "vote": "M1",
+                    "vote_share": 0.40066666666666667
+                  },
+                  "FAULT_M2_5": {
+                    "true": "M2",
+                    "vote": "M6",
+                    "vote_share": 0.6206896551724138
+                  },
+                  "FAULT_M3_5": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.7278828553996339
+                  },
+                  "FAULT_M5_5": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.9616306954436451
+                  },
+                  "FAULT_M6_5": {
+                    "true": "M6",
+                    "vote": "M5",
+                    "vote_share": 0.6070640176600441
+                  }
+                },
+                "n_correct": 3,
+                "n_flights": 5
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "best_epoch": 25,
+            "inner_val_macro_f1": 0.9973127089970697,
+            "inner_val_history": [
+              0.2247,
+              0.2841,
+              0.3369,
+              0.5146,
+              0.6816,
+              0.8476,
+              0.9238,
+              0.9601,
+              0.9104,
+              0.9673,
+              0.9874,
+              0.9747,
+              0.9852,
+              0.9852,
+              0.9841,
+              0.9884,
+              0.9915,
+              0.9937,
+              0.9834,
+              0.9897,
+              0.9911,
+              0.9935,
+              0.9947,
+              0.9947,
+              0.9935,
+              0.9973,
+              0.9954,
+              0.9973,
+              0.9961,
+              0.9967
+            ],
+            "eval": {
+              "n": 5836,
+              "macro_f1": 0.4106720373686934,
+              "accuracy": 0.453050034270048,
+              "balanced_accuracy": 0.4649843811851212,
+              "per_class_f1": {
+                "M1": 0.3918874713771671,
+                "M2": 0.05410821643286574,
+                "M3": 0.5732349841938882,
+                "M5": 0.6923425464431355,
+                "M6": 0.34178696839641043
+              },
+              "confusion_matrix": [
+                [
+                  599,
+                  5,
+                  381,
+                  26,
+                  489
+                ],
+                [
+                  173,
+                  27,
+                  8,
+                  126,
+                  623
+                ],
+                [
+                  683,
+                  6,
+                  816,
+                  81,
+                  53
+                ],
+                [
+                  15,
+                  1,
+                  0,
+                  764,
+                  54
+                ],
+                [
+                  87,
+                  2,
+                  3,
+                  376,
+                  438
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 1946,
+                "macro_f1": 0.38582075475802907
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_5": {
+                    "true": "M1",
+                    "vote": "M1",
+                    "vote_share": 0.3993333333333333
+                  },
+                  "FAULT_M2_5": {
+                    "true": "M2",
+                    "vote": "M6",
+                    "vote_share": 0.6509926854754441
+                  },
+                  "FAULT_M3_5": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.4978645515558267
+                  },
+                  "FAULT_M5_5": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.9160671462829736
+                  },
+                  "FAULT_M6_5": {
+                    "true": "M6",
+                    "vote": "M6",
+                    "vote_share": 0.48344370860927155
+                  }
+                },
+                "n_correct": 4,
+                "n_flights": 5
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "best_epoch": 25,
+            "inner_val_macro_f1": 0.9845470461585719,
+            "inner_val_history": [
+              0.2038,
+              0.2705,
+              0.3577,
+              0.4715,
+              0.5888,
+              0.7539,
+              0.8203,
+              0.8876,
+              0.9326,
+              0.9445,
+              0.9479,
+              0.9446,
+              0.944,
+              0.9676,
+              0.9629,
+              0.9732,
+              0.9757,
+              0.9635,
+              0.9702,
+              0.9724,
+              0.9823,
+              0.9789,
+              0.9806,
+              0.9781,
+              0.9813,
+              0.9845,
+              0.9845,
+              0.9826,
+              0.9826,
+              0.9845
+            ],
+            "eval": {
+              "n": 5836,
+              "macro_f1": 0.41191192150531253,
+              "accuracy": 0.46401644962302946,
+              "balanced_accuracy": 0.4691916692931546,
+              "per_class_f1": {
+                "M1": 0.33565919941241273,
+                "M2": 0.06633165829145729,
+                "M3": 0.6569712298450838,
+                "M5": 0.6605101143359718,
+                "M6": 0.34008740564163686
+              },
+              "confusion_matrix": [
+                [
+                  457,
+                  2,
+                  435,
+                  25,
+                  581
+                ],
+                [
+                  145,
+                  33,
+                  45,
+                  253,
+                  481
+                ],
+                [
+                  433,
+                  2,
+                  1039,
+                  105,
+                  60
+                ],
+                [
+                  21,
+                  1,
+                  0,
+                  751,
+                  61
+                ],
+                [
+                  167,
+                  0,
+                  5,
+                  306,
+                  428
+                ]
+              ],
+              "confusion_rows": "true M1,M2,M3,M5,M6",
+              "confusion_cols": "pred M1,M2,M3,M5,M6",
+              "imu0_only": {
+                "n": 1946,
+                "macro_f1": 0.3953617854795875
+              },
+              "flight_vote_exploratory": {
+                "flights": {
+                  "FAULT_M1_5": {
+                    "true": "M1",
+                    "vote": "M6",
+                    "vote_share": 0.3873333333333333
+                  },
+                  "FAULT_M2_5": {
+                    "true": "M2",
+                    "vote": "M6",
+                    "vote_share": 0.5026123301985371
+                  },
+                  "FAULT_M3_5": {
+                    "true": "M3",
+                    "vote": "M3",
+                    "vote_share": 0.6339231238560098
+                  },
+                  "FAULT_M5_5": {
+                    "true": "M5",
+                    "vote": "M5",
+                    "vote_share": 0.9004796163069544
+                  },
+                  "FAULT_M6_5": {
+                    "true": "M6",
+                    "vote": "M6",
+                    "vote_share": 0.47240618101545256
+                  }
+                },
+                "n_correct": 3,
+                "n_flights": 5
+              }
+            }
+          }
+        ],
+        "eval_macro_f1_mean": 0.4196028035624047,
+        "eval_macro_f1_std": 0.01176417502698033,
+        "eval_accuracy_mean": 0.47435458076307974
+      },
+      "exploratory_logreg_plus_50_95Hz_cross": {
+        "selected_C": 1.0,
+        "eval_macro_f1": 0.5035179368461997,
+        "eval_accuracy": 0.567854694996573
+      },
+      "physics_check_training_flights": {
+        "band_hz": [
+          95.0,
+          140.0
+        ],
+        "angle_convention": "axial (mod 180), atan2(ay, ax) in body FRD: 0 = forward, +90 = right",
+        "per_motor": {
+          "M1": {
+            "n_windows": 1680,
+            "mean_axial_angle_deg": 45.1,
+            "resultant_length": 0.829,
+            "pooled_cov_angle_deg": 39.8,
+            "median_anisotropy": 0.591
+          },
+          "M2": {
+            "n_windows": 1767,
+            "mean_axial_angle_deg": 47.7,
+            "resultant_length": 0.738,
+            "pooled_cov_angle_deg": 56.5,
+            "median_anisotropy": 0.556
+          },
+          "M3": {
+            "n_windows": 1293,
+            "mean_axial_angle_deg": -33.8,
+            "resultant_length": 0.594,
+            "pooled_cov_angle_deg": -38.7,
+            "median_anisotropy": 0.519
+          },
+          "M5": {
+            "n_windows": 1545,
+            "mean_axial_angle_deg": -18.9,
+            "resultant_length": 0.724,
+            "pooled_cov_angle_deg": -12.6,
+            "median_anisotropy": 0.392
+          },
+          "M6": {
+            "n_windows": 1548,
+            "mean_axial_angle_deg": 35.0,
+            "resultant_length": 0.913,
+            "pooled_cov_angle_deg": 33.5,
+            "median_anisotropy": 0.65
+          }
+        },
+        "pairwise_axial_separation_deg": {
+          "M1-M2": 2.6,
+          "M1-M3": 78.9,
+          "M1-M5": 64.0,
+          "M1-M6": 10.1,
+          "M2-M3": 81.5,
+          "M2-M5": 66.6,
+          "M2-M6": 12.7,
+          "M3-M5": 14.9,
+          "M3-M6": 68.8,
+          "M5-M6": 53.9
+        },
+        "hypothesis_ardupilot_hexa_x_deg": {
+          "M1": 90.0,
+          "M2": -90.0,
+          "M3": -30.0,
+          "M5": 30.0,
+          "M6": -150.0
+        },
+        "hypothesis_note": "hexa-X arms are 60 deg apart; mod 180 opposite arms share an axis: M1/M2 (90), M5/M6 (30), M3 (150). A purely linear vibration direction therefore cannot separate opposite motors. UAV-FD motor label -> ArduPilot motor number mapping is unverified.",
+        "hypothesis_mean_abs_axial_error_deg_at_offset0": 29.0,
+        "hypothesis_best_offset_deg": 137.5,
+        "hypothesis_mean_abs_axial_error_deg_at_best_offset": 19.0,
+        "random_reference_mean_abs_axial_error_deg": 45.0
+      }
+    }
+  },
+  "average_over_folds": {
+    "logreg_macro_f1": 0.526611050613504,
+    "logreg_accuracy": 0.5759013967636789,
+    "cnn_macro_f1_mean_over_seeds": 0.5613184748521154,
+    "cnn_accuracy_mean_over_seeds": 0.591405129864071,
+    "exploratory_logreg_plus_50_95Hz_macro_f1": 0.5430076264375006
+  },
+  "physics_check_all_used_flights": {
+    "band_hz": [
+      95.0,
+      140.0
+    ],
+    "angle_convention": "axial (mod 180), atan2(ay, ax) in body FRD: 0 = forward, +90 = right",
+    "per_motor": {
+      "M1": {
+        "n_windows": 3180,
+        "mean_axial_angle_deg": 34.9,
+        "resultant_length": 0.709,
+        "pooled_cov_angle_deg": 28.0,
+        "median_anisotropy": 0.542
+      },
+      "M2": {
+        "n_windows": 2724,
+        "mean_axial_angle_deg": 30.2,
+        "resultant_length": 0.546,
+        "pooled_cov_angle_deg": 49.3,
+        "median_anisotropy": 0.599
+      },
+      "M3": {
+        "n_windows": 2932,
+        "mean_axial_angle_deg": -27.8,
+        "resultant_length": 0.673,
+        "pooled_cov_angle_deg": -32.0,
+        "median_anisotropy": 0.55
+      },
+      "M5": {
+        "n_windows": 2379,
+        "mean_axial_angle_deg": -17.1,
+        "resultant_length": 0.787,
+        "pooled_cov_angle_deg": -11.6,
+        "median_anisotropy": 0.434
+      },
+      "M6": {
+        "n_windows": 2454,
+        "mean_axial_angle_deg": 20.2,
+        "resultant_length": 0.716,
+        "pooled_cov_angle_deg": 21.6,
+        "median_anisotropy": 0.68
+      }
+    },
+    "pairwise_axial_separation_deg": {
+      "M1-M2": 4.7,
+      "M1-M3": 62.7,
+      "M1-M5": 52.0,
+      "M1-M6": 14.7,
+      "M2-M3": 58.0,
+      "M2-M5": 47.3,
+      "M2-M6": 10.0,
+      "M3-M5": 10.7,
+      "M3-M6": 48.0,
+      "M5-M6": 37.3
+    },
+    "hypothesis_ardupilot_hexa_x_deg": {
+      "M1": 90.0,
+      "M2": -90.0,
+      "M3": -30.0,
+      "M5": 30.0,
+      "M6": -150.0
+    },
+    "hypothesis_note": "hexa-X arms are 60 deg apart; mod 180 opposite arms share an axis: M1/M2 (90), M5/M6 (30), M3 (150). A purely linear vibration direction therefore cannot separate opposite motors. UAV-FD motor label -> ArduPilot motor number mapping is unverified.",
+    "hypothesis_mean_abs_axial_error_deg_at_offset0": 34.8,
+    "hypothesis_best_offset_deg": 133.0,
+    "hypothesis_mean_abs_axial_error_deg_at_best_offset": 21.5,
+    "random_reference_mean_abs_axial_error_deg": 45.0
+  },
+  "frame_params_from_logs": {
+    "FAULT_M1_10": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M1_5": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M2_10": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M2_5": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M3_10": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M3_5": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M5_10": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M5_5": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M6_10": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    },
+    "FAULT_M6_5": {
+      "FRAME_CLASS": 2.0,
+      "FRAME_TYPE": 1.0,
+      "AHRS_ORIENTATION": 0.0
+    }
+  },
+  "adr_rule": {
+    "threshold_macro_f1": 0.6,
+    "pre_registered_models": {
+      "cnn": 0.5613184748521154,
+      "logreg": 0.526611050613504
+    },
+    "verdict": "below threshold: report as limitation",
+    "note": "verdict uses the better of the two pre-registered models (fold-averaged); exploratory rows excluded"
+  },
+  "env": {
+    "python": "3.10.16",
+    "numpy": "1.26.4",
+    "seconds": 319.9,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "epochs": 30
+  }
+}

@@ -1,7 +1,7 @@
 {
   "ortam": {
-    "baslangic": "2026-12-10T11:57:13+00:00",
-    "bitis": "2026-12-10T11:57:15+00:00",
+    "baslangic": "2026-12-10T12:50:47+00:00",
+    "bitis": "2026-12-10T12:50:48+00:00",
     "mimari": "aarch64",
     "isletim_sistemi": "Ubuntu 22.04.5 LTS",
     "python": "3.10.12",
@@ -25,15 +25,15 @@
       "hata": null,
       "commit": null,
       "commit_disi_degisiklik": null,
-      "baslangic": "2026-12-10T11:57:13+00:00",
+      "baslangic": "2026-12-10T12:50:47+00:00",
       "kurulum_sn": 0.07,
-      "calistirma_sn": 1.12,
+      "calistirma_sn": 0.87,
       "sonuc": {
         "metrik_adi": "macro_f1",
         "metrik_degeri": 0.949951,
-        "fps": 7661.708,
-        "gecikme_ort_ms": 0.1023,
-        "gecikme_p95_ms": 0.1242,
+        "fps": 7599.57,
+        "gecikme_ort_ms": 0.1026,
+        "gecikme_p95_ms": 0.1241,
         "ornek_sayisi": 480,
         "ek_metrikler": {
           "accuracy": 0.95,
@@ -45,13 +45,17 @@
           "anomaly_recall": 0.946875,
           "false_positive_rate": 0.04375,
           "false_negative_rate": 0.053125,
-          "gecikme_p99_ms": 0.140632,
-          "gecikme_medyan_ms": 0.09608,
-          "peak_rss_mb": 47.429688,
+          "gecikme_p99_ms": 0.144509,
+          "gecikme_medyan_ms": 0.096961,
+          "peak_rss_mb": 47.378906,
           "tidl_aktif": 0.0,
           "gecersiz_pencere_orani": 0.0,
           "bilinmeyen_orani": 0.064583,
           "bosta_kapisi_orani": 0.0,
+          "ece": 0.06112,
+          "brier": 0.086292,
+          "ece_kalibre": 0.016283,
+          "brier_kalibre": 0.077313,
           "siddet_macro_f1": 0.802478,
           "siddet_dogruluk": 0.834375,
           "siddet_ornek_sayisi": 320.0,
@@ -65,7 +69,7 @@
           "recall_impact_or_shock": 1.0
         }
       },
-      "bitis": "2026-12-10T11:57:15+00:00"
+      "bitis": "2026-12-10T12:50:48+00:00"
     }
   ]
 }

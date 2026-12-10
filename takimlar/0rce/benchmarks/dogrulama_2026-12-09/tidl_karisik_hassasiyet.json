@@ -1,0 +1,40 @@
+{
+  "description": "TIDL 11_00_06_00 x86 host emulation vs CPU FP32 on 258 validation windows (val_emul_258: 86 per class incl. 86 semi-synthetic impact windows); model tmn-w-375hz-dcyf-sev-v2; selection on validation only",
+  "variants": {
+    "int8 (deployed)": {
+      "16bit_layers": [],
+      "logits_argmax_agreement": 0.9922,
+      "severity_argmax_agreement_all": 0.9147,
+      "severity_argmax_agreement_real": 0.936,
+      "severity_argmax_agreement_impact": 0.8721,
+      "embedding_cosine": 0.9737
+    },
+    "sev16": {
+      "16bit_layers": [
+        "severity head (Gemm, Relu, Gemm)"
+      ],
+      "logits_argmax_agreement": 0.9922,
+      "severity_argmax_agreement_all": 0.9186,
+      "severity_argmax_agreement_real": 0.9419,
+      "severity_argmax_agreement_impact": 0.8721,
+      "embedding_cosine": 0.9737
+    },
+    "trunk16": {
+      "16bit_layers": [
+        "severity head",
+        "last conv/relu",
+        "GAP",
+        "embedding"
+      ],
+      "logits_argmax_agreement": 0.9922,
+      "severity_argmax_agreement_all": 0.9225,
+      "severity_argmax_agreement_real": 0.9477,
+      "severity_argmax_agreement_impact": 0.8721,
+      "embedding_cosine": 0.9737
+    }
+  },
+  "n_real": 172,
+  "n_impact": 86,
+  "decision": "keep INT8: mixed precision changes at most 2 of 172 real windows (not significant) and may cost C7x latency; severity INT8 loss originates mainly in the quantized trunk",
+  "all_variants": "1 subgraph, 14/14 nodes delegated"
+}

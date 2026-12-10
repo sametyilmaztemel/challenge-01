@@ -158,12 +158,12 @@
     }
   },
   "latency": {
-    "mean_ms": 0.10233933749999999,
-    "median_ms": 0.09608,
-    "p95_ms": 0.12417699999999994,
-    "p99_ms": 0.14063219999999998,
-    "max_ms": 0.262882,
-    "throughput_per_s": 9771.413656063585
+    "mean_ms": 0.10264471041666666,
+    "median_ms": 0.09696099999999999,
+    "p95_ms": 0.124083,
+    "p99_ms": 0.14450939999999995,
+    "max_ms": 0.262122,
+    "throughput_per_s": 9742.343233671665
   },
   "platform": {
     "machine": "aarch64",
@@ -171,5 +171,5 @@
     "numpy": "1.21.5"
   },
   "note": "fps/latency measure model inference only (preprocessing excluded), batch size 1, after warm-up",
-  "olcum_ortami": "ARM64 Neoverse-N1 sunucu, ubuntu:22.04 konteyner (Python 3.10.12, numpy 1.21.5, onnxruntime 1.15.1 CPU), resmi olcum/calistir.py, internetsiz. O1 DEGILDIR. Model tmn-w-375hz-dcyf-sev-v2 (siniflandirma yolu v1 ile ayni)."
+  "olcum_ortami": "ARM64 Neoverse-N1 sunucu, ubuntu:22.04 konteyner (Python 3.10.12, numpy 1.21.5, onnxruntime 1.15.1 CPU), resmi olcum/calistir.py, internetsiz. O1 DEGILDIR. Model tmn-w-375hz-dcyf-sev-v2."
 }

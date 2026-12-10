@@ -167,5 +167,13 @@
       },
       "note": "compiled on x86-64 host; on-board C7x execution not yet verified"
     }
+  },
+  "calibration": {
+    "temperature_logits": 0.670953500818835,
+    "temperature_severity": 0.9711876674254416,
+    "unknown_threshold_calibrated": 0.6566436763481704,
+    "fitted_on": "val",
+    "method": "temperature scaling (NLL)",
+    "note": "offline analysis: runtime decisions use uncalibrated probabilities (T=1); fitted on CPU FP32 logits"
   }
 }
