@@ -190,14 +190,25 @@ class LogTailer(threading.Thread):
             return
         try:
             st = os.stat(self.path)
-        except OSError:  # removed (rotation in progress)
+        except OSError:  # removed (rotation in progress): keep what was written to the old file
+            self._drain()
             self._close()
             return
-        if st.st_ino != self._ino or st.st_size < self._fh.tell():
+        if st.st_ino != self._ino:  # rotation: finish the old file, keep the history, follow the new file
+            self._drain()
+            self._close()
+            if not self._open():
+                return
+        elif st.st_size < self._fh.tell():  # truncation: a new run reusing the file -> start over
             self._close()
             self.state.reset()
             if not self._open():
                 return
+        self._drain()
+
+    def _drain(self) -> None:
+        if self._fh is None:
+            return
         while True:
             chunk = self._fh.read(1 << 16)
             if not chunk:

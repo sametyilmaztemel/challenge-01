@@ -144,6 +144,17 @@ Beklenen kanıtlar:
 Kart sonuçları README "Sonuçlar" tablosuna, kaynak dosya yoluyla birlikte yazılır. ARM64 konteyner ve x86
 emülasyonu sayıları kart sonucu değildir ([`INFRASTRUCTURE.md`](INFRASTRUCTURE.md)).
 
+## 4b. Gözetimsiz servis (kendi kartında; ADR-0014)
+
+```bash
+sudo bash deploy/install_service.sh install          # /etc/tiny-aero/config.json yoksa örnekten oluşturur
+sudo bash deploy/install_service.sh status           # systemd durumu + /var/log/tiny-aero/status.json
+sudo bash deploy/install_service.sh uninstall
+```
+Yapılandırma: [`deploy/config.example.json`](../deploy/config.example.json). Kayıtlar `/var/log/tiny-aero/`
+altında döndürülür; pano loopback'te, MAVLink isteğe bağlıdır (QGroundControl/Mission Planner'a UDP 14550).
+Uzaktan erişim kartlarında servis kurulmaz (sistem değişikliği yasak); orada `serve --max-seconds` denenebilir.
+
 ## 5. Hızlandırıcı ve CPU katman dağılımı
 
 Şartname md. 4: modelin hızlandırıcıda çalışan kısmı ve CPU'da kalan katmanlar belirtilmelidir.

@@ -80,7 +80,12 @@ Tasarım kuralları (`src/tiny_aero/preprocessing.py` başlığı):
 | `src/tiny_aero/ood.py` | `NoveltyDetector`, `NoveltyMonitor`: bant enerjilerinde Mahalanobis bilinmeyen örüntü dedektörü |
 | `src/tiny_aero/baseline.py` | "Öğren ve izle" (ADR-0009): `BaselineLearner`, `DeviceBaseline` (Ledoit-Wolf, Mahalanobis, `device_baseline.json`), `DeviceAnomalyMonitor` (`DEVICE_ANOMALY` epizotları) |
 | `src/tiny_aero/spectrum.py` | `window_spectrum`: pano spektrogramı için pencere başına ivme/jiro güç spektrumu (48 bant, log10); karar için kullanılmaz |
-| `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `learn`, `benchmark`, `info` alt komutları; `replay`/`live`/`synth` için `--baseline` |
+| `src/tiny_aero/cli.py` | `evaluate`, `replay`, `live`, `synth`, `record`, `learn`, `serve`, `selftest`, `profile`, `benchmark`, `info` alt komutları; `replay`/`live`/`synth` için `--baseline` |
+| `src/tiny_aero/service.py` | `serve` (ADR-0014): JSON yapılandırma, JSONL döndürme, sensör hatasından otomatik toparlanma, atomik `status.json`, temiz kapanış |
+| `src/tiny_aero/mavlink_out.py` | İsteğe bağlı, pasif MAVLink v2 telemetrisi (HEARTBEAT, NAMED_VALUE_FLOAT, STATUSTEXT; yalnızca giden UDP; standart kütüphane) |
+| `src/tiny_aero/stimulus.py` | Uzaktan demo uyarımı (ADR-0013): kontrol dosyası, öz-test zamanlaması, etiketli yazılım enjeksiyonu |
+| `src/tiny_aero/sensors/sim_icm20948.py` | ICM-20948 yazmaç simülatörü (testler ve `dryrun-sim:` etiketli kuru çalıştırma) |
+| `deploy/` | Servis yapılandırma örneği, systemd birimi, kurulum betiği (yalnızca kendi kartında) |
 | `src/tiny_aero/dashboard/` | İsteğe bağlı, salt okunur yerel pano (stdlib HTTP, yalnızca loopback); "Hasar şiddeti", "Öğren ve izle" ve spektrogram kartları; yalnızca `icm20948` ile başlayan kaynak CANLI gösterilir (izin listesi); değerlendirmede kullanılmaz |
 | `degerlendir.sh` | `olcum/calistir.py` giriş noktası → `python3 -m tiny_aero evaluate` |
 | `training/` | Veri hazırlama, eğitim, ONNX dışa aktarma, paketleme, ince ayar (yalnızca geliştirme makinesi) |

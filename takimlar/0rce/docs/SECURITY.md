@@ -65,9 +65,14 @@ derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`AR
 
 - Çıkarım sırasında ağ kullanılmaz. Değerlendirme kodu (`evaluate`, `inference`, `runtime`, `sensors`) ağ
   kitaplığı içe aktarmaz; `olcum/calistir.py` `degerlendir.sh`'ı `unshare --net` ile ağsız çalıştırır.
-- Tek ağ bileşeni isteğe bağlı panodur (`src/tiny_aero/dashboard/`, `http.server`): varsayılan olarak
+- Ağ bileşenleri isteğe bağlı pano ve (aşağıda) MAVLink telemetrisidir. Pano (`src/tiny_aero/dashboard/`, `http.server`): varsayılan olarak
   yalnızca loopback arayüzüne bağlanır, salt okunurdur, tek statik sayfa sunar, `Content-Security-Policy` ve
   `X-Content-Type-Options: nosniff` başlıkları gönderir; değerlendirme boru hattında kullanılmaz.
+- İsteğe bağlı MAVLink telemetrisi (`mavlink_out.py`, varsayılan kapalı) yalnızca yapılandırılmış tek hedefe
+  **giden** UDP paketi gönderir, hiçbir paket dinlemez ve hiçbir komut göndermez (pasif). Servis panosu da
+  yapılandırma düzeyinde loopback dışına açılamaz (`service.load_config` reddeder).
+- systemd birimi `NoNewPrivileges`, `ProtectHome=read-only`, `PrivateTmp` ile çalışır; TIDL root gerektirdiği
+  için kullanıcı root'tur.
 - `requirements.txt` boştur; kurulumda paket indirilmez ([ADR-0001](adr/0001-runtime-python-numpy-ort.md)).
 - Geliştirme konteynerleri ağsız çalışır: TIDL derleme/emülasyon `--network=none`, ARM64 doğrulama
   `--network none` ve repo salt okunur bağlanır.

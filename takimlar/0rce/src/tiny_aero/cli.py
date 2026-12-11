@@ -15,6 +15,7 @@ The default backend is "auto" = TIDL only; off the board use --backend cpu (or -
 from __future__ import annotations
 
 import argparse
+import threading
 import json
 import sys
 from pathlib import Path
@@ -158,6 +159,85 @@ def _icm_provider(cfg, a, **kw):
     print(f"[tiny-aero] DRY RUN: simulated ICM-20948 (assumed self-test {mg:g} mg), NOT a real sensor",
           file=sys.stderr)
     return prov
+
+
+def cmd_serve(a) -> int:
+    """Unattended monitoring service (ADR-0014): config file, log rotation, auto-recovery, status.json."""
+    import types
+
+    from .runtime import StopFlag, ThreadedSource
+    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
+    from .service import ConfigError, Service, load_config
+
+    try:
+        cfg = load_config(a.config)
+    except ConfigError as exc:
+        print(f"[tiny-aero] config error: {exc}", file=sys.stderr)
+        return 2
+    if a.log_dir:
+        cfg["log_dir"] = a.log_dir
+    if cfg["model_dir"] is None:
+        cfg["model_dir"] = str(default_model_dir())
+
+    def open_model(c):
+        ns = types.SimpleNamespace(model_dir=c["model_dir"], backend=c["backend"],
+                                   allow_cpu_fallback=c["allow_cpu_fallback"], threads=c["threads"])
+        return _open_model(ns)
+
+    def open_source(c):
+        from .contracts import ModelManifest
+
+        m_rate = ModelManifest.load(Path(c["model_dir"]) / "manifest.json").sample_rate_hz
+        prov = _icm_provider(Icm20948Config(sample_rate_div=divider_for_rate(m_rate)),
+                             types.SimpleNamespace(device=c["device"], spi_hz=c["spi_hz"]))
+        prov.open()
+        src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))
+        return src
+
+    publisher = None
+    try:
+        if cfg["mavlink"]["enabled"]:
+            from .mavlink_out import MavlinkPublisher
+
+            mv = cfg["mavlink"]
+            publisher = MavlinkPublisher(host=mv["host"], port=mv["port"], sysid=mv["sysid"], compid=mv["compid"],
+                                         value_rate_hz=mv["rate_hz"])
+        stop = StopFlag().install()
+        svc = Service(cfg, open_model, open_source, stop=stop.event, publisher=publisher)
+    except OSError as exc:  # unwritable log_dir, socket problems: one clear line, no traceback
+        print(f"[tiny-aero] service start failed: {exc}", file=sys.stderr)
+        return 2
+    dash = None
+    if cfg["dashboard"]["enabled"]:
+        from .dashboard.server import make_server
+
+        try:
+            httpd, tailer, _ = make_server(str(svc.logger.path), cfg["dashboard"]["host"], cfg["dashboard"]["port"])
+        except OSError as exc:
+            print(f"[tiny-aero] dashboard port {cfg['dashboard']['port']} unavailable: {exc}", file=sys.stderr)
+            svc.logger.close()
+            return 2
+        tailer.start()
+        threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.25}, daemon=True).start()
+        dash = (httpd, tailer)
+        print(f"[tiny-aero] dashboard http://{cfg['dashboard']['host']}:{httpd.server_address[1]}/?view=demo",
+              file=sys.stderr)
+    timer = None
+    if a.max_seconds:
+        timer = threading.Timer(a.max_seconds, stop.event.set)
+        timer.daemon = True  # must never keep the process alive after the service returned
+        timer.start()
+    print(f"[tiny-aero] service: log {svc.logger.path}, status {svc.status_path}", file=sys.stderr)
+    try:
+        return svc.run()
+    finally:
+        if timer is not None:
+            timer.cancel()
+        if dash:
+            dash[0].stopping.set()
+            dash[0].shutdown()
+            dash[1].stop()
+            dash[0].server_close()
 
 
 def cmd_selftest(a) -> int:
@@ -442,6 +522,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=int, default=1_000_000)
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("serve", help="unattended monitoring service: config file, log rotation, auto-recovery")
+    p.add_argument("--config", default=None, help="JSON config (deploy/config.example.json); defaults otherwise")
+    p.add_argument("--log-dir", default=None, help="override log_dir from the config")
+    p.add_argument("--max-seconds", type=float, default=0.0, help="stop after this many seconds (testing)")
+    p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("selftest", help="measure the ICM-20948 self-test response on the live sensor (ADR-0013)")
     p.add_argument("--seconds", type=float, default=1.0, help="averaging time per state")

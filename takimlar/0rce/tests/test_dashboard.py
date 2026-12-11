@@ -262,3 +262,29 @@ def test_stimulus_record_and_reset(srv):
         f.write(json.dumps({"kind": "stimulus", "t_mono": 9.06, "mode": "off", "active": False,
                             "stimulus_kind": "selftest", "source": "icm20948-spi+selftest"}) + "\n")
     s = _wait(port, lambda s: s["stimulus"]["active"] is False)
+
+
+def test_rotation_keeps_history_and_drains_old_file(tmp_path):
+    """Service log rotation (rename + new file) must neither lose the last records nor wipe the view."""
+    import os
+
+    from tiny_aero.dashboard.server import DashboardState, LogTailer
+
+    log = tmp_path / "r.jsonl"
+    st = DashboardState()
+    tl = LogTailer(str(log), st, 0.01)
+    def w(f, i):
+        f.write(json.dumps({"kind": "window", "t_mono": i, "source": "x", "predicted": "normal", "probs": {}}) + "\n")
+    with open(log, "w") as f:
+        for i in range(3):
+            w(f, i)
+    tl.poll_once()
+    assert st.total_windows == 3
+    with open(log, "a") as f:  # written after the last poll, just before rotation
+        w(f, 3)
+    os.replace(log, tmp_path / "r.jsonl.1")
+    with open(log, "w") as f:
+        w(f, 4)
+    tl.poll_once()
+    tl.poll_once()
+    assert st.total_windows == 5 and st.resets == 0

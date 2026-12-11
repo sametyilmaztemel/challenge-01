@@ -52,3 +52,10 @@ yazılır. Arşivin kendisi repoya konmaz.
 ## Hazır model
 
 Kullanılmadı. TinyMotionNet sıfırdan eğitildi (`training/tinymotionnet.py`).
+
+## Yalnızca test bağımlılığı
+
+- **pymavlink 2.4.50** (LGPLv3): yalnızca `tests/test_mavlink.py` ve `tests/test_service.py` içinde, kendi MAVLink
+  çerçevelerimizin bayt düzeyinde doğruluğunu sınamak için kullanılır. Çalışma zamanı bu paketi içe aktarmaz
+  (bir test bunu denetler), repoda dağıtılmaz; testler paket yoksa bu kontrolleri atlar.
+

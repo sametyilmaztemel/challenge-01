@@ -1,0 +1,18 @@
+{
+  "_comment": "Tiny-Aero service configuration (python -m tiny_aero serve --config ...). Keys starting with _ are ignored. See docs/adr/0014-service-mode.md.",
+  "model_dir": null,
+  "backend": "tidl",
+  "allow_cpu_fallback": false,
+  "device": "/dev/spidev0.3",
+  "spi_hz": 1000000,
+  "stride": 32,
+  "baseline": null,
+  "log_dir": "/var/log/tiny-aero",
+  "log_max_mb": 20,
+  "log_keep": 5,
+  "status_every_s": 2,
+  "restart_backoff_s": [1, 2, 5, 10, 30],
+  "max_restarts": 0,
+  "dashboard": {"enabled": true, "host": "127.0.0.1", "port": 8765},
+  "mavlink": {"enabled": false, "host": "127.0.0.1", "port": 14550, "sysid": 1, "compid": 191, "rate_hz": 4.0}
+}

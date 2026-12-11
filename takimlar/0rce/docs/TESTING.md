@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-11 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`):
+2026-12-11 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -23,7 +23,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_baselines.py` | 14 passed |
 | `tests/test_calibration.py` | 9 passed |
 | `tests/test_core.py` | 28 passed |
-| `tests/test_dashboard.py` | 11 passed |
+| `tests/test_dashboard.py` | 12 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_explain.py` | 10 passed |
@@ -34,10 +34,12 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_profiler.py` | 5 passed |
 | `tests/test_remote_session.py` | 10 passed |
 | `tests/test_sensors.py` | 51 passed |
+| `tests/test_service.py` | 22 passed |
+| `tests/test_mavlink.py` | 26 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 15 passed |
-| **Toplam** (`pytest tests -q`) | **220 passed** |
+| **Toplam** (`pytest tests -q`) | **269 passed** |
 
 ## 2. Envanter
 

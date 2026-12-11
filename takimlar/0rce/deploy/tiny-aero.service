@@ -1,0 +1,28 @@
+# systemd unit for the Tiny-Aero monitoring service (ADR-0014).
+# Installed by deploy/install_service.sh, which replaces @TEAM_DIR@ and @CONFIG@.
+# Only for a board you own: the organizers' remote-access boards must not get system services installed.
+[Unit]
+Description=Tiny-Aero on-board vibration/health monitor (passive, offline)
+After=multi-user.target
+
+[Service]
+Type=simple
+# TIDL needs root and the vendor environment; systemd cannot source a shell file directly.
+Environment=TINY_AERO_DIR=@TEAM_DIR@ TINY_AERO_CONFIG=@CONFIG@
+ExecStart=/bin/bash -c 'if [ -f /opt/t3-edgeai-env ]; then set +u; source /opt/t3-edgeai-env; fi; cd "$TINY_AERO_DIR" && PYTHONPATH="$TINY_AERO_DIR/src" exec python3 -m tiny_aero serve --config "$TINY_AERO_CONFIG"'
+Restart=on-failure
+RestartSec=5
+# exit 2 = configuration/start error, exit 1 = gave up after max_restarts: restarting cannot help
+RestartPreventExitStatus=1 2
+StartLimitIntervalSec=300
+StartLimitBurst=10
+KillSignal=SIGTERM
+TimeoutStopSec=15
+NoNewPrivileges=yes
+ProtectHome=read-only
+PrivateTmp=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -248,6 +248,14 @@ ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerç
 | Aşama aşama gecikme profili | `python -m tiny_aero profile --backend cpu`: ön işleme, çıkarım, sağlık, yenilik, spektrum, açıklama süreleri ayrı ayrı | Pencere başına **tüm boru hattı** 0,42 ms (geliştirme makinesi) / 1,48 ms (ARM64 sunucu); yukarıdaki 0,09–0,10 ms yalnızca model çıkarımıdır. Bütçe 85,3 ms. Kartta TIDL ile ölçülecek |
 | Canlı spektrogram | Pencere başına ivme ve jiroskop güç spektrumu (DC çıkarılmış, Hann, 48 bant, 0–187,5 Hz), en fazla 4 Hz'de `spectrum` kaydı; yalnızca gösterim, karar vermez | Birim testleri (sinüs doğru bantta); kartta doğrulanmadı |
 
+### Ürün modu (ADR-0014; ARM64 konteynerde doğrulandı, kartta denenmedi)
+
+| Yetenek | Ne yapar | Doğrulama |
+|---|---|---|
+| Gözetimsiz servis | `python -m tiny_aero serve --config deploy/config.example.json`: JSON yapılandırma, boyutla döndürülen kayıtlar, sensör/veri yolu hatasından artan beklemeyle kendiliğinden toparlanma, atomik `status.json`, SIGTERM ile temiz kapanış; systemd birimi `deploy/` altında (yalnızca kendi kartında) | Simüle veri yolu hatasında 1 yeniden başlatma ve yeni çalışma; döndürmede bozuk satır yok; ARM64'te SIGTERM → çıkış kodu 0 |
+| MAVLink telemetrisi | İsteğe bağlı, pasif MAVLink v2 (HEARTBEAT 1 Hz, `TA_HLTH`/`TA_PANOM`/`TA_STATE`/`TA_DEV`/`TA_SEV` değerleri, durum değişiminde STATUSTEXT); yalnızca giden UDP, yalnızca standart kütüphane | pymavlink 2.4.50 ile bayt bayt aynı çerçeveler; servisten UDP üzerinden uçtan uca çözümleme; ARM64'te 15 s'de 15 HEARTBEAT |
+| Kalite kapısı | `bash scripts/quality_gate.sh`: test, lint, kabuk/JSON, resmî kontrol, gizlilik/sır taraması, model SHA256 bütünlüğü | Her commit öncesi |
+
 Çevrimdışı pano (`python -m tiny_aero.dashboard`) bu katmanları gösterir ("Hasar şiddeti", "Öğren ve izle" ve
 spektrogram kartları dahil); jüri değerlendirmesi panoya bağlı değildir.
 
