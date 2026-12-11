@@ -56,9 +56,17 @@ ortam() {
 kontrol() { python3 "$REPO/olcum/kontrol.py" --takim "$TEAM" 2>&1 | tee "$OUT/kontrol.txt"; return "${PIPESTATUS[0]}"; }
 
 harness() {
-    rm -rf "$OUT/calistir"
-    python3 "$REPO/olcum/calistir.py" --takim "$TEAM" --cikti "$OUT/calistir" 2>&1 | tee "$OUT/calistir.txt"
+    # calistir.py copies the whole team folder into its work dir; an output dir inside the team
+    # folder (benchmarks/...) is copied into itself on every pass. Found on the real O1
+    # (2026-12-11): the nested copy failed with "olcum_hatasi". Run it outside, keep the results.
+    local work
+    work="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-calistir.XXXXXX")" || return 1
+    python3 "$REPO/olcum/calistir.py" --takim "$TEAM" --cikti "$work" 2>&1 | tee "$OUT/calistir.txt"
     local rc="${PIPESTATUS[0]}"
+    rm -rf "$OUT/calistir"; mkdir -p "$OUT/calistir"
+    (cd "$work" && find . -name '*.json' -o -name '*.csv' -o -name '*.log' -o -name '*.txt' | grep -v '/\.calisma/' \
+        | while read -r f; do mkdir -p "$OUT/calistir/$(dirname "$f")"; cp "$f" "$OUT/calistir/$f"; done)
+    rm -rf "$work"
     find "$OUT/calistir" -name '*.json' -print -exec cat {} \; 2>/dev/null | head -80
     return "$rc"
 }
