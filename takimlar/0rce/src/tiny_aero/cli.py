@@ -27,16 +27,68 @@ from . import __version__
 from .inference import OnnxModel, default_model_dir
 
 
-def _add_model_args(p: argparse.ArgumentParser) -> None:
+def _positive_int(v: str) -> int:
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {v!r}") from None
+    if n <= 0:
+        raise argparse.ArgumentTypeError(f"must be > 0, got {n}")
+    return n
+
+
+def _nonneg_int(v: str) -> int:
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {v!r}") from None
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"must be >= 0, got {n}")
+    return n
+
+
+def _positive_float(v: str) -> float:
+    try:
+        f = float(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {v!r}") from None
+    if not (f > 0 and f != float("inf")):
+        raise argparse.ArgumentTypeError(f"must be a finite number > 0, got {v}")
+    return f
+
+
+def _nonneg_float(v: str) -> float:
+    try:
+        f = float(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {v!r}") from None
+    if not (f >= 0 and f != float("inf")):
+        raise argparse.ArgumentTypeError(f"must be a finite number >= 0, got {v}")
+    return f
+
+
+def _existing_file(v: str) -> str:
+    if not Path(v).is_file():
+        raise argparse.ArgumentTypeError(f"file not found: {v} (a typo would silently disable the layer)")
+    return v
+
+
+PROBE_TIMEOUT_S = 20.0  # TIDL availability probe for the runtime commands (DEMO-7: keep a failed probe short)
+
+
+def _add_model_args(p: argparse.ArgumentParser, probe_default: float = PROBE_TIMEOUT_S) -> None:
     p.add_argument("--model-dir", default=str(default_model_dir()), help="folder with manifest.json")
     p.add_argument("--backend", choices=("tidl", "cpu", "auto"), default="auto")
     p.add_argument("--allow-cpu-fallback", action="store_true",
                    help="with --backend auto: run on CPU if TIDL is unavailable (reported, never silent)")
-    p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--threads", type=_positive_int, default=1)
+    p.add_argument("--probe-timeout", type=_positive_float, default=probe_default, metavar="SECONDS",
+                   help=f"TIDL availability probe timeout (child process), default {probe_default:g} s")
 
 
 def _open_model(a) -> OnnxModel:
-    m = OnnxModel(Path(a.model_dir), backend=a.backend, allow_cpu_fallback=a.allow_cpu_fallback, threads=a.threads)
+    m = OnnxModel(Path(a.model_dir), backend=a.backend, allow_cpu_fallback=a.allow_cpu_fallback, threads=a.threads,
+                  probe_timeout_s=float(getattr(a, "probe_timeout", PROBE_TIMEOUT_S)))
     print(f"[tiny-aero] model={m.manifest.model_version} backend={m.info.active} "
           f"providers={m.info.session_providers}", file=sys.stderr)
     if m.info.fallback_reason:
@@ -81,8 +133,7 @@ def cmd_replay(a) -> int:
 
 
 def cmd_live(a) -> int:
-    from .runtime import StopFlag, ThreadedSource, run_stream
-    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
+    from .runtime import StopFlag, ThreadedSource, identity_record, run_stream
 
     model = _open_model(a)
     logger, fh = _log_stream(a.log)
@@ -90,11 +141,6 @@ def cmd_live(a) -> int:
     max_windows = None
     if a.seconds:
         max_windows = max(1, int(a.seconds * model.manifest.sample_rate_hz / a.stride))
-    div = divider_for_rate(model.manifest.sample_rate_hz)
-    if abs(odr_hz(div) - model.manifest.sample_rate_hz) > 0.01 * model.manifest.sample_rate_hz:
-        print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != model rate "
-              f"{model.manifest.sample_rate_hz} Hz", file=sys.stderr)
-    cfg = Icm20948Config(sample_rate_div=div)
     control = None
     if a.stimulus:
         from .stimulus import StimulusControl, control_file_writable
@@ -105,7 +151,8 @@ def cmd_live(a) -> int:
         control.reset_file()  # every run starts with the stimulus OFF
     selftest = a.stimulus.startswith("selftest") if a.stimulus else False
     axes = {"selftest": "both", "selftest-accel": "accel", "selftest-gyro": "gyro"}.get(a.stimulus or "", "both")
-    inner = _icm_provider(cfg, a, stimulus=control if selftest else None, selftest_axes=axes)
+    inner = make_live_source(model.manifest.sample_rate_hz, a, stimulus=control if selftest else None,
+                             selftest_axes=axes)
     if control is not None and not selftest:
         from .stimulus import InjectingProvider
 
@@ -115,14 +162,17 @@ def cmd_live(a) -> int:
                 else "SOFTWARE INJECTION added to real samples (not a physical event)")
         print(f"[tiny-aero] STIMULUS available: {a.stimulus} = {what}; control file {a.stimulus_control} "
               f"(scripts/stimulus.sh on|off|square <hz>|pulse <ms>)", file=sys.stderr)
-    with inner as prov:
-        print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
-        src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
-        stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
-                           device_baseline=a.baseline,
-                           on_result=None if a.quiet else _print_state)
-    if fh:
-        fh.close()
+    try:
+        with inner as prov:
+            print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
+            logger.write("identity", identity_record(model, source=prov.source_id))  # first record of the log
+            src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
+            stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
+                               device_baseline=a.baseline,
+                               on_result=None if a.quiet else _print_state)
+    finally:
+        if fh:
+            fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
     return 0
 
@@ -135,6 +185,23 @@ def _windows_arg(v: str) -> int:
 
 
 DRY_RUN_PREFIX = "dryrun-sim:"
+
+
+def make_live_source(rate_hz: float, a, **kw):
+    """The ONE place that builds the streaming ICM-20948 provider (live, serve, learn, record).
+
+    ``selftest`` uses :func:`_icm_provider` directly: it needs the chip's default configuration, not a
+    divider derived from the model's rate.
+
+    Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
+    ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened."""
+    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
+
+    div = divider_for_rate(rate_hz)
+    if abs(odr_hz(div) - rate_hz) > 0.01 * rate_hz:
+        print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != requested rate {rate_hz} Hz",
+              file=sys.stderr)
+    return _icm_provider(Icm20948Config(sample_rate_div=div), a, **kw)
 
 
 def _icm_provider(cfg, a, **kw):
@@ -166,7 +233,6 @@ def cmd_serve(a) -> int:
     import types
 
     from .runtime import StopFlag, ThreadedSource
-    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
     from .service import ConfigError, Service, load_config
 
     try:
@@ -176,20 +242,22 @@ def cmd_serve(a) -> int:
         return 2
     if a.log_dir:
         cfg["log_dir"] = a.log_dir
+    if a.probe_timeout is not None:
+        cfg["probe_timeout_s"] = a.probe_timeout
     if cfg["model_dir"] is None:
         cfg["model_dir"] = str(default_model_dir())
 
     def open_model(c):
         ns = types.SimpleNamespace(model_dir=c["model_dir"], backend=c["backend"],
-                                   allow_cpu_fallback=c["allow_cpu_fallback"], threads=c["threads"])
+                                   allow_cpu_fallback=c["allow_cpu_fallback"], threads=c["threads"],
+                                   probe_timeout=c["probe_timeout_s"])
         return _open_model(ns)
 
     def open_source(c):
         from .contracts import ModelManifest
 
         m_rate = ModelManifest.load(Path(c["model_dir"]) / "manifest.json").sample_rate_hz
-        prov = _icm_provider(Icm20948Config(sample_rate_div=divider_for_rate(m_rate)),
-                             types.SimpleNamespace(device=c["device"], spi_hz=c["spi_hz"]))
+        prov = make_live_source(m_rate, types.SimpleNamespace(device=c["device"], spi_hz=c["spi_hz"]))
         prov.open()
         src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))
         return src
@@ -240,6 +308,31 @@ def cmd_serve(a) -> int:
             dash[0].server_close()
 
 
+SELFTEST_SNR_MIN = 5.0
+# PROVISIONAL rule: NOT pre-registered in any ADR yet. It must be fixed (and its thresholds justified) in
+# ADR-0013 before any board result relies on it; until then the verdict is advisory only.
+SELFTEST_VERDICT_RULE = ("PROVISIONAL, not yet pre-registered: selftest if max over the accel axes of "
+                         "|response|/noise_std >= 5 OR max over the gyro axes of |response|/noise_std >= 5, "
+                         "else inject")
+
+
+def selftest_verdict(resp: dict) -> tuple:
+    """Provisional (not yet pre-registered) go/no-go rule for the self-test stimulus. ``resp[group] = (response_xyz, noise_std_xyz)``
+    in the same unit, unrounded. Returns (verdict, {group: max |response|/noise_std})."""
+    snr = {}
+    for group, (r, n) in resp.items():
+        best = 0.0
+        for ri, ni in zip(r, n):
+            ri, ni = abs(float(ri)), float(ni)
+            if not np.isfinite(ri) or not np.isfinite(ni):
+                continue
+            ratio = ri / ni if ni > 0 else (float("inf") if ri > 0 else 0.0)
+            best = max(best, ratio)
+        snr[group] = best
+    ok = any(v >= SELFTEST_SNR_MIN for v in snr.values())
+    return ("selftest" if ok else "inject"), snr
+
+
 def cmd_selftest(a) -> int:
     """Mean sensor output with self-test off/on per sensor group (DS-000189 §4.13 definition)."""
     import time as _time
@@ -261,6 +354,7 @@ def cmd_selftest(a) -> int:
 
     out = {"source": None, "odr_hz": cfg.odr_hz, "samples_per_state": n, "accel_fs_g": cfg.accel_fs_g,
            "gyro_fs_dps": cfg.gyro_fs_dps, "definition": "response = output(ST on) - output(ST off), DS-000189 4.13"}
+    resp = {}
     with _icm_provider(cfg, a) as prov:
         out["source"] = prov.source_id
         for _ in range(int(0.3 * cfg.odr_hz)):  # settle after reset
@@ -280,9 +374,14 @@ def cmd_selftest(a) -> int:
             for _ in range(int(0.2 * cfg.odr_hz)):
                 prov.read()
             back, _ = mean_std(prov)
+            resp[name] = ((on - off)[sl] * scale, noise[sl] * scale)
             out[name] = {"unit": unit, "response_xyz": [round(float(v), 3) for v in (on - off)[sl] * scale],
                          "return_error_xyz": [round(float(v), 3) for v in (back - off)[sl] * scale],
                          "noise_std_xyz": [round(float(v), 4) for v in noise[sl] * scale]}
+    verdict, snr = selftest_verdict(resp)
+    out["snr_max"] = {k: (round(v, 2) if np.isfinite(v) else None) for k, v in snr.items()}
+    out["verdict"] = verdict
+    out["verdict_rule"] = SELFTEST_VERDICT_RULE
     print(json.dumps(out, indent=2))
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=2) + "\n")
@@ -312,18 +411,16 @@ def cmd_record(a) -> int:
     import time
 
     from .runtime import StopFlag
-    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
 
     import csv as _csv
 
     from .io_csv import HEADER
 
     stop = StopFlag().install()
-    cfg = Icm20948Config(sample_rate_div=divider_for_rate(a.rate))
     n, t0 = 0, None
     out = Path(a.out)
     with open(out, "w", encoding="utf-8", newline="") as fh, \
-            _icm_provider(cfg, a) as prov:
+            make_live_source(a.rate, a) as prov:
         w = _csv.writer(fh, lineterminator="\n")
         w.writerow(HEADER)
         print(f"[tiny-aero] RECORDING live {prov.source_id} @ {prov.nominal_rate_hz:.2f} Hz for {a.seconds} s "
@@ -353,8 +450,8 @@ def cmd_learn(a) -> int:
     import time
 
     from .baseline import BaselineLearner, bands_feature_fn
-    from .preprocessing import StreamWindower, ValidatorConfig, is_idle, to_input_tensor, validate_window
-    from .runtime import StopFlag
+    from .preprocessing import StreamWindower, ValidatorConfig, is_idle, to_input_tensor
+    from .runtime import StopFlag, check_window
 
     model = _open_model(a)
     m = model.manifest
@@ -376,9 +473,8 @@ def cmd_learn(a) -> int:
                                     "learned_with_idle": bool(a.ignore_idle_gate)})
     if a.source == "live":
         from .runtime import ThreadedSource
-        from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
 
-        prov = _icm_provider(Icm20948Config(sample_rate_div=divider_for_rate(m.sample_rate_hz)), a)
+        prov = make_live_source(m.sample_rate_hz, a)
     elif a.source == "replay":
         from .sensors.csv_replay import CsvReplayProvider
 
@@ -402,7 +498,7 @@ def cmd_learn(a) -> int:
             if out is None:
                 continue
             t, x = out
-            rep = validate_window(t, x, vcfg)
+            rep = check_window(win, t, x, vcfg)  # same validity rule as monitoring (driver flags included)
             idle = bool(gate) and is_idle(x, gate)
             baseline = learner.update(float(t[-1]), x, valid=rep.ok, idle=idle)
             pct = int(100 * learner.progress)
@@ -445,7 +541,7 @@ def cmd_profile(a) -> int:
     from .profiler import main as profiler_main
 
     argv = ["--model-dir", a.model_dir, "--backend", a.backend, "--threads", str(a.threads),
-            "--windows", str(a.windows)]
+            "--windows", str(a.windows), "--probe-timeout", str(a.probe_timeout)]
     if a.allow_cpu_fallback:
         argv.append("--allow-cpu-fallback")
     if a.out:
@@ -477,7 +573,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("evaluate", help="evaluate on test-seti/ and write sonuc.json")
-    _add_model_args(p)
+    _add_model_args(p, probe_default=180.0)  # the jury path keeps its long, unchanged probe timeout
     p.add_argument("--test-dir", help="default: $TEST_SETI")
     p.add_argument("--out-dir", help="default: $CIKTI_DIZINI")
     p.add_argument("--no-checksum", action="store_true")
@@ -488,19 +584,20 @@ def build_parser() -> argparse.ArgumentParser:
                                  ("synth", cmd_synth, "synthetic stream (demo/test only)")):
         p = sub.add_parser(name, help=helptext)
         _add_model_args(p)
-        p.add_argument("--stride", type=int, default=32)
+        p.add_argument("--stride", type=_positive_int, default=32)
         p.add_argument("--log", default=None, help="JSONL output file ('-' = stdout)")
         p.add_argument("--quiet", action="store_true")
-        p.add_argument("--baseline", default=None,
+        p.add_argument("--baseline", default=None, type=_existing_file,
                        help="device_baseline.json from 'learn' (learn-and-monitor layer, ADR-0009)")
         if name == "replay":
             p.add_argument("--input", required=True)
             p.add_argument("--realtime", action="store_true")
-            p.add_argument("--speed", type=float, default=1.0)
+            p.add_argument("--speed", type=_positive_float, default=1.0)
         if name == "live":
             p.add_argument("--device", default="/dev/spidev0.3")
-            p.add_argument("--spi-hz", type=int, default=1_000_000, help="SPI clock (<= 7 MHz per board DTS)")
-            p.add_argument("--seconds", type=float, default=0.0, help="0 = until Ctrl+C")
+            p.add_argument("--spi-hz", type=_positive_int, default=1_000_000,
+                           help="SPI clock (<= 7 MHz per board DTS)")
+            p.add_argument("--seconds", type=_nonneg_float, default=0.0, help="0 = until Ctrl+C")
             p.add_argument("--stimulus", default=None,
                            choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact"),
                            help="remote-board stimulus (ADR-0013), switched with scripts/stimulus.sh; labelled in "
@@ -509,53 +606,57 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "synth":
             p.add_argument("--mode", default="rest",
                            choices=("rest", "vibration", "impact", "freeze", "saturation", "dropout", "bias"))
-            p.add_argument("--seconds", type=float, default=10.0)
+            p.add_argument("--seconds", type=_positive_float, default=10.0)
             p.add_argument("--seed", type=int, default=0)
         p.set_defaults(func=func)
 
     p = sub.add_parser("record", help="record raw live IMU data to CSV (no inference)")
     p.add_argument("--out", required=True)
-    p.add_argument("--seconds", type=float, default=30.0)
-    p.add_argument("--rate", type=float, default=375.0)
+    p.add_argument("--seconds", type=_positive_float, default=30.0)
+    p.add_argument("--rate", type=_positive_float, default=375.0)
     p.add_argument("--label", default="unlabelled")
     p.add_argument("--note", default="")
     p.add_argument("--device", default="/dev/spidev0.3")
-    p.add_argument("--spi-hz", type=int, default=1_000_000)
+    p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     p.set_defaults(func=cmd_record)
 
     p = sub.add_parser("serve", help="unattended monitoring service: config file, log rotation, auto-recovery")
     p.add_argument("--config", default=None, help="JSON config (deploy/config.example.json); defaults otherwise")
     p.add_argument("--log-dir", default=None, help="override log_dir from the config")
-    p.add_argument("--max-seconds", type=float, default=0.0, help="stop after this many seconds (testing)")
+    p.add_argument("--max-seconds", type=_nonneg_float, default=0.0, help="stop after this many seconds (testing)")
+    p.add_argument("--probe-timeout", type=_positive_float, default=None, metavar="SECONDS",
+                   help="override the config's probe_timeout_s (TIDL availability probe)")
     p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("selftest", help="measure the ICM-20948 self-test response on the live sensor (ADR-0013)")
-    p.add_argument("--seconds", type=float, default=1.0, help="averaging time per state")
+    p.add_argument("--seconds", type=_positive_float, default=1.0, help="averaging time per state")
     p.add_argument("--device", default="/dev/spidev0.3")
-    p.add_argument("--spi-hz", type=int, default=1_000_000)
+    p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     p.add_argument("--out", default=None)
     p.set_defaults(func=cmd_selftest)
 
     p = sub.add_parser("learn", help="learn this machine's normal behaviour (no labels) -> device_baseline.json")
     _add_model_args(p)
     p.add_argument("--out", default="device_baseline.json")
-    p.add_argument("--seconds", type=float, default=60.0, help="operating time to learn")
+    p.add_argument("--seconds", type=_positive_float, default=60.0, help="operating time to learn")
     p.add_argument("--source", choices=("live", "replay", "synth"), default="live")
     p.add_argument("--input", help="CSV for --source replay")
     p.add_argument("--mode", default="vibration", help="synthetic mode for --source synth (testing only)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--features", choices=("bands", "embedding"), default="bands")
     p.add_argument("--ignore-idle-gate", action="store_true", help="also learn from very quiet windows")
-    p.add_argument("--timeout", type=float, default=0.0, help="live: give up after this many seconds (0 = 3x+30)")
-    p.add_argument("--stride", type=int, default=32)
+    p.add_argument("--timeout", type=_nonneg_float, default=0.0,
+                   help="live: give up after this many seconds (0 = 3x+30)")
+    p.add_argument("--stride", type=_positive_int, default=32)
     p.add_argument("--device", default="/dev/spidev0.3")
+    p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     p.add_argument("--note", default="")
     p.set_defaults(func=cmd_learn)
 
     p = sub.add_parser("benchmark", help="inference latency benchmark")
     _add_model_args(p)
-    p.add_argument("--iterations", type=int, default=2000)
-    p.add_argument("--warmup", type=int, default=50)
+    p.add_argument("--iterations", type=_positive_int, default=2000)
+    p.add_argument("--warmup", type=_nonneg_int, default=50)
     p.set_defaults(func=cmd_benchmark)
 
     p = sub.add_parser("profile", help="per-stage latency profile (preprocessing, inference, health, novelty, ...)")
@@ -571,7 +672,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
-    a = build_parser().parse_args(argv)
+    ap = build_parser()
+    a = ap.parse_args(argv)
+    if a.cmd == "learn" and a.source == "replay" and not a.input:
+        ap.error("learn --source replay requires --input <file.csv>")
     from .inference import BackendUnavailable
 
     try:

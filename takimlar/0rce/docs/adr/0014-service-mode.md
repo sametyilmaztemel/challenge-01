@@ -98,6 +98,31 @@ Bunların hiçbiri jüri değerlendirmesini (`degerlendir.sh`, `model/`) etkilem
 - **Kalite kapısı:** henüz commit'lenmemiş dosyaları da tarar; git yoksa grep'e döner ve git hatalarını
   "temiz" diye saymaz.
 
+## Ek: canlılık zamanlayıcısı, modelin tek açılışı, sensör sayaçları (WP-4, 2026-12-11)
+
+- **Canlılık zamanlayıcısı:** ayrı bir iş parçacığı `status.json` dosyasını her `status_every_s` saniyede
+  yazar; pencere tamamlanmasa da (boşluklar pencereleyiciyi sıfırlıyorsa ya da sensör iş parçacığı takılmışsa)
+  dosya güncel kalır. `status.json` son pencereden bu yana geçen süreyi `last_window_age_s` alanında ve
+  `stalled` bayrağını içerir. Süre `stall_after_s` değerini (varsayılan 5 s) aşınca durum `STALLED` olur,
+  günlüğe `stalled` kaydı düşer ve MAVLink'e bildirilir (`MAV_STATE_CRITICAL`). Süre `stall_restart_s`
+  değerini (varsayılan 30 s; 0 = hiçbir zaman) aşarsa sensör çalıştırması durdurulur ve olağan yeniden
+  başlatma/bekleme yolu sensörü yeniden açar. Pencereler yeniden gelince `recovered` kaydı yazılır.
+- **Model bir kez açılır:** model (TIDL yoklaması ve oturumu) yeniden başlatma döngüsünün dışında bir kez
+  açılır; sensör ya da veri yolu hatasında aynı model kullanılmaya devam eder. Yalnızca modelin kendisi hata
+  verdiğinde eski oturum açıkça bırakılır (`gc.collect()`) ve model yeniden açılır (`run_error` kaydında
+  `model_reopen`). Açılıştan önce durum `OPENING_MODEL` olarak yazılır; uzun bir soğuk TIDL yoklaması
+  sırasında da `status.json` güncellenir.
+- **Yoklama zaman aşımı:** `probe_timeout_s` anahtarı (varsayılan 180 s) servisin TIDL yoklama süresidir;
+  `--probe-timeout` ile de verilebilir. Diğer komutlarda `--probe-timeout` varsayılanı 20 s'dir. İki istisna
+  vardır: `serve` (180 s, soğuk açılışta güvenilir yeniden başlatma için) ve jüri yolu `evaluate`
+  (180 s, değerlendirme davranışı değişmesin diye).
+- **Sensör sayaçları:** `sensor_stats` (`samples`, `dropped`, `read_errors`, `late`, `duplicates`,
+  `queue_overflow`) her `health` kaydında, `summary` kaydında ve `status.json` içinde yer alır.
+  `duplicates`, sürücünün `INT_STATUS_1` veri-hazır bitini okuyup yeni veri gelmemişse ya da veri bloğu bir
+  öncekinin aynısıysa saydığı bayat okumalardır. Bu okuma kartta henüz denenmedi; yalnızca saat kayması
+  simülasyonunda (çip 374 Hz, yoklama 375 Hz) sıfırdan büyük sayıldığı test edildi.
+- **Kimlik kaydı:** günlüklerde makine adı yazılmaz; yalnızca adın kısa SHA-256 özeti (`host_id`) yazılır.
+
 ## Sınırlamalar
 
 - Servis, systemd birimi ve MAVLink gerçek O1'de, gerçek bir uçuş kontrolcüsü ya da yer istasyonuyla

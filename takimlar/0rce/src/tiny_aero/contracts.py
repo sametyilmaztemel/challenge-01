@@ -121,3 +121,33 @@ def read_lines(path: Path) -> List[str]:
 
 def check_finite(values: Sequence[float]) -> bool:
     return all(math.isfinite(v) for v in values)
+
+
+def json_safe(o):
+    """Recursively replace NaN/inf with None (and numpy scalars with Python numbers) so that the result
+    serialises as strict JSON (``allow_nan=False``). Containers are copied; other values pass through."""
+    if isinstance(o, bool) or o is None or isinstance(o, str):
+        return o
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, int):
+        return o
+    if isinstance(o, dict):
+        return {k: json_safe(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [json_safe(v) for v in o]
+    item = getattr(o, "item", None)  # numpy scalar -> Python scalar
+    if callable(item) and getattr(o, "shape", None) == ():
+        return json_safe(item())
+    return o
+
+
+def finite_float(v) -> Optional[float]:
+    """``float(v)`` if that is a finite number, else None (None, strings, NaN, inf, objects)."""
+    if isinstance(v, bool):
+        return float(v)
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None

@@ -41,12 +41,15 @@ class SensorStats:
                  rejected replay rows)
     read_errors  failed read attempts (bus / OS errors)
     late         reads that started later than one full period after their deadline
+    duplicates   stale reads: the sample repeats the previous one (no new data since the last read,
+                 e.g. chip oscillator and host clock drifting against each other); counted, still delivered
     """
 
     samples: int = 0
     dropped: int = 0
     read_errors: int = 0
     late: int = 0
+    duplicates: int = 0
 
     def as_dict(self) -> Dict[str, int]:
         return asdict(self)

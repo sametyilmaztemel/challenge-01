@@ -247,7 +247,7 @@ def main_evaluate(args) -> int:
     test_dir = Path(args.test_dir or os.environ.get("TEST_SETI", ""))
     out_dir = Path(args.out_dir or os.environ.get("CIKTI_DIZINI", "cikti"))
     model = OnnxModel(Path(args.model_dir), backend=args.backend, allow_cpu_fallback=args.allow_cpu_fallback,
-                      threads=args.threads)
+                      threads=args.threads, probe_timeout_s=float(getattr(args, "probe_timeout", 180.0)))
     print(f"[tiny-aero] backend requested={model.info.requested} active={model.info.active} "
           f"providers={model.info.session_providers}", file=sys.stderr)
     if model.info.fallback_reason:

@@ -9,6 +9,11 @@ Models: user banks + REG_BANK_SEL, soft reset, WHO_AM_I, the 14 data registers, 
 GYRO_CONFIG_2 / ACCEL_CONFIG_2. The self-test RESPONSE MAGNITUDE IS AN ASSUMPTION (the datasheet text
 gives none); callers sweep it. The response passes a first-order low-pass at the DLPF corner.
 Not a model of real mechanical vibration.
+
+Time base: by default every data read returns a fresh sample and INT_STATUS_1 always reports data ready (an
+ideal chip in lock-step with the host). With ``odr_hz`` set, the chip has its own sample clock: the data
+registers change only ``odr_hz`` times per second and RAW_DATA_0_RDY is set once per new sample and cleared
+by reading INT_STATUS_1, so a host polling faster than the chip sees stale (duplicate) reads (CQ-05).
 """
 
 from __future__ import annotations
@@ -16,7 +21,7 @@ from __future__ import annotations
 import math
 import random
 import struct
-from typing import Callable
+from typing import Callable, Optional
 
 from . import icm20948_spi as icm
 from .icm20948_spi import SpiTransport
@@ -33,8 +38,15 @@ GYRO_BW_HZ = 51.2  # DLPF 3
 
 class SimIcm20948(SpiTransport):
     def __init__(self, clock: Callable[[], float], st_accel_mg: float = 300.0, st_gyro_dps: float = 60.0,
-                 seed: int = 0) -> None:
+                 seed: int = 0, odr_hz: Optional[float] = None, phase: float = 0.5) -> None:
         self.clock = clock
+        if odr_hz is not None and not odr_hz > 0:
+            raise ValueError("odr_hz must be > 0")
+        self.odr_hz = odr_hz
+        self.phase = float(phase)  # fraction of a chip period, so chip and host edges do not coincide
+        self._n: Optional[int] = None  # index of the chip sample currently in the data registers
+        self._block = b""
+        self._ready = False
         self.st_accel_mg = float(st_accel_mg)
         self.st_gyro_dps = float(st_gyro_dps)
         self.rng = random.Random(seed)
@@ -80,10 +92,31 @@ class SimIcm20948(SpiTransport):
 
         return struct.pack(">7h", *[q(v, ACCEL_LSB_PER_G) for v in acc], *[q(v, GYRO_LSB_PER_DPS) for v in gyr], 0)
 
+    def _update(self) -> None:
+        """Chip-clock mode: latch a new sample when the chip's sample clock has ticked."""
+        k = math.floor(self.clock() * self.odr_hz + self.phase)
+        if self._n is None or k != self._n:
+            self._n = k
+            self._block = self._sample()
+            self._ready = True
+
     def _read_block(self, reg: int, n: int) -> bytes:
+        asleep = bool(self.regs[0][icm.REG_PWR_MGMT_1] & 0x40)
         if self.bank == 0 and reg == icm.REG_ACCEL_XOUT_H:
-            asleep = bool(self.regs[0][icm.REG_PWR_MGMT_1] & 0x40)
-            return bytes(14)[:n] if asleep else self._sample()[:n]
+            if asleep:
+                return bytes(14)[:n]
+            if self.odr_hz is None:
+                return self._sample()[:n]
+            self._update()
+            return self._block[:n]
+        if self.bank == 0 and reg == icm.REG_INT_STATUS_1 and n == 1:
+            if asleep:
+                return bytes(1)
+            if self.odr_hz is None:
+                return bytes([icm.RAW_DATA_0_RDY])
+            self._update()
+            ready, self._ready = self._ready, False  # cleared by this read
+            return bytes([icm.RAW_DATA_0_RDY if ready else 0])
         out = []
         for i in range(n):
             r = reg + i

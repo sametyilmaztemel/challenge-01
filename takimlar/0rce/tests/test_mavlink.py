@@ -324,14 +324,21 @@ def test_real_udp_loopback_decoded_by_pymavlink():
 def test_runtime_module_does_not_import_pymavlink():
     import ast
     import inspect
-    tree = ast.parse(inspect.getsource(mo))
-    names = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            names.update(a.name.split(".")[0] for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            names.add(node.module.split(".")[0])
-    assert names <= {"__future__", "math", "socket", "struct", "time", "typing"}
+
+    from tiny_aero import contracts
+
+    def imports(mod):
+        names = set()
+        for node in ast.walk(ast.parse(inspect.getsource(mod))):
+            if isinstance(node, ast.Import):
+                names.update(a.name.split(".")[0] for a in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module.split(".")[0])
+        return names
+
+    # the shared helper module (json_safe / finite_float) is stdlib-only as well
+    assert imports(mo) <= {"__future__", "math", "socket", "struct", "time", "typing", "contracts"}
+    assert imports(contracts) <= {"__future__", "json", "math", "dataclasses", "pathlib", "typing"}
 
 
 

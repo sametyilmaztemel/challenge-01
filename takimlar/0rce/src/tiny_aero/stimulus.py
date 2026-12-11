@@ -104,12 +104,14 @@ class StimulusControl:
             p.unlink()
         except FileNotFoundError:
             pass
-        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+        # O_EXCL never follows a planted symlink; the mode is set on the open descriptor (fchmod), not on the
+        # path, so a symlink swapped in after creation cannot redirect the chmod to another file.
+        fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o666)
         try:
+            os.fchmod(fd, 0o666)  # umask-independent
             os.write(fd, b"off\n")
         finally:
             os.close(fd)
-        os.chmod(self.path, 0o666)  # umask-independent
         self._last_text = None
 
     def _poll(self, t: float) -> None:
