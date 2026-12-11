@@ -64,7 +64,10 @@ class Event:
 
 @dataclass
 class EventConfig:
-    enter_count: int = 2
+    # ADR-0016: chosen on TRAIN+VAL flights only (pre-registered grid and rule): 6 consecutive anomaly windows
+    # (~0.51 s at stride 32 / 375 Hz) to raise ANOMALY; it was 2 before (8 false alarm episodes in 117 s of
+    # healthy test flight, ADR-0015). Exit after 3 normal windows.
+    enter_count: int = 6
     exit_count: int = 3
     invalid_count: int = 2
     latency_budget_ms: float = 85.3  # = stride / sample_rate (32 / 375 Hz); runtime sets it explicitly

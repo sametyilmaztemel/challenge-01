@@ -73,14 +73,15 @@ def _longest_gap(t, states, t_from):
     return best, censored
 
 
-def evaluate_stream(model, hcfg, t, x, source):
-    mon, states, hist, recs = run(model, t, x, source, health_cfg=HealthConfig(**asdict(hcfg)))
+def evaluate_stream(model, hcfg, t, x, source, event_cfg=None):
+    mon, states, hist, recs = run(model, t, x, source, health_cfg=HealthConfig(**asdict(hcfg)), event_cfg=event_cfg,
+                                  explain=event_cfg is None)
     tw = hist[:, 0]
     return tw, states, recs
 
 
-def m1_healthy(model, hcfg, name, t, x):
-    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:{name}")
+def m1_healthy(model, hcfg, name, t, x, event_cfg=None):
+    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:{name}", event_cfg)
     dur = float(t[-1] - t[0])
     eps = _episodes(tw, st)
     sus = sum(1 for k, p in recs if k == "event" and p["state"] == "SUSPECTED_ANOMALY")
@@ -94,8 +95,8 @@ def m1_healthy(model, hcfg, name, t, x):
             "suspected_episodes": sus}
 
 
-def m2_faulty(model, hcfg, name, t, x):
-    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:{name}")
+def m2_faulty(model, hcfg, name, t, x, event_cfg=None):
+    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:{name}", event_cfg)
     t0 = float(t[0])  # stream start (not the first window end)
     sel = [s for ti, s in zip(tw, st) if ti - t0 >= SKIP_START_S]
     eps = _episodes(tw, st)
@@ -121,9 +122,9 @@ def splice(th, xh, tf, xf):
     return t, x, t_splice
 
 
-def m3_onset(model, hcfg, hname, fname, sh, sf):
+def m3_onset(model, hcfg, hname, fname, sh, sf, event_cfg=None):
     t, x, ts = splice(*sh, *sf)
-    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:splice:{hname}->{fname}")
+    tw, st, recs = evaluate_stream(model, hcfg, t, x, f"replay:splice:{hname}->{fname}", event_cfg)
     entries = [p["t_mono"] for k, p in recs if k == "event" and p["state"] == "ANOMALY"]
     before = [e for e in entries if e < ts]
     after = [e for e in entries if e >= ts]

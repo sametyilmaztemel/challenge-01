@@ -46,8 +46,9 @@ def flight_stream(raw_dir: Path, flight: str, cfg):
     return tg - tg[0], xg
 
 
-def run(model, t, x, source, health_cfg=None, novelty_k=4):
-    mon = Monitor(model, stride=STRIDE, health_cfg=health_cfg, novelty_k=novelty_k, explain_alarms=True)
+def run(model, t, x, source, health_cfg=None, novelty_k=4, event_cfg=None, explain=True):
+    mon = Monitor(model, stride=STRIDE, health_cfg=health_cfg, novelty_k=novelty_k, explain_alarms=explain,
+                  event_cfg=event_cfg)
     win = StreamWindower(window=model.manifest.window, stride=STRIDE, max_dt=5 / FS)
     vcfg = ValidatorConfig(sample_rate_hz=FS)
     states, hist, recs = [], [], []
