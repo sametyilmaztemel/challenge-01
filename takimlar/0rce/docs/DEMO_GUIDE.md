@@ -10,11 +10,24 @@ Uzaktaki karta kimse dokunamaz; titreşim yerine kart üstü ICM-20948'in **öz-
 elektroniği ölçüm elemanını kendisi saptırır, kart hareket etmez. Yedek olarak gerçek akışa **etiketli
 yazılım enjeksiyonu** yapılabilir. İkisi de fiziksel arıza diye sunulmaz.
 
-Oturum hazırlığı:
-- Kart her açılışta temiz imajla başlar; repo her oturumda yeniden klonlanır. Edge AI paketi kurulu değilse
-  kurulur (forum /t/984: kural ihlali değil) ya da paket kurulu kart istenir.
-- `sudo bash scripts/board_day.sh`: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Tepki
-  gürültünün çok üstünde değilse öz-test yerine `inject-vibration` kullanılır.
+Oturum hazırlığı (oturum ~1 saat; kart her açılışta temiz imajla başlar, dosyalar kalıcı değildir):
+```bash
+git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01/takimlar/0rce
+bash scripts/remote_session.sh --check          # 1 dk: Edge AI paketi, IMU, root, TIDL sağlayıcısı
+sudo bash scripts/remote_session.sh --install-edgeai   # yalnızca paket yoksa (forum /t/984), sonra sudo reboot
+sudo bash scripts/remote_session.sh             # ~15 dk: board_day.sh + otomatik demo provası + sonuç paketi
+```
+- Ölçümler `board_day.sh` ile alınır: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Tepki gürültünün
+  çok üstünde değilse öz-test yerine `inject-vibration` kullanılır (`sudo bash scripts/remote_session.sh --rehearse --stimulus inject-vibration`).
+- **Otomatik prova:** 30 s dinlenme öğrenmesi, ardından 75 s canlı izleme; uyarım takvimi betik tarafından
+  uygulanır (8 Hz kare, kapalı, 3 Hz kare, kapalı, 50 ms darbe). `rehearsal_ozet.json` her uyarım için cihaz
+  anomalisinin gecikmesini, son bölümün uyarım kapandıktan sonra bitip bitmediğini ve dinlenmedeki yanlış
+  bölümleri yazar. Başarı ölçütü yalnızca kare dalgalardır; 50 ms darbe bilgi amaçlıdır (simülasyonda ancak
+  ≥25 mg varsayımında algılandı). Bu,
+  demonun kartta çekimden önce gerçekten çalıştığının ölçümüdür.
+- **Sonuçları kartın dışına alma:** betik sonunda bir `.tar.gz` ve `scp` komutu yazdırılır. Yalnızca web
+  terminali varsa `--base64` ile paket ekrana yazılır. Metin bilgisayarda bir dosyaya yapıştırılıp
+  `bash scripts/unpack_results.sh dosya.txt` ile açılır; betik sha256'yı ve dosya yollarını denetler.
 
 Çekim (ekran kaydı; iki SSH terminali ve SSH tüneliyle tarayıcıda pano):
 ```bash
@@ -25,6 +38,10 @@ bash scripts/stimulus.sh square 8           # ~15 s
 bash scripts/stimulus.sh off                # normale dönüş
 bash scripts/stimulus.sh pulse 50           # tek darbe
 ```
+
+Pano için tarayıcıda `http://127.0.0.1:8765/?view=demo` açılır. Bu görünüm 1920×1080 tek ekrana sığar; üst
+şeritte canlılık kanıtları görünür: arka uç (TIDL), model sürümü, sensör saatine göre pencere
+aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir, işlem hızını değil), son verinin kaç saniye önce geldiği (2 s'yi aşarsa kırmızı) ve saat.
 
 Önerilen 60–75 s akış:
 1. Kimlik satırları: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.

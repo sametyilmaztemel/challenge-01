@@ -26,7 +26,7 @@ if [ -f /opt/t3-edgeai-env ]; then set +u; source /opt/t3-edgeai-env; set -u; fi
 export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
 
 echo "== kimlik (videoda görünmeli)"
-echo "kart modeli : $(tr -d '\0' < /proc/device-tree/model 2>/dev/null || echo bilinmiyor)"
+echo "kart modeli : $( (tr -d '\0' < /proc/device-tree/model) 2>/dev/null || echo bilinmiyor)"
 echo "makine      : $(hostname -s)  $(uname -srm)"
 echo "zaman       : $(date '+%Y-%m-%d %H:%M:%S %Z')"
 [ -e /dev/spidev0.3 ] || { echo "HATA: /dev/spidev0.3 yok (kart üstü IMU)."; exit 1; }
@@ -48,7 +48,7 @@ python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --se
 python3 -m tiny_aero.dashboard --log "$LOG" --port "$PORT" > /tmp/tiny-aero-pano.log 2>&1 &
 DASH=$!
 trap '[ -w "$CTL" ] && printf "off\n" > "$CTL"; kill $DASH 2>/dev/null || true' EXIT INT TERM
-echo "== pano: http://127.0.0.1:$PORT (SSH tüneliyle)"
+echo "== pano: http://127.0.0.1:$PORT/?view=demo (video için tek ekran; SSH tüneliyle)"
 echo "== canlı izleme (Ctrl+C ile durdurun). Uyarım: bash scripts/stimulus.sh square 8 | pulse 50 | off"
 python3 -m tiny_aero live ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --log "$LOG" \
     --baseline "$BASELINE" --stimulus "$KIND" --stimulus-control "$CTL"

@@ -239,3 +239,26 @@ def test_severity_latest_window_and_clear(tmp_path):
         httpd.shutdown()
         tailer.stop()
         httpd.server_close()
+
+
+def test_demo_view_served_and_offline(srv):
+    """?view=demo (single-screen video layout, ADR-0013) is the same offline page with a demo class."""
+    port, _ = srv
+    code, body = _get(port, "/?view=demo")
+    assert code == 200 and b'id="proof"' in body and b"body.demo" in body
+    assert b"http://" not in body and b"https://" not in body
+    s = _wait(port, lambda s: s["summary"] is not None)
+    assert "server_time" in s and "last_update" in s  # freshness indicator inputs
+
+
+def test_stimulus_record_and_reset(srv):
+    port, log = srv
+    with open(log, "a") as f:
+        f.write(json.dumps({"kind": "stimulus", "t_mono": 9.0, "mode": "pulse:50ms", "active": True,
+                            "stimulus_kind": "selftest", "source": "icm20948-spi+selftest"}) + "\n")
+    s = _wait(port, lambda s: s.get("stimulus") is not None)
+    assert s["stimulus"]["active"] is True and s["stimulus"]["stimulus_kind"] == "selftest"
+    with open(log, "a") as f:
+        f.write(json.dumps({"kind": "stimulus", "t_mono": 9.06, "mode": "off", "active": False,
+                            "stimulus_kind": "selftest", "source": "icm20948-spi+selftest"}) + "\n")
+    s = _wait(port, lambda s: s["stimulus"]["active"] is False)

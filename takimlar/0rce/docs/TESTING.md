@@ -23,7 +23,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_baselines.py` | 14 passed |
 | `tests/test_calibration.py` | 9 passed |
 | `tests/test_core.py` | 28 passed |
-| `tests/test_dashboard.py` | 9 passed |
+| `tests/test_dashboard.py` | 11 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_explain.py` | 10 passed |
@@ -32,11 +32,12 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_profiler.py` | 5 passed |
+| `tests/test_remote_session.py` | 9 passed |
 | `tests/test_sensors.py` | 51 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 15 passed |
-| **Toplam** (`pytest tests -q`) | **208 passed** |
+| **Toplam** (`pytest tests -q`) | **219 passed** |
 
 ## 2. Envanter
 
@@ -141,6 +142,11 @@ hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
 - Öz-test bitleri doğru yazmaçlara yazılır, diğer bitler korunur, kapanışta temizlenir; kaynak kimliği `+selftest`.
 - Yazılım enjeksiyonu sinyal ekler ve `injected` olarak işaretlenir; `run_stream` komutları (her geçişi değil) kaydeder.
 - Pano uyarım bandı verisi; simüle edilmiş kartla uçtan uca: uyarımda cihaz anomalisi, dinlenmede sessiz, bölüm kapanır.
+
+### `tests/test_remote_session.py` — uzaktan oturum araçları
+- `rehearsal_summary.py`, simüle kartla gerçek bir prova kaydında: kare dalgada cihaz anomalisi < 1 s, uyarım
+  kapanınca bölüm biter, dinlenmede yanlış bölüm yok; elle kurulmuş kayıtta yanlış bölüm yakalanır.
+- `unpack_results.sh`: geçerli paket açılır; `..`, mutlak yol, beklenmeyen klasör ve bozuk kopya (sha256) reddedilir.
 
 ### `tests/test_ood.py` — bilinmeyen örüntü dedektörü
 

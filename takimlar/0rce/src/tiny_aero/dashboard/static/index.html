@@ -32,9 +32,28 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;b
 .band.model{border-color:var(--warn);background:#3a2a0c;color:var(--warn);font-weight:700}
 .sub{margin:10px 0 4px;color:var(--mut);font-size:12px}
 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700;background:var(--line);margin-left:6px}
+/* demo view (?view=demo): one 1920x1080 screen for the video, ADR-0013 */
+#proof{display:none}
+body.demo #proof{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);font-size:15px}
+body.demo #proof b{font-family:ui-monospace,Menlo,monospace;font-size:16px}
+body.demo #proof .be{padding:3px 10px;border-radius:4px;font-weight:700;color:#10141a}
+body.demo #clock{font-size:22px;font-weight:700;margin-left:auto;font-family:ui-monospace,Menlo,monospace}
+body.demo main{grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px 16px}
+body.demo main>.card:not(.dk){display:none}
+body.demo .dk.span2{grid-column:span 2}
+body.demo #badge{font-size:30px;padding:8px 18px}body.demo #pred{font-size:34px}
+body.demo #stim{font-size:20px;padding:10px 16px;margin:8px 16px 0}
+body.demo .sp{height:92px}body.demo footer{display:none}
+body.demo #expl .bar,body.demo #expl .sub{display:none}body.demo #expl .bands{margin-top:4px}
+body.demo .card{padding:10px 12px}body.demo h2{margin-bottom:5px}
+body.demo #ev tr:nth-child(n+6){display:none}
+body.demo #dev .badge{font-size:26px;padding:6px 16px}
 footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 </style></head><body>
 <header><h1>Tiny-Aero</h1><span id="src" class="pill nosrc">NO SOURCE</span><span id="conn" class="mut mono"></span></header>
+<div id="proof"><span>arka uç <span id="pbe" class="be" style="background:var(--line)">-</span></span>
+<span>model <b id="pmv">-</b></span><span>sensör pencere aralığı <b id="prate">-</b></span>
+<span>son veri <b id="page">-</b></span><span>çıkarım <b id="plat">-</b></span><span id="clock">--:--:--</span></div>
 <div id="stim"></div>
 <main>
 <section class="card"><h2>Sistem sağlığı</h2><div id="hbanner"></div>
@@ -43,21 +62,21 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <section class="card"><h2>Sağlık eğilimi (son ~10 dk)</h2><canvas id="c3" width="600" height="90"></canvas><div id="hnote" class="mut mono" style="margin-top:6px"></div></section>
 <section class="card"><h2>Sensör sağlığı ve jiroskop bias</h2><div><span id="sgauge" class="big">-</span><span class="mut"> / 100</span></div><dl id="sinfo" style="margin-top:10px"></dl></section>
 <section class="card"><h2>Bilinmeyen örüntü</h2><div id="nov" class="mut">veri yok</div></section>
-<section class="card span2"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
+<section class="card span2 dk"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
 <h2 style="margin-top:12px">Titreşim spektrumu — jiroskop</h2><canvas id="sp2" class="sp" width="720" height="110"></canvas>
 <div id="spnote" class="mut mono" style="margin-top:6px">spektrum verisi yok</div></section>
 <section class="card"><h2>Hasar şiddeti</h2><div id="sev" class="mut">— (titreşim alarmı yok)</div>
 <div class="mut" style="margin-top:8px;font-size:12px">İHA pervane hasarı verisinde eğitildi; teşhis tahminidir</div></section>
-<section class="card"><h2>Öğren ve izle</h2><div id="dev" class="mut">cihaz tabanı yok</div></section>
-<section class="card span2"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
+<section class="card dk"><h2>Öğren ve izle</h2><div id="dev" class="mut">cihaz tabanı yok</div></section>
+<section class="card span2 dk"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
 <section class="card span2"><h2>Sağlık ve örüntü olayları</h2><table><thead><tr><th>Zaman (s)</th><th>Tür</th><th>Durum</th><th>Neden</th></tr></thead><tbody id="hev"></tbody></table></section>
-<section class="card"><h2>Health state</h2><span id="badge" class="badge">UNKNOWN</span>
+<section class="card dk"><h2>Health state</h2><span id="badge" class="badge">UNKNOWN</span>
 <div style="margin-top:12px"><div class="mut">Predicted class</div><div><span id="pred" class="big">-</span> <span id="conf" class="mut"></span></div></div></section>
-<section class="card"><h2>Class probabilities</h2><div id="probs" class="mut">no windows yet</div></section>
+<section class="card dk"><h2>Class probabilities</h2><div id="probs" class="mut">no windows yet</div></section>
 <section class="card"><h2>Runtime</h2><dl id="info"></dl></section>
 <section class="card"><h2>Confidence (last windows)</h2><canvas id="c1" width="600" height="90"></canvas></section>
 <section class="card"><h2>Anomaly probability (1 - P(normal))</h2><canvas id="c2" width="600" height="90"></canvas></section>
-<section class="card span2"><h2>Event timeline</h2><table><thead><tr><th>Time (s, window clock)</th><th>Transition</th><th>Label</th><th>Conf.</th><th>Reason</th></tr></thead><tbody id="ev"></tbody></table></section>
+<section class="card span2 dk"><h2>Event timeline</h2><table><thead><tr><th>Time (s, window clock)</th><th>Transition</th><th>Label</th><th>Conf.</th><th>Reason</th></tr></thead><tbody id="ev"></tbody></table></section>
 </main>
 <footer>Sağlık indeksi, erken uyarı ve bilinmeyen örüntü katmanları modelin üstünde çalışan kural/istatistik katmanlarıdır; docs içinde anlatıldığı şekilde doğrulanmıştır, model doğruluğu değildir. Inference runs on the device; this dashboard only visualises the runtime JSONL log (no raw samples are logged, so no signal plots). Offline: no external requests.</footer>
 <script>
@@ -210,11 +229,31 @@ function render(s){
   $("info").innerHTML=rows.map(r=>"<dt>"+esc(r[0])+"</dt><dd class='mono'>"+esc(r[1]==null?"-":r[1])+"</dd>").join("");
   spark($("c1"),s.windows.map(w=>w.confidence),"#4f8fe0");
   spark($("c2"),s.windows.map(w=>1-((w.probs||{}).normal==null?1:w.probs.normal)),"#e05555");
-  $("ev").innerHTML=s.events.slice(-40).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td>"+esc(e.label||"")+"</td><td class='mono'>"+f(e.confidence,2)+"</td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("");
+  if(DEMO)safe(renderProof,s);
+  $("ev").innerHTML=s.events.slice(-(DEMO?6:40)).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td>"+esc(e.label||"")+"</td><td class='mono'>"+f(e.confidence,2)+"</td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("");
 }
+const DEMO=new URLSearchParams(location.search).get("view")==="demo";
+if(DEMO)document.body.classList.add("demo");
+function renderProof(s){
+  const lw=s.last_window,sm=s.summary,be=lw?lw.backend:null,e=$("pbe");
+  e.textContent=be==="tidl"?"TIDL (C7x hızlandırıcı)":be?String(be).toUpperCase():"-";
+  e.style.background=be==="tidl"?"var(--ok)":be?"var(--warn)":"var(--line)";
+  $("pmv").textContent=lw?lw.model_version:"-";
+  // window spacing measured from the window timestamps themselves (live monotonic clock), median of last ones
+  const ts=(s.windows||[]).map(w=>w.t_mono).filter(t=>typeof t==="number").slice(-60),d=[];
+  for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);
+  d.sort((a,b)=>a-b);const med=d.length?d[Math.floor(d.length/2)]:null;
+  $("prate").textContent=med?f(med*1000,1)+" ms ("+f(1/med,1)+" pencere/s)":"-";
+  const age=(typeof s.server_time==="number"&&typeof s.last_update==="number")?s.server_time-s.last_update:null;
+  const pa=$("page");pa.textContent=age==null?"-":f(age,1)+" s önce";pa.style.color=age!=null&&age>2?"var(--bad)":"";
+  $("plat").textContent=sm?f(sm.infer_mean_ms,2)+" ms ort.":(lw?f(lw.latency_ms,2)+" ms (son)":"-");
+}
+function tick(){$("clock").textContent=new Date().toLocaleTimeString("tr-TR",{hour12:false})}
+if(DEMO){tick();setInterval(tick,500)}
 async function poll(){
   try{const r=await fetch("/api/state",{cache:"no-store"});render(await r.json());$("conn").textContent="updated "+new Date().toLocaleTimeString()}
-  catch(e){$("conn").textContent="server unreachable"}
+  catch(e){$("conn").textContent="server unreachable";
+    if(DEMO){const pa=$("page");pa.textContent="bağlantı yok";pa.style.color="var(--bad)"}}
 }
 poll();setInterval(poll,1000);
 </script></body></html>
