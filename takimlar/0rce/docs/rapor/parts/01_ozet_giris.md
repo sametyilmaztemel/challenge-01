@@ -10,10 +10,13 @@ açıklama, bilinmeyen örüntü ve "öğren ve izle" katmanları çalışır. E
 pencerelere modellenmiş şok eklenerek üretilmiştir (yarı sentetik). Dondurulmuş model test setinde, ARM64
 sunucuda CPU FP32 ile 3 sınıflı macro F1 0,950 vermiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
 Darbe sınıfı yarı sentetik olduğundan, yalnızca gerçek uçuş verisinden oluşan normal ↔ titreşim alt kümesindeki
-macro F1 0,925 ana sonuçla birlikte raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
+macro F1 0,925 ana sonuçla birlikte ve öncelikli olarak raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
 FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Tüm
 ölçümler O1 dışındaki ortamlarda (ARM64 sunucu, x86 TIDL emülasyonu, geliştirme makinesi) alınmıştır; sistem
-gerçek O1 kartında henüz çalıştırılmamıştır.
+gerçek O1 kartında henüz çalıştırılmamıştır. Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan
+yapılan ön kayıtlı dış doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481;
+`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018). Bu deneyde model eğitimdeki sensör zinciriyle değil,
+filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır (Bölüm 4.7).
 
 ### 1.1 Problem ve motivasyon
 
@@ -64,15 +67,19 @@ katkılar").
 5. Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo tasarımı: sensörün kendi öz-testiyle
    uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Bu akış şimdilik yalnızca simülasyonda denenmiştir
    (`docs/adr/0013-remote-board-demo.md`, `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
-6. Başarısız ya da eşik altı kalan denemelerin de raporlanması: arızalı motor konumu araştırması ortalama macro
-   F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
-   (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`).
+6. Başarısız ya da eşik altı kalan ön kayıtlı denemelerin de raporlanması: arızalı motor konumu araştırması
+   ortalama macro F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
+   (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`);
+   "n pencerenin k'sı" oylamalı alarm seçim verisinde fayda göstermemiş, kural gereği test koşulmamıştır
+   (ADR-0017, `alarm_oylama_secim.json`); başka bir drone'a sıfır atış aktarım şans düzeyinde kalmıştır
+   (ADR-0018, Bölüm 4.7).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
 
 **Ön kayıtlı protokoller.** Model seçim kuralı (ADR-0006), montaja göre kısıtlı dayanıklılık şartı (ADR-0007),
-hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010) ve arıza izolasyonu
-araştırması (ADR-0011) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
+hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010), arıza izolasyonu
+araştırması (ADR-0011), olay düzeyi değerlendirme (ADR-0015), alarm kalıcılığı (ADR-0016), oylamalı alarm
+(ADR-0017) ve dış doğrulama (ADR-0018) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
 (`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
 test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
 (`docs/adr/0009-device-baseline-learning.md`). Kart günü uyarlaması (ADR-0012) jüri modelini dondurur ve uyarlanmış bir demo modelinin test
@@ -81,9 +88,19 @@ etiketlenmesi gerektiğini tanımlar.
 
 **Testin bir kez kullanılması.** Model seçimi ve eşikler yalnızca eğitim/doğrulama verisiyle belirlenmiştir.
 Test seti, model dondurulduktan sonra değerlendirilmiştir ve sonucu hiçbir seçim ya da eşik kararında
-kullanılmamıştır. Test setine yapılan tüm erişimler bir erişim kaydında tutulur; bunlardan biri, seçilmemiş ve
-daha önce elenmiş E03 modelinin bir uyumluluk denemesi sırasında test edilmesidir (macro F1 0,9459) ve bu sayı
-hiçbir karar için kullanılmamıştır (`docs/EXPERIMENTS.md`, "Test seti erişim kaydı").
+kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişim kaydında tutulur
+(`docs/EXPERIMENTS.md`, "Test seti erişim kaydı"):
+
+| Tarih | Erişim | Not |
+|---|---|---|
+| 2026-12-09 | Seçilmemiş, önceden elenmiş E03 modeli; resmî betik uyumluluk denemesi (macro F1 0,9459) | Dondurmadan önceki tek erişim; hiçbir kararda kullanılmadı |
+| 2026-12-09 | Final v1 model, resmî betik (ARM64 CPU, x86 TIDL emülasyonu) | Ön kayıtlı final değerlendirme |
+| 2026-12-10 | Hasar şiddeti başlığı, test uçuşları (ADR-0008) | Tek sefer |
+| 2026-12-10 | Cihaz tabanı ("öğren ve izle"), test uçuşları (ADR-0009) | Tek sefer |
+| 2026-12-10 | v2 model, resmî betik; güven kalibrasyonu yalnızca raporlama (ADR-0010) | Sınıflandırma v1 ile aynı |
+| 2026-12-11 | Olay düzeyi (ADR-0015) ve alarm kalıcılığı (ADR-0016), test uçuşları | Her biri tek çalıştırma |
+
+ADR-0017 test verisine dokunmamıştır; ADR-0018 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
 ölçüm, ARM64 sunucu / x86 emülasyonu ve O1 kartı her yerde ayrı belirtilir. Darbe sınıfının test F1'i (1,000)

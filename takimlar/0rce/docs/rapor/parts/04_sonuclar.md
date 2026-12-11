@@ -2,7 +2,8 @@
 
 Bu bölümdeki sayıların hiçbiri T3 Gemstone O1 kartında ölçülmemiştir. Kart üstü çalıştırma donanım erişimi
 beklemektedir (`docs/BLOCKERS.md`). 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden
-gelir; 4.4–4.6'da her sayının hangi bölmeden geldiği ayrıca belirtilmiştir.
+gelir; 4.4–4.6'da her sayının hangi bölmeden geldiği ayrıca belirtilmiştir. 4.7, UAV-FD dışındaki bir veri setinde
+(DronePropA) yapılan sıfır atış dış doğrulamadır.
 
 ### 4.1 Final test sonuçları
 
@@ -12,16 +13,22 @@ Dondurulmuş model (`tmn-w-375hz-dcyf-sev-v2`, `model/manifest.json`) resmî `ol
 
 | Metrik | ARM64 sunucu, CPU FP32 | x86 TIDL INT8 emülasyonu | O1 (TIDL, C7x/MMA) |
 |---|---|---|---|
-| 3 sınıf macro F1 | 0,950 (0,949951) | 0,950 (0,949904) | kartta ölçülecek |
-| Gerçek veri macro F1 (320 örnek) | 0,925 | 0,925 | kartta ölçülecek |
+| Gerçek veri macro F1 (320 örnek; normal ↔ titreşim) | 0,925 | 0,925 | kartta ölçülecek |
+| 3 sınıf macro F1 (darbe yarı sentetik) | 0,950 (0,949951) | 0,950 (0,949904) | kartta ölçülecek |
 | F1 normal / titreşim / darbe | 0,927 / 0,923 / 1,000 | 0,928 / 0,922 / 1,000 | kartta ölçülecek |
 | Şiddet macro F1 / doğruluk (320 gerçek örnek) | 0,802 / 0,834 | 0,789 / 0,825 | kartta ölçülecek |
-| Yalnızca model çıkarımı: FPS | 7599,6 | 422,2 | kartta ölçülecek |
-| Yalnızca model çıkarımı: ort. / p95 gecikme (ms) | 0,103 / 0,124 | 2,31 / 2,81 | kartta ölçülecek (hedef ≤ 10 ms) |
+| Yalnızca model çıkarımı: FPS | 7599,6 | 422,2 (emülasyon süresi; C7x hızı değildir) | kartta ölçülecek |
+| Yalnızca model çıkarımı: ort. / p95 gecikme (ms) | 0,103 / 0,124 | 2,31 / 2,81 (emülasyon süresi; C7x hızı değildir) | kartta ölçülecek (hedef ≤ 10 ms) |
 
 Kaynak: `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`,
 `benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`. Gecikme ve FPS önişlemeyi içermez; batch 1,
 tek iş parçacığıdır. x86 emülasyon süresi C7x hızını göstermez (`docs/BENCHMARKS.md`).
+
+**Belirsizlik.** Wilson %95 güven aralıkları: 3 sınıf doğruluk 456/480 = 0,950 (0,927–0,966); sınıf duyarlılıkları
+normal 153/160 (0,912–0,979), titreşim 143/160 (0,836–0,933), darbe 160/160 (0,977–1,000)
+(`benchmarks/guven_araliklari.json`, `python -m training.confidence_intervals`). Pencereler örtüşür (adım 32 / 128)
+ve yalnızca 4 test uçuşundan gelir; bu aralıklar bağımsız örnek varsayar ve gerçek belirsizliği olduğundan dar
+gösterir.
 
 INT8 emülasyonu ile FP32 arasındaki macro F1 farkı yaklaşık 0,00005'tir; pencere bazında karar uyumu 0,983'tür
 (`tidl_cpu_argmax_uyumu`, `x86_tidl_emulasyon_sonuc.json`). Bu, H3 hipotezini (INT8 kuantalama başarımı korur)
@@ -98,7 +105,8 @@ mlp32 0,813 ± 0,004, doğrusal başlık 0,812 ± 0,002, bant enerjisi + lojisti
 (`benchmarks/dogrulama_2026-12-09/hasar_siddeti_secim.json`). Ön kayıtlı tek seferlik test (M4 + NO_FAULT5/6,
 n = 682) sonucu macro F1 **0,801**, doğruluk 0,834'tür
 (`benchmarks/dogrulama_2026-12-09/hasar_siddeti_test_tek_sefer.json`). Baskın hata, ağır hasarın hafif
-sayılmasıdır (187 ağır örneğin 60'ı); FAULT_M4_10 uçuşunda doğruluk 0,679'a düşer. Şiddet etiketleri uçuş
+sayılmasıdır (187 ağır örneğin 60'ı); FAULT_M4_10 uçuşunda doğruluk 0,679'a düşer (Wilson %95 GA 0,609–0,742;
+FAULT_M4_5 0,804, 0,734–0,859; `benchmarks/guven_araliklari.json`). Şiddet etiketleri uçuş
 kimliğinden türetildiği için başlık, hasar düzeyiyle birlikte uçuşa özgü koşulları da öğreniyor olabilir.
 
 ### 4.5 Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016)
@@ -110,7 +118,7 @@ gerçek uçuşun 0,2 s çapraz geçişle eklenmesiyle oluşturuldu; geçiş yapa
 
 | Ölçü (test uçuşları, O1 değil) | Eski ayar (giriş 2 pencere) | Yeni varsayılan (giriş 6 pencere) |
 |---|---|---|
-| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 | 3 |
+| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 (tam Poisson %95 GA 3,45–15,76) | 3 (0,62–8,77; saatte ≈19–269) |
 | Sağlam uçuşta ANOMALY'de geçen süre | %3,3–3,6 | %1,1 |
 | Arızalı uçuşlarda 2 s sonrası ANOMALY oranı | 0,896 / 0,996 | 0,803 / 0,990 |
 | Eklenmiş başlangıç tespiti | 4/4, 0,32–0,52 s | 4/4; %10 hasar 0,66–0,77 s, %5 hasar 4,70–4,93 s |
@@ -141,3 +149,36 @@ veri gerektirir.
 - **Masa ortamına aktarım.** Seçilen model sentetik "masada duran kart" vekilinin 400/400 penceresini titreşim
   olarak sınıflar; durağan durumda NORMAL kararı kural tabanlı boşta kapısından gelir
   (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `docs/LIMITATIONS.md` md. 3).
+- **Oylamalı alarm fayda sağlamadı (ADR-0017).** Bkz. 4.5; test koşulmadı.
+- **Başka bir drone'a sıfır atış aktarım başarısız (ADR-0018).** Sınıflandırıcı şans düzeyinde (pencere AUROC
+  0,475 / 0,481); ayrıntı ve önemli çekince 4.7'dedir (`benchmarks/dis_dogrulama_dronepropa.json`).
+
+### 4.7 Dış doğrulama: DronePropA (ADR-0018, sıfır atış)
+
+Protokol veri indirilmeden önce yazıldı (`docs/adr/0018-external-validation-dronepropa.md`). Dondurulmuş model
+ve izleme katmanları, hiçbir eğitim ya da ayar yapılmadan başka bir dört rotorlu araçta (Quanser QDrone 2;
+kenar kesiği, çatlak ve yüzey kesiği arızaları, 3 şiddet) çalıştırıldı. Alt küme: drone 1, hız SP1, 5 yörünge,
+60 dosya; CPU FP32. Veri: DronePropA, CC BY 4.0 (Kaynakça 6). Bu bir O1 ölçümü değildir ve UAV-FD test
+uçuşlarını kullanmaz.
+
+| Ölçü | IMU 1 | IMU 2 |
+|---|---|---|
+| Sınıflandırıcı, pencere AUROC (sağlam ↔ arızalı) | 0,475 | 0,481 |
+| Sınıflandırıcı, dosya AUROC | 0,511 | 0,329 |
+| Sağlam pencerelerde anomali kararı (pencere havuzlu) | 0,725 | 0,573 |
+| Sağlam uçuşlarda ANOMALY bölümü (919 s) | 15 | 15 |
+| Öğren ve izle, havuzlanmış AUROC (skor/eşik) | 0,591 | 0,579 |
+
+Kaynak: `benchmarks/dis_dogrulama_dronepropa.json` (ilk çalıştırma ekrana yazdırma satırında çöktü, sonuç
+görülmeden düzeltilip `--after-crash` ile yeniden çalıştırıldı; dosyada kayıtlıdır).
+
+Sınıflandırıcı bu araçta şans düzeyindedir ve sağlam uçuşun büyük kısmını anomali sayar. Etiketsiz "öğren ve
+izle" katmanı şansın biraz üstündedir ama zayıftır.
+
+**Çekince: girdi zinciri eşlenmedi.** DronePropA'nın 1 kHz IMU sinyali yalnızca kenar örtüşmesi süzgeciyle
+375 Hz'e indirildi. Eğitim verisindeki uçuş kontrolcüsü alçak geçiren süzgeci (ivme 20 Hz, jiroskop 46 Hz;
+`docs/LIMITATIONS.md` md. 8) ya da kartın DLPF'si uygulanmadı. Model, eğitim ve dağıtım zinciri yerine **filtresiz
+1 kHz zincirle** beslendi. Bu yüzden sonuç, platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri
+eşlenmiş bir yeniden test (ADR-0019) planlanmaktadır; ön kaydı henüz yapılmamıştır ve sonucu bu raporda
+yoktur. O zamana kadar ihtiyatlı sonuç şudur: model ve izleme katmanları başka bir platforma doğrudan
+taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).

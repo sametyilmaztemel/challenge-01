@@ -1,0 +1,115 @@
+{
+  "not": "Derived only from committed single-run results; no model run, no new access to test data. Poisson: exact (Garwood) 95% CI; proportions: Wilson score 95% CI. Windows overlap (stride 32 of 128) and come from few flights, so window-level intervals are optimistic.",
+  "yanlis_alarm_poisson": {
+    "varsayilan_6_pencere_ADR0016": {
+      "kaynak": "dogrulama_2026-12-09/alarm_kaliciligi_test.json",
+      "olay_sayisi": 3,
+      "saglam_sure_s": 117.2,
+      "sayi_95_ga": [
+        0.62,
+        8.77
+      ],
+      "saat_basi_nokta": 92.2,
+      "saat_basi_95_ga": [
+        19.0,
+        269.3
+      ]
+    },
+    "eski_2_pencere_ADR0015": {
+      "kaynak": "dogrulama_2026-12-09/olay_duzeyi_test.json",
+      "olay_sayisi": 8,
+      "saglam_sure_s": 117.2,
+      "sayi_95_ga": [
+        3.45,
+        15.76
+      ],
+      "saat_basi_nokta": 245.7,
+      "saat_basi_95_ga": [
+        106.1,
+        484.2
+      ]
+    }
+  },
+  "test_seti_oranlar_kaynak": "final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json",
+  "test_seti_oranlar": {
+    "test_dogruluk_3_sinif": {
+      "x": 456,
+      "n": 480,
+      "nokta": 0.95,
+      "wilson_95": [
+        0.9267,
+        0.9662
+      ]
+    },
+    "test_duyarlilik_normal": {
+      "x": 153,
+      "n": 160,
+      "nokta": 0.95625,
+      "wilson_95": [
+        0.9125,
+        0.9786
+      ]
+    },
+    "test_duyarlilik_abnormal_vibration": {
+      "x": 143,
+      "n": 160,
+      "nokta": 0.89375,
+      "wilson_95": [
+        0.8364,
+        0.9326
+      ]
+    },
+    "test_duyarlilik_impact_or_shock": {
+      "x": 160,
+      "n": 160,
+      "nokta": 1.0,
+      "wilson_95": [
+        0.9766,
+        1.0
+      ]
+    }
+  },
+  "siddet_ucus_basina_dogruluk_kaynak": "dogrulama_2026-12-09/hasar_siddeti_test_tek_sefer.json",
+  "siddet_ucus_basina_dogruluk": {
+    "FAULT_M4_10": {
+      "etiket": "agir",
+      "x": 127,
+      "n": 187,
+      "nokta": 0.6791,
+      "wilson_95": [
+        0.6092,
+        0.7419
+      ]
+    },
+    "FAULT_M4_5": {
+      "etiket": "hafif",
+      "x": 123,
+      "n": 153,
+      "nokta": 0.8039,
+      "wilson_95": [
+        0.7339,
+        0.8591
+      ]
+    },
+    "NO_FAULT5": {
+      "etiket": "yok",
+      "x": 152,
+      "n": 160,
+      "nokta": 0.95,
+      "wilson_95": [
+        0.9044,
+        0.9744
+      ]
+    },
+    "NO_FAULT6": {
+      "etiket": "yok",
+      "x": 167,
+      "n": 182,
+      "nokta": 0.9176,
+      "wilson_95": [
+        0.8685,
+        0.9494
+      ]
+    }
+  }
+}

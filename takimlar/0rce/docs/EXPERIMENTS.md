@@ -1,7 +1,8 @@
 # Deney günlüğü
 
-Tüm sayılar **doğrulama** split'inden (NO_FAULT4 + 3. motor uçuşları) hesaplanmıştır; aksi belirtilmedikçe test
-seti kullanılmamıştır. Ham çıktılar repoda: [`benchmarks/dogrulama_2026-12-09/`](../benchmarks/dogrulama_2026-12-09/README.md)
+Sayılar aksi belirtilmedikçe **doğrulama** split'inden (NO_FAULT4 + 3. motor uçuşları) hesaplanmıştır. Test
+uçuşlarını ya da `test-seti/`'ni kullanan her çalıştırma aşağıdaki erişim kaydında tarihiyle listelenir ve dosya
+adında `test` geçer. Tam dosya dizini: [`benchmarks/README.md`](../benchmarks/README.md). Ham çıktılar repoda: [`benchmarks/dogrulama_2026-12-09/`](../benchmarks/dogrulama_2026-12-09/README.md)
 (yerel `runs/` klasöründen `python -m training.collect_results` ile toplanır; `runs/` git dışıdır):
 
 | Dosya | İçerik |
@@ -24,9 +25,18 @@ H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 r
 | Tarih | Ne oldu | Etki |
 |---|---|---|
 | 2026-12-09 | Bağımsız kod inceleme ajanı, `degerlendir.sh` / `olcum/calistir.py` uyumluluğunu sınamak için E03_s1 modelini `test-seti/` üzerinde çalıştırdı ve test macro F1 = 0,9459 (CPU) gördü. | E03, test sonucundan önce ADR-0006 dayanıklılık şartıyla zaten elenmişti (ters montaj 0,167, rastgele rotasyon 0,217). Bu sayı model seçiminde, eşik ayarında ya da herhangi bir kararda kullanılmadı. Final aday seçildikten sonra test seti değerlendirildi (aşağıda). |
+| 2026-12-09 | Final model (`tmn-w-375hz-dcyf-v1`) seçilip dondurulduktan sonra resmî betikle `test-seti/` üzerinde değerlendirildi (ARM64 CPU FP32, x86 TIDL INT8 emülasyonu; `benchmarks/final_test_2026-12-09/`). | Ön kayıtlı final değerlendirme (ADR-0006); sonuç ne olursa olsun raporlandı, hiçbir seçimde kullanılmadı. |
 | 2026-12-10 | Hasar şiddeti başlığı seçilip dondurulduktan sonra test bölmesinde (M4 + NO_FAULT5/6) bir kez değerlendirildi (`training/severity.py test`, ikinci koşuyu reddeder). | Ön kayıtlı (ADR-0008 md. 5); sonuç hiçbir seçimde kullanılmadı. |
 | 2026-12-10 | Cihaz tabanı, öznitelik türü ve tüm ayarlar sabitlendikten sonra test uçuşlarında yalnızca `bands` için bir kez değerlendirildi. | Ön kayıtlı (ADR-0009 md. 4); seçim kuralındaki değişiklik testten önce yapıldı (ADR-0009 "Sonuç"). |
 | 2026-12-10 | v2 modeli (`tmn-w-375hz-dcyf-sev-v2`) resmî betikle `test-seti/` üzerinde çalıştırıldı (ARM64 CPU, x86 TIDL emülasyonu). | Sınıflandırma çıktısı v1 ile bit düzeyinde aynı; şiddet metriği ön kayıtlı ek metriktir (ADR-0008 md. 5). |
+| 2026-12-10 | Güven kalibrasyonu (ADR-0010): sıcaklık T ve eşik doğrulamada sabitlendikten sonra `training.calibrate` ECE/Brier'i `test-seti/` üzerinde yalnızca raporlama için hesapladı (`guven_kalibrasyonu.json` → `test_seti`). | Ön kayıtlı (ADR-0010 md. 4); sınıf kararları değişmez, test hiçbir seçimde kullanılmadı. Aynı ölçüler v2 resmî koşusunda da `ek_metrikler.ece*` olarak çıkar. |
+| 2026-12-11 | Olay düzeyi değerlendirme (ADR-0015): dondurulmuş izleyici test uçuşlarında (NO_FAULT5/6, FAULT_M4_5/10 ve bunların eklenmiş başlangıçları) bir kez çalıştırıldı (`olay_duzeyi_test.json`; betik ikinci koşuyu reddeder). | Ön kayıtlı, sonuçtan önce yazıldı; hiçbir seçimde kullanılmadı. Gösterdiği yüksek yanlış alarm, ayrı bir ön kayıtlı çalışmayı (ADR-0016) başlattı; o çalışmanın seçimi yalnızca eğitim/doğrulama uçuşlarıyla yapıldı. |
+| 2026-12-11 | Alarm kalıcılığı (ADR-0016): eğitim/doğrulamada seçilen (6, 3) ayarı test uçuşlarında bir kez çalıştırıldı (`alarm_kaliciligi_test.json`). | Ön kayıtlı; ayar testten önce varsayılan yapılmıştı; test sonucu ayarı değiştirmedi. |
+| 2026-12-11 | "n pencerenin k'sı" oylama (ADR-0017). | **Test kullanılmadı:** ön kayıtlı kural gereği seçim verisinde fayda görülmediği için test koşulmadı (`alarm_oylama_secim.json`). |
+
+Türetilmiş istatistikler (ör. güven aralıkları, `benchmarks/guven_araliklari.json`) yalnızca
+yukarıdaki koşuların repoya yazılmış sayılarından hesaplanır; yeni erişim değildir. Dış doğrulama (ADR-0018)
+UAV-FD test uçuşlarını kullanmaz.
 
 ## Örnekleme hızı (E-RATE)
 | Konfigürasyon | Val macro F1 (3 tohum) |
@@ -312,7 +322,7 @@ dalgada 0,33–0,41 s, 3 Hz'de 0,38–0,46 s, 50 ms darbede ≥25 mg için 0,35 
 ya da `impact_or_shock`; öz-test İHA arızası olmadığı
 için bu etiket teşhis sayılmaz. Kaynak: `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`.
 
-## Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016; gerçek uçuş akışları, O1 değil)
+## Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016; gerçek test uçuşları, tek çalıştırma, O1 değil)
 
 Pencere düzeyindeki test başarımı (macro F1 0,950) sahadaki yanlış alarm sıklığını göstermez. Önceden yazılmış
 protokolle dondurulmuş izleyici test uçuşlarında bir kez çalıştırıldı:
@@ -335,5 +345,9 @@ Başka bir dört rotorlu araçta (QDrone 2; kenar kesiği, çatlak, yüzey kesi�
 - sağlam pencerelerin %57–72'si anomali sayıldı;
 - öğren ve izle katmanının AUROC değeri 0,58–0,59.
 
-Model başka bir platforma taşınamıyor. Kaynak: `benchmarks/dis_dogrulama_dronepropa.json`.
+Model başka bir platforma doğrudan taşınamıyor. **Çekince:** DronePropA'nın 1 kHz sinyali yalnızca kenar
+örtüşmesi süzgeciyle 375 Hz'e indirildi; eğitim verisindeki uçuş kontrolcüsü süzgeci (ivme 20 Hz, jiroskop 46 Hz)
+ya da kartın DLPF'si uygulanmadı. Model, eğitim/dağıtım zinciri yerine filtresiz 1 kHz zincirle beslendi; bu
+yüzden sonuç platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri eşlenmiş yeniden test
+(ADR-0019) planlanıyor; ön kaydı henüz yok. Kaynak: [`benchmarks/dis_dogrulama_dronepropa.json`](../benchmarks/dis_dogrulama_dronepropa.json).
 

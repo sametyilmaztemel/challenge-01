@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: commit 9864a8f, 2026-12-11.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 5fe3399; derleme tarihi 2026-12-11.</div>
 
 </div>
 
@@ -20,10 +20,13 @@ açıklama, bilinmeyen örüntü ve "öğren ve izle" katmanları çalışır. E
 pencerelere modellenmiş şok eklenerek üretilmiştir (yarı sentetik). Dondurulmuş model test setinde, ARM64
 sunucuda CPU FP32 ile 3 sınıflı macro F1 0,950 vermiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
 Darbe sınıfı yarı sentetik olduğundan, yalnızca gerçek uçuş verisinden oluşan normal ↔ titreşim alt kümesindeki
-macro F1 0,925 ana sonuçla birlikte raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
+macro F1 0,925 ana sonuçla birlikte ve öncelikli olarak raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
 FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Tüm
 ölçümler O1 dışındaki ortamlarda (ARM64 sunucu, x86 TIDL emülasyonu, geliştirme makinesi) alınmıştır; sistem
-gerçek O1 kartında henüz çalıştırılmamıştır.
+gerçek O1 kartında henüz çalıştırılmamıştır. Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan
+yapılan ön kayıtlı dış doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481;
+`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018). Bu deneyde model eğitimdeki sensör zinciriyle değil,
+filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır (Bölüm 4.7).
 
 ### 1.1 Problem ve motivasyon
 
@@ -74,15 +77,19 @@ katkılar").
 5. Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo tasarımı: sensörün kendi öz-testiyle
    uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Bu akış şimdilik yalnızca simülasyonda denenmiştir
    (`docs/adr/0013-remote-board-demo.md`, `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
-6. Başarısız ya da eşik altı kalan denemelerin de raporlanması: arızalı motor konumu araştırması ortalama macro
-   F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
-   (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`).
+6. Başarısız ya da eşik altı kalan ön kayıtlı denemelerin de raporlanması: arızalı motor konumu araştırması
+   ortalama macro F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
+   (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`);
+   "n pencerenin k'sı" oylamalı alarm seçim verisinde fayda göstermemiş, kural gereği test koşulmamıştır
+   (ADR-0017, `alarm_oylama_secim.json`); başka bir drone'a sıfır atış aktarım şans düzeyinde kalmıştır
+   (ADR-0018, Bölüm 4.7).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
 
 **Ön kayıtlı protokoller.** Model seçim kuralı (ADR-0006), montaja göre kısıtlı dayanıklılık şartı (ADR-0007),
-hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010) ve arıza izolasyonu
-araştırması (ADR-0011) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
+hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010), arıza izolasyonu
+araştırması (ADR-0011), olay düzeyi değerlendirme (ADR-0015), alarm kalıcılığı (ADR-0016), oylamalı alarm
+(ADR-0017) ve dış doğrulama (ADR-0018) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
 (`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
 test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
 (`docs/adr/0009-device-baseline-learning.md`). Kart günü uyarlaması (ADR-0012) jüri modelini dondurur ve uyarlanmış bir demo modelinin test
@@ -91,9 +98,19 @@ etiketlenmesi gerektiğini tanımlar.
 
 **Testin bir kez kullanılması.** Model seçimi ve eşikler yalnızca eğitim/doğrulama verisiyle belirlenmiştir.
 Test seti, model dondurulduktan sonra değerlendirilmiştir ve sonucu hiçbir seçim ya da eşik kararında
-kullanılmamıştır. Test setine yapılan tüm erişimler bir erişim kaydında tutulur; bunlardan biri, seçilmemiş ve
-daha önce elenmiş E03 modelinin bir uyumluluk denemesi sırasında test edilmesidir (macro F1 0,9459) ve bu sayı
-hiçbir karar için kullanılmamıştır (`docs/EXPERIMENTS.md`, "Test seti erişim kaydı").
+kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişim kaydında tutulur
+(`docs/EXPERIMENTS.md`, "Test seti erişim kaydı"):
+
+| Tarih | Erişim | Not |
+|---|---|---|
+| 2026-12-09 | Seçilmemiş, önceden elenmiş E03 modeli; resmî betik uyumluluk denemesi (macro F1 0,9459) | Dondurmadan önceki tek erişim; hiçbir kararda kullanılmadı |
+| 2026-12-09 | Final v1 model, resmî betik (ARM64 CPU, x86 TIDL emülasyonu) | Ön kayıtlı final değerlendirme |
+| 2026-12-10 | Hasar şiddeti başlığı, test uçuşları (ADR-0008) | Tek sefer |
+| 2026-12-10 | Cihaz tabanı ("öğren ve izle"), test uçuşları (ADR-0009) | Tek sefer |
+| 2026-12-10 | v2 model, resmî betik; güven kalibrasyonu yalnızca raporlama (ADR-0010) | Sınıflandırma v1 ile aynı |
+| 2026-12-11 | Olay düzeyi (ADR-0015) ve alarm kalıcılığı (ADR-0016), test uçuşları | Her biri tek çalıştırma |
+
+ADR-0017 test verisine dokunmamıştır; ADR-0018 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
 ölçüm, ARM64 sunucu / x86 emülasyonu ve O1 kartı her yerde ayrı belirtilir. Darbe sınıfının test F1'i (1,000)
@@ -269,7 +286,8 @@ Kaynak: `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`. T < 1 olması
 
 Bu bölümdeki sayıların hiçbiri T3 Gemstone O1 kartında ölçülmemiştir. Kart üstü çalıştırma donanım erişimi
 beklemektedir (`docs/BLOCKERS.md`). 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden
-gelir; 4.4–4.6'da her sayının hangi bölmeden geldiği ayrıca belirtilmiştir.
+gelir; 4.4–4.6'da her sayının hangi bölmeden geldiği ayrıca belirtilmiştir. 4.7, UAV-FD dışındaki bir veri setinde
+(DronePropA) yapılan sıfır atış dış doğrulamadır.
 
 ### 4.1 Final test sonuçları
 
@@ -279,16 +297,22 @@ Dondurulmuş model (`tmn-w-375hz-dcyf-sev-v2`, `model/manifest.json`) resmî `ol
 
 | Metrik | ARM64 sunucu, CPU FP32 | x86 TIDL INT8 emülasyonu | O1 (TIDL, C7x/MMA) |
 |---|---|---|---|
-| 3 sınıf macro F1 | 0,950 (0,949951) | 0,950 (0,949904) | kartta ölçülecek |
-| Gerçek veri macro F1 (320 örnek) | 0,925 | 0,925 | kartta ölçülecek |
+| Gerçek veri macro F1 (320 örnek; normal ↔ titreşim) | 0,925 | 0,925 | kartta ölçülecek |
+| 3 sınıf macro F1 (darbe yarı sentetik) | 0,950 (0,949951) | 0,950 (0,949904) | kartta ölçülecek |
 | F1 normal / titreşim / darbe | 0,927 / 0,923 / 1,000 | 0,928 / 0,922 / 1,000 | kartta ölçülecek |
 | Şiddet macro F1 / doğruluk (320 gerçek örnek) | 0,802 / 0,834 | 0,789 / 0,825 | kartta ölçülecek |
-| Yalnızca model çıkarımı: FPS | 7599,6 | 422,2 | kartta ölçülecek |
-| Yalnızca model çıkarımı: ort. / p95 gecikme (ms) | 0,103 / 0,124 | 2,31 / 2,81 | kartta ölçülecek (hedef ≤ 10 ms) |
+| Yalnızca model çıkarımı: FPS | 7599,6 | 422,2 (emülasyon süresi; C7x hızı değildir) | kartta ölçülecek |
+| Yalnızca model çıkarımı: ort. / p95 gecikme (ms) | 0,103 / 0,124 | 2,31 / 2,81 (emülasyon süresi; C7x hızı değildir) | kartta ölçülecek (hedef ≤ 10 ms) |
 
 Kaynak: `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`,
 `benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`. Gecikme ve FPS önişlemeyi içermez; batch 1,
 tek iş parçacığıdır. x86 emülasyon süresi C7x hızını göstermez (`docs/BENCHMARKS.md`).
+
+**Belirsizlik.** Wilson %95 güven aralıkları: 3 sınıf doğruluk 456/480 = 0,950 (0,927–0,966); sınıf duyarlılıkları
+normal 153/160 (0,912–0,979), titreşim 143/160 (0,836–0,933), darbe 160/160 (0,977–1,000)
+(`benchmarks/guven_araliklari.json`, `python -m training.confidence_intervals`). Pencereler örtüşür (adım 32 / 128)
+ve yalnızca 4 test uçuşundan gelir; bu aralıklar bağımsız örnek varsayar ve gerçek belirsizliği olduğundan dar
+gösterir.
 
 INT8 emülasyonu ile FP32 arasındaki macro F1 farkı yaklaşık 0,00005'tir; pencere bazında karar uyumu 0,983'tür
 (`tidl_cpu_argmax_uyumu`, `x86_tidl_emulasyon_sonuc.json`). Bu, H3 hipotezini (INT8 kuantalama başarımı korur)
@@ -365,7 +389,8 @@ mlp32 0,813 ± 0,004, doğrusal başlık 0,812 ± 0,002, bant enerjisi + lojisti
 (`benchmarks/dogrulama_2026-12-09/hasar_siddeti_secim.json`). Ön kayıtlı tek seferlik test (M4 + NO_FAULT5/6,
 n = 682) sonucu macro F1 **0,801**, doğruluk 0,834'tür
 (`benchmarks/dogrulama_2026-12-09/hasar_siddeti_test_tek_sefer.json`). Baskın hata, ağır hasarın hafif
-sayılmasıdır (187 ağır örneğin 60'ı); FAULT_M4_10 uçuşunda doğruluk 0,679'a düşer. Şiddet etiketleri uçuş
+sayılmasıdır (187 ağır örneğin 60'ı); FAULT_M4_10 uçuşunda doğruluk 0,679'a düşer (Wilson %95 GA 0,609–0,742;
+FAULT_M4_5 0,804, 0,734–0,859; `benchmarks/guven_araliklari.json`). Şiddet etiketleri uçuş
 kimliğinden türetildiği için başlık, hasar düzeyiyle birlikte uçuşa özgü koşulları da öğreniyor olabilir.
 
 ### 4.5 Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016)
@@ -377,7 +402,7 @@ gerçek uçuşun 0,2 s çapraz geçişle eklenmesiyle oluşturuldu; geçiş yapa
 
 | Ölçü (test uçuşları, O1 değil) | Eski ayar (giriş 2 pencere) | Yeni varsayılan (giriş 6 pencere) |
 |---|---|---|
-| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 | 3 |
+| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 (tam Poisson %95 GA 3,45–15,76) | 3 (0,62–8,77; saatte ≈19–269) |
 | Sağlam uçuşta ANOMALY'de geçen süre | %3,3–3,6 | %1,1 |
 | Arızalı uçuşlarda 2 s sonrası ANOMALY oranı | 0,896 / 0,996 | 0,803 / 0,990 |
 | Eklenmiş başlangıç tespiti | 4/4, 0,32–0,52 s | 4/4; %10 hasar 0,66–0,77 s, %5 hasar 4,70–4,93 s |
@@ -408,6 +433,39 @@ veri gerektirir.
 - **Masa ortamına aktarım.** Seçilen model sentetik "masada duran kart" vekilinin 400/400 penceresini titreşim
   olarak sınıflar; durağan durumda NORMAL kararı kural tabanlı boşta kapısından gelir
   (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `docs/LIMITATIONS.md` md. 3).
+- **Oylamalı alarm fayda sağlamadı (ADR-0017).** Bkz. 4.5; test koşulmadı.
+- **Başka bir drone'a sıfır atış aktarım başarısız (ADR-0018).** Sınıflandırıcı şans düzeyinde (pencere AUROC
+  0,475 / 0,481); ayrıntı ve önemli çekince 4.7'dedir (`benchmarks/dis_dogrulama_dronepropa.json`).
+
+### 4.7 Dış doğrulama: DronePropA (ADR-0018, sıfır atış)
+
+Protokol veri indirilmeden önce yazıldı (`docs/adr/0018-external-validation-dronepropa.md`). Dondurulmuş model
+ve izleme katmanları, hiçbir eğitim ya da ayar yapılmadan başka bir dört rotorlu araçta (Quanser QDrone 2;
+kenar kesiği, çatlak ve yüzey kesiği arızaları, 3 şiddet) çalıştırıldı. Alt küme: drone 1, hız SP1, 5 yörünge,
+60 dosya; CPU FP32. Veri: DronePropA, CC BY 4.0 (Kaynakça 6). Bu bir O1 ölçümü değildir ve UAV-FD test
+uçuşlarını kullanmaz.
+
+| Ölçü | IMU 1 | IMU 2 |
+|---|---|---|
+| Sınıflandırıcı, pencere AUROC (sağlam ↔ arızalı) | 0,475 | 0,481 |
+| Sınıflandırıcı, dosya AUROC | 0,511 | 0,329 |
+| Sağlam pencerelerde anomali kararı (pencere havuzlu) | 0,725 | 0,573 |
+| Sağlam uçuşlarda ANOMALY bölümü (919 s) | 15 | 15 |
+| Öğren ve izle, havuzlanmış AUROC (skor/eşik) | 0,591 | 0,579 |
+
+Kaynak: `benchmarks/dis_dogrulama_dronepropa.json` (ilk çalıştırma ekrana yazdırma satırında çöktü, sonuç
+görülmeden düzeltilip `--after-crash` ile yeniden çalıştırıldı; dosyada kayıtlıdır).
+
+Sınıflandırıcı bu araçta şans düzeyindedir ve sağlam uçuşun büyük kısmını anomali sayar. Etiketsiz "öğren ve
+izle" katmanı şansın biraz üstündedir ama zayıftır.
+
+**Çekince: girdi zinciri eşlenmedi.** DronePropA'nın 1 kHz IMU sinyali yalnızca kenar örtüşmesi süzgeciyle
+375 Hz'e indirildi. Eğitim verisindeki uçuş kontrolcüsü alçak geçiren süzgeci (ivme 20 Hz, jiroskop 46 Hz;
+`docs/LIMITATIONS.md` md. 8) ya da kartın DLPF'si uygulanmadı. Model, eğitim ve dağıtım zinciri yerine **filtresiz
+1 kHz zincirle** beslendi. Bu yüzden sonuç, platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri
+eşlenmiş bir yeniden test (ADR-0019) planlanmaktadır; ön kaydı henüz yapılmamıştır ve sonucu bu raporda
+yoktur. O zamana kadar ihtiyatlı sonuç şudur: model ve izleme katmanları başka bir platforma doğrudan
+taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).
 
 
 ## 5. İzleme sistemi, ürün modu ve uzaktan demo
@@ -447,7 +505,7 @@ Aşağıdaki sonuçların hiçbiri test setini kullanmaz; tek istisna, açıkça
 
 | Katman | Sonuç | Veri türü |
 |---|---|---|
-| Durum makinesi | (Önceki 2 pencerelik ayarla.) Arızalı doğrulama uçuşlarında ilk 2 pencerede (0,42 s) ANOMALY; sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu (24,49 s; 1,39/dk) (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama |
+| Durum makinesi | Varsayılan: ANOMALY'ye giriş 6, çıkış 3 ardışık pencere (ADR-0016). Bu ayarın olay düzeyi sonuçları (test uçuşları, tek çalıştırma) Bölüm 4.5'tedir. Geçmiş: önceki 2 pencerelik ayar sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu vermişti (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama (geçmiş ayar) |
 | Sağlık uyarısı | Sağlam doğrulama uçuşunda yanlış uyarı 0. Kademeli bozulmada uyarı (94,89 s) ilk ANOMALY'den (92,07 s) sonra geldi; öncü süre iddia edilmez (aynı dosya) | Gerçek uçuş (doğrulama) + sentetik karışım |
 | Açıklama | Doğru tahmin edilen titreşim pencerelerinin %62,8'inde (1711/2726) en çok 95–140 Hz bandı öne çıkıyor; ancak normal pencerelerin de %76,2'sinde (642/843) aynı bant öne çıkıyor. Bu bant rotor bandıdır, arızaya özgü bir imza değildir. Enjekte darbelerde (n=600) yön, sinyal enerjisiyle %99,2, model örtmesiyle %40,3 doğru (şans %33) (`benchmarks/dogrulama_2026-12-09/aciklanabilirlik.json`) | Doğrulama + sentetik |
 | Bilinmeyen örüntü | Gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalandı; CNN'in "normal" dediği gürültü patlamalarının %98,8'i işaretlendi (`benchmarks/dogrulama_2026-12-09/bilinmeyen_oruntu.json`) | Sentetik |
@@ -502,9 +560,13 @@ systemd ve MAVLink gerçek O1'de ya da gerçek bir uçuş kontrolcüsü/yer ista
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında planlanmıştır. Forumdaki resmî cevap
-uzaktan çekime kısıt olmadığını söyler (/t/1049), ancak "Uzaktan Erişim" ve "Katılım" sayfaları hâlâ takımın
-kendi düzeneğini anar; yazılı teyit istenmiştir (`docs/BLOCKERS.md` B9).
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekilecektir. Forumdaki resmî geliştirici
+cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
+bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
+sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
+açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişim sistemi 2026-12-11'de açılmıştır;
+hesap onayı ve randevu beklenmektedir (B1). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+(`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılacaktır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli
@@ -530,7 +592,7 @@ tepki gürültünün üstünde değilse yedek akışa geçilecektir.
 
 ### 6.1 Sınırlamalar
 
-Aşağıdaki liste `docs/LIMITATIONS.md` dosyasındaki 24 maddenin özetidir; ayrıntı ve kanıt dosyaları orada verilir.
+Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs/LIMITATIONS.md` dosyasındadır.
 
 **Donanım ve ölçüm ortamı**
 
@@ -540,14 +602,17 @@ Aşağıdaki liste `docs/LIMITATIONS.md` dosyasındaki 24 maddenin özetidir; ay
 
 **Veri ve genelleme**
 
+- **Başka bir drone'a genelleme gösterilemedi (en önemli sınırlama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA, QDrone 2) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481), sağlam pencerelerin %57–72'sini anomali saydı; "öğren ve izle" zayıf kaldı (AUROC 0,58–0,59) (`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018, `docs/LIMITATIONS.md` md. 26). Çekince: bu deney eğitimdeki sensör zinciriyle değil, filtresiz 1 kHz zincirle yapıldı; zinciri eşlenmiş yeniden test (ADR-0019) planlanıyor (Bölüm 4.7). Yeni bir platformda uyarlama gerekir.
+
 - **Alan farkı (İHA → masa).** Model uçan bir hexarotorun titreşimiyle eğitildi. Sentetik "masada duran kart" vekilinde seçilen model pencerelerin 400/400'ünü `abnormal_vibration` olarak sınıflıyor; durağan durumda NORMAL kararı modelden değil, kural tabanlı boşta kapısından (`idle`) gelir. 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` sınıflanıyor (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`). Masadaki bir fanın hangi sınıfı alacağı kartta ölçülmeden bilinemez.
 - **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi ve kolay ayırt ediliyor (test F1 1,0). Bu yüzden yalnızca gerçek pencerelerden hesaplanan macro F1 ayrıca verilir: 0,925 (CPU FP32), 3 sınıflı 0,950'ye karşı (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
-- **Tek veri seti, tek platform, küçük veri.** Tüm etiketli veri UAV-FD'nin 18 uçuşundan gelir; doğrulama ve test birkaç uçuştan oluşur, güven aralıkları geniştir (`docs/DATASET_CARD.md`; `docs/LIMITATIONS.md`, md. 5).
+- **Tek veri seti, tek platform, küçük veri.** Tüm etiketli veri UAV-FD'nin 18 uçuşundan gelir; doğrulama ve test birkaç uçuştan oluşur, güven aralıkları geniştir (`docs/DATASET_CARD.md`; `docs/LIMITATIONS.md`, md. 5). Örnek: sağlam test uçuşlarında 117,2 s'de 3 yanlış alarm için tam Poisson %95 aralığı 0,62–8,77 olaydır (`benchmarks/guven_araliklari.json`).
 - **Montaj varsayımı.** Dayanıklılık düz montaj için sağlandı; tam 3B rastgele yönelimde doğrulama F1 0,743'e düşer (`docs/LIMITATIONS.md`, md. 4).
 - **Şiddet uçuş koşullarıyla karışabilir.** Her motor ve hasar düzeyi için tek uçuş vardır; görülmemiş M4 motorunda %10 hasarlı pencerelerin %32'si (60/187) `hafif` sayıldı (`docs/LIMITATIONS.md`, md. 17).
 
 **İzleme katmanları ve demo**
 
+- **Olay düzeyinde yanlış alarm ve gecikme takası (ADR-0016).** Varsayılan ayarla sağlam test uçuşlarında 117 s'de hâlâ 3 yanlış alarm bölümü var; kalıcılık artırıldığı için hafif hasarda tespit 4,7–4,9 s'ye uzadı ve seçim verisindeki gecikme teste tam taşınmadı (md. 25; Bölüm 4.5).
 - **Sağlık uyarısı öncü süre sağlamıyor.** Sentetik kademeli bozulmada sağlık uyarısı (94,89 s) sınıflandırıcı alarmından (92,07 s) sonra geliyor; "erken uyarı" iddiası yoktur (md. 11).
 - **Cihaz tabanı.** Bir uçuştan öğrenilen taban sağlam ikinci uçuşta 5,1 epizot/dk yanlış alarm verdi; sabit eşik tutucu olduğundan M4 arızalı test uçuşlarında alarm süresi yalnızca %5,8 ve %2,4 (md. 19–20).
 - **Açıklamalar ve bilinmeyen örüntü dedektörü sınırlı.** Frekans açıklaması rotor bandına (95–140 Hz) dayanır ve bu bant normal pencerelerde de baskındır (%76,2); açıklama fiziksel neden değil model duyarlılığı bildirir. Dedektör küçük tek öznitelik kaymalarına duyarsızdır (md. 12–13).
@@ -564,7 +629,7 @@ Komutlar `takimlar/0rce/` içinden çalıştırılır; ayrıntılı sıra `docs/
 | Resmî biçim denetimi | `python3 olcum/kontrol.py --takim 0rce` (repo kökünden) | Teslim yapısı geçerli |
 | Resmî değerlendirme | `sudo python3 olcum/calistir.py --takim 0rce` | Kartta çalıştırılmadı; O1 dışı ARM64'te macro F1 0,9500 (CPU FP32), x86'da 0,9499 (TIDL INT8 emülasyonu) |
 | Yerel kalite kapısı | `bash scripts/quality_gate.sh` | pytest, ruff, kabuk sözdizimi, JSON geçerliliği, `kontrol.py`, gizlilik taraması, manifest ↔ ONNX SHA256 |
-| Testler | `python -m pytest -q tests` | 269 test (`docs/TESTING.md`) |
+| Testler | `python -m pytest -q tests` | Tümü geçer; güncel sayı `docs/TESTING.md` |
 | Veri hazırlama | `python -m training.prepare_data --config training/configs/dataset_375hz.json [--export-test-set]` | Sabit tohumlar |
 | Deney ve seçim | `training.run_experiments --seeds 1,2,3`, `training.robustness`, `training.baselines`, `training.hypotheses`, `training.collect_results` | Seçim kuralı ADR-0006/0007 |
 | Paketleme, şiddet başlığı | `training.package_model`, `training.severity select` / `test` | `test` yalnızca bir kez çalışır |
@@ -578,14 +643,15 @@ Komutlar `takimlar/0rce/` içinden çalıştırılır; ayrıntılı sıra `docs/
 
 ### 6.3 Sonuç ve gelecek çalışmalar
 
-Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok sınıflarını ayıran, TIDL için derlenmiş küçük bir CNN (TinyMotionNet) ile bunun etrafındaki izleme katmanlarını ve ürün modunu bir araya getirir. Ön kayıtlı test setinde 3 sınıflı macro F1 0,950, yalnızca gerçek pencerelerde 0,925'tir (ARM64 CPU FP32; `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`). TIDL INT8 emülasyonu aynı sonucu 0,9499 ile verir (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Bu sonuçlar O1 kartında değil, O1 dışı ortamlarda elde edilmiştir.
+Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok sınıflarını ayıran, TIDL için derlenmiş küçük bir CNN (TinyMotionNet) ile bunun etrafındaki izleme katmanlarını ve ürün modunu bir araya getirir. Ön kayıtlı test setinde 3 sınıflı macro F1 0,950, yalnızca gerçek pencerelerde 0,925'tir (ARM64 CPU FP32; `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`). TIDL INT8 emülasyonu aynı sonucu 0,9499 ile verir (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Bu sonuçlar O1 kartında değil, O1 dışı ortamlarda elde edilmiştir. Başka bir drone'da sıfır atış dış doğrulama (ADR-0018) başarısız oldu; sistem şu haliyle eğitildiği platforma özgüdür. Bu deney filtresiz 1 kHz zincirle yapıldığından, zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır.
 
 Öncelik sırasıyla gelecek çalışmalar:
 
 1. **Kart üstü ölçümler.** `olcum/calistir.py` ile TIDL çıkarımı ve gecikme, canlı IMU okuma, öz-test tepki büyüklüğü ve masa üzerindeki gerçek sınıf dağılımı. Gerekirse kart kayıtlarıyla başlık uyarlaması (ADR-0012); uyarlanmış model yalnızca demoda kullanılır.
-2. **Gerçek arıza kayıtları.** Yarı sentetik darbe yerine gerçek darbe ve kademeli bozulma kayıtları; şiddet başlığı için her hasar düzeyinde birden çok uçuş.
-3. **Yerel (native) çalışma zamanı.** Python yoklama döngüsü yerine FIFO/kesme tabanlı okuma ve C/C++ çalışma zamanı ile zamanlama belirsizliğinin azaltılması.
-4. **Çoklu sensör füzyonu.** Barometre, pusula ve motor telemetrisi; ancak etiketli veri ve kart doğrulaması olduğunda.
+2. **Platformlar arası genelleme.** Sensör zinciri eşlenmiş dış doğrulama (planlanan ADR-0019) ve yeni platformda az etiketli veriyle uyarlama.
+3. **Gerçek arıza kayıtları.** Yarı sentetik darbe yerine gerçek darbe ve kademeli bozulma kayıtları; şiddet başlığı için her hasar düzeyinde birden çok uçuş.
+4. **Yerel (native) çalışma zamanı.** Python yoklama döngüsü yerine FIFO/kesme tabanlı okuma ve C/C++ çalışma zamanı ile zamanlama belirsizliğinin azaltılması.
+5. **Çoklu sensör füzyonu.** Barometre, pusula ve motor telemetrisi; ancak etiketli veri ve kart doğrulaması olduğunda.
 
 ### 6.4 Kaynakça
 
@@ -594,5 +660,6 @@ Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok s
 3. Texas Instruments, *edgeai-tidl-tools*, sürüm 11_00_06_00, https://github.com/TexasInstruments/edgeai-tidl-tools.
 4. MAVLink Development Team, *MAVLink Developer Guide / Common Message Set (MAVLink v2)*, https://mavlink.io.
 5. ONNX Runtime Developers, *ONNX Runtime*, https://onnxruntime.ai (TIDLExecutionProvider için TI'ın `onnxruntime_tidl` dağıtımı).
+6. Ismail, Elshaar, Abdallah, Quan, "Motion Trajectories Dataset for Commercial Drones with Defective Propellers" (DronePropA), *Data in Brief* 60 (2025) 111589. Veri: Mendeley Data, doi:[10.17632/ftdyxrr3c5.1](https://doi.org/10.17632/ftdyxrr3c5.1), CC BY 4.0. Yalnızca sıfır atış dış doğrulamada kullanıldı (ADR-0018); repoda kopyası yoktur.
 
 
