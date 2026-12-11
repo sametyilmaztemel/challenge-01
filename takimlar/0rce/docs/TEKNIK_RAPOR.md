@@ -2,11 +2,11 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit e4fbf8b; derleme tarihi 2026-12-11.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit ec5b28c; derleme tarihi 2026-12-11.</div>
 
 </div>
 
-<div class="not">Bu rapordaki hiçbir sonuç henüz gerçek T3 Gemstone O1 kartında ölçülmemiştir. Ölçüm ortamı her tabloda ve figürde yazılıdır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Her sayının kaynağı repodaki ham dosyadır.</div>
+<div class="not">Gerçek T3 Gemstone O1 ölçümleri (2026-12-11, uzaktan erişim kartı) yalnızca "O1" diye belirtilen tablo ve bölümlerdedir (benchmarks/o1_2026-12-11/); diğer tüm sonuçlar O1 dışındadır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Ölçüm ortamı her tabloda ve figürde yazılıdır. Her sayının kaynağı repodaki ham dosyadır.</div>
 
 ## 1. Özet ve giriş
 
@@ -81,7 +81,7 @@ katkılar").
    (`docs/adr/0009-device-baseline-learning.md`, `benchmarks/dogrulama_2026-12-09/ogren_izle_cihaz_tabani.json`).
 5. Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo tasarımı: sensörün kendi öz-testiyle
    uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Akış gerçek O1'de prova edilmiştir: öz-test tepkisi
-   ivmede ~437–533 mg, cihaz anomalisi 0,60–0,92 s'de yakalanmış, dinlenmede yanlış bölüm 0'dır
+   ivmede ~437–533 mg, cihaz anomalisi 0,60–0,92 s'de yakalanmış, dinlenmede yanlış cihaz-anomalisi bölümü 0'dır
    (`docs/adr/0013-remote-board-demo.md`, `benchmarks/o1_2026-12-11/oturum_olcumleri/rehearsal_ozet.json`).
 6. Başarısız ya da eşik altı kalan ön kayıtlı denemelerin de raporlanması: arızalı motor konumu araştırması
    ortalama macro F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
@@ -516,7 +516,7 @@ fiziksel uyarım verilemedi. Jüri modeli değiştirilmedi. Kaynak: `benchmarks/
 | Tüm işlem hattı, pencere başına (aşama profili) | 13,3 ms | 13,0 ms | `oturum_olcumleri/profile_*.json` |
 | Süreç CPU kullanımı, 30 s canlı (tek çekirdeğin yüzdesi) | %44,1 | %40,9 | `cpu_kullanimi.json` |
 
-**Dürüst bulgu: bu modelde hızlandırıcı kazanç sağlamaz.** ≈21 bin parametrelik, tek pencerelik bir modelde
+**Dürüst bulgu: bu modelde hızlandırıcı kazanç sağlamaz.** ≈24 bin parametrelik (ONNX), tek pencerelik bir modelde
 TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL, CPU'dan hızlı değildir ve CPU yükünü
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
@@ -528,7 +528,7 @@ modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia 
 | Gerçek ICM-20948, 3 s ham okuma | 1125 örnek, 375,0 Hz, 0 kayıp, 0 okuma hatası; örnek aralığı medyan 2,67 ms, en çok 3,78 ms; `az` = −9,71 m/s² (eğitimle aynı işaret) | `imu_ilk_okuma.txt` |
 | 25 s canlı izleme | 234/234 pencere "boşta", alarm 0, 374,8 Hz, uçtan uca p95 10,8 ms, RSS 58,4 MB | `oturum_olcumleri/live_rest_ozet.json` |
 | Öz-test tepkisi (x / y / z) | İvme 442,8 / 436,8 / 532,5 mg (gürültü ~1,2 mg); jiroskop 111,2 / 130,8 / 150,7 dps (gürültü ~0,09 dps) | `oturum_olcumleri/selftest.json` |
-| Demo provası (öz-test uyarımı) | Cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s; kapanınca 0,63 / 0,88 s'de bitti; 50 ms darbe yakalanmadı (6 pencere kuralı); dinlenmede yanlış bölüm 0 | `oturum_olcumleri/rehearsal_ozet.json` |
+| Demo provası (öz-test uyarımı) | Cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s; kapanınca 0,63 / 0,88 s'de bitti; 50 ms darbe yakalanmadı (6 pencere kuralı); dinlenmede yanlış cihaz-anomalisi bölümü 0; sınıflandırıcı etiketi dinlenme pencerelerinin 105/530'unda `abnormal_vibration` | `oturum_olcumleri/rehearsal_ozet.json` |
 | Servis + MAVLink, 60 s | 679 pencere, yeniden başlama 0, sağlık 100; yerel UDP alıcısı 1195 MAVLink v2 çerçevesi (HEARTBEAT 58), gönderim hatası 0 | `servis_mavlink/` |
 | 15 dk dayanıklılık | 10.546 pencere; etkin 372,0 Hz; çıkarım dakika başına 1,73–1,75 ms; RSS sabit 59,8 MB; yanlış anomali alarmı 0; **255 pencere (%2,4) `timestamp_gap`** | `dayaniklilik_15dk/ozet.json` |
 
@@ -714,7 +714,8 @@ sınar, sensörün gerçek tepkisini değil.
 **Gerçek O1'de** öz-test tepkisi ivmede 442,8 / 436,8 / 532,5 mg, jiroskopta 111,2 / 130,8 / 150,7 dps ölçüldü;
 gürültünün yüzlerce katıdır ve simülasyonun varsayılan değerinin (100 mg) ~4–5 katıdır, bu yüzden yedek akışa gerek
 kalmadı. TIDL + öz-test provasında cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s'de yakalandı ve uyarım
-kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış bölüm 0'dır. 50 ms'lik tek darbe, 6 ardışık pencere isteyen
+kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü 0'dır (sınıflandırıcı etiketi ise dinlenme
+pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
 alarm kuralı yüzünden beklendiği gibi alarm üretmedi. Kartta gecikmeler simülasyondakinden (0,30–0,46 s) uzundur
 (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
 
