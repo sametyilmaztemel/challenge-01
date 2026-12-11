@@ -43,6 +43,7 @@ DEFAULTS: Dict[str, Any] = {
     "probe_timeout_s": 180.0,  # TIDL availability probe (child process); generous: a service may boot cold
     "device": "/dev/spidev0.3",
     "spi_hz": 1_000_000,
+    "imu_read_mode": "poll",  # "fifo": hardware FIFO (docs/SENSOR_INTEGRATION.md), not yet verified on the O1
     "stride": 32,
     "baseline": None,
     "log_dir": "/var/log/tiny-aero",
@@ -117,6 +118,7 @@ def _validate(cfg: Dict[str, Any]) -> None:
     need(_is_num(sr) and (sr == 0 or sr >= cfg["stall_after_s"]),
          "stall_restart_s must be 0 (never) or a number >= stall_after_s")
     need(isinstance(cfg["device"], str) and cfg["device"], "device must be a path string")
+    need(cfg["imu_read_mode"] in ("poll", "fifo"), "imu_read_mode must be poll or fifo")
     need(isinstance(cfg["log_dir"], str) and cfg["log_dir"], "log_dir must be a path string")
     bl = cfg["baseline"]
     need(bl is None or (isinstance(bl, str) and Path(bl).is_file()),

@@ -1,10 +1,13 @@
 # Sensör entegrasyonu: kart üstü ICM-20948
 
-Son güncelleme: 2026-12-09.
+Son güncelleme: 2026-12-11.
 
-> **Durum: GERÇEK DONANIMDA TEST EDİLMEDİ.** Sürücü yalnızca sahte yazmaç haritasıyla
-> (`tests/test_sensors.py`) denenmiştir. SPI zamanlaması, örnekleme düzenliliği, DLPF seçimi ve eksen
-> yönelimi kartta doğrulanana kadar varsayımdır (`docs/BLOCKERS.md` B1, B3).
+> **Durum (2026-12-11):** varsayılan **yoklamalı okuma kipi (`poll`) gerçek O1 kartında çalıştırıldı**
+> ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §4, §5, §9): kısa okumada
+> 375,0 Hz ve 0 kayıp, öz-test tepkisi ölçüldü; ancak 15 dakikalık dayanıklılık testinde etkin hız 372,0 Hz'e
+> düştü ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (§9). Bunun için **donanım FIFO kipi
+> (`fifo`) eklendi; FIFO kipi kartta HENÜZ DOĞRULANMADI**, yalnızca yazmaç simülatörüyle test edildi
+> (§3b). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta doğrulanmadı.
 
 ## 1. Donanım bağlantısı
 
@@ -30,7 +33,12 @@ Kod: `src/tiny_aero/sensors/icm20948_spi.py` — `SpidevTransport`, `Icm20948Con
 | 0 | 0x03 | `USER_CTRL` | `I2C_IF_DIS` (0x10): yalnızca SPI |
 | 0 | 0x06 | `PWR_MGMT_1` | `DEVICE_RESET` (0x80), `SLEEP` (0x40) |
 | 0 | 0x07 | `PWR_MGMT_2` | (varsayılan: tüm eksenler açık) |
+| 0 | 0x03 | `USER_CTRL` | `FIFO_EN` (0x40): yalnızca `fifo` kipinde |
+| 0 | 0x12 / 0x1B | `INT_ENABLE_2` / `INT_STATUS_2` | `FIFO_OVERFLOW_EN` / `FIFO_OVERFLOW_INT` [4:0] (okununca temizlenir); INT bacağı kullanılmaz |
 | 0 | 0x2D–0x3A | `ACCEL_XOUT_H` … `TEMP_OUT_L` | 14 baytlık blok: ivme (6), jiroskop (6), sıcaklık (2); büyük-endian int16 |
+| 0 | 0x66 / 0x67 | `FIFO_EN_1` / `FIFO_EN_2` | `fifo`: `FIFO_EN_1` = 0, `FIFO_EN_2` = 0x1E (ivme + jiroskop X/Y/Z, sıcaklık yok) |
+| 0 | 0x68 / 0x69 | `FIFO_RST` / `FIFO_MODE` | Sıfırlama 0x1F sonra 0x00; kip 0x1F = anlık görüntü (dolunca yazmayı keser) |
+| 0 | 0x70–0x72 | `FIFO_COUNTH/L`, `FIFO_R_W` | Bayt sayısı (13 bit, tek ardışık okuma); veri kapısı (ardışık okuma adres artırmadan FIFO'dan bayt çeker) |
 | 2 | 0x00 | `GYRO_SMPLRT_DIV` | Jiroskop örnekleme bölücüsü |
 | 2 | 0x01 | `GYRO_CONFIG_1` | `GYRO_DLPFCFG` [5:3], `GYRO_FS_SEL` [2:1], `GYRO_FCHOICE` [0] |
 | 2 | 0x09 | `ODR_ALIGN_EN` | İvme/jiroskop ODR hizalama |
@@ -55,9 +63,78 @@ Dönüşüm: ivme `raw × 9.80665 / LSB_per_g` (m/s²), jiroskop `raw × π/180 
 Sıra, `t3gemstone/examples` deposundaki `imu` örneğine (Apache-2.0) başvurularak yeniden yazılmıştır; kod
 kopyalanmamıştır.
 
-Örnekleme: mutlak son tarihli zamanlama (sapma birikmez), gecikmeli okumalar `stats.late`/`stats.dropped`,
+Örnekleme (`poll` kipi; `fifo` için §3b): mutlak son tarihli zamanlama (sapma birikmez), gecikmeli okumalar `stats.late`/`stats.dropped`,
 ardışık 10 SPI hatasında `SensorError`. Tümü 0xFF ya da 0x00 olan blok "veri yolu şüpheli" (`valid=0`);
 ±32767/−32768 ham değer doyma olarak işaretlenir.
+
+## 3b. Okuma kipi: `poll` ve `fifo`
+
+| | `poll` (varsayılan) | `fifo` |
+|---|---|---|
+| Nasıl | Ana makine zamanlayıcısı her periyotta (375 Hz'de 2,67 ms) 14 baytlık veri yazmaçlarını okur | Çip her örneği kendi 512 baytlık FIFO'suna yazar (12 bayt: ivme XYZ + jiroskop XYZ); sürücü her `fifo_drain_samples` periyotta (varsayılan 8 → 21,3 ms) tüm tam çerçeveleri boşaltır |
+| Python süreci bekletilirse | Bir periyottan uzun her bekleme örnek kaçırır (`stats.late`, `stats.dropped`) | FIFO 42 tam çerçeve (375 Hz'de 112 ms) tutar; daha kısa beklemeler kayıpsızdır |
+| Zaman damgası | Okuma anındaki saat | Nominal ODR'den yeniden kurulur (aşağıda) |
+| Kartta | **Çalıştırıldı** (O1 README §4, §9) | **Doğrulanmadı** |
+
+Neden: O1 dayanıklılık testinde (README §9) kayıplar, sürücünün zamanlayıcıyla tek tek okumasından geldi;
+Linux süreci kısa süre beklettiğinde örnek kaçıyordu. FIFO bu bekleme süresini 112 ms'ye kadar çipin
+tamponuna bırakır.
+
+Seçim: `live`, `record` ve `learn` için `--imu-read-mode poll|fifo`; verilmezse `TINY_AERO_IMU_READ_MODE`
+ortam değişkeni (betik değiştirmeden denemek için), o da yoksa `poll`. Servis (`serve`) için yapılandırma
+anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam değişkenine bakmaz). Kod:
+`Icm20948Config.read_mode`. **Varsayılan, kartta doğrulanana kadar `poll` kalır.**
+
+`fifo` kipinin ayrıntıları (`icm20948_spi.py`, `Icm20948Provider._drain_fifo`):
+
+- **Başlatma:** §3'teki sıra aynen yapılır (bölücü, DLPF, ölçek değişmez), sonra FIFO kapatılır,
+  `FIFO_EN_1/2` temizlenir, anlık görüntü kipi ve taşma durum biti açılır, FIFO sıfırlanır, ivme + jiroskop
+  FIFO'ya yönlendirilir ve `USER_CTRL.FIFO_EN` açılır.
+- **Boşaltma döngüsü:** `INT_STATUS_2` (taşma) → `FIFO_COUNTH/L` → tam çerçeveler `FIFO_R_W` üzerinden,
+  SPI aktarımı başına en çok `fifo_max_burst_frames` çerçeve (varsayılan 42 → 1 adres + 504 bayt; spidev'in
+  tipik 4096 baytlık sınırının altında) → `TEMP_OUT` bir kez.
+- **Çerçeve çözme:** 12 bayt, veri yazmaçlarıyla aynı eksen sırası, bayt sırası ve işaret; ölçekleme,
+  doyma ve "veri yolu şüpheli" işaretleri `poll` ile aynı koddan geçer (`_validity`).
+- **Sıcaklık:** FIFO'ya yazılmaz; her boşaltmada `TEMP_OUT` bir kez okunur ve o boşaltmanın tüm
+  örneklerinin `meta.temp_c` alanına yazılır (yavaş değişen bir büyüklük).
+- **Zaman damgaları:** çerçeve `i` için `t_anchor + (i − i_anchor) × periyot` (sayaç tabanlı, birikimli
+  yuvarlama yok). Her boşaltmada en yeni çerçevenin beklenen zamanı (sayı okunduktan sonraki saat − yarım
+  periyot) ile tahmin karşılaştırılır; çapa farkın %10'u kadar, en çok çerçeve sayısının %2'si kadar
+  kaydırılır. Böylece nominalden %2'ye kadar sapan bir çip saati basamaksız izlenir. Sayı okuması kendisi
+  bir periyottan uzun sürdüyse karşılaştırma atlanır. Zaman çizelgesi saatin 8 periyottan fazla gerisinde
+  kalırsa yeniden çapalanır (`meta.timestamp_reanchor`, görünür bir boşluk olur).
+- **Taşma:** `FIFO_OVERFLOW_INT` ya da sayı ≥ 512 → FIFO sıfırlanır (`stats.fifo_resets`). FIFO'daki çerçeveler
+  de atılır; 512, 12'nin katı olmadığından dolu FIFO yarım çerçeveyle bitebilir. Sonraki ilk boşaltma saate
+  yeniden çapalanır; iki zaman damgası arasındaki kayıp `stats.dropped`'a eklenir, ilk örnek
+  `meta.fifo_reset = "overflow"` ve `meta.fifo_lost` taşır. **Kayıp gizlenmez:** zaman damgalarındaki gerçek
+  boşluk doğrulayıcının `timestamp_gap` bulgusunu üretir.
+- **Yarım çerçeve:** sayı 12'nin katı değilse (çip o anda yazıyor) o döngüde okunmaz, sonraki döngüye
+  bırakılır. Art arda 2 döngü sürerse çerçeve hizası kaybolmuş sayılır ve FIFO sıfırlanır
+  (`fifo_reset = "misaligned"`); hizası şüpheli veri asla çözülmez. Bu erteleme yüzünden
+  `fifo_drain_samples` en çok 12'dir (3 × 12 = 36 < 42).
+- **Hatalar:** SPI hatası `stats.read_errors`'a sayılır ve FIFO sıfırlanır (yarım okunmuş çerçeve hizayı
+  bozabilir; `fifo_reset = "read_error"`). 512'den büyük sayı (ör. 0xFF okuyan boşta veri yolu) ve
+  0,25 s'den (ya da 4 boşaltma periyodundan) uzun süre hiç dolmayan FIFO da okuma hatasıdır. Art arda
+  `max_consecutive_errors` (10) hatada `SensorError`.
+- **Öz-test (ADR-0013):** `selftest` komutu her zaman `poll` kullanır (tepki her `set_self_test`
+  çağrısından hemen sonra ortalanır; FIFO önce anahtarlamadan önce kuyruğa girmiş çerçeveleri verirdi).
+  `live --stimulus selftest*` de `poll`'a döner ve uyarı basar; sürücü `stimulus` ile `fifo`'yu birlikte kabul
+  etmez. Öz-test ölçümü bu nedenle O1'de çalıştırıldığı gibi kalır.
+- **Kuru çalıştırma** (`TINY_AERO_DRY_RUN=1`): simülatör FIFO'yu da modeller; FIFO hızı bölücüden
+  hesaplanır.
+
+Simülatör (`sim_icm20948.py`): `FIFO_EN`, `FIFO_EN_2`, `FIFO_MODE` (akış / anlık görüntü), `FIFO_RST`,
+`FIFO_COUNTH/L`, `FIFO_R_W` ve okununca temizlenen `INT_STATUS_2` taşma bitleri; test kancaları
+`split_next_frame` (yarım yazılmış çerçeve), `fifo_fail_reads` (yarıda kesilen okuma) ve doğrudan `fifo`
+erişimi (hizanın kayması). Belgelenmiş yazmaç davranışının modelidir; gerçek çipin zamanlamasının değil.
+
+**Bir sonraki kart oturumunda yapılacak (S6):** aynı koşulda (kart masada hareketsiz)
+`TINY_AERO_IMU_READ_MODE=fifo python -m tiny_aero live --backend tidl --seconds 900` (ya da
+`--imu-read-mode fifo`) çalıştırılıp `training/soak_summary.py` ile README §9'daki `poll` sonucu (372,0 Hz,
+%2,4 `timestamp_gap`) ile karşılaştırılacak; `sensor_stats` içindeki `fifo_resets`, `dropped`, `late` ve
+`read_errors` kaydedilecek. Ayrıca kısa bir `record --imu-read-mode fifo` ile FIFO çerçevelerinin `poll` ile
+aynı eksen/işareti verdiği (durgunlukta `az ≈ −9,7 m/s²`, README §4) kontrol edilecek. Sonuç olumluysa
+varsayılan `fifo` yapılır; o zamana kadar `poll` kalır.
 
 ## 4. Örnekleme hızı
 
@@ -140,8 +217,17 @@ ve `spi_ioc_transfer` düzeni, başlatma sırası, FS/DLPF bitleri, bayat banka 
 büyük-endian ayrıştırma, birim dönüşümleri, doyma/ölü veri yolu işaretleme, mutlak son tarihli zamanlama,
 gecikme/okuma hatası sayaçları, kapatma; ayrıca CSV oynatma ve sentetik sağlayıcılar.
 
+FIFO kipi testleri (`test_fifo_*`): çerçeve ayrıştırma ve sayı yazmacı, yapılandırma sınırları, başlatma
+yazmaçları, `poll` ile birebir aynı ölçekleme/işaret ve doyma/ölü veri yolu işaretleri, kilitli çipte tam
+nominal aralık, nominalden sapan çip saatinin (371–379 Hz) sapma birikmeden izlenmesi, taşmada sıfırlama +
+kayıp sayımı + doğrulayıcıda görünen boşluk, yalnız taşma bayrağı, FIFO derinliğinden kısa beklemede kayıpsızlık,
+yarım çerçeve, hiza kaybı, aktarım boyu sınırı, okuma hatası ve kalıcı hata, olanaksız sayı ve dolmayan
+FIFO, CLI/servis seçimi. `test_fifo_survives_host_jitter_that_makes_poll_mode_lose_samples`, ana makine
+beklemelerini (ortalama 2 ms aşım, %1 olasılıkla 20–80 ms duraklama) simüle eder: aynı koşulda `poll`
+örnek kaybeder ve `timestamp_gap` üretir, `fifo` kaybetmez. Bu bir simülasyondur, kart ölçümü değildir.
+
 ```bash
-python -m pytest tests/test_sensors.py -q      # 2026-12-09: 51 passed
+python -m pytest tests/test_sensors.py -q      # 2026-12-11: 81 passed
 ```
 
 ## 8. Açık işler
@@ -151,5 +237,6 @@ python -m pytest tests/test_sensors.py -q      # 2026-12-09: 51 passed
 | S1 | `cmd_live` ODR'yi manifestten almalı | **Tamamlandı** (`cli.py` `cmd_live`: `divider_for_rate(manifest.sample_rate_hz)`; DLPF sürücü varsayılanı 4/3) |
 | S2 | Doğrulayıcı doyma eşiği | **Tamamlandı**: `ValidatorConfig.accel_limit` ±8 g × 0,995, `gyro_limit` ±2000 °/s × 0,995 (`preprocessing.py`) |
 | S3 | Eksen dönüşüm matrisi | §6 |
-| S4 | Kartta doğrulama | WHO_AM_I, 30 sn canlı akış, `late/dropped/read_errors`, gerçek ODR (zaman damgalarından), sıcaklık makul mü |
+| S4 | Kartta doğrulama | **Kısmen tamamlandı** (`poll`, O1 README §4, §9): canlı akış, ölçülen ODR, 15 dk dayanıklılık; açık: FIFO kipi (S6), DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | `calistir.py` root çalışır; `live` için `/dev/spidev0.3` izinleri kartta kontrol edilecek |
+| S6 | FIFO kipinin kartta doğrulanması | §3b: 900 s `live --imu-read-mode fifo`, README §9 `poll` sonucu ile karşılaştırma; olumluysa varsayılan `fifo` |

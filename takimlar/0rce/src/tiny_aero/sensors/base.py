@@ -43,6 +43,8 @@ class SensorStats:
     late         reads that started later than one full period after their deadline
     duplicates   stale reads: the sample repeats the previous one (no new data since the last read,
                  e.g. chip oscillator and host clock drifting against each other); counted, still delivered
+    fifo_resets  hardware-FIFO resets (overflow, lost frame alignment, read error); the samples lost with
+                 them are counted in ``dropped``. Always 0 for providers without a hardware FIFO
     """
 
     samples: int = 0
@@ -50,6 +52,7 @@ class SensorStats:
     read_errors: int = 0
     late: int = 0
     duplicates: int = 0
+    fifo_resets: int = 0
 
     def as_dict(self) -> Dict[str, int]:
         return asdict(self)

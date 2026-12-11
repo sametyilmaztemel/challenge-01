@@ -1,9 +1,11 @@
 """ICM-20948 6-axis provider over Linux userspace spidev, in pure Python.
 
-STATUS: NOT YET TESTED ON REAL HARDWARE. Everything in this module has only been
-exercised against the register-map simulator in ``tests/test_sensors.py``. Until it has
-been run on the board, treat register timing, the DLPF choice and the SPI speed as
-unverified.
+STATUS: the default polled read mode (``read_mode="poll"``) has been run on a real O1 board
+(benchmarks/o1_2026-12-11/README.md): 375 Hz in short runs, but over a 15 min soak the timer-driven
+polling missed samples (372.0 Hz effective, 2.4 % of windows flagged ``timestamp_gap``). The hardware
+FIFO read mode (``read_mode="fifo"``) addresses that, but it has ONLY been exercised against the
+register-map simulators (``sim_icm20948.py``, ``tests/test_sensors.py``); it is NOT yet verified on the
+board and therefore not the default.
 
 Hardware context: on the T3 Gemstone O1 (TI AM67A / J722S) the ICM-20948 is exposed to
 userspace as ``/dev/spidev0.3`` (compatible "invensense,icm20948-spidev" in the base
@@ -26,7 +28,8 @@ import os
 import struct
 import time
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Optional, Tuple
+from collections import deque
+from typing import Callable, Deque, Dict, List, Optional, Tuple
 
 from ..contracts import DEG2RAD, G0, VALID_ACCEL, VALID_ALL, VALID_GYRO, SensorSample
 from .base import Clock, SensorError, SensorProvider, Sleeper
@@ -176,7 +179,16 @@ REG_PWR_MGMT_1 = 0x06
 REG_PWR_MGMT_2 = 0x07
 REG_INT_ENABLE_1 = 0x11  # bit 0 RAW_DATA_0_RDY_EN
 REG_INT_STATUS_1 = 0x1A  # bit 0 RAW_DATA_0_RDY_INT: new sensor data since the last read of this register
+REG_INT_ENABLE_2 = 0x12  # bits 4:0 FIFO_OVERFLOW_EN
+REG_INT_STATUS_2 = 0x1B  # bits 4:0 FIFO_OVERFLOW_INT (cleared by reading the register)
 REG_ACCEL_XOUT_H = 0x2D  # 0x2D..0x32 accel, 0x33..0x38 gyro, 0x39..0x3A temperature
+REG_TEMP_OUT_H = 0x39
+REG_FIFO_EN_1 = 0x66  # SLV_x_FIFO_EN (auxiliary I2C slaves): kept 0
+REG_FIFO_EN_2 = 0x67  # bit 4 ACCEL_FIFO_EN, bits 3:1 GYRO_Z/Y/X_FIFO_EN, bit 0 TEMP_FIFO_EN
+REG_FIFO_RST = 0x68  # bits 4:0 FIFO_RESET (assert, then de-assert)
+REG_FIFO_MODE = 0x69  # bits 4:0: 0 = stream (overwrite oldest), 1 = snapshot (stop writing when full)
+REG_FIFO_COUNTH = 0x70  # bits 4:0 = FIFO_CNT[12:8]; FIFO_COUNTL (0x71) = FIFO_CNT[7:0]; read both in one burst
+REG_FIFO_R_W = 0x72  # FIFO data port: a burst read keeps popping bytes (the address does not auto-increment)
 
 # user bank 2
 REG_B2_GYRO_SMPLRT_DIV = 0x00
@@ -197,6 +209,26 @@ PWR_MGMT_1_DEVICE_RESET = 0x80
 PWR_MGMT_1_SLEEP = 0x40
 USER_CTRL_I2C_IF_DIS = 0x10
 RAW_DATA_0_RDY = 0x01
+USER_CTRL_FIFO_EN = 0x40
+FIFO_EN_2_ACCEL = 0x10
+FIFO_EN_2_GYRO_XYZ = 0x0E
+FIFO_RST_ALL = 0x1F
+FIFO_MODE_SNAPSHOT = 0x1F
+FIFO_OVERFLOW_BITS = 0x1F
+
+# FIFO geometry (DS-000189: 512-byte FIFO). Frame = the enabled data registers in address order:
+# ACCEL_X/Y/Z then GYRO_X/Y/Z, big-endian int16 -> 12 bytes. 512 is not a multiple of 12, so a full FIFO
+# may end in a partial frame; an overflow therefore always leads to a FIFO reset.
+FIFO_SIZE = 512
+FIFO_FRAME_LEN = 12
+FIFO_MAX_FRAMES = FIFO_SIZE // FIFO_FRAME_LEN  # 42 complete frames = 112 ms at 375 Hz
+READ_MODES = ("poll", "fifo")
+# FIFO-mode timing (see Icm20948Provider._drain_fifo)
+FIFO_SLEW_GAIN = 0.1  # fraction of the clock error corrected per drain
+FIFO_MAX_RATE_ERROR = 0.02  # slew bound per drain: 2 % of the burst length (tracks ODR offsets up to 2 %)
+FIFO_REANCHOR_PERIODS = 8.0  # timeline behind the clock by more than this -> re-anchor (visible gap)
+FIFO_PARTIAL_LIMIT = 2  # consecutive non-frame-multiple counts -> treat as lost alignment, reset
+FIFO_STALL_S = 0.25  # no frame for this long (or 4 drain periods if longer) -> read error
 
 RAW_BLOCK_LEN = 14
 BASE_ODR_HZ = 1125.0  # ODR = 1125 / (1 + divider) when the DLPF is enabled
@@ -211,6 +243,7 @@ TEMP_SENSITIVITY_LSB_PER_C = 333.87
 TEMP_OFFSET_C = 21.0
 
 _RAW_STRUCT = struct.Struct(">7h")
+_FIFO_FRAME_STRUCT = struct.Struct(">6h")
 
 
 def odr_hz(divider: int) -> float:
@@ -240,6 +273,21 @@ def parse_raw_block(block: bytes) -> Tuple[int, int, int, int, int, int, int]:
     return _RAW_STRUCT.unpack(bytes(block))  # type: ignore[return-value]
 
 
+def parse_fifo_frame(frame: bytes) -> Tuple[int, int, int, int, int, int]:
+    """Decode one 12-byte FIFO frame into signed (ax, ay, az, gx, gy, gz), big-endian int16.
+
+    Same axis order, byte order and sign as the data registers, so the scaling of the polled path applies
+    unchanged."""
+    if len(frame) != FIFO_FRAME_LEN:
+        raise ValueError(f"FIFO frame must be {FIFO_FRAME_LEN} bytes, got {len(frame)}")
+    return _FIFO_FRAME_STRUCT.unpack(bytes(frame))  # type: ignore[return-value]
+
+
+def fifo_count_from_bytes(hi: int, lo: int) -> int:
+    """FIFO_CNT from FIFO_COUNTH (only bits 4:0 are the count) and FIFO_COUNTL."""
+    return ((hi & 0x1F) << 8) | (lo & 0xFF)
+
+
 def raw_temp_to_celsius(raw: int) -> float:
     return raw / TEMP_SENSITIVITY_LSB_PER_C + TEMP_OFFSET_C
 
@@ -262,6 +310,13 @@ class Icm20948Config:
     # Read INT_STATUS_1 before each data block: a read without RAW_DATA_0_RDY (or a block identical to the
     # previous one) is a stale/duplicate sample and is counted in stats.duplicates (CQ-05).
     data_ready_check: bool = True
+    # "poll": one register-block read per sample on a host timer (default; run on the O1, see module doc).
+    # "fifo": the chip queues accel+gyro frames in its 512-byte FIFO and the host drains every complete frame
+    #         every ``fifo_drain_samples`` periods, so a host stall shorter than the FIFO depth (42 frames,
+    #         112 ms at 375 Hz) loses nothing. NOT yet verified on the board -> not the default.
+    read_mode: str = "poll"
+    fifo_drain_samples: int = 8  # drain cadence in sample periods (8 -> 21.3 ms at 375 Hz)
+    fifo_max_burst_frames: int = FIFO_MAX_FRAMES  # frames per SPI transfer (42 -> 505-byte transfer)
 
     def __post_init__(self) -> None:
         if self.accel_fs_g not in ACCEL_LSB_PER_G:
@@ -274,6 +329,14 @@ class Icm20948Config:
             raise ValueError("sample_rate_div must be 0..255")
         if self.max_consecutive_errors < 1:
             raise ValueError("max_consecutive_errors must be >= 1")
+        if self.read_mode not in READ_MODES:
+            raise ValueError(f"read_mode must be one of {READ_MODES}")
+        # A cycle may be deferred once (partial frame, see _drain_fifo): 3 drain periods must still fit in the
+        # FIFO with margin, hence <= 12 samples (3 * 12 = 36 < 42 frames).
+        if not 1 <= self.fifo_drain_samples <= 12:
+            raise ValueError("fifo_drain_samples must be 1..12")
+        if not 1 <= self.fifo_max_burst_frames <= FIFO_MAX_FRAMES:
+            raise ValueError(f"fifo_max_burst_frames must be 1..{FIFO_MAX_FRAMES}")
 
     @property
     def odr_hz(self) -> float:
@@ -291,7 +354,7 @@ class Icm20948Config:
 
 
 class Icm20948Provider(SensorProvider):
-    """Live ICM-20948 provider (``is_live=True``). NOT yet tested on real hardware.
+    """Live ICM-20948 provider (``is_live=True``). Poll mode was run on the O1; FIFO mode is not yet verified there.
 
     Parameters
     ----------
@@ -302,6 +365,8 @@ class Icm20948Provider(SensorProvider):
     device, speed_hz : used only by the default transport factory
     clock, sleep : injectable for tests; defaults are ``time.monotonic`` and a stop-aware
         wait. ``settle_sleep`` is used for the fixed delays of the init sequence.
+    stimulus : self-test stimulus control (ADR-0013); requires ``config.read_mode == "poll"`` because the
+        stimulus state is applied and labelled per read.
     """
 
     SOURCE_ID = "icm20948-spi"
@@ -326,6 +391,8 @@ class Icm20948Provider(SensorProvider):
         # can never present self-test actuation as ordinary live motion.
         source = self.SOURCE_ID + ("+selftest" if stimulus is not None else "")
         super().__init__(source, self.config.odr_hz, is_live=True, clock=clock, sleep=sleep)
+        if stimulus is not None and self.config.read_mode != "poll":
+            raise ValueError("a self-test stimulus requires read_mode='poll' (state is switched and labelled per read)")
         self.stimulus = stimulus  # tiny_aero.stimulus.StimulusControl or None
         self._st_masks = SELFTEST_AXES[selftest_axes]
         self._st_applied = False  # True whenever self-test bits may be set (see set_self_test)
@@ -343,6 +410,15 @@ class Icm20948Provider(SensorProvider):
         self._bank: Optional[int] = None
         self._consecutive_errors = 0
         self._prev_block: Optional[bytes] = None
+        # FIFO mode state (see _drain_fifo)
+        self._pending: Deque[SensorSample] = deque()
+        self._fifo_index = 0  # running index of the next frame taken from the FIFO
+        self._t_anchor: Optional[float] = None  # timestamp of frame _i_anchor; None -> anchor at the next drain
+        self._i_anchor = 0
+        self._last_t: Optional[float] = None  # timestamp of the last frame turned into a sample
+        self._last_frame_clock = 0.0  # host clock when the last frame was drained (stall detection)
+        self._partial_cycles = 0  # consecutive drains that saw a count that is not a whole number of frames
+        self._gap_reason: Optional[str] = None  # set by a FIFO reset; labels the next sample
 
     # ------------------------------------------------------------------ register access
     def _bus(self) -> SpiTransport:
@@ -417,7 +493,17 @@ class Icm20948Provider(SensorProvider):
         self._consecutive_errors = 0
         self._prev_block = None
         self._st_applied = False  # the soft reset in _init_chip clears the self-test bits
-        self._deadline = self._clock() + self._period
+        self._pending.clear()
+        self._fifo_index = 0
+        self._t_anchor = None
+        self._last_t = None
+        self._partial_cycles = 0
+        self._gap_reason = None
+        self._last_frame_clock = self._clock()
+        if self.config.read_mode == "fifo":
+            self._deadline = self._clock() + self._drain_period
+        else:
+            self._deadline = self._clock() + self._period
 
     def _release_transport(self) -> None:
         tr = self._transport
@@ -476,9 +562,78 @@ class Icm20948Provider(SensorProvider):
             v = self.read_register(REG_INT_ENABLE_1)
             self.write_register(REG_INT_ENABLE_1, v | RAW_DATA_0_RDY)
             self.read_data_ready()  # clear a flag left over from the configuration phase
+        if cfg.read_mode == "fifo":
+            self._init_fifo()
+
+    def _init_fifo(self) -> None:
+        """Route accel + gyro (no temperature, no auxiliary slaves) into FIFO 0, snapshot mode, then reset it.
+
+        Snapshot mode stops writing when the FIFO is full instead of overwriting the oldest bytes, so the frames
+        already queued stay aligned; the driver resets the FIFO on any overflow anyway (_drain_fifo)."""
+        self.select_bank(0)
+        v = self.read_register(REG_USER_CTRL)
+        self.write_register(REG_USER_CTRL, v & ~USER_CTRL_FIFO_EN & 0xFF)
+        self.write_register(REG_FIFO_EN_1, 0x00)
+        self.write_register(REG_FIFO_EN_2, 0x00)
+        self.write_register(REG_FIFO_MODE, FIFO_MODE_SNAPSHOT)
+        v = self.read_register(REG_INT_ENABLE_2)
+        self.write_register(REG_INT_ENABLE_2, v | FIFO_OVERFLOW_BITS)  # status bit only; the INT pin is unused
+        self.reset_fifo()
+        self.write_register(REG_FIFO_EN_2, FIFO_EN_2_ACCEL | FIFO_EN_2_GYRO_XYZ)
+        v = self.read_register(REG_USER_CTRL)
+        self.write_register(REG_USER_CTRL, v | USER_CTRL_FIFO_EN)
+
+    def reset_fifo(self) -> None:
+        """Empty the FIFO (FIFO_RST assert/de-assert) and clear a pending overflow flag. Bank 0."""
+        if self._bank != 0:
+            self.select_bank(0)
+        self.write_register(REG_FIFO_RST, FIFO_RST_ALL)
+        self.write_register(REG_FIFO_RST, 0x00)
+        self.read_register(REG_INT_STATUS_2)  # read-to-clear
+
+    def read_fifo_count(self) -> int:
+        """Bytes currently in the FIFO (FIFO_COUNTH/L read in one burst). Bank 0."""
+        if self._bank != 0:
+            self.select_bank(0)
+        hi, lo = self.read_registers(REG_FIFO_COUNTH, 2)
+        return fifo_count_from_bytes(hi, lo)
+
+    def read_fifo_frames(self, n_frames: int) -> List[bytes]:
+        """Pop ``n_frames`` complete frames, in SPI transfers of at most ``fifo_max_burst_frames`` frames."""
+        if self._bank != 0:
+            self.select_bank(0)
+        out: List[bytes] = []
+        left = n_frames
+        while left > 0:
+            k = min(left, self.config.fifo_max_burst_frames)
+            data = self.read_registers(REG_FIFO_R_W, k * FIFO_FRAME_LEN)
+            out.extend(data[i:i + FIFO_FRAME_LEN] for i in range(0, len(data), FIFO_FRAME_LEN))
+            left -= k
+        return out
 
     # ------------------------------------------------------------------ sampling
+    @staticmethod
+    def _validity(raw, dead: bool, meta: Dict[str, object]) -> int:
+        """Validity bits of one accel+gyro sample; flags go into ``meta``. Shared by poll and FIFO modes."""
+        # A floating or dead bus reads as all-ones / all-zeros: never plausible data.
+        if dead:
+            meta["bus_suspect"] = True
+            return 0
+        valid = VALID_ALL
+        if any(v in (32767, -32768) for v in raw[0:3]):
+            valid &= ~VALID_ACCEL
+            meta["saturated"] = True
+        if any(v in (32767, -32768) for v in raw[3:6]):
+            valid &= ~VALID_GYRO
+            meta["saturated"] = True
+        return valid
+
     def _next_sample(self) -> Optional[SensorSample]:
+        if self.config.read_mode == "fifo":
+            return self._next_sample_fifo()
+        return self._next_sample_poll()
+
+    def _next_sample_poll(self) -> Optional[SensorSample]:
         period = self._period
         while not self.stop_event.is_set():
             # Absolute-deadline pacing: deadlines advance by exactly one period, so
@@ -518,7 +673,6 @@ class Icm20948Provider(SensorProvider):
 
             raw = parse_raw_block(block)
             si, temp_c = self.convert(raw)
-            valid = VALID_ALL
             meta: Dict[str, object] = {"temp_c": temp_c}
             # Stale read: the chip produced no new sample since the previous read (its oscillator runs
             # slightly slower than our poll clock) or the block repeats bit for bit (white noise makes that
@@ -532,17 +686,7 @@ class Icm20948Provider(SensorProvider):
             if self.stimulus is not None:
                 meta["stimulus"] = 1 if self._st_applied else 0
                 meta["stimulus_mode"] = self.stimulus.spec.label()
-            # A floating or dead bus reads as all-ones / all-zeros: never plausible data.
-            if bus_suspect:
-                valid = 0
-                meta["bus_suspect"] = True
-            else:
-                if any(v in (32767, -32768) for v in raw[0:3]):
-                    valid &= ~VALID_ACCEL
-                    meta["saturated"] = True
-                if any(v in (32767, -32768) for v in raw[3:6]):
-                    valid &= ~VALID_GYRO
-                    meta["saturated"] = True
+            valid = self._validity(raw, bus_suspect, meta)
             return SensorSample(
                 t_mono=t,
                 source=self.source_id,
@@ -557,3 +701,137 @@ class Icm20948Provider(SensorProvider):
                 meta=meta,
             )
         return None
+
+    # ------------------------------------------------------------------ FIFO mode
+    @property
+    def _drain_period(self) -> float:
+        return self.config.fifo_drain_samples * self._period
+
+    def _next_sample_fifo(self) -> Optional[SensorSample]:
+        """Hand out queued samples; when the queue is empty, wait for the next drain slot and drain the FIFO.
+
+        The drain cadence only has to be fast enough that the FIFO never fills (42 frames); a late drain loses
+        nothing as long as it comes before that, so lateness is counted in ``stats.late`` but no slot is
+        dropped here. Lost samples are counted only where they are really lost (FIFO reset, ``stats.dropped``)."""
+        while not self.stop_event.is_set():
+            if self._pending:
+                return self._pending.popleft()
+            now = self._clock()
+            if now < self._deadline:
+                self._wait(self._deadline - now)
+                if self.stop_event.is_set():
+                    return None
+            elif now - self._deadline >= self._drain_period:
+                self.stats.late += 1
+                self._deadline = now
+            self._deadline += self._drain_period
+            try:
+                self._drain_fifo()
+            except OSError as exc:
+                self.stats.read_errors += 1
+                self._consecutive_errors += 1
+                self._bank = None  # force a bank re-select on the next attempt
+                # A failed transfer may have popped part of a frame: the FIFO content can no longer be trusted.
+                try:
+                    self._fifo_resync("read_error")
+                except OSError:
+                    pass  # retried implicitly: the next drain sees a misaligned count or an overflow
+                if self._consecutive_errors >= self.config.max_consecutive_errors:
+                    raise SensorError(
+                        f"ICM-20948: {self._consecutive_errors} consecutive FIFO read errors: {exc}"
+                    ) from exc
+                continue
+            if self._pending:
+                self._consecutive_errors = 0
+        return None
+
+    def _fifo_resync(self, reason: str) -> None:
+        """Reset the FIFO and restart the timestamp anchor. The next sample is labelled with ``reason`` and is
+        timestamped from the host clock again, so the loss shows up as a real gap to the validator."""
+        self._gap_reason = reason
+        self._t_anchor = None
+        self._partial_cycles = 0
+        self._last_frame_clock = self._clock()
+        self.stats.fifo_resets += 1
+        self.reset_fifo()
+
+    def _drain_fifo(self) -> None:
+        """One drain cycle: overflow check, count, read every complete frame, timestamp, queue the samples.
+
+        Timestamps: frame ``i`` gets ``t_anchor + (i - i_anchor) * period`` (nominal ODR, running index, so
+        no per-sample rounding accumulates). Each drain compares the newest frame's predicted time with the
+        host clock (the newest frame was written on average half a period before the count was read) and
+        slews the anchor by a bounded fraction of the error (FIFO_SLEW_GAIN, at most FIFO_MAX_RATE_ERROR of
+        the burst length), so a chip ODR off nominal by up to that rate is tracked without steps. An error
+        above FIFO_REANCHOR_PERIODS re-anchors to the clock (meta ``timestamp_reanchor``); after a FIFO reset
+        the first burst is always anchored to the clock and the frames lost in between go to stats.dropped."""
+        p = self._period
+        if self._bank != 0:
+            self.select_bank(0)
+        status = self.read_register(REG_INT_STATUS_2)
+        t_a = self._clock()
+        count = self.read_fifo_count()
+        t_b = self._clock()
+        if count > FIFO_SIZE:
+            raise OSError(f"implausible FIFO count {count} (> {FIFO_SIZE} bytes)")
+        if status & FIFO_OVERFLOW_BITS or count >= FIFO_SIZE:
+            self._fifo_resync("overflow")
+            return
+        if count % FIFO_FRAME_LEN:
+            # Normally a frame being written at the moment of the count read: leave it for the next cycle
+            # rather than reading a frame boundary we are not sure of. If it persists, the byte stream has
+            # lost its frame alignment (e.g. an interrupted transfer): reset instead of decoding garbage.
+            self._partial_cycles += 1
+            if self._partial_cycles >= FIFO_PARTIAL_LIMIT:
+                self._fifo_resync("misaligned")
+            return
+        self._partial_cycles = 0
+        n = count // FIFO_FRAME_LEN
+        if n == 0:
+            if t_b - self._last_frame_clock > max(FIFO_STALL_S, 4 * self._drain_period):
+                self._last_frame_clock = t_b
+                raise OSError("ICM-20948 FIFO is not filling")
+            return
+        frames = self.read_fifo_frames(n)
+        temp_c = raw_temp_to_celsius(struct.unpack(">h", self.read_registers(REG_TEMP_OUT_H, 2))[0])
+        self._last_frame_clock = t_b
+
+        target = t_b - 0.5 * p  # expected time of the newest frame
+        i_last = self._fifo_index + n - 1
+        meta0: Dict[str, object] = {}
+        if self._t_anchor is None:
+            t_first = target - (n - 1) * p
+            if self._last_t is not None:
+                t_first = max(t_first, self._last_t + p)
+                lost = max(0, int(round((t_first - self._last_t) / p)) - 1)
+                self.stats.dropped += lost
+                meta0["fifo_lost"] = lost
+            if self._gap_reason is not None:
+                meta0["fifo_reset"] = self._gap_reason
+            self._gap_reason = None
+            self._t_anchor, self._i_anchor = t_first, self._fifo_index
+        elif t_b - t_a <= p:  # skip the clock comparison when the count read itself was delayed
+            err = target - (self._t_anchor + (i_last - self._i_anchor) * p)
+            if err > FIFO_REANCHOR_PERIODS * p:
+                self._t_anchor, self._i_anchor = target - (n - 1) * p, self._fifo_index
+                meta0["timestamp_reanchor"] = True
+            else:
+                bound = min(FIFO_MAX_RATE_ERROR * n, 0.5) * p
+                self._t_anchor += max(-bound, min(bound, FIFO_SLEW_GAIN * err))
+
+        for k, frame in enumerate(frames):
+            i = self._fifo_index + k
+            t = self._t_anchor + (i - self._i_anchor) * p
+            raw = parse_fifo_frame(frame)
+            si, _ = self.convert((*raw, 0))
+            meta: Dict[str, object] = {"temp_c": temp_c}
+            if k == 0:
+                meta.update(meta0)
+            dead = frame == b"\xff" * FIFO_FRAME_LEN or frame == b"\x00" * FIFO_FRAME_LEN
+            valid = self._validity(raw, dead, meta)
+            self._pending.append(SensorSample(
+                t_mono=t, source=self.source_id, seq=self._take_seq(),
+                ax=si[0], ay=si[1], az=si[2], gx=si[3], gy=si[4], gz=si[5], valid=valid, meta=meta,
+            ))
+            self._last_t = t
+        self._fifo_index += n
