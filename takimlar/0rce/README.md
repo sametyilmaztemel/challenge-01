@@ -12,6 +12,9 @@ ICM-20948 IMU'sundan gelen 6 eksenli ivme ve açısal hız verisini tamamen kart
 > **Durum:** Yazılım hazır; gerçek O1 erişimi bekleniyor ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki
 > sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her tabloda ortam yazılıdır.
 >
+> **Teknik rapor (PDF, 19 sayfa):** [docs/TEKNIK_RAPOR.pdf](docs/TEKNIK_RAPOR.pdf) · Markdown:
+> [docs/TEKNIK_RAPOR.md](docs/TEKNIK_RAPOR.md). Yöntem, sonuçlar, hipotezler, sınırlamalar; her sayı ham dosyasına bağlı.
+>
 > **Kartta henüz doğrulanmayanlar:** TIDL bölümlemesi ve gecikmesi (14/14 düğüm yalnızca derleyici raporunda);
 > resmî `calistir.py`'nin O1'de `basarili` vermesi; referans imajda numpy bulunması (`kurulum.sh` denetler);
 > uzaktan erişim kartında `/dev/spidev0.3` ve root erişimi; ICM-20948 öz-test tepkisinin büyüklüğü; sensör
@@ -344,4 +347,5 @@ klasöründen `training/collect_results.py` ile toplanmış özetler), ayrıntı
 [Ölçümler](docs/BENCHMARKS.md) · [Yeniden üretim](docs/REPRODUCIBILITY.md) ·
 [O1'e dağıtım](docs/GEMSTONE_DEPLOYMENT.md) · [Sensör](docs/SENSOR_INTEGRATION.md) · [Testler](docs/TESTING.md) ·
 [Sınırlamalar](docs/LIMITATIONS.md) · [Güvenlik](docs/SECURITY.md) · [Demo](docs/DEMO_GUIDE.md) ·
-[Teslim listesi](docs/SUBMISSION_CHECKLIST.md) · [Engeller](docs/BLOCKERS.md) · [ADR](docs/adr/README.md)
+[Teslim listesi](docs/SUBMISSION_CHECKLIST.md) · [Engeller](docs/BLOCKERS.md) · [ADR](docs/adr/README.md) ·
+[**Teknik rapor (PDF)**](docs/TEKNIK_RAPOR.pdf)

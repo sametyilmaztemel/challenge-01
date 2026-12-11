@@ -1,0 +1,100 @@
+## 1. Özet ve giriş
+
+**Özet.** Bu çalışma, T3 Gemstone O1 (TI AM67A) kartının üzerindeki ICM-20948 IMU'sundan gelen 6 eksenli ivme ve
+açısal hız verisinde mekanik titreşim ve darbe anomalilerini tamamen kart üzerinde tespit etmeyi amaçlar. Sistem
+pasiftir: kontrol komutu üretmez, yalnızca olay durumu ve kayıt üretir. Yöntem olarak 375 Hz'de 128 örneklik
+pencereler üzerinde çalışan, sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, ONNX'te 24.254 parametre;
+`model/manifest.json`) kullanılmış ve TIDL derleyicisiyle INT8'e derlenmiştir. Modelin üzerinde sağlık skoru,
+açıklama, bilinmeyen örüntü ve "öğren ve izle" katmanları çalışır. Eğitim ve değerlendirme, gerçek altı rotorlu
+İHA uçuşlarından oluşan UAV-FD veri setinde uçuş bazlı bölmeyle yapılmıştır; darbe pencereleri ise gerçek
+pencerelere modellenmiş şok eklenerek üretilmiştir (yarı sentetik). Dondurulmuş model test setinde, ARM64
+sunucuda CPU FP32 ile 3 sınıflı macro F1 0,950 vermiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
+Darbe sınıfı yarı sentetik olduğundan, yalnızca gerçek uçuş verisinden oluşan normal ↔ titreşim alt kümesindeki
+macro F1 0,925 ana sonuçla birlikte raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
+FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Tüm
+ölçümler O1 dışındaki ortamlarda (ARM64 sunucu, x86 TIDL emülasyonu, geliştirme makinesi) alınmıştır; sistem
+gerçek O1 kartında henüz çalıştırılmamıştır.
+
+### 1.1 Problem ve motivasyon
+
+İnsansız hava araçlarında, robotlarda ve döner makinelerde pervane ya da rotor hasarı, dengesizlik ve darbeler
+çoğunlukla önce titreşim örüntüsünde görünür (`README.md`, "Problem ve kullanım senaryosu"). Bu örüntüyü sürekli
+izlemek için kartın kendi üzerindeki ICM-20948 IMU'su kullanılır; harici çevre birimi gerekmez (`README.md`,
+"Donanım düzeneği").
+
+Bu projede izleme **pasif** olarak tanımlanmıştır: sistem aktüatör sürmez, araç kontrolüne müdahale etmez;
+yalnızca anomali olasılığı, olay durumu (NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID / UNKNOWN /
+DEGRADED) ve yapılandırılmış olay kaydı üretir (`README.md`). Model kartına göre sistem uçuş kontrolü,
+otonom müdahale ya da güvenlik açısından kritik kararlar için kullanılamaz (`docs/MODEL_CARD.md`, "Kullanım amacı").
+
+Hesaplamanın uçta, yani kart üzerinde yapılmasının gerekçeleri şunlardır (`README.md`):
+
+| Gerekçe | Açıklama |
+|---|---|
+| Gecikme | 375 Hz akışta her 85 ms'de bir pencere değerlendirilir; buluta gidiş-dönüş bu bütçeyi garanti edemez. |
+| Bağlantı | Sahadaki araçta sürekli internet yoktur; sistem kurulumdan sonra çevrimdışı çalışır. |
+| Bant genişliği ve gizlilik | Ham 375 Hz × 6 kanal veri dışarı gönderilmez, yalnızca olaylar kaydedilir. |
+| Kaynak | Model 98 KB'lık bir ONNX dosyasıdır; derleyici raporuna göre 14/14 düğüm TIDL'ye atanır (`benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`). |
+
+Örnekleme hızının seçimi de problemle doğrudan ilişkilidir: rotorun 1× bileşeni yaklaşık 100–108 Hz'dedir ve
+100 Hz örneklemede kaybolur. Doğrulama verisinde (E03 yapılandırması) macro F1 100 Hz'de 0,686, 375 Hz'de
+0,982'dir (`docs/EXPERIMENTS.md`, E-RATE).
+
+### 1.2 Katkılar
+
+Aşağıdaki katkılar bu projede tasarlanıp ölçülmüştür; literatürde ilk olma iddiası yoktur (`README.md`, "Özgün
+katkılar").
+
+1. Kart üstü IMU için 375 Hz'de çalışan, derleyici raporuna göre tamamı (14/14 düğüm) TIDL'ye derlenen küçük bir
+   CNN ve aynı çıkarımda ek maliyetsiz bir hasar şiddeti başlığı (yok / hafif / ağır). Şiddet başlığı, hiç
+   görülmemiş M4 motorunda tek seferlik testte macro F1 0,801 vermiştir (`docs/adr/0008-damage-severity-head.md`,
+   `benchmarks/dogrulama_2026-12-09/hasar_siddeti_test_tek_sefer.json`).
+2. Uçuş bazlı bölmenin, rastgele pencere bölmesine göre başarımın ne kadar şiştiğini gösteren deney: RandomForest
+   0,946 → 0,641, küçük CNN 0,959 → 0,775 (ikili görev, test dışı 14 uçuşta 5 katlı çapraz doğrulama, havuzlanmış katlar dışı tahmin;
+   `benchmarks/dogrulama_2026-12-09/hipotezler_h2_h5.json`).
+3. Montaja dayanıklılığın önceden yazılmış bir kuralla model seçimine katılması. Seçilen yapılandırma
+   (E08yfw) 3 tohum ortalamasıyla temiz 0,919 / ters montaj 0,914 / düzlem içi döndürme + ters 0,915 doğrulama
+   macro F1 vermiştir; düz montajda daha yüksek skorlu aday (E05dc, 0,987) kuralı geçemediği için seçilmemiştir
+   (`docs/EXPERIMENTS.md`, "Final model seçimi"; `docs/adr/0007-mounting-constrained-robustness.md`,
+   `benchmarks/dogrulama_2026-12-09/dayaniklilik.json`).
+4. Makinenin normalini etiketsiz öğrenen "öğren ve izle" katmanı ve modelin üzerinde sağlık, açıklama ve
+   bilinmeyen örüntü katmanları; hepsinin doğrulama protokolleri sonuçlardan önce yazılmıştır (ADR-0009'daki
+   sonradan yapılan seçim kuralı değişikliği için bkz. Bölüm 1.3)
+   (`docs/adr/0009-device-baseline-learning.md`, `benchmarks/dogrulama_2026-12-09/ogren_izle_cihaz_tabani.json`).
+5. Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo tasarımı: sensörün kendi öz-testiyle
+   uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Bu akış şimdilik yalnızca simülasyonda denenmiştir
+   (`docs/adr/0013-remote-board-demo.md`, `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
+6. Başarısız ya da eşik altı kalan denemelerin de raporlanması: arızalı motor konumu araştırması ortalama macro
+   F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
+   (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`).
+
+### 1.3 Kapsam ve dürüstlük ilkeleri
+
+**Ön kayıtlı protokoller.** Model seçim kuralı (ADR-0006), montaja göre kısıtlı dayanıklılık şartı (ADR-0007),
+hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010) ve arıza izolasyonu
+araştırması (ADR-0011) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
+(`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
+test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
+(`docs/adr/0009-device-baseline-learning.md`). Kart günü uyarlaması (ADR-0012) jüri modelini dondurur ve uyarlanmış bir demo modelinin test
+setinde değerlendirilmesini yasaklar. Uzaktan demo kararı (ADR-0013) uyarımın fiziksel olmadığını ve her zaman
+etiketlenmesi gerektiğini tanımlar.
+
+**Testin bir kez kullanılması.** Model seçimi ve eşikler yalnızca eğitim/doğrulama verisiyle belirlenmiştir.
+Test seti, model dondurulduktan sonra değerlendirilmiştir ve sonucu hiçbir seçim ya da eşik kararında
+kullanılmamıştır. Test setine yapılan tüm erişimler bir erişim kaydında tutulur; bunlardan biri, seçilmemiş ve
+daha önce elenmiş E03 modelinin bir uyumluluk denemesi sırasında test edilmesidir (macro F1 0,9459) ve bu sayı
+hiçbir karar için kullanılmamıştır (`docs/EXPERIMENTS.md`, "Test seti erişim kaydı").
+
+**Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
+ölçüm, ARM64 sunucu / x86 emülasyonu ve O1 kartı her yerde ayrı belirtilir. Darbe sınıfının test F1'i (1,000)
+aynı şok üretecinden gelen örneklere dayandığı için bir üst sınır olarak okunmalıdır; 160 test darbesinin 66'sı
+aynı gerçek taban pencereyi paylaşır (`README.md`, "Sonuçlar").
+
+**Doğrulanmayanlar.** Aşağıdakiler gerçek O1 kartında henüz doğrulanmamıştır (`README.md`, "Durum";
+`docs/LIMITATIONS.md`, madde 1, 3 ve 8):
+
+- TIDL bölümlemesi ve C7x gecikmesi (14/14 düğüm yalnızca derleyici raporundadır);
+- resmî `calistir.py`'nin O1'de `basarili` vermesi ve referans imajda numpy bulunması;
+- uzaktan erişim kartında `/dev/spidev0.3` ve root erişimi, ICM-20948 öz-test tepkisinin büyüklüğü;
+- sensör filtrelerinin kartta gerçek davranışı ve İHA verisinden masadaki karta alan farkının etkisi;
+- demo videosu (henüz çekilmemiştir).
