@@ -559,8 +559,9 @@ def test_identity_record_never_contains_the_hostname():
     assert socket.gethostname() not in json.dumps(rec)
 
 
-def test_selftest_rule_is_labelled_provisional():
+def test_selftest_rule_points_to_the_pre_registered_amendment():
     from tiny_aero import cli
 
-    assert "pre-registered" not in cli.SELFTEST_VERDICT_RULE.replace("not yet pre-registered", "")
-    assert cli.SELFTEST_VERDICT_RULE.startswith("PROVISIONAL")
+    assert "PROVISIONAL" not in cli.SELFTEST_VERDICT_RULE
+    assert "ADR-0013 amendment 2026-12-12" in cli.SELFTEST_VERDICT_RULE
+    assert cli.SELFTEST_SNR_MIN == 5.0

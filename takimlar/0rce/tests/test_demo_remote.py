@@ -380,9 +380,11 @@ def test_remote_session_applies_the_rule_from_todays_selftest_json(tmp_path):
         (team / "scripts" / f).write_text((ROOT / "scripts" / f).read_text())
     out = tmp_path / "out"
     env = {"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "HOME": str(tmp_path), "TMPDIR": str(tmp_path),
-           "TINY_AERO_BOARD_OUT": str(out)}
+           "TINY_AERO_BOARD_OUT": str(out), "TINY_AERO_PROC_STAT": str(tmp_path / "stat")}
     if not (Path(sys.executable).parent / "python3").exists():
         pytest.skip("python3 not next to the test interpreter")
+    boot = int(time.time()) - 3600
+    (tmp_path / "stat").write_text(f"cpu 1 2 3\nbtime {boot}\n")
 
     def rule(*args):
         r = subprocess.run(["bash", str(team / "scripts" / "remote_session.sh"), "--stimulus-rule", *args],
@@ -390,10 +392,19 @@ def test_remote_session_applies_the_rule_from_todays_selftest_json(tmp_path):
         assert r.returncode == 0, r.stdout + r.stderr
         return r.stdout.strip().splitlines()[-1]
 
-    assert rule() == "uyarım: selftest" and not out.exists()  # no measurement today: rule not applied
+    # no measurement: the least-claiming label (ADR-0013 amendment), a requested injection is kept
+    assert rule() == "uyarım: inject-vibration" and not out.exists()
+    assert rule("--stimulus", "selftest-gyro") == "uyarım: inject-vibration"
+    assert rule("--stimulus", "inject-impact") == "uyarım: inject-impact"
     out.mkdir()
     (out / "selftest.json").write_text(O1_SELFTEST.read_text())
     assert rule() == "uyarım: selftest"
+    os.utime(out / "selftest.json", (boot - 60, boot - 60))  # written before this boot: maybe another board
+    assert rule() == "uyarım: inject-vibration"
+    (tmp_path / "stat").unlink()  # boot time unknown on a real run: freshness unproven, not used
+    assert rule() == "uyarım: inject-vibration"
+    (tmp_path / "stat").write_text(f"btime {boot}\n")
+    (out / "selftest.json").write_text(O1_SELFTEST.read_text())
     (out / "selftest.json").write_text(json.dumps(_st([2, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1])))
     assert rule() == "uyarım: inject-vibration"
     assert rule("--stimulus", "inject-impact") == "uyarım: inject-impact"

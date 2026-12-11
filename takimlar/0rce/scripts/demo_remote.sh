@@ -227,7 +227,14 @@ stim_what() {
 }
 auto_stimulus() {  # runs in the background during --show: waits for live data, then plays TIMELINE
     local i ph dur cmd t0 now
-    for i in $(seq 1 300); do [ -w "$CTL" ] && grep -q '"kind": *"window"' "$LOG" 2>/dev/null && break; sleep 0.1; done
+    # opening the model on TIDL (in-process probe child) can take minutes on the board: wait as long as the
+    # live process runs, not a fixed time
+    while :; do
+        [ -w "$CTL" ] && grep -q '"kind": *"window"' "$LOG" 2>/dev/null && break
+        [ -n "${LIVE:-}" ] && ! kill -0 "$LIVE" 2>/dev/null && break
+        sleep 0.1
+    done
+    kill -0 "$LIVE" 2>/dev/null || { echo "canlı izleme bitti; otomatik uyarım yok"; return 1; }
     [ -w "$CTL" ] || { echo "HATA: uyarım kontrol dosyası oluşmadı; otomatik uyarım yok"; return 1; }
     t0=$(date +%s)
     IFS=',' read -ra PHASES <<< "$TIMELINE"
@@ -335,7 +342,10 @@ do_stop() {
         fi
     fi
     [ -w "$CTL" ] && printf 'off\n' > "$CTL" 2>/dev/null || true
-    case "$S_DIR" in "${TMPDIR:-/tmp}"/tiny-aero-demo.*) rm -rf "$S_DIR" ;; esac
+    # --stop without sudo after a root --prepare: the temp folder is root's; still finish the stop
+    case "$S_DIR" in "${TMPDIR:-/tmp}"/tiny-aero-demo.*)
+        rm -rf "$S_DIR" 2>/dev/null || echo "UYARI: geçici klasör silinemedi ($S_DIR; sudo ile oluşturulmuş). /tmp yeniden başlatmada temizlenir." ;;
+    esac
     rm -f "$STATE"
     echo "durduruldu: hazırlık durumu silindi"
 }
@@ -467,7 +477,8 @@ do_legacy() {
     : > "$LOG"; chmod 644 "$LOG"
     DASH=""
     start_dashboard "$LOG" "$DIR/pano.log" || true
-    trap '[ -w "$CTL" ] && printf "off\n" > "$CTL"; [ -n "${DASH:-}" ] && kill "$DASH" 2>/dev/null; rm -rf "$DIR"' EXIT
+    # wait after kill: reaps the dashboard so bash prints no "Terminated" job line after the summary
+    trap '[ -w "$CTL" ] && printf "off\n" > "$CTL"; [ -n "${DASH:-}" ] && { kill "$DASH"; wait "$DASH"; } 2>/dev/null || true; rm -rf "$DIR"' EXIT
     local secs="${SHOW_S:-${TINY_AERO_LIVE_S:-0}}"
     if [ "$AUTO" -eq 1 ] && [ -z "$SHOW_S" ]; then secs="$(awk -v t="$(timeline_total)" 'BEGIN { printf "%g", t + 2 }')"; fi
     run_take 0 "$BE" "$BASELINE" "$secs"

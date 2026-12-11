@@ -50,7 +50,8 @@ Süre kaynakları: paket kurulumu (~5 dk, indirme dahil) ve yeniden başlatma 20
 gözlemidir, kayıtlı ölçüm değildir**. Ölçüm paketinin ~4,5 dk'sı kayıttan çıkarılır (prova adımı betiğin 145.
 saniyesinde başladı, `oturum_olcumleri_r2/rehearsal.txt`; üstüne 30 s öğrenme + 75 s canlı izleme + paketleme).
 `--prepare` ve çekim süreleri betik ayarlarından gelir (30 s öğrenme, TIDL denemesi en çok 45 s, takvim 50 s);
-gerçek kartta henüz ölçülmedi. Son 5 dakika organizatöre ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
+gerçek kartta henüz ölçülmedi. `--show` modeli TIDL'de yeniden açar; otomatik uyarım takvimi ilk pencereyi
+canlı izleme sürdükçe bekler, bu yüzden "~60 s" model açılış süresi kadar uzayabilir. Son 5 dakika organizatöre ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
 
 | Dakika | Adım | Komut / beklenen |
 |---|---|---|

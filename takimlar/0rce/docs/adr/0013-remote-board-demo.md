@@ -131,11 +131,14 @@ diğerine aktarılmaz.
 - `scripts/demo_remote.sh --prepare`: öz-test tepkisini her hazırlıkta ölçer (`demo_cekim/selftest_<saat>.json`),
   kuralı uygular ve çekimin uyarım türünü durum dosyasına yazar. `--show` bu türü değiştirmez.
 - `scripts/remote_session.sh`: `board_day.sh` aynı klasöre `selftest.json` yazdıysa provadan önce kuralı uygular
-  ve kararı `OZET.md`'ye ekler; ölçüm yoksa kural uygulanmaz ve bu yazılır.
+  ve kararı `OZET.md`'ye ekler. Ölçüm yoksa (öz-test adımı başarısız ya da bu kipte çalışmadı) istenen
+  `selftest*` türü etiketli `inject-vibration`'a düşer ve bu yazılır; istenen `inject-*` türü korunur. Tam
+  oturumda eski `selftest.json` `board_day.sh`'tan önce silinir; `--rehearse` ve `--stimulus-rule` yalnızca kartın
+  şu anki açılışından (boot) sonra yazılmış ölçümü kullanır, daha eskisi "ölçüm yok" sayılır (bir kartın ölçümü
+  diğerine aktarılmaz).
   `--stimulus-rule` yalnızca kararı gösterir (ölçüm yapmaz, dosya yazmaz).
-- Açık nokta: `src/tiny_aero/cli.py` içindeki `selftest` çıktısının `verdict_rule` metni hâlâ "PROVISIONAL"
-  diyor. Bağlayıcı kural bu ek ve `scripts/selftest_gate.py`'dir; metin, o dosyanın sahibi tarafından bu eke
-  bağlanacak.
+- `src/tiny_aero/cli.py` `selftest` çıktısının `verdict_rule` metni bu eke bağlıdır; bağlayıcı uygulama
+  `scripts/selftest_gate.py`'dir.
 
 ### Tek randevuda kesintisiz çekim (karar 4 ve 7'ye ek)
 

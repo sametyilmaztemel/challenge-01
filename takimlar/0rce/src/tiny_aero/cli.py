@@ -337,15 +337,16 @@ def cmd_serve(a) -> int:
 
 
 SELFTEST_SNR_MIN = 5.0
-# PROVISIONAL rule: NOT pre-registered in any ADR yet. It must be fixed (and its thresholds justified) in
-# ADR-0013 before any board result relies on it; until then the verdict is advisory only.
-SELFTEST_VERDICT_RULE = ("PROVISIONAL, not yet pre-registered: selftest if max over the accel axes of "
+# Pre-registered in ADR-0013 (amendment 2026-12-12); scripts/selftest_gate.py is the binding implementation
+# that picks the take's stimulus kind (missing/failed/unreadable measurement -> labelled inject-vibration).
+SELFTEST_VERDICT_RULE = ("pre-registered in ADR-0013 amendment 2026-12-12 (binding implementation: "
+                         "scripts/selftest_gate.py): selftest if max over the accel axes of "
                          "|response|/noise_std >= 5 OR max over the gyro axes of |response|/noise_std >= 5, "
-                         "else inject")
+                         "else inject (labelled inject-vibration)")
 
 
 def selftest_verdict(resp: dict) -> tuple:
-    """Provisional (not yet pre-registered) go/no-go rule for the self-test stimulus. ``resp[group] = (response_xyz, noise_std_xyz)``
+    """Go/no-go rule for the self-test stimulus (ADR-0013 amendment 2026-12-12). ``resp[group] = (response_xyz, noise_std_xyz)``
     in the same unit, unrounded. Returns (verdict, {group: max |response|/noise_std})."""
     snr = {}
     for group, (r, n) in resp.items():
