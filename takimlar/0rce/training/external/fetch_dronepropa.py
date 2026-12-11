@@ -96,6 +96,24 @@ def central_directory(url: str):
     return out
 
 
+def inflate_member(data: bytes, e) -> bytes:
+    """Decode one ZIP member (stored or raw deflate) and check size + CRC32.
+
+    Decompression is bounded to usize+1 bytes so a corrupt or hostile stream cannot expand without limit
+    before the length check (DOC-01).
+    """
+    if e["method"] == 8:
+        d = zlib.decompressobj(-15)
+        raw = d.decompress(data, e["usize"] + 1)
+    elif e["method"] == 0:
+        raw = data
+    else:
+        raise RuntimeError(f"unsupported compression method {e['method']} for {e['name']}")
+    if len(raw) != e["usize"] or (zlib.crc32(raw) & 0xFFFFFFFF) != e["crc"]:
+        raise RuntimeError(f"CRC/size mismatch for {e['name']}")
+    return raw
+
+
 def fetch_member(e) -> bytes:
     url = presigned()
     head = get_range(url, e["offset"], e["offset"] + 29)
@@ -104,10 +122,7 @@ def fetch_member(e) -> bytes:
     nlen, elen = struct.unpack("<HH", head[26:30])
     start = e["offset"] + 30 + nlen + elen
     data = get_range(presigned(), start, start + e["csize"] - 1)
-    raw = zlib.decompress(data, -15) if e["method"] == 8 else data
-    if e["method"] not in (0, 8) or len(raw) != e["usize"] or (zlib.crc32(raw) & 0xFFFFFFFF) != e["crc"]:
-        raise RuntimeError(f"CRC/size mismatch for {e['name']}")
-    return raw
+    return inflate_member(data, e)
 
 
 def main(argv=None) -> int:

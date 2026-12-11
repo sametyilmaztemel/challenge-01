@@ -21,6 +21,15 @@ TimeoutStopSec=15
 NoNewPrivileges=yes
 ProtectHome=read-only
 PrivateTmp=yes
+# Proposed hardening (docs/SECURITY.md §6). NOT yet tested on the board: first check which /dev nodes and
+# writable paths TIDL needs (e.g. dma_heap, rpmsg), then uncomment. log_dir must match the config.
+#ProtectSystem=strict
+#ReadWritePaths=/var/log/tiny-aero
+#RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+#ProtectKernelTunables=yes
+#ProtectKernelModules=yes
+#LockPersonality=yes
+#MemoryMax=512M
 StandardOutput=journal
 StandardError=journal
 
