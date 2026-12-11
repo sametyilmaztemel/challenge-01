@@ -22,3 +22,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Tamamlandı: varsayılan 6 pencere; test yanlış alarm 3, hafif hasarda tespit 4,7–4,9 s |
 | [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Tamamlandı: seçim verisinde üstünlük yok, mevcut kural kaldı, test çalıştırılmadı |
 | [0018](0018-external-validation-dronepropa.md) | Dış doğrulama: DronePropA (ön kayıt) | Tamamlandı: sıfır atış başarısız (AUROC ≈ 0,48) |
+| [0019](0019-external-validation-matched-chain.md) | Dış doğrulama: eşlenmiş sensör zinciri ve etiketsiz uyarlama, DronePropA SP2 (ön kayıt) | Kabul, çalıştırılmadı |
