@@ -8,11 +8,15 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 PY="${PY:-python3}"
 "$PY" -m training.make_report_figures >/dev/null
-SHA="$(git rev-parse --short HEAD 2>/dev/null || echo yerel)"
+# Stamp the last commit that changed the report sources (parts + figures script), not HEAD: the generated
+# report is committed after its sources, so HEAD at build time would always name an older commit.
+SHA="$(git log -1 --format=%h -- docs/rapor/parts training/make_report_figures.py 2>/dev/null || true)"
+[ -n "$SHA" ] || SHA="yerel"
+if [ -n "$(git status --porcelain -- docs/rapor/parts 2>/dev/null)" ]; then SHA="$SHA + kaydedilmemiş değişiklikler"; fi
 OUT=docs/TEKNIK_RAPOR.md
 {
   printf '<div class="baslik">\n\n# Tiny-Aero Edge AI: Teknik Rapor\n\n'
-  printf '<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: commit %s, %s.</div>\n\n</div>\n\n' "$SHA" "$(date +%Y-%m-%d)"
+  printf '<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit %s; derleme tarihi %s.</div>\n\n</div>\n\n' "$SHA" "$(date +%Y-%m-%d)"
   printf '<div class="not">Bu rapordaki hiçbir sonuç henüz gerçek T3 Gemstone O1 kartında ölçülmemiştir. Ölçüm ortamı her tabloda ve figürde yazılıdır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Her sayının kaynağı repodaki ham dosyadır.</div>\n\n'
   for f in docs/rapor/parts/[0-9][0-9]_*.md; do cat "$f"; printf '\n\n'; done
 } > "$OUT"

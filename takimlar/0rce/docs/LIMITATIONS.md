@@ -82,5 +82,9 @@
 26. **Başka bir araca genelleme yok (dış doğrulama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA,
    QDrone 2, CC BY 4.0) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481). Sağlam uçuşun çoğunu
    anomali saydı. Etiketsiz "öğren ve izle" katmanı da zayıf kaldı (AUROC 0,58–0,59). Yeni bir platform için o
-   platformdan veriyle uyarlama gerekir ([ADR-0018](adr/0018-external-validation-dronepropa.md)).
+   platformdan veriyle uyarlama gerekir ([ADR-0018](adr/0018-external-validation-dronepropa.md)). **Çekince:** bu
+   deneyde DronePropA'nın 1 kHz sinyali yalnızca kenar örtüşmesi süzgeciyle 375 Hz'e indirildi; eğitim verisindeki
+   uçuş kontrolcüsü süzgeci (ivme 20 Hz, jiroskop 46 Hz; md. 8) ya da kartın DLPF'si uygulanmadı. Model eğitim ve
+   dağıtım zincirine değil, filtresiz 1 kHz zincire bakıyordu; sonuç platform farkını girdi zinciri farkından
+   ayıramaz. Zinciri eşlenmiş ön kayıtlı yeniden test (ADR-0019) devam ediyor.
 

@@ -35,7 +35,7 @@ Aşağıdaki sonuçların hiçbiri test setini kullanmaz; tek istisna, açıkça
 
 | Katman | Sonuç | Veri türü |
 |---|---|---|
-| Durum makinesi | (Önceki 2 pencerelik ayarla.) Arızalı doğrulama uçuşlarında ilk 2 pencerede (0,42 s) ANOMALY; sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu (24,49 s; 1,39/dk) (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama |
+| Durum makinesi | Varsayılan: ANOMALY'ye giriş 6, çıkış 3 ardışık pencere (ADR-0016). Bu ayarın olay düzeyi sonuçları (test uçuşları, tek çalıştırma) Bölüm 4.5'tedir. Geçmiş: önceki 2 pencerelik ayar sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu vermişti (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama (geçmiş ayar) |
 | Sağlık uyarısı | Sağlam doğrulama uçuşunda yanlış uyarı 0. Kademeli bozulmada uyarı (94,89 s) ilk ANOMALY'den (92,07 s) sonra geldi; öncü süre iddia edilmez (aynı dosya) | Gerçek uçuş (doğrulama) + sentetik karışım |
 | Açıklama | Doğru tahmin edilen titreşim pencerelerinin %62,8'inde (1711/2726) en çok 95–140 Hz bandı öne çıkıyor; ancak normal pencerelerin de %76,2'sinde (642/843) aynı bant öne çıkıyor. Bu bant rotor bandıdır, arızaya özgü bir imza değildir. Enjekte darbelerde (n=600) yön, sinyal enerjisiyle %99,2, model örtmesiyle %40,3 doğru (şans %33) (`benchmarks/dogrulama_2026-12-09/aciklanabilirlik.json`) | Doğrulama + sentetik |
 | Bilinmeyen örüntü | Gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalandı; CNN'in "normal" dediği gürültü patlamalarının %98,8'i işaretlendi (`benchmarks/dogrulama_2026-12-09/bilinmeyen_oruntu.json`) | Sentetik |
@@ -90,9 +90,11 @@ systemd ve MAVLink gerçek O1'de ya da gerçek bir uçuş kontrolcüsü/yer ista
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında planlanmıştır. Forumdaki resmî cevap
-uzaktan çekime kısıt olmadığını söyler (/t/1049), ancak "Uzaktan Erişim" ve "Katılım" sayfaları hâlâ takımın
-kendi düzeneğini anar; yazılı teyit istenmiştir (`docs/BLOCKERS.md` B9).
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekilecektir. Forumdaki resmî geliştirici
+cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
+bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
+sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
+açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılacaktır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli

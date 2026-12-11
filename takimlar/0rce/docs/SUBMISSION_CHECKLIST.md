@@ -1,6 +1,6 @@
 # Teslim kontrol listesi
 
-Son güncelleme: 2026-12-09. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
+Son güncelleme: 2026-12-11. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
 kabul edilmez). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
 bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, form, GitHub ayarları);
 **Yazılım** = yazılım ekibi. Engeller: [`BLOCKERS.md`](BLOCKERS.md).
@@ -38,11 +38,14 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) README'de üçüncü taraf lisans özeti ve [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) bağlantısı — No 14
 - [x] (Yazılım) Kişisel veri, ana makine adı, kullanıcı adı, IP taraması temiz (`scripts/arm64/` dahil) — No 37
 - [x] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
-- [x] (Yazılım) `python -m pytest tests -q` geçti, 274 passed (2026-12-11) ([`TESTING.md`](TESTING.md))
+- [x] (Yazılım) `python -m pytest tests -q` geçti (güncel sayı [`TESTING.md`](TESTING.md))
+- [x] (Yazılım) Test verisine her erişim [`EXPERIMENTS.md`](EXPERIMENTS.md) erişim kaydında; ham kanıt dizini [`../benchmarks/README.md`](../benchmarks/README.md)
+- [x] (Yazılım) Üçüncü taraf veri setleri (UAV-FD, DronePropA; CC BY 4.0) README, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ve rapor Kaynakça'sında
 
 ## E. Demo videosu (BLOCKED: uzaktan erişim oturumu)
 
-- [ ] (Kaptan) Uzaktan demo kuralının yazılı teyidi istendi ([`BLOCKERS.md`](BLOCKERS.md) B9)
+- [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
+- [ ] (Kaptan) Video açıklamasına ve ekrana: "Organizatörün uzaktan erişim kartında çekildi (/t/1049); uyarım sensör öz-testidir, mekanik arıza değildir"
 - [ ] (Yazılım) Uzaktan kartta `scripts/board_day.sh` çalıştı; `selftest.json` öz-test tepkisi gürültünün üstünde
       (değilse `inject-vibration` yedeği) — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0
 - [ ] (Yazılım) 60–75 s tek çekim, gerçek O1, `scripts/demo_remote.sh`, kaynak `icm20948-spi+selftest` ve uyarım

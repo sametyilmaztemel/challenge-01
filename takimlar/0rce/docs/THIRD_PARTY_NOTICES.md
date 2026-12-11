@@ -1,6 +1,6 @@
 # Üçüncü taraf bileşenler ve lisanslar
 
-Son güncelleme: 2026-12-09. Şartname md. 3 gereği bu bilgiler takım README'sinin "Takım ve lisans" başlığında
+Son güncelleme: 2026-12-11. Şartname md. 3 gereği bu bilgiler takım README'sinin "Takım ve lisans" başlığında
 da özetlenmelidir; bu dosya ayrıntılı listedir.
 
 Takımın kendi çalışması, referans repodaki lisansa (MIT, `LICENSE`) tabidir.
@@ -35,6 +35,7 @@ yazılır. Arşivin kendisi repoya konmaz.
 | Bileşen | Kullanım | Lisans | Atıf |
 |---|---|---|---|
 | UAV-FD (Zenodo, doi:10.5281/zenodo.7648996) | Eğitim, doğrulama ve `test-seti/` pencereleri | CC BY 4.0 | A. Baldini, L. D'Alleva, R. Felicetti, F. Ferracuti, A. Freddi, A. Monteriù, ICUAS 2023, doi:10.1109/ICUAS57906.2023.10156060. Yapılan değişiklikler: havadaki bölüm kırpıldı, yeniden örneklendi, pencerelendi, bir kısmına yarı sentetik darbe eklendi (`docs/DATASET_CARD.md` §7) |
+| DronePropA, *Motion Trajectories Dataset for Commercial Drones with Defective Propellers* (Mendeley Data, doi:10.17632/ftdyxrr3c5.1) | Yalnızca sıfır atış dış doğrulama (ADR-0018): drone 1, hız SP1 alt kümesi (60 dosya). Hiçbir model, eşik ya da parametre bu veriyle ayarlanmadı | CC BY 4.0 | Ismail, Elshaar, Abdallah, Quan, *Data in Brief* 60 (2025) 111589. Repoda kopyası yok (`training/external/fetch_dronepropa.py` dosyaları repo dışına indirir); repoda yalnızca türetilmiş özet sonuçlar vardır (`benchmarks/dis_dogrulama_dronepropa.json`). Yapılan değişiklikler: havadaki bölüm kırpıldı, eksenler UAV-FD'ye hizalandı, 375 Hz'e yeniden örneklendi, pencerelendi |
 
 ## Başvuru kaynakları (kod kopyalanmadı)
 

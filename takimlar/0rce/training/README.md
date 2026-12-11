@@ -14,5 +14,6 @@ dışında tutulur; adım adım komutlar: [../docs/REPRODUCIBILITY.md](../docs/R
 | `fit_ood.py`, `validate_explain.py`, `validate_monitor.py` | Bilinmeyen örüntü dedektörü, açıklama ve uçtan uca izleme doğrulaması |
 | `finetune_device.py` | Kart üstü kayıtlarla ince ayar (kart erişimi sonrası) |
 | `collect_results.py` | Doğrulama ham çıktılarını `benchmarks/` altına toplar |
+| `confidence_intervals.py` | Repodaki tek seferlik sonuçlardan tam Poisson ve Wilson %95 güven aralıkları (`benchmarks/guven_araliklari.json`); model çalıştırmaz, test verisine erişmez |
 
 Eğitim verisi (UAV-FD, CC BY 4.0) bu klasöre konmaz; niteliği [../docs/DATASET_CARD.md](../docs/DATASET_CARD.md)'de.

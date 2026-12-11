@@ -34,6 +34,12 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   kapısından gelir, `idle`); 30 Hz / 2 m/s² sinüs %100 `impact_or_shock`. Fan demosunda beklenen sınıf garanti
   değildir; planlanan önlem kart üstü ince ayardır ([LIMITATIONS.md](LIMITATIONS.md)).
   Ayrıntı: [BENCHMARKS.md](BENCHMARKS.md), [EXPERIMENTS.md](EXPERIMENTS.md).
+- **Olay düzeyi (test uçuşları, tek çalıştırma; ADR-0015/0016):** varsayılan (6, 3) ayarla sağlam uçuşlarda 117,2 s'de
+  3 yanlış alarm bölümü (tam Poisson %95 GA 0,62–8,77), başlangıç tespiti 4/4; hafif hasarda 4,7–4,9 s. Oylamalı
+  alarm (ADR-0017) seçim verisinde fayda göstermedi, test koşulmadı.
+- **Dış doğrulama (DronePropA, sıfır atış; ADR-0018):** pencere AUROC 0,475 / 0,481, yani şans düzeyi; öğren ve izle
+  0,58–0,59. **Başka bir platformda doğrudan geçersizdir.** Bu deney filtresiz 1 kHz zincirle yapıldı (eğitim zinciri
+  değil); zinciri eşlenmiş yeniden test (ADR-0019) devam ediyor (`benchmarks/dis_dogrulama_dronepropa.json`).
 
 ## Sınırlamalar ve etik
 [LIMITATIONS.md](LIMITATIONS.md). Kişisel veri içermez; konum (GPS) alanları kullanılmadı. Model, eğitildiği
