@@ -47,7 +47,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
-| **Toplam** (`pytest tests -q`) | **370 passed** |
+| **Toplam** (`pytest tests -q`) | **410 passed** |
 
 ## 2. Envanter
 
