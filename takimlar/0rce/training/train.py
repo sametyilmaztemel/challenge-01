@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tiny_aero.metrics import classification_report  # noqa: E402
 from training.prepare_data import inject_impact  # noqa: E402
+from training import flight_augment  # noqa: E402
 from training.provenance import git_commit  # noqa: E402
 from training.tinymotionnet import TinyMotionNet, count_macs, count_params  # noqa: E402
 
@@ -59,8 +60,12 @@ def yaw_flip_rotation(rng: np.random.Generator) -> np.ndarray:
     return rz @ flip
 
 
-def augment_batch(x: np.ndarray, rng: np.random.Generator, cfg: dict) -> np.ndarray:
-    """x[B,W,6] in SI units. Rigid rotations keep accel/gyro physically consistent."""
+def augment_batch(x: np.ndarray, rng: np.random.Generator, cfg: dict, fs: float = 375.0) -> np.ndarray:
+    """x[B,W,6] in SI units. Rigid rotations keep accel/gyro physically consistent.
+
+    Optional flight-level augmentations (ADR-0021; off unless present in cfg, so default runs are unchanged):
+    "group_gain": [lo, hi], "time_scale": {"p", "lo", "hi"}, "band_noise": {"p", "f_lo", "f_hi", "bw", "rel_max"}.
+    """
     x = x.copy()
     if cfg.get("rotate"):
         for i in range(len(x)):
@@ -71,6 +76,12 @@ def augment_batch(x: np.ndarray, rng: np.random.Generator, cfg: dict) -> np.ndar
                 x[i, :, 3:] = x[i, :, 3:] @ R.T
     if cfg.get("scale"):
         x *= rng.uniform(1 - cfg["scale"], 1 + cfg["scale"], size=(len(x), 1, 1)).astype(np.float32)
+    if cfg.get("group_gain"):
+        x = flight_augment.group_gain(x, rng, *cfg["group_gain"])
+    if cfg.get("time_scale"):
+        x = flight_augment.time_scale(x, rng, **cfg["time_scale"])
+    if cfg.get("band_noise"):
+        x = flight_augment.band_noise(x, rng, fs, **cfg["band_noise"])
     if cfg.get("noise"):
         x += rng.normal(0, cfg["noise"], size=x.shape).astype(np.float32) * np.array([1, 1, 1, 0.1, 0.1, 0.1], np.float32)
     return x
@@ -163,6 +174,7 @@ def main() -> None:
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"], weight_decay=cfg["train"]["weight_decay"])
     epochs = cfg["train"]["epochs"]
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=cfg["train"]["lr"], total_steps=epochs * int(np.ceil(len(xall) / cfg["train"]["batch_size"])))
+    mixup_alpha = float(cfg["train"].get("mixup_alpha", 0.0))
     best, best_ep, patience, hist = -1.0, -1, cfg["train"]["patience"], []
     t_start = time.time()
     for ep in range(epochs):
@@ -171,11 +183,17 @@ def main() -> None:
         tot, nb = 0.0, 0
         for i in range(0, len(perm), cfg["train"]["batch_size"]):
             idx = perm[i:i + cfg["train"]["batch_size"]]
-            xb = augment_batch(xall[idx], rng, cfg.get("augment", {}))
+            xb = augment_batch(xall[idx], rng, cfg.get("augment", {}), fs)
             xb_t = to_nchw(xb, mean, std).to(device)
             yb = torch.from_numpy(yall[idx]).to(device)
             opt.zero_grad()
-            loss = lossf(model(xb_t), yb)
+            if mixup_alpha > 0:  # ADR-0021 (C): input mixup in the normalised space
+                lam = flight_augment.mixup_lambda(rng, mixup_alpha)
+                pi = torch.from_numpy(rng.permutation(len(idx))).to(device)
+                logits = model(lam * xb_t + (1 - lam) * xb_t[pi])
+                loss = lam * lossf(logits, yb) + (1 - lam) * lossf(logits, yb[pi])
+            else:
+                loss = lossf(model(xb_t), yb)
             loss.backward()
             opt.step()
             sched.step()

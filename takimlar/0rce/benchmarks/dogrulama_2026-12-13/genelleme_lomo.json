@@ -1,0 +1,1717 @@
+{
+ "protocol": "docs/adr/0021-generalisation-lomo.md",
+ "git_commit": "unknown",
+ "seed": 1,
+ "folds": {
+  "M1": "NO_FAULT1",
+  "M2": "NO_FAULT2",
+  "M3": "NO_FAULT4",
+  "M5": "NO_FAULT3",
+  "M6": "NO_FAULT1"
+ },
+ "test_flights_used": false,
+ "baseline_source": "benchmarks/dogrulama_2026-12-12/lomo_cv.json",
+ "candidates_evaluated": [
+  "A",
+  "B",
+  "C"
+ ],
+ "runs": {
+  "A_M1": {
+   "checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch 59)",
+   "exploratory_control_bn_stats_from_training_flights": {
+    "real_macro_f1_2class": 0.2487,
+    "macro_f1_3class": 0.3612
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14011,
+     "sha256": "dc5d0b287222a0a5242b5594fa00c4d7338ec771d244b847394b921fa60202bc"
+    },
+    "val": {
+     "n": 5827,
+     "sha256": "e9f8822a967bd1b2af58718d8e48f807c6de43b007ac62ea134315fbf42e17cd"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.2126,
+    "real_macro_f1_2class": 0.3189,
+    "macro_f1_3class": 0.4,
+    "impact_recall": 0.8548,
+    "real_windows_called_impact": 2085,
+    "confusion_3class": [
+     [
+      57,
+      193,
+      455
+     ],
+     [
+      325,
+      1225,
+      1630
+     ],
+     [
+      282,
+      0,
+      1660
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "k": 580,
+      "n": 1680,
+      "p": 0.3452,
+      "wilson95": [
+       0.3229,
+       0.3683
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 645,
+      "n": 1500,
+      "p": 0.43,
+      "wilson95": [
+       0.4052,
+       0.4552
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 57,
+      "n": 705,
+      "p": 0.0809,
+      "wilson95": [
+       0.0629,
+       0.1033
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.3189,
+     "ci95": [
+      0.2793,
+      0.3572
+     ],
+     "n_boot": 2000,
+     "n_blocks": 47,
+     "block_s": 5.0
+    }
+   }
+  },
+  "B_M1": {
+   "epoch_last": 59,
+   "train_seconds": 707.5,
+   "git_commit": "a38d2a55091b7938b3f5676e100443ceb4a177f9-dirty",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02,
+    "group_gain": [
+     0.75,
+     1.25
+    ],
+    "time_scale": {
+     "p": 0.5,
+     "lo": 0.9,
+     "hi": 1.1
+    },
+    "band_noise": {
+     "p": 0.5,
+     "f_lo": 2.0,
+     "f_hi": 45.0,
+     "bw": 10.0,
+     "rel_max": 0.15
+    }
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 9,
+    "real_macro_f1_2class": 0.6865
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14011,
+     "sha256": "dc5d0b287222a0a5242b5594fa00c4d7338ec771d244b847394b921fa60202bc"
+    },
+    "val": {
+     "n": 5827,
+     "sha256": "e9f8822a967bd1b2af58718d8e48f807c6de43b007ac62ea134315fbf42e17cd"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.6531,
+    "real_macro_f1_2class": 0.6531,
+    "macro_f1_3class": 0.7682,
+    "impact_recall": 0.9979,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      331,
+      374,
+      0
+     ],
+     [
+      467,
+      2713,
+      0
+     ],
+     [
+      1,
+      3,
+      1938
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "k": 1326,
+      "n": 1680,
+      "p": 0.7893,
+      "wilson95": [
+       0.7691,
+       0.8081
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 1387,
+      "n": 1500,
+      "p": 0.9247,
+      "wilson95": [
+       0.9102,
+       0.937
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 331,
+      "n": 705,
+      "p": 0.4695,
+      "wilson95": [
+       0.4329,
+       0.5064
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.6531,
+     "ci95": [
+      0.5942,
+      0.7027
+     ],
+     "n_boot": 2000,
+     "n_blocks": 47,
+     "block_s": 5.0
+    }
+   }
+  },
+  "C_M1": {
+   "epoch_last": 59,
+   "train_seconds": 304.6,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2,
+    "mixup_alpha": 0.2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 9,
+    "real_macro_f1_2class": 0.6864
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14011,
+     "sha256": "dc5d0b287222a0a5242b5594fa00c4d7338ec771d244b847394b921fa60202bc"
+    },
+    "val": {
+     "n": 5827,
+     "sha256": "e9f8822a967bd1b2af58718d8e48f807c6de43b007ac62ea134315fbf42e17cd"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.494,
+    "real_macro_f1_2class": 0.494,
+    "macro_f1_3class": 0.6603,
+    "impact_recall": 0.9902,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      362,
+      343,
+      0
+     ],
+     [
+      1337,
+      1843,
+      0
+     ],
+     [
+      14,
+      5,
+      1923
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "k": 525,
+      "n": 1680,
+      "p": 0.3125,
+      "wilson95": [
+       0.2908,
+       0.3351
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 1318,
+      "n": 1500,
+      "p": 0.8787,
+      "wilson95": [
+       0.8612,
+       0.8942
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 362,
+      "n": 705,
+      "p": 0.5135,
+      "wilson95": [
+       0.4766,
+       0.5502
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.494,
+     "ci95": [
+      0.4343,
+      0.5467
+     ],
+     "n_boot": 2000,
+     "n_blocks": 47,
+     "block_s": 5.0
+    }
+   }
+  },
+  "A_M2": {
+   "checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch 59)",
+   "exploratory_control_bn_stats_from_training_flights": {
+    "real_macro_f1_2class": 0.3241,
+    "macro_f1_3class": 0.3972
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 13858,
+     "sha256": "233fb7d70de325ca5df5ba99f1c36389f6442f14dcfd8b7cedb458031c5cd684"
+    },
+    "val": {
+     "n": 6056,
+     "sha256": "2c164a46f8e170faef5575551a341c9d21ee87382b5adafa6b17c18dafd9a39b"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.1876,
+    "real_macro_f1_2class": 0.2815,
+    "macro_f1_3class": 0.3702,
+    "impact_recall": 0.8211,
+    "real_windows_called_impact": 2169,
+    "confusion_3class": [
+     [
+      93,
+      539,
+      682
+     ],
+     [
+      282,
+      955,
+      1487
+     ],
+     [
+      361,
+      0,
+      1657
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "k": 733,
+      "n": 1767,
+      "p": 0.4148,
+      "wilson95": [
+       0.3921,
+       0.438
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 222,
+      "n": 957,
+      "p": 0.232,
+      "wilson95": [
+       0.2063,
+       0.2598
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 93,
+      "n": 1314,
+      "p": 0.0708,
+      "wilson95": [
+       0.0581,
+       0.0859
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.2815,
+     "ci95": [
+      0.2444,
+      0.3255
+     ],
+     "n_boot": 2000,
+     "n_blocks": 49,
+     "block_s": 5.0
+    }
+   }
+  },
+  "B_M2": {
+   "epoch_last": 59,
+   "train_seconds": 707.2,
+   "git_commit": "a38d2a55091b7938b3f5676e100443ceb4a177f9-dirty",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02,
+    "group_gain": [
+     0.75,
+     1.25
+    ],
+    "time_scale": {
+     "p": 0.5,
+     "lo": 0.9,
+     "hi": 1.1
+    },
+    "band_noise": {
+     "p": 0.5,
+     "f_lo": 2.0,
+     "f_hi": 45.0,
+     "bw": 10.0,
+     "rel_max": 0.15
+    }
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 41,
+    "real_macro_f1_2class": 0.8178
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 13858,
+     "sha256": "233fb7d70de325ca5df5ba99f1c36389f6442f14dcfd8b7cedb458031c5cd684"
+    },
+    "val": {
+     "n": 6056,
+     "sha256": "2c164a46f8e170faef5575551a341c9d21ee87382b5adafa6b17c18dafd9a39b"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.4113,
+    "real_macro_f1_2class": 0.617,
+    "macro_f1_3class": 0.743,
+    "impact_recall": 0.9955,
+    "real_windows_called_impact": 6,
+    "confusion_3class": [
+     [
+      1280,
+      34,
+      0
+     ],
+     [
+      1508,
+      1210,
+      6
+     ],
+     [
+      8,
+      1,
+      2009
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "k": 1056,
+      "n": 1767,
+      "p": 0.5976,
+      "wilson95": [
+       0.5746,
+       0.6203
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 154,
+      "n": 957,
+      "p": 0.1609,
+      "wilson95": [
+       0.139,
+       0.1855
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 1280,
+      "n": 1314,
+      "p": 0.9741,
+      "wilson95": [
+       0.9641,
+       0.9814
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.617,
+     "ci95": [
+      0.5757,
+      0.6602
+     ],
+     "n_boot": 2000,
+     "n_blocks": 49,
+     "block_s": 5.0
+    }
+   }
+  },
+  "C_M2": {
+   "epoch_last": 59,
+   "train_seconds": 302.6,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2,
+    "mixup_alpha": 0.2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 20,
+    "real_macro_f1_2class": 0.7024
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 13858,
+     "sha256": "233fb7d70de325ca5df5ba99f1c36389f6442f14dcfd8b7cedb458031c5cd684"
+    },
+    "val": {
+     "n": 6056,
+     "sha256": "2c164a46f8e170faef5575551a341c9d21ee87382b5adafa6b17c18dafd9a39b"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.5165,
+    "real_macro_f1_2class": 0.5165,
+    "macro_f1_3class": 0.6711,
+    "impact_recall": 0.9742,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      1253,
+      61,
+      0
+     ],
+     [
+      1872,
+      852,
+      0
+     ],
+     [
+      42,
+      10,
+      1966
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "k": 771,
+      "n": 1767,
+      "p": 0.4363,
+      "wilson95": [
+       0.4134,
+       0.4596
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 81,
+      "n": 957,
+      "p": 0.0846,
+      "wilson95": [
+       0.0686,
+       0.104
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 1253,
+      "n": 1314,
+      "p": 0.9536,
+      "wilson95": [
+       0.9408,
+       0.9637
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.5165,
+     "ci95": [
+      0.4679,
+      0.5672
+     ],
+     "n_boot": 2000,
+     "n_blocks": 49,
+     "block_s": 5.0
+    }
+   }
+  },
+  "A_M3": {
+   "checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch 59)",
+   "exploratory_control_bn_stats_from_training_flights": {
+    "real_macro_f1_2class": 0.5991,
+    "macro_f1_3class": 0.5788
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14010,
+     "sha256": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f"
+    },
+    "val": {
+     "n": 5828,
+     "sha256": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.283,
+    "real_macro_f1_2class": 0.4245,
+    "macro_f1_3class": 0.4789,
+    "impact_recall": 0.8991,
+    "real_windows_called_impact": 1950,
+    "confusion_3class": [
+     [
+      163,
+      205,
+      586
+     ],
+     [
+      212,
+      1356,
+      1364
+     ],
+     [
+      193,
+      3,
+      1746
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "k": 573,
+      "n": 1293,
+      "p": 0.4432,
+      "wilson95": [
+       0.4163,
+       0.4704
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 783,
+      "n": 1639,
+      "p": 0.4777,
+      "wilson95": [
+       0.4536,
+       0.5019
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 163,
+      "n": 954,
+      "p": 0.1709,
+      "wilson95": [
+       0.1483,
+       0.1961
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.4245,
+     "ci95": [
+      0.388,
+      0.4606
+     ],
+     "n_boot": 2000,
+     "n_blocks": 48,
+     "block_s": 5.0
+    }
+   }
+  },
+  "B_M3": {
+   "epoch_last": 59,
+   "train_seconds": 697.7,
+   "git_commit": "a38d2a55091b7938b3f5676e100443ceb4a177f9-dirty",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02,
+    "group_gain": [
+     0.75,
+     1.25
+    ],
+    "time_scale": {
+     "p": 0.5,
+     "lo": 0.9,
+     "hi": 1.1
+    },
+    "band_noise": {
+     "p": 0.5,
+     "f_lo": 2.0,
+     "f_hi": 45.0,
+     "bw": 10.0,
+     "rel_max": 0.15
+    }
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 48,
+    "real_macro_f1_2class": 0.847
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14010,
+     "sha256": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f"
+    },
+    "val": {
+     "n": 5828,
+     "sha256": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.5561,
+    "real_macro_f1_2class": 0.8342,
+    "macro_f1_3class": 0.8885,
+    "impact_recall": 0.9979,
+    "real_windows_called_impact": 2,
+    "confusion_3class": [
+     [
+      797,
+      157,
+      0
+     ],
+     [
+      351,
+      2579,
+      2
+     ],
+     [
+      4,
+      0,
+      1938
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "k": 1247,
+      "n": 1293,
+      "p": 0.9644,
+      "wilson95": [
+       0.9529,
+       0.9732
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 1332,
+      "n": 1639,
+      "p": 0.8127,
+      "wilson95": [
+       0.7931,
+       0.8308
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 797,
+      "n": 954,
+      "p": 0.8354,
+      "wilson95": [
+       0.8106,
+       0.8576
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.8342,
+     "ci95": [
+      0.7896,
+      0.8704
+     ],
+     "n_boot": 2000,
+     "n_blocks": 48,
+     "block_s": 5.0
+    }
+   }
+  },
+  "C_M3": {
+   "epoch_last": 59,
+   "train_seconds": 303.8,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2,
+    "mixup_alpha": 0.2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 41,
+    "real_macro_f1_2class": 0.857
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14010,
+     "sha256": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f"
+    },
+    "val": {
+     "n": 5828,
+     "sha256": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.8294,
+    "real_macro_f1_2class": 0.8294,
+    "macro_f1_3class": 0.8824,
+    "impact_recall": 0.9892,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      842,
+      112,
+      0
+     ],
+     [
+      430,
+      2502,
+      0
+     ],
+     [
+      15,
+      6,
+      1921
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "k": 1245,
+      "n": 1293,
+      "p": 0.9629,
+      "wilson95": [
+       0.9511,
+       0.9719
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 1257,
+      "n": 1639,
+      "p": 0.7669,
+      "wilson95": [
+       0.7459,
+       0.7868
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 842,
+      "n": 954,
+      "p": 0.8826,
+      "wilson95": [
+       0.8606,
+       0.9015
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.8294,
+     "ci95": [
+      0.7818,
+      0.8678
+     ],
+     "n_boot": 2000,
+     "n_blocks": 48,
+     "block_s": 5.0
+    }
+   }
+  },
+  "A_M5": {
+   "checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch 59)",
+   "exploratory_control_bn_stats_from_training_flights": {
+    "real_macro_f1_2class": 0.3989,
+    "macro_f1_3class": 0.4154
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14263,
+     "sha256": "f33e5124402c9db9638cc5e3912928ccda04a5f55d0b2f4e99d2b4683ea40024"
+    },
+    "val": {
+     "n": 5449,
+     "sha256": "ccc38f7f4090c7dad5844cb05ac2940d2f4f0ad1f258e64d0b4e36652d794f9a"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.1973,
+    "real_macro_f1_2class": 0.296,
+    "macro_f1_3class": 0.3531,
+    "impact_recall": 0.6878,
+    "real_windows_called_impact": 1895,
+    "confusion_3class": [
+     [
+      123,
+      471,
+      660
+     ],
+     [
+      323,
+      821,
+      1235
+     ],
+     [
+      567,
+      0,
+      1249
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "k": 610,
+      "n": 1545,
+      "p": 0.3948,
+      "wilson95": [
+       0.3707,
+       0.4194
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 211,
+      "n": 834,
+      "p": 0.253,
+      "wilson95": [
+       0.2247,
+       0.2836
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 123,
+      "n": 1254,
+      "p": 0.0981,
+      "wilson95": [
+       0.0828,
+       0.1158
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.296,
+     "ci95": [
+      0.2618,
+      0.3305
+     ],
+     "n_boot": 2000,
+     "n_blocks": 45,
+     "block_s": 5.0
+    }
+   }
+  },
+  "B_M5": {
+   "epoch_last": 59,
+   "train_seconds": 700.4,
+   "git_commit": "a38d2a55091b7938b3f5676e100443ceb4a177f9-dirty",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02,
+    "group_gain": [
+     0.75,
+     1.25
+    ],
+    "time_scale": {
+     "p": 0.5,
+     "lo": 0.9,
+     "hi": 1.1
+    },
+    "band_noise": {
+     "p": 0.5,
+     "f_lo": 2.0,
+     "f_hi": 45.0,
+     "bw": 10.0,
+     "rel_max": 0.15
+    }
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 8,
+    "real_macro_f1_2class": 0.7916
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14263,
+     "sha256": "f33e5124402c9db9638cc5e3912928ccda04a5f55d0b2f4e99d2b4683ea40024"
+    },
+    "val": {
+     "n": 5449,
+     "sha256": "ccc38f7f4090c7dad5844cb05ac2940d2f4f0ad1f258e64d0b4e36652d794f9a"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.7342,
+    "real_macro_f1_2class": 0.7342,
+    "macro_f1_3class": 0.821,
+    "impact_recall": 0.9939,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      1237,
+      17,
+      0
+     ],
+     [
+      946,
+      1433,
+      0
+     ],
+     [
+      9,
+      2,
+      1805
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "k": 1033,
+      "n": 1545,
+      "p": 0.6686,
+      "wilson95": [
+       0.6447,
+       0.6916
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 400,
+      "n": 834,
+      "p": 0.4796,
+      "wilson95": [
+       0.4459,
+       0.5135
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 1237,
+      "n": 1254,
+      "p": 0.9864,
+      "wilson95": [
+       0.9784,
+       0.9915
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.7342,
+     "ci95": [
+      0.71,
+      0.7545
+     ],
+     "n_boot": 2000,
+     "n_blocks": 45,
+     "block_s": 5.0
+    }
+   }
+  },
+  "C_M5": {
+   "epoch_last": 59,
+   "train_seconds": 305.1,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2,
+    "mixup_alpha": 0.2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 11,
+    "real_macro_f1_2class": 0.7859
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14263,
+     "sha256": "f33e5124402c9db9638cc5e3912928ccda04a5f55d0b2f4e99d2b4683ea40024"
+    },
+    "val": {
+     "n": 5449,
+     "sha256": "ccc38f7f4090c7dad5844cb05ac2940d2f4f0ad1f258e64d0b4e36652d794f9a"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.7631,
+    "real_macro_f1_2class": 0.7631,
+    "macro_f1_3class": 0.8316,
+    "impact_recall": 0.9653,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      1220,
+      34,
+      0
+     ],
+     [
+      819,
+      1560,
+      0
+     ],
+     [
+      56,
+      7,
+      1753
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "k": 1045,
+      "n": 1545,
+      "p": 0.6764,
+      "wilson95": [
+       0.6526,
+       0.6992
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 515,
+      "n": 834,
+      "p": 0.6175,
+      "wilson95": [
+       0.5841,
+       0.6499
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 1220,
+      "n": 1254,
+      "p": 0.9729,
+      "wilson95": [
+       0.9624,
+       0.9805
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.7631,
+     "ci95": [
+      0.7414,
+      0.7801
+     ],
+     "n_boot": 2000,
+     "n_blocks": 45,
+     "block_s": 5.0
+    }
+   }
+  },
+  "A_M6": {
+   "checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch 59)",
+   "exploratory_control_bn_stats_from_training_flights": {
+    "real_macro_f1_2class": 0.2965,
+    "macro_f1_3class": 0.3131
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14737,
+     "sha256": "e44a4044bac13850f1c235e74e39f6d2d68ab1a13354e0865cf3ea930dc1f12b"
+    },
+    "val": {
+     "n": 4738,
+     "sha256": "c85d48466b481e1aed11f7f508ea68299bc9d3881516aac4446e3b5cd5b1d978"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.2338,
+    "real_macro_f1_2class": 0.3507,
+    "macro_f1_3class": 0.3235,
+    "impact_recall": 0.4414,
+    "real_windows_called_impact": 1754,
+    "confusion_3class": [
+     [
+      81,
+      157,
+      467
+     ],
+     [
+      206,
+      961,
+      1287
+     ],
+     [
+      882,
+      0,
+      697
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "k": 706,
+      "n": 1548,
+      "p": 0.4561,
+      "wilson95": [
+       0.4314,
+       0.481
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 255,
+      "n": 906,
+      "p": 0.2815,
+      "wilson95": [
+       0.2531,
+       0.3116
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 81,
+      "n": 705,
+      "p": 0.1149,
+      "wilson95": [
+       0.0934,
+       0.1405
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.3507,
+     "ci95": [
+      0.3038,
+      0.399
+     ],
+     "n_boot": 2000,
+     "n_blocks": 39,
+     "block_s": 5.0
+    }
+   }
+  },
+  "B_M6": {
+   "epoch_last": 59,
+   "train_seconds": 351.0,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02,
+    "group_gain": [
+     0.75,
+     1.25
+    ],
+    "time_scale": {
+     "p": 0.5,
+     "lo": 0.9,
+     "hi": 1.1
+    },
+    "band_noise": {
+     "p": 0.5,
+     "f_lo": 2.0,
+     "f_hi": 45.0,
+     "bw": 10.0,
+     "rel_max": 0.15
+    }
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 40,
+    "real_macro_f1_2class": 0.8281
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14737,
+     "sha256": "e44a4044bac13850f1c235e74e39f6d2d68ab1a13354e0865cf3ea930dc1f12b"
+    },
+    "val": {
+     "n": 4738,
+     "sha256": "c85d48466b481e1aed11f7f508ea68299bc9d3881516aac4446e3b5cd5b1d978"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.7707,
+    "real_macro_f1_2class": 0.7707,
+    "macro_f1_3class": 0.847,
+    "impact_recall": 0.9994,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      354,
+      351,
+      0
+     ],
+     [
+      76,
+      2378,
+      0
+     ],
+     [
+      0,
+      1,
+      1578
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "k": 1479,
+      "n": 1548,
+      "p": 0.9554,
+      "wilson95": [
+       0.944,
+       0.9646
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 899,
+      "n": 906,
+      "p": 0.9923,
+      "wilson95": [
+       0.9841,
+       0.9963
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 354,
+      "n": 705,
+      "p": 0.5021,
+      "wilson95": [
+       0.4653,
+       0.5389
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.7707,
+     "ci95": [
+      0.7098,
+      0.825
+     ],
+     "n_boot": 2000,
+     "n_blocks": 39,
+     "block_s": 5.0
+    }
+   }
+  },
+  "C_M6": {
+   "epoch_last": 59,
+   "train_seconds": 308.6,
+   "git_commit": "unknown",
+   "config_augment": {
+    "rotate": 1.0,
+    "rotate_mode": "yaw_flip",
+    "scale": 0.1,
+    "noise": 0.02
+   },
+   "config_train": {
+    "device": "cpu",
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.05,
+    "patience": 1000,
+    "impact_fraction": 0.3333,
+    "threads": 2,
+    "mixup_alpha": 0.2
+   },
+   "best_heldout_epoch_info_only": {
+    "epoch": 36,
+    "real_macro_f1_2class": 0.8572
+   },
+   "dataset_sha256": {
+    "train": {
+     "n": 14737,
+     "sha256": "e44a4044bac13850f1c235e74e39f6d2d68ab1a13354e0865cf3ea930dc1f12b"
+    },
+    "val": {
+     "n": 4738,
+     "sha256": "c85d48466b481e1aed11f7f508ea68299bc9d3881516aac4446e3b5cd5b1d978"
+    }
+   },
+   "last": {
+    "real_macro_f1": 0.7329,
+    "real_macro_f1_2class": 0.7329,
+    "macro_f1_3class": 0.8193,
+    "impact_recall": 0.9899,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      297,
+      408,
+      0
+     ],
+     [
+      66,
+      2388,
+      0
+     ],
+     [
+      0,
+      16,
+      1563
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "k": 1493,
+      "n": 1548,
+      "p": 0.9645,
+      "wilson95": [
+       0.954,
+       0.9726
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 895,
+      "n": 906,
+      "p": 0.9879,
+      "wilson95": [
+       0.9784,
+       0.9932
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 297,
+      "n": 705,
+      "p": 0.4213,
+      "wilson95": [
+       0.3854,
+       0.4581
+      ]
+     }
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.7329,
+     "ci95": [
+      0.6632,
+      0.7954
+     ],
+     "n_boot": 2000,
+     "n_blocks": 39,
+     "block_s": 5.0
+    }
+   }
+  }
+ },
+ "baseline_recomputed": {
+  "M1": {
+   "matches_committed": false,
+   "real_macro_f1": 0.4805,
+   "real_macro_f1_2class": 0.4805,
+   "macro_f1_3class": 0.6529
+  },
+  "M2": {
+   "matches_committed": true,
+   "real_macro_f1": 0.3742,
+   "real_macro_f1_2class": 0.5613,
+   "macro_f1_3class": 0.7055
+  },
+  "M3": {
+   "matches_committed": true,
+   "real_macro_f1": 0.5624,
+   "real_macro_f1_2class": 0.8437,
+   "macro_f1_3class": 0.8944
+  },
+  "M5": {
+   "matches_committed": true,
+   "real_macro_f1": 0.744,
+   "real_macro_f1_2class": 0.744,
+   "macro_f1_3class": 0.8279
+  },
+  "M6": {
+   "matches_committed": true,
+   "real_macro_f1": 0.7399,
+   "real_macro_f1_2class": 0.7399,
+   "macro_f1_3class": 0.8263
+  }
+ },
+ "baseline_adr0020": {
+  "distribution_real_macro_f1_2class_last": {
+   "median": 0.7399,
+   "min": 0.4807,
+   "max": 0.8437,
+   "mean": 0.6739,
+   "n": 5
+  },
+  "distribution_real_macro_f1_official_last": {
+   "median": 0.5624,
+   "min": 0.3742,
+   "max": 0.744,
+   "mean": 0.5802,
+   "n": 5
+  },
+  "indomain_val_3class_M3_last": 0.8944
+ },
+ "summary": {
+  "A": {
+   "distribution_real_macro_f1_2class_last": {
+    "median": 0.3189,
+    "min": 0.2815,
+    "max": 0.4245,
+    "mean": 0.3343,
+    "n": 5
+   },
+   "distribution_real_macro_f1_official_last": {
+    "median": 0.2126,
+    "min": 0.1876,
+    "max": 0.283,
+    "mean": 0.2229,
+    "n": 5
+   },
+   "distribution_macro_f1_3class_last": {
+    "median": 0.3702,
+    "min": 0.3235,
+    "max": 0.4789,
+    "mean": 0.3851,
+    "n": 5
+   },
+   "per_fold_2class": {
+    "M1": 0.3189,
+    "M2": 0.2815,
+    "M3": 0.4245,
+    "M5": 0.296,
+    "M6": 0.3507
+   },
+   "per_fold_official": {
+    "M1": 0.2126,
+    "M2": 0.1876,
+    "M3": 0.283,
+    "M5": 0.1973,
+    "M6": 0.2338
+   },
+   "baseline_used": "ADR-0020 lomo_cv.json (60 epochs)",
+   "decision": {
+    "median_2class_base": 0.7399,
+    "median_2class_cand": 0.3189,
+    "median_gain": -0.421,
+    "fold_drop_2class": {
+     "M1": 0.1618,
+     "M2": 0.2798,
+     "M3": 0.4192,
+     "M5": 0.448,
+     "M6": 0.3892
+    },
+    "indomain_3class_base": 0.8944,
+    "indomain_3class_cand": 0.4789,
+    "c1_median_gain_ge_0.05": false,
+    "c2_no_fold_drop_gt_0.05": false,
+    "c3_indomain_drop_le_0.01": false,
+    "verdict": "negative"
+   }
+  },
+  "B": {
+   "distribution_real_macro_f1_2class_last": {
+    "median": 0.7342,
+    "min": 0.617,
+    "max": 0.8342,
+    "mean": 0.7218,
+    "n": 5
+   },
+   "distribution_real_macro_f1_official_last": {
+    "median": 0.6531,
+    "min": 0.4113,
+    "max": 0.7707,
+    "mean": 0.6251,
+    "n": 5
+   },
+   "distribution_macro_f1_3class_last": {
+    "median": 0.821,
+    "min": 0.743,
+    "max": 0.8885,
+    "mean": 0.8135,
+    "n": 5
+   },
+   "per_fold_2class": {
+    "M1": 0.6531,
+    "M2": 0.617,
+    "M3": 0.8342,
+    "M5": 0.7342,
+    "M6": 0.7707
+   },
+   "per_fold_official": {
+    "M1": 0.6531,
+    "M2": 0.4113,
+    "M3": 0.5561,
+    "M5": 0.7342,
+    "M6": 0.7707
+   },
+   "baseline_used": "ADR-0020 lomo_cv.json (60 epochs)",
+   "decision": {
+    "median_2class_base": 0.7399,
+    "median_2class_cand": 0.7342,
+    "median_gain": -0.0057,
+    "fold_drop_2class": {
+     "M1": -0.1724,
+     "M2": -0.0557,
+     "M3": 0.0095,
+     "M5": 0.0098,
+     "M6": -0.0308
+    },
+    "indomain_3class_base": 0.8944,
+    "indomain_3class_cand": 0.8885,
+    "c1_median_gain_ge_0.05": false,
+    "c2_no_fold_drop_gt_0.05": true,
+    "c3_indomain_drop_le_0.01": true,
+    "verdict": "negative"
+   }
+  },
+  "C": {
+   "distribution_real_macro_f1_2class_last": {
+    "median": 0.7329,
+    "min": 0.494,
+    "max": 0.8294,
+    "mean": 0.6672,
+    "n": 5
+   },
+   "distribution_real_macro_f1_official_last": {
+    "median": 0.7329,
+    "min": 0.494,
+    "max": 0.8294,
+    "mean": 0.6672,
+    "n": 5
+   },
+   "distribution_macro_f1_3class_last": {
+    "median": 0.8193,
+    "min": 0.6603,
+    "max": 0.8824,
+    "mean": 0.7729,
+    "n": 5
+   },
+   "per_fold_2class": {
+    "M1": 0.494,
+    "M2": 0.5165,
+    "M3": 0.8294,
+    "M5": 0.7631,
+    "M6": 0.7329
+   },
+   "per_fold_official": {
+    "M1": 0.494,
+    "M2": 0.5165,
+    "M3": 0.8294,
+    "M5": 0.7631,
+    "M6": 0.7329
+   },
+   "baseline_used": "ADR-0020 lomo_cv.json (60 epochs)",
+   "decision": {
+    "median_2class_base": 0.7399,
+    "median_2class_cand": 0.7329,
+    "median_gain": -0.007,
+    "fold_drop_2class": {
+     "M1": -0.0133,
+     "M2": 0.0448,
+     "M3": 0.0143,
+     "M5": -0.0191,
+     "M6": 0.007
+    },
+    "indomain_3class_base": 0.8944,
+    "indomain_3class_cand": 0.8824,
+    "c1_median_gain_ge_0.05": false,
+    "c2_no_fold_drop_gt_0.05": true,
+    "c3_indomain_drop_le_0.01": false,
+    "verdict": "negative"
+   }
+  }
+ },
+ "decision_rule": "better iff 2-class LOMO median gain >= 0.05 AND no fold 2-class drop > 0.05 AND in-domain validation (fold M3 held-out = original val split) 3-class macro F1 drop <= 0.01",
+ "indomain_note": "in-domain validation = original validation split (NO_FAULT4, FAULT_M3_5, FAULT_M3_10 + impacts seed 101), which is also the M3 LOMO fold"
+}

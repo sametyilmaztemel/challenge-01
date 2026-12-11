@@ -36,6 +36,7 @@ H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 r
 | 2026-12-11 | Dondurulmuş v2 modeli gerçek O1'de (uzaktan erişim kartı) resmî `olcum/calistir.py` ile `test-seti/` üzerinde çalıştırıldı: ilk deneme oturum betiğinin çıktı yolu hatası yüzünden `olcum_hatasi` verdi (sonuç üretilmedi), elle yeniden çalıştırma `basarili` (macro F1 0,9499), düzeltilmiş betikle ikinci çalıştırma aynı sonuç (`benchmarks/o1_2026-12-11/resmi_calistir/`, `oturum_olcumleri_r2/calistir/`). | Jüri yolunun kartta doğrulanması; model, eşik ya da varsayılan değiştirilmedi. |
 | 2026-12-11 | Sensör zinciri eşlenmiş dış doğrulama (ADR-0019, DronePropA). | **Test kullanılmadı:** UAV-FD test uçuşları yüklenmedi. |
 | 2026-12-11 | Alan içi istatistiksel sağlamlık (ADR-0020): LOMO, kesin aralıklar, OOF alarm, öğren-izle eşiği, darbe stres, şiddet kontrolleri, DLPF, boşta kapısı. | **Test kullanılmadı:** test uçuşları ve `test-seti/` hiçbir analizde yüklenmedi; `guven_araliklari.json` yalnızca commit edilmiş test özetlerini okur. |
+| 2026-12-12 | Motorlar arası genelleme müdahaleleri (ADR-0021): AdaBN, uçuş düzeyi artırım, mixup; LOMO, tek tohum. | **Test kullanılmadı:** test uçuşları ve `test-seti/` yüklenmedi. |
 
 Türetilmiş istatistikler (ör. güven aralıkları, `benchmarks/guven_araliklari.json`) yalnızca
 yukarıdaki koşuların repoya yazılmış sayılarından hesaplanır; yeni erişim değildir. Dış doğrulama (ADR-0018,
@@ -391,6 +392,14 @@ durdurma kapatıldı (son dönem birincil). Çalışma zamanı varsayılanları 
 | (e) Şiddet karıştırıcıları | Negatif kontrol: sağlam uçuş kimliği dengeli doğruluk 0,7219 (şans 0,333) → belirsiz; doğrulama uçuşları 0,8184; ESC ortak değişkenleri şiddet etkisini açıklamıyor; LOMO şiddet ortancası 0,5724 | `siddet_kontrolleri.json` |
 | (f) DLPF taraması (öykünme, kart değil) | Referans gerçek veri 0,8938; eğitim süzgeci yerine mevcut DLPF (23,9 / 51,2 Hz) 0,7900; DLPFCFG 4–6 0,46–0,62; ardışık (çift süzme) zincirde mevcut ayar 0,4574 | `dlpf_taramasi.json` |
 | (g) Boşta kapısı marjı (sentetik) | Sınıflandırıcı tek başına tüm hücrelerde %100 titreşim; boşta kapısı 25–30 Hz'de 0,15, 35 Hz'de 0,2 m/s²'de bozuluyor | `bosta_kapisi_marj.json` |
+
+## Motorlar arası genelleme müdahaleleri (ADR-0021; test verisine dokunulmadı, tek tohum)
+
+Ön kayıt: [ADR-0021](adr/0021-generalisation-lomo.md). Ham çıktı: `benchmarks/dogrulama_2026-12-13/genelleme_lomo.json`.
+Gerçek veri F1 (2 sınıf görünümü) LOMO ortancası: taban 0,7399; (A) AdaBN 0,3189, (B) uçuş düzeyi artırım 0,7342,
+(C) mixup 0,7329. Üçü de önceden yazılan kuralı (ortanca +0,05) geçemedi → **olumsuz**, jüri modeli değişmedi.
+(B) en kötü iki katı iyileştirdi (M1 0,48 → 0,65, M2 0,56 → 0,62) ama ortancayı yükseltmedi. AdaBN tüm katlarda
+zarar verdi; keşif amaçlı kontrol, bunun nedeninin BatchNorm istatistiklerinin yeniden kestirilmesi olduğunu gösteriyor.
 
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 
