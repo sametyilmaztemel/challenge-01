@@ -14,3 +14,4 @@ docs/TEKNIK_RAPOR.html
 .coverage
 .mypy_cache/
 .setup_reboot_requested
+.demo_remote_state
