@@ -232,7 +232,11 @@ uçuşları ve `test-seti/` hiçbir analizde yüklenmedi. Çalışma zamanı var
 | M6 + NO_FAULT1 | 0,7399 | 0,7399 [0,6712–0,7969] | 0,8263 | 0,45 / 0,99 / 0,95 |
 
 - Dağılım (son dönem): resmî tanımla ortanca 0,5624 (0,3742–0,7440); **2 sınıf görünümüyle ortanca 0,7399
-  (0,4807–0,8437)**. Havuzlanmış OOF 2 sınıf F1 0,6877 [0,6686–0,7057].
+  (0,4807–0,8437)**.
+- Havuzlanmış OOF (son dönem, uçuş bloğu bootstrap, 5 s bloklar, 228 blok, 2000 tekrar): **resmî tanımla (ön
+  kayıtlı birincil) 0,4585 [0,4466–0,6959]**; 2 sınıf görünümüyle 0,6877 [0,6686–0,7057]. Resmî aralık çok
+  asimetriktir: resmî tanım, tek bir gerçek pencere "darbe" denince ~1/3 aşağı sıçrar. Bootstrap örneklerinin
+  bir kısmında darbe denen pencereler dışarıda kalır ve değer 2 sınıf görünümüne yaklaşır; üst uç bu yüzden yüksektir.
 - Dışarıdaki kümede seçilmiş dönem (iyimser, yalnızca karşılaştırma): 2 sınıf 0,6646 / 0,7159 / 0,8845 /
   0,7649 / 0,8461.
 - Tekrar üretim denetimi: M3 katı (orijinal bölme) seçilmiş dönemde 3 sınıf 0,9217; orijinal E08yfw tohum 1:
@@ -341,8 +345,8 @@ uçuşları ve `test-seti/` hiçbir analizde yüklenmedi. Çalışma zamanı var
 
 ### Özet (belgelere bütünleştirme WP-1'e aittir)
 
-- Test başlığı (gerçek veri F1 0,9249) LOMO aralığının üstünde. Beklenen genelleme tek tohumla ortanca ≈ 0,74
-  (0,48–0,84, 2 sınıf görünümü).
+- Test başlığı (gerçek veri F1 0,9249) LOMO aralığının üstünde. Beklenen genelleme tek tohumla, resmî tanımla
+  ortanca ≈ 0,56 (0,37–0,74); 2 sınıf görünümüyle ortanca ≈ 0,74 (0,48–0,84).
 - ADR-0016'nın (6, 3) seçimi OOF'ta saatte yüzlerce yanlış alarm veriyor. Kanıt biriktiren EWMA/CUSUM ailesi daha
   iyi bir takas sunuyor, ama bütçe içinde aday yok; varsayılan değişmedi.
 - Öğren-izle: mevcut ×1,5 eşiği oturumlar arasında yanlış alarm veriyor. CUSUM aynı bütçede daha duyarlı.
@@ -350,3 +354,12 @@ uçuşları ve `test-seti/` hiçbir analizde yüklenmedi. Çalışma zamanı var
 - Şiddet başlığı uçuş kimliğinden ayrıştırılamadı (negatif kontrol 0,72). LOMO ortancası 0,57.
 - DLPF 23,9 Hz ayarı öykünmede belirgin kayıp gösteriyor; kartta doğrulanmalıdır.
 - SCI-09 atlandı; test uçuşlarına hiç erişilmedi.
+
+### Açık işler (takip edilmeli)
+
+- **Tohum 2 ve 3:** ön kayıt LOMO, OOF alarm ve LOMO şiddet için 3 tohum istiyordu; bütçe kuralı gereği yalnızca
+  tohum 1 koştu. Kabul ölçütü bu yüzden kısmen karşılandı. Makine boşaldığında aynı betiklerle tohum 2 ve 3
+  koşulmalı; koşulamazsa "tohum değişkenliği ölçülmedi" LIMITATIONS'a sınırlama olarak yazılmalıdır.
+- **EXPERIMENTS.md:** bu sonuçlar henüz `docs/EXPERIMENTS.md`'ye eklenmedi. Belgelere bütünleştirme (README,
+  rapor, LIMITATIONS, EXPERIMENTS) WP-1/WP-8'e bırakıldı; birleştirmede EXPERIMENTS.md'ye bu ADR'ye bağlantılı bir
+  giriş eklenmelidir.
