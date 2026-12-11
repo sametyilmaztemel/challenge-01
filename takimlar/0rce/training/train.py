@@ -106,6 +106,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--set", action="append", default=[], help="override, e.g. model.widths=[8,16,32]")
+    ap.add_argument("--save-last", action="store_true",
+                    help="also save the final-epoch checkpoint as last.pt (ADR-0020 LOMO; training is unchanged)")
     a = ap.parse_args()
     cfg = json.loads(a.config.read_text())
     for ov in a.set:
@@ -195,6 +197,10 @@ def main() -> None:
             print(f"early stop at {ep} (best {best_ep})")
             break
     train_s = time.time() - t_start
+    if a.save_last:
+        torch.save({"state_dict": model.state_dict(), "model_cfg": mcfg, "classes": classes, "epoch": ep,
+                    "norm_mean": mean.tolist(), "norm_std": std.tolist(), "sample_rate_hz": fs,
+                    "accel_dc_removal": DC_REMOVAL, "window": int(dman["config"]["window"])}, out / "last.pt")
 
     ck = torch.load(out / "best.pt", map_location="cpu", weights_only=False)
     model.load_state_dict(ck["state_dict"])

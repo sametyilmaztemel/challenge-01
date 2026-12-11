@@ -1,0 +1,360 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (e)",
+ "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "test_flights_used": false,
+ "model": {
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
+ },
+ "e1_negative_control_flight_identity": {
+  "flights": [
+   "NO_FAULT1",
+   "NO_FAULT2",
+   "NO_FAULT3"
+  ],
+  "split": "per flight: first 70% train / last 30% eval, 1 s gap",
+  "n_train": 2241,
+  "n_eval": 933,
+  "chance": 0.3333,
+  "per_seed": {
+   "1": {
+    "balanced_accuracy": 0.7325,
+    "per_flight_recall": {
+     "NO_FAULT1": {
+      "k": 164,
+      "n": 195,
+      "p": 0.841,
+      "wilson95": [
+       0.7832,
+       0.8857
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 307,
+      "n": 378,
+      "p": 0.8122,
+      "wilson95": [
+       0.7697,
+       0.8483
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 196,
+      "n": 360,
+      "p": 0.5444,
+      "wilson95": [
+       0.4928,
+       0.5952
+      ]
+     }
+    }
+   },
+   "2": {
+    "balanced_accuracy": 0.7172,
+    "per_flight_recall": {
+     "NO_FAULT1": {
+      "k": 158,
+      "n": 195,
+      "p": 0.8103,
+      "wilson95": [
+       0.7494,
+       0.8591
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 297,
+      "n": 378,
+      "p": 0.7857,
+      "wilson95": [
+       0.7416,
+       0.8241
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 200,
+      "n": 360,
+      "p": 0.5556,
+      "wilson95": [
+       0.5039,
+       0.606
+      ]
+     }
+    }
+   },
+   "3": {
+    "balanced_accuracy": 0.716,
+    "per_flight_recall": {
+     "NO_FAULT1": {
+      "k": 161,
+      "n": 195,
+      "p": 0.8256,
+      "wilson95": [
+       0.7662,
+       0.8725
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 294,
+      "n": 378,
+      "p": 0.7778,
+      "wilson95": [
+       0.7332,
+       0.8168
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 196,
+      "n": 360,
+      "p": 0.5444,
+      "wilson95": [
+       0.4928,
+       0.5952
+      ]
+     }
+    }
+   }
+  },
+  "balanced_accuracy_mean": 0.7219,
+  "verdict": "inconclusive",
+  "rule": ">= 0.80 strong; <= 0.50 weak; otherwise inconclusive (ADR-0020)"
+ },
+ "e2_validation_per_flight": {
+  "macro_f1": 0.8184,
+  "flights": {
+   "FAULT_M3_10": {
+    "label": "agir",
+    "k": 1062,
+    "n": 1293,
+    "p": 0.8213,
+    "wilson95": [
+     0.7995,
+     0.8413
+    ],
+    "pred_counts": {
+     "yok": 10,
+     "hafif": 221,
+     "agir": 1062
+    },
+    "accuracy_by_third": [
+     {
+      "k": 344,
+      "n": 429,
+      "p": 0.8019,
+      "wilson95": [
+       0.7615,
+       0.8368
+      ]
+     },
+     {
+      "k": 378,
+      "n": 432,
+      "p": 0.875,
+      "wilson95": [
+       0.8405,
+       0.9029
+      ]
+     },
+     {
+      "k": 340,
+      "n": 432,
+      "p": 0.787,
+      "wilson95": [
+       0.746,
+       0.823
+      ]
+     }
+    ]
+   },
+   "FAULT_M3_5": {
+    "label": "hafif",
+    "k": 1314,
+    "n": 1639,
+    "p": 0.8017,
+    "wilson95": [
+     0.7817,
+     0.8203
+    ],
+    "pred_counts": {
+     "yok": 142,
+     "hafif": 1314,
+     "agir": 183
+    },
+    "accuracy_by_third": [
+     {
+      "k": 425,
+      "n": 545,
+      "p": 0.7798,
+      "wilson95": [
+       0.7431,
+       0.8126
+      ]
+     },
+     {
+      "k": 410,
+      "n": 545,
+      "p": 0.7523,
+      "wilson95": [
+       0.7144,
+       0.7867
+      ]
+     },
+     {
+      "k": 479,
+      "n": 549,
+      "p": 0.8725,
+      "wilson95": [
+       0.842,
+       0.8978
+      ]
+     }
+    ]
+   },
+   "NO_FAULT4": {
+    "label": "yok",
+    "k": 789,
+    "n": 954,
+    "p": 0.827,
+    "wilson95": [
+     0.8017,
+     0.8497
+    ],
+    "pred_counts": {
+     "yok": 789,
+     "hafif": 149,
+     "agir": 16
+    },
+    "accuracy_by_third": [
+     {
+      "k": 264,
+      "n": 318,
+      "p": 0.8302,
+      "wilson95": [
+       0.785,
+       0.8675
+      ]
+     },
+     {
+      "k": 256,
+      "n": 318,
+      "p": 0.805,
+      "wilson95": [
+       0.758,
+       0.8448
+      ]
+     },
+     {
+      "k": 269,
+      "n": 318,
+      "p": 0.8459,
+      "wilson95": [
+       0.8021,
+       0.8814
+      ]
+     }
+    ]
+   }
+  },
+  "note": "validation was used to choose the severity head (ADR-0008); not unbiased"
+ },
+ "e3_esc_covariates": {
+  "flights": [
+   "FAULT_M1_10",
+   "FAULT_M1_5",
+   "FAULT_M2_10",
+   "FAULT_M2_5",
+   "FAULT_M3_10",
+   "FAULT_M3_5",
+   "FAULT_M5_10",
+   "FAULT_M5_5",
+   "FAULT_M6_10",
+   "FAULT_M6_5"
+  ],
+  "n_windows": 13669,
+  "response": "severity_logit[agir] - severity_logit[hafif] (jury head)",
+  "heavy_coef_without_covariates": 2.365,
+  "r2_without": 0.4883,
+  "heavy_coef_with_covariates": 2.737,
+  "r2_with": 0.6362,
+  "covariate_coefs_per_sd": {
+   "rpm_mean": -0.346,
+   "current_total": 0.156,
+   "voltage_mean": -0.598,
+   "rpm_spread": 0.219
+  },
+  "heavy_coef_retained_fraction": 1.158,
+  "corr_heavy_vs_covariate": {
+   "rpm_mean": 0.176,
+   "current_total": 0.164,
+   "voltage_mean": 0.179,
+   "rpm_spread": 0.076
+  },
+  "per_flight_mean_covariates": {
+   "FAULT_M1_10": {
+    "rpm_mean": 5635.44,
+    "current_total": 17.53,
+    "voltage_mean": 15.82,
+    "rpm_spread": 601.53
+   },
+   "FAULT_M1_5": {
+    "rpm_mean": 5514.36,
+    "current_total": 17.88,
+    "voltage_mean": 14.75,
+    "rpm_spread": 535.9
+   },
+   "FAULT_M2_10": {
+    "rpm_mean": 5581.83,
+    "current_total": 19.71,
+    "voltage_mean": 14.92,
+    "rpm_spread": 538.55
+   },
+   "FAULT_M2_5": {
+    "rpm_mean": 5521.7,
+    "current_total": 17.08,
+    "voltage_mean": 15.84,
+    "rpm_spread": 554.45
+   },
+   "FAULT_M3_10": {
+    "rpm_mean": 5608.22,
+    "current_total": 17.7,
+    "voltage_mean": 15.54,
+    "rpm_spread": 545.71
+   },
+   "FAULT_M3_5": {
+    "rpm_mean": 5591.79,
+    "current_total": 17.54,
+    "voltage_mean": 15.64,
+    "rpm_spread": 501.69
+   },
+   "FAULT_M5_10": {
+    "rpm_mean": 5542.88,
+    "current_total": 18.01,
+    "voltage_mean": 15.34,
+    "rpm_spread": 544.16
+   },
+   "FAULT_M5_5": {
+    "rpm_mean": 5511.62,
+    "current_total": 18.17,
+    "voltage_mean": 14.72,
+    "rpm_spread": 573.03
+   },
+   "FAULT_M6_10": {
+    "rpm_mean": 5612.52,
+    "current_total": 18.24,
+    "voltage_mean": 15.22,
+    "rpm_spread": 621.35
+   },
+   "FAULT_M6_5": {
+    "rpm_mean": 5516.14,
+    "current_total": 17.74,
+    "voltage_mean": 14.99,
+    "rpm_spread": 607.01
+   }
+  },
+  "caveats": [
+   "window-level OLS; windows are dependent and there is one 5% and one 10% flight per motor, so standard errors are not reported",
+   "train flights are the head's training data (in-sample)",
+   "motor fixed effects included in both models"
+  ]
+ },
+ "seconds_controls": 9.9
+}

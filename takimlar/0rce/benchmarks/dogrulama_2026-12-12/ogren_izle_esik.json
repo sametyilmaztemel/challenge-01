@@ -1,0 +1,1251 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (c2)",
+ "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "test_flights_used": false,
+ "feature_kind": "bands",
+ "learn_s": 20.0,
+ "quantile": 0.995,
+ "k": 4,
+ "fs_hz": 375.0,
+ "healthy": [
+  "NO_FAULT1",
+  "NO_FAULT2",
+  "NO_FAULT3",
+  "NO_FAULT4"
+ ],
+ "faulty": [
+  "FAULT_M1_5",
+  "FAULT_M1_10",
+  "FAULT_M2_5",
+  "FAULT_M2_10",
+  "FAULT_M3_5",
+  "FAULT_M3_10",
+  "FAULT_M5_5",
+  "FAULT_M5_10",
+  "FAULT_M6_5",
+  "FAULT_M6_10"
+ ],
+ "budget_rule": "<= 1 episode per 10 min of pooled healthy stream (ADR-0020)",
+ "loho": {
+  "pairs": 12,
+  "healthy_minutes": 8.29,
+  "allowed_episodes": 0,
+  "grid": [
+   {
+    "multiplier": 1.0,
+    "false_alarm_episodes": 94,
+    "feasible": false
+   },
+   {
+    "multiplier": 1.25,
+    "false_alarm_episodes": 47,
+    "feasible": false
+   },
+   {
+    "multiplier": 1.5,
+    "false_alarm_episodes": 22,
+    "feasible": false
+   },
+   {
+    "multiplier": 2.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 2.5,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 3.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 4.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 5.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 6.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 8.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   },
+   {
+    "multiplier": 10.0,
+    "false_alarm_episodes": 0,
+    "feasible": true
+   }
+  ],
+  "selected_multiplier": 2.0,
+  "selected_note": "smallest multiplier within budget"
+ },
+ "detection_per_learned_flight": {
+  "NO_FAULT1": {
+   "auroc_other_healthy_vs_faulty": 0.7333,
+   "current_m1.5": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 4,
+     "frac_time_in_alarm": 0.0411,
+     "t_first_episode_s": 22.53
+    },
+    "FAULT_M2_5": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.0279,
+     "t_first_episode_s": 6.82
+    },
+    "FAULT_M2_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9975,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0301,
+     "t_first_episode_s": 18.0
+    },
+    "FAULT_M3_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.982,
+     "t_first_episode_s": 1.02
+    },
+    "FAULT_M5_5": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.0432,
+     "t_first_episode_s": 5.54
+    },
+    "FAULT_M5_10": {
+     "episodes": 14,
+     "frac_time_in_alarm": 0.4487,
+     "t_first_episode_s": 1.36
+    },
+    "FAULT_M6_5": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.0211,
+     "t_first_episode_s": 12.29
+    },
+    "FAULT_M6_10": {
+     "episodes": 17,
+     "frac_time_in_alarm": 0.1386,
+     "t_first_episode_s": 2.05
+    }
+   },
+   "selected": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 31,
+     "frac_time_in_alarm": 0.5905,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M3_10": {
+     "episodes": 4,
+     "frac_time_in_alarm": 0.033,
+     "t_first_episode_s": 26.71
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.0304,
+     "t_first_episode_s": 13.39
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   }
+  },
+  "NO_FAULT2": {
+   "auroc_other_healthy_vs_faulty": 0.9443,
+   "current_m1.5": {
+    "FAULT_M1_5": {
+     "episodes": 4,
+     "frac_time_in_alarm": 0.9539,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M1_10": {
+     "episodes": 12,
+     "frac_time_in_alarm": 0.8892,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M2_5": {
+     "episodes": 12,
+     "frac_time_in_alarm": 0.5311,
+     "t_first_episode_s": 1.36
+    },
+    "FAULT_M2_10": {
+     "episodes": 7,
+     "frac_time_in_alarm": 0.9686,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.9317,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9955,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M5_5": {
+     "episodes": 7,
+     "frac_time_in_alarm": 0.8849,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M5_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9952,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M6_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9947,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M6_10": {
+     "episodes": 12,
+     "frac_time_in_alarm": 0.9041,
+     "t_first_episode_s": 0.59
+    }
+   },
+   "selected": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0066,
+     "t_first_episode_s": 42.24
+    },
+    "FAULT_M2_10": {
+     "episodes": 29,
+     "frac_time_in_alarm": 0.3373,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.0442,
+     "t_first_episode_s": 9.3
+    },
+    "FAULT_M3_10": {
+     "episodes": 9,
+     "frac_time_in_alarm": 0.8276,
+     "t_first_episode_s": 1.28
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.0272,
+     "t_first_episode_s": 16.47
+    },
+    "FAULT_M6_5": {
+     "episodes": 8,
+     "frac_time_in_alarm": 0.1386,
+     "t_first_episode_s": 8.87
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   }
+  },
+  "NO_FAULT3": {
+   "auroc_other_healthy_vs_faulty": 0.8836,
+   "current_m1.5": {
+    "FAULT_M1_5": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.0413,
+     "t_first_episode_s": 8.96
+    },
+    "FAULT_M1_10": {
+     "episodes": 5,
+     "frac_time_in_alarm": 0.0304,
+     "t_first_episode_s": 11.18
+    },
+    "FAULT_M2_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0066,
+     "t_first_episode_s": 42.24
+    },
+    "FAULT_M2_10": {
+     "episodes": 28,
+     "frac_time_in_alarm": 0.3891,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 7,
+     "frac_time_in_alarm": 0.1024,
+     "t_first_episode_s": 2.81
+    },
+    "FAULT_M3_10": {
+     "episodes": 17,
+     "frac_time_in_alarm": 0.5787,
+     "t_first_episode_s": 1.62
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0128,
+     "t_first_episode_s": 47.44
+    },
+    "FAULT_M6_5": {
+     "episodes": 11,
+     "frac_time_in_alarm": 0.1439,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M6_10": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.0223,
+     "t_first_episode_s": 6.31
+    }
+   },
+   "selected": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.011,
+     "t_first_episode_s": 27.99
+    },
+    "FAULT_M3_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.008,
+     "t_first_episode_s": 18.51
+    },
+    "FAULT_M3_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.0135,
+     "t_first_episode_s": 37.63
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   }
+  },
+  "NO_FAULT4": {
+   "auroc_other_healthy_vs_faulty": 0.9076,
+   "current_m1.5": {
+    "FAULT_M1_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0194,
+     "t_first_episode_s": 10.24
+    },
+    "FAULT_M1_10": {
+     "episodes": 9,
+     "frac_time_in_alarm": 0.092,
+     "t_first_episode_s": 6.57
+    },
+    "FAULT_M2_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0066,
+     "t_first_episode_s": 42.24
+    },
+    "FAULT_M2_10": {
+     "episodes": 31,
+     "frac_time_in_alarm": 0.4707,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M3_5": {
+     "episodes": 9,
+     "frac_time_in_alarm": 0.2269,
+     "t_first_episode_s": 3.07
+    },
+    "FAULT_M3_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9955,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 8,
+     "frac_time_in_alarm": 0.1266,
+     "t_first_episode_s": 1.11
+    },
+    "FAULT_M6_5": {
+     "episodes": 16,
+     "frac_time_in_alarm": 0.3842,
+     "t_first_episode_s": 0.59
+    },
+    "FAULT_M6_10": {
+     "episodes": 6,
+     "frac_time_in_alarm": 0.0339,
+     "t_first_episode_s": 6.4
+    }
+   },
+   "selected": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0034,
+     "t_first_episode_s": 38.4
+    },
+    "FAULT_M3_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M3_10": {
+     "episodes": 4,
+     "frac_time_in_alarm": 0.045,
+     "t_first_episode_s": 10.49
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   }
+  }
+ },
+ "faulty_frac_time_in_alarm_mean": {
+  "current_m1.5": 0.3866,
+  "selected": 0.0529
+ },
+ "multi_session": {
+  "healthy_minutes": 8.28,
+  "allowed_episodes": 0,
+  "grid": [
+   {
+    "multiplier": 1.0,
+    "false_alarm_episodes": 69,
+    "faulty_frac_time_in_alarm_mean": 0.828,
+    "feasible": false
+   },
+   {
+    "multiplier": 1.25,
+    "false_alarm_episodes": 5,
+    "faulty_frac_time_in_alarm_mean": 0.2907,
+    "feasible": false
+   },
+   {
+    "multiplier": 1.5,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0852,
+    "feasible": true
+   },
+   {
+    "multiplier": 2.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0027,
+    "feasible": true
+   },
+   {
+    "multiplier": 2.5,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 3.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 4.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 5.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 6.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 8.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   },
+   {
+    "multiplier": 10.0,
+    "false_alarm_episodes": 0,
+    "faulty_frac_time_in_alarm_mean": 0.0,
+    "feasible": true
+   }
+  ],
+  "selected_multiplier": 1.5,
+  "rows": [
+   {
+    "learned_on": [
+     "NO_FAULT1",
+     "NO_FAULT2"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT3",
+     "NO_FAULT4"
+    ],
+    "healthy_minutes": 1.5,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 11,
+      "faulty_frac_time_in_alarm_mean": 0.8932
+     },
+     "1.25": {
+      "false_alarm_episodes": 2,
+      "faulty_frac_time_in_alarm_mean": 0.3769
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.1396
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0141
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   },
+   {
+    "learned_on": [
+     "NO_FAULT1",
+     "NO_FAULT3"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT2",
+     "NO_FAULT4"
+    ],
+    "healthy_minutes": 1.31,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 8,
+      "faulty_frac_time_in_alarm_mean": 0.6399
+     },
+     "1.25": {
+      "false_alarm_episodes": 1,
+      "faulty_frac_time_in_alarm_mean": 0.1807
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0434
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   },
+   {
+    "learned_on": [
+     "NO_FAULT1",
+     "NO_FAULT4"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT2",
+     "NO_FAULT3"
+    ],
+    "healthy_minutes": 1.37,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 13,
+      "faulty_frac_time_in_alarm_mean": 0.8044
+     },
+     "1.25": {
+      "false_alarm_episodes": 1,
+      "faulty_frac_time_in_alarm_mean": 0.2482
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.1082
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0013
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   },
+   {
+    "learned_on": [
+     "NO_FAULT2",
+     "NO_FAULT3"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT1",
+     "NO_FAULT4"
+    ],
+    "healthy_minutes": 1.39,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 9,
+      "faulty_frac_time_in_alarm_mean": 0.8314
+     },
+     "1.25": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.2793
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0461
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   },
+   {
+    "learned_on": [
+     "NO_FAULT2",
+     "NO_FAULT4"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT1",
+     "NO_FAULT3"
+    ],
+    "healthy_minutes": 1.45,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 12,
+      "faulty_frac_time_in_alarm_mean": 0.8862
+     },
+     "1.25": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.3226
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.1031
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0007
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   },
+   {
+    "learned_on": [
+     "NO_FAULT3",
+     "NO_FAULT4"
+    ],
+    "evaluated_healthy": [
+     "NO_FAULT1",
+     "NO_FAULT2"
+    ],
+    "healthy_minutes": 1.26,
+    "by_multiplier": {
+     "1.0": {
+      "false_alarm_episodes": 16,
+      "faulty_frac_time_in_alarm_mean": 0.9131
+     },
+     "1.25": {
+      "false_alarm_episodes": 1,
+      "faulty_frac_time_in_alarm_mean": 0.3364
+     },
+     "1.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.071
+     },
+     "2.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "2.5": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "3.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "4.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "5.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "6.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "8.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     },
+     "10.0": {
+      "false_alarm_episodes": 0,
+      "faulty_frac_time_in_alarm_mean": 0.0
+     }
+    }
+   }
+  ]
+ },
+ "cusum": {
+  "grid": [
+   {
+    "kappa": 0.5,
+    "h": 2.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.2739
+   },
+   {
+    "kappa": 0.5,
+    "h": 5.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.235
+   },
+   {
+    "kappa": 0.5,
+    "h": 10.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.1762
+   },
+   {
+    "kappa": 0.5,
+    "h": 20.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.1357
+   },
+   {
+    "kappa": 1.0,
+    "h": 2.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.0,
+    "h": 5.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.0,
+    "h": 10.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.0,
+    "h": 20.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.5,
+    "h": 2.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.5,
+    "h": 5.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.5,
+    "h": 10.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   },
+   {
+    "kappa": 1.5,
+    "h": 20.0,
+    "false_alarm_episodes": 0,
+    "feasible": true,
+    "faulty_frac_time_in_alarm_mean": 0.0
+   }
+  ],
+  "selected": {
+   "kappa": 0.5,
+   "h": 2.0,
+   "false_alarm_episodes": 0,
+   "feasible": true,
+   "faulty_frac_time_in_alarm_mean": 0.2739
+  },
+  "detection_per_learned_flight": {
+   "NO_FAULT1": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9949,
+     "t_first_episode_s": 0.85
+    },
+    "FAULT_M3_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M3_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.934,
+     "t_first_episode_s": 4.09
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.1218,
+     "t_first_episode_s": 2.9
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   },
+   "NO_FAULT2": {
+    "FAULT_M1_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.7112,
+     "t_first_episode_s": 10.49
+    },
+    "FAULT_M1_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.9008,
+     "t_first_episode_s": 5.46
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9949,
+     "t_first_episode_s": 0.85
+    },
+    "FAULT_M3_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9217,
+     "t_first_episode_s": 3.67
+    },
+    "FAULT_M3_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.985,
+     "t_first_episode_s": 1.19
+    },
+    "FAULT_M5_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.1475,
+     "t_first_episode_s": 40.79
+    },
+    "FAULT_M5_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9808,
+     "t_first_episode_s": 1.36
+    },
+    "FAULT_M6_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9772,
+     "t_first_episode_s": 1.45
+    },
+    "FAULT_M6_10": {
+     "episodes": 2,
+     "frac_time_in_alarm": 0.7626,
+     "t_first_episode_s": 6.91
+    }
+   },
+   "NO_FAULT3": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.1529,
+     "t_first_episode_s": 27.73
+    },
+    "FAULT_M3_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M3_10": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.1634,
+     "t_first_episode_s": 26.62
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   },
+   "NO_FAULT4": {
+    "FAULT_M1_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M1_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M2_10": {
+     "episodes": 3,
+     "frac_time_in_alarm": 0.2065,
+     "t_first_episode_s": 27.65
+    },
+    "FAULT_M3_5": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.0321,
+     "t_first_episode_s": 18.6
+    },
+    "FAULT_M3_10": {
+     "episodes": 1,
+     "frac_time_in_alarm": 0.9685,
+     "t_first_episode_s": 2.13
+    },
+    "FAULT_M5_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M5_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_5": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    },
+    "FAULT_M6_10": {
+     "episodes": 0,
+     "frac_time_in_alarm": 0.0,
+     "t_first_episode_s": null
+    }
+   }
+  }
+ },
+ "runtime_default_changed": false,
+ "seconds": 9.4
+}

@@ -1,0 +1,1353 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (g)",
+ "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "synthetic": true,
+ "not_a_board_measurement": true,
+ "model": {
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu"
+ },
+ "idle_gate": {
+  "acc_ac_rms": 0.06043,
+  "gyro_ac_rms": 0.02051,
+  "source": "0.5 x min over train operating windows"
+ },
+ "dlpf": {
+  "accel_hz": 23.9,
+  "gyro_hz": 51.2
+ },
+ "noise": {
+  "accel_ug_rthz": 230.0,
+  "gyro_dps_rthz": 0.015
+ },
+ "gyro_coupling_rad_s_per_m_s2": 0.016666666666666666,
+ "rule": "idle_fraction >= 0.95 -> NORMAL (idle); else >= 50% of non-idle windows anomaly -> ANOMALY risk; else mixed (ADR-0020)",
+ "expected_outcome_table": {
+  "25": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "ANOMALY risk",
+   "0.2": "ANOMALY risk"
+  },
+  "30": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "ANOMALY risk",
+   "0.2": "ANOMALY risk"
+  },
+  "35": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "ANOMALY risk"
+  },
+  "40": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "NORMAL (idle)"
+  },
+  "45": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "NORMAL (idle)"
+  },
+  "50": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "NORMAL (idle)"
+  },
+  "55": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "NORMAL (idle)"
+  },
+  "60": {
+   "0.0": "NORMAL (idle)",
+   "0.01": "NORMAL (idle)",
+   "0.02": "NORMAL (idle)",
+   "0.03": "NORMAL (idle)",
+   "0.05": "NORMAL (idle)",
+   "0.075": "NORMAL (idle)",
+   "0.1": "NORMAL (idle)",
+   "0.15": "NORMAL (idle)",
+   "0.2": "NORMAL (idle)"
+  }
+ },
+ "smallest_amp_where_gate_breaks": {
+  "25": 0.15,
+  "30": 0.15,
+  "35": 0.2,
+  "40": null,
+  "45": null,
+  "50": null,
+  "55": null,
+  "60": null
+ },
+ "cells": [
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 0.0,
+   "classifier_on_non_idle": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "ANOMALY risk"
+  },
+  {
+   "fan_hz": 25,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 0.0,
+   "classifier_on_non_idle": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "ANOMALY risk"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 0.7578,
+   "classifier_on_non_idle": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "ANOMALY risk"
+  },
+  {
+   "fan_hz": 30,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 0.0,
+   "classifier_on_non_idle": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "ANOMALY risk"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 35,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 0.218,
+   "classifier_on_non_idle": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "ANOMALY risk"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 40,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 45,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 50,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 55,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.0,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.01,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.02,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.03,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.05,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.075,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.1,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.15,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  },
+  {
+   "fan_hz": 60,
+   "acc_amp_m_s2_pre_dlpf": 0.2,
+   "windows": 289,
+   "idle_fraction": 1.0,
+   "classifier_on_non_idle": {
+    "normal": null,
+    "abnormal_vibration": null,
+    "impact_or_shock": null
+   },
+   "classifier_on_all_windows": {
+    "normal": 0.0,
+    "abnormal_vibration": 1.0,
+    "impact_or_shock": 0.0
+   },
+   "expected_state": "NORMAL (idle)"
+  }
+ ],
+ "seconds": 3.7
+}
