@@ -21,3 +21,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0015](0015-event-level-evaluation.md) | Olay düzeyinde değerlendirme (ön kayıt) | Tamamlandı: test 117 s'de 8 yanlış alarm, tespit 4/4 |
 | [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Tamamlandı: varsayılan 6 pencere; test yanlış alarm 3, hafif hasarda tespit 4,7–4,9 s |
 | [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Tamamlandı: seçim verisinde üstünlük yok, mevcut kural kaldı, test çalıştırılmadı |
+| [0018](0018-external-validation-dronepropa.md) | Dış doğrulama: DronePropA (ön kayıt) | Kabul (veri indirilmeden önce) |
