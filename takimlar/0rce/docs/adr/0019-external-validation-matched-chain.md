@@ -164,3 +164,25 @@ Tümü geçerli ve boşta olmayan pencerelerde, değişken başına, IMU ve hız
 - τ* değerlendirme verisinden seçilir; sahada kullanılabilir eşik değildir (yukarıda).
 - Harmonik arama bandı SP1 bilgisiyle seçildi; SP2'de 1x çizgisi bandın dışına çıkarsa harmonik öznitelikleri
   anlamsızlaşır. Bu, sonuçta ham ortanca f1 ile raporlanır.
+
+## Çalıştırma öncesi denetim ve düzeltmeler (SP2'ye bakılmadan)
+
+SP2 dosyaları yalnızca indirildi ve CRC32 değerleri doğrulandı; içerikleri açılmadı. Betik, ADR'ye karşı satır
+satır yeniden okundu ve sentetik veriyle uçtan uca sınandı (`tests/test_external_v2.py`). Bulunan ve düzeltilen
+noktalar:
+
+- **Harmonik Nyquist denetimi:** `bands_native` kurucusu, 3 × 166 Hz'e ±5 Hz payı da ekleyip 500 Hz'i aştığı
+  için hata veriyordu. Bu durumda çalıştırma çökerdi. Denetim, ADR'de yazılı koşula (3 × 166 < 500 Hz)
+  indirildi; 500 Hz'in üstündeki bölmeler zaten yoktur.
+- **`--check` kapsamı:** ilk taslak, ham sinyal denetimini SP2 sağlam dosyalarında da yapıyordu. ADR'ye göre
+  geliştirme yalnızca SP1'de yapılır; `--check` yalnızca SP1 sağlam dosyalarına bakar.
+- **Zaman damgası:** ilk taslak, düzgün olmayan zaman adımında çalışmayı durduruyordu. SP2'nin zaman adımına
+  bakılmadığı için bu bir çökme riskiydi. Düzeltme: adım düzensizse kayıt doğrusal aradeğerlemeyle düzgün 1 kHz
+  ızgaraya alınır (süzgeçsiz); etkilenen dosya sayısı sonuçta raporlanır (`regularised_timestamp_files`).
+- **Kısa uçuş:** havadaki bölümü 1,34 s'den kısa dosyalar çökme yerine atlanır ve adları sonuçta raporlanır
+  (`skipped_files_short_airborne`).
+- **Çalışma zamanı koruması:** 375 Hz `Monitor`, `bands_native` türündeki bir tabanı reddeder. Bu tür yalnızca
+  doğal hız penceresiyle anlamlıdır.
+- **Ön kayıt sonrası bilgi:** SP1 `--check` (yalnızca sağlam dosyalar, model yok) eşlenmiş zincirin ivme AC RMS
+  ortancasını ilk üç dosyada 0,23–0,34 m/s² gösterdi (ham zincir 2,2–2,5). UAV-FD eğitim normal pencerelerinin
+  ortancası 0,326 m/s²'dir. Bu değerler protokolü değiştirmedi; kesin sayılar sonuç dosyasındadır.
