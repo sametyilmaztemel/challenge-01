@@ -18,6 +18,6 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0012](0012-board-day-adaptation.md) | Kart günü uyarlaması: jüri modeli / demo modeli ayrımı | Kabul, uygulandı (araçlar; gerçek kart kaydı yok) |
 | [0013](0013-remote-board-demo.md) | Uzaktan erişim kartında demo: öz-test uyarımı, etiketli enjeksiyon | Kabul, uygulandı (simülasyon; kartta ölçülmedi) |
 | [0014](0014-service-mode.md) | Ürün modu: servis, MAVLink telemetrisi, kalite kapısı | Kabul, uygulandı (ARM64 konteynerde; kartta denenmedi) |
-| [0015](0015-event-level-evaluation.md) | Olay düzeyinde değerlendirme (ön kayıt) | Kabul (sonuçlardan önce) |
-| [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Kabul (sonuçlardan önce) |
-| [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Kabul (sonuçlardan önce) |
+| [0015](0015-event-level-evaluation.md) | Olay düzeyinde değerlendirme (ön kayıt) | Tamamlandı: test 117 s'de 8 yanlış alarm, tespit 4/4 |
+| [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Tamamlandı: varsayılan 6 pencere; test yanlış alarm 3, hafif hasarda tespit 4,7–4,9 s |
+| [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Tamamlandı: seçim verisinde üstünlük yok, mevcut kural kaldı, test çalıştırılmadı |

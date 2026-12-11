@@ -44,3 +44,41 @@ def test_adr15_configuration_is_pinned():
     from training.event_eval import ADR15_EVENT_CFG
 
     assert ADR15_EVENT_CFG["enter_count"] == 2 and ADR15_EVENT_CFG["exit_count"] == 3
+
+
+def _wr(label, valid=True, t=0.0):
+    from tiny_aero.events import WindowResult
+
+    return WindowResult(t_mono=t, source="x", predicted=label, confidence=0.9, probs={}, valid=valid, issues=[],
+                        latency_ms=0.1, backend="cpu", model_version="m")
+
+
+def _run(cfg, labels):
+    from tiny_aero.events import EventStateMachine
+
+    fsm = EventStateMachine(cfg)
+    out = []
+    for i, lab in enumerate(labels):
+        valid = lab != "INVALID"
+        fsm.update(_wr("normal" if not valid else lab, valid=valid, t=float(i)))
+        out.append(fsm.state.value)
+    return out
+
+
+def test_k_of_n_voting_catches_intermittent_anomalies():
+    from tiny_aero.events import EventConfig
+
+    a, n = "abnormal_vibration", "normal"
+    pattern = [a, n, a, a, n, a, a, n, a, a]  # never 6 in a row, but 7 of 10 anomalous
+    consecutive = _run(EventConfig(), pattern)
+    assert "ANOMALY" not in consecutive
+    voting = _run(EventConfig(vote_window=8, vote_k=5), pattern)
+    assert voting.index("ANOMALY") == 6  # 5th anomaly vote (indices 0,2,3,5,6) arrives at index 6
+    # unknown windows do not vote and do not slide the window
+    assert "ANOMALY" not in _run(EventConfig(vote_window=4, vote_k=3), [a, "unknown", "unknown", a, n, n])
+    assert _run(EventConfig(vote_window=4, vote_k=3), [a, "unknown", a, "unknown", a])[-1] == "ANOMALY"
+    # invalid windows clear the votes
+    assert "ANOMALY" not in _run(EventConfig(vote_window=4, vote_k=3), [a, a, "INVALID", a, n])
+    # exit rule unchanged: 3 consecutive normal windows
+    st = _run(EventConfig(vote_window=4, vote_k=2), [a, a, n, n, n])
+    assert st[1] == "ANOMALY" and st[3] == "ANOMALY" and st[4] == "NORMAL"

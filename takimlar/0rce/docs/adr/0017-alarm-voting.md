@@ -45,6 +45,28 @@ tük yanlış kararlara ise ardışık kural kadar dayanıklı olabilir. Bu vars
   ADR-0016'dadır).
 - **Jüri değerlendirmesi değişmez** (`sonuc.json` pencere düzeyindedir).
 
-## Sonuç
+## Sonuç (2026-12-11): varsayım seçim verisinde desteklenmedi, test çalıştırılmadı
 
-(Ölçümden sonra eklenecek.)
+Kaynak: `benchmarks/dogrulama_2026-12-09/alarm_oylama_secim.json` (yalnızca eğitim ve doğrulama).
+
+| Kural | Yanlış alarm | Arızalı ANOMALY oranı | Tespit (26 akış) | Ortanca / en kötü gecikme |
+|---|---|---|---|---|
+| Ardışık 6 (mevcut) | 0 | 0,934 | 26/26 | 0,795 / 1,904 s |
+| Oylama 4/6, 4/8 | 2 | 0,952 / 0,960 | 26/26 | 0,624 / 1,733 s (kısıt dışı) |
+| Oylama 5/8 | 1 | 0,951 | 26/26 | 0,709 / 1,819 s (kısıt dışı) |
+| Oylama 6/8, 6/10, 6/12 | 0 | 0,937 / 0,950 / 0,957 | 26/26 | 0,795 / 1,904 s |
+| Oylama 8/12, 9/12 | 0 | 0,941 / 0,928 | 26/26 | 0,965 / 2,160 s; 1,051 / 2,245 s |
+
+- Daha hızlı tepki veren oylama adayları (k = 4–5) eğitim ve doğrulama sağlam uçuşlarında yanlış alarm üretti;
+  kısıt 2'yi geçemedi.
+- Kısıtı geçen oylama adayları (6/8, 6/10, 6/12) ortanca ve en kötü gecikmede mevcut ardışık kuralla aynı sonucu
+  verdi.
+- Eşitlik kuralı mevcut ardışık (6, 3) kuralını seçti. Protokol gereği **test çalıştırılmadı**; varsayılan
+  değişmedi.
+
+**Yorum:**
+- Testte görülen sorun (hafif hasarda aralıklı kararlar, M4_5) eğitim ve doğrulama uçuşlarında belirgin
+  değildir: oradaki arızalı uçuşlarda kararlar zaten süreklidir. Seçim verisi kuralları bu açıdan ayırt edemiyor.
+- Oylama kuralının hafif hasarda yardımcı olup olmayacağı ancak aralıklı karar üreten ek (test dışı) veriyle
+  sınanabilir; test sonucuna bakarak seçim yapılmayacaktır.
+- Oylama kodu kalır ama kapalıdır (`EventConfig.vote_window = 0`); birim testleri vardır.

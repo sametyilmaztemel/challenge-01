@@ -26,7 +26,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_dashboard.py` | 12 passed |
 | `tests/test_data_pipeline.py` | 4 passed |
 | `tests/test_device_update.py` | 7 passed |
-| `tests/test_event_eval.py` | 4 passed |
+| `tests/test_event_eval.py` | 5 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_health.py` | 12 passed |
@@ -40,7 +40,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 15 passed |
-| **Toplam** (`pytest tests -q`) | **273 passed** |
+| **Toplam** (`pytest tests -q`) | **274 passed** |
 
 ## 2. Envanter
 

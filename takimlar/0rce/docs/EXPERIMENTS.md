@@ -324,4 +324,7 @@ protokolle dondurulmuş izleyici test uçuşlarında bir kez çalıştırıldı:
   sürdü.
 
 Ayrıntı: `benchmarks/dogrulama_2026-12-09/olay_duzeyi_{val,test}.json`, `alarm_kaliciligi_{secim,test}.json`.
+- "n pencerenin k'sı" oylama kuralı (ADR-0017) eğitim ve doğrulamada mevcut ardışık kuraldan iyi çıkmadı.
+  Hızlı adaylar yanlış alarm üretti; diğerleri eşit kaldı. Önceden yazılmış eşitlik kuralı mevcut kuralı seçti,
+  test çalıştırılmadı (`alarm_oylama_secim.json`).
 

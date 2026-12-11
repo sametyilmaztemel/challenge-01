@@ -121,6 +121,11 @@ yanlış alarm yaklaşık %60 azaldı, ancak hafif hasarda tespit belirgin biçi
 teste tam taşınmadı (ortanca 2,74 s ↔ 0,80 s). Bu bir genelleme açığı olarak raporlanır
 (`alarm_kaliciligi_test.json`).
 
+Aralıklı kararları biriktirmek için önceden kaydedilen "n pencerenin k'sı" oylama kuralı (ADR-0017) eğitim ve
+doğrulamada mevcut kuraldan iyi çıkmadı: hızlı adaylar yanlış alarm üretti, diğerleri eşit kaldı. Kural gereği
+test çalıştırılmadı (`alarm_oylama_secim.json`). Hafif hasardaki gecikmeyi azaltmak, aralıklı karar üreten ek
+veri gerektirir.
+
 ### 4.6 Olumsuz ve eşik altı sonuçlar
 
 - **Arızalı motorun konumu (ADR-0011): eşik altı.** Şiddetler arası iki katlı protokolde CNN ortalaması 0,561,

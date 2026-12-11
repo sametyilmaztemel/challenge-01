@@ -69,6 +69,11 @@ class EventConfig:
     # healthy test flight, ADR-0015). Exit after 3 normal windows.
     enter_count: int = 6
     exit_count: int = 3
+    # ADR-0017: optional k-of-n voting instead of consecutive windows (vote_window = 0 -> consecutive rule).
+    # Anomaly-class windows vote 1, normal/idle vote 0, "unknown" does not vote; ANOMALY when >= vote_k of the
+    # last vote_window votes are 1. Exit is unchanged (exit_count consecutive normal windows).
+    vote_window: int = 0
+    vote_k: int = 0
     invalid_count: int = 2
     latency_budget_ms: float = 85.3  # = stride / sample_rate (32 / 375 Hz); runtime sets it explicitly
     normal_class: str = "normal"
@@ -82,6 +87,7 @@ class EventStateMachine:
     _norm_run: int = 0
     _invalid_run: int = 0
     _last_label: Optional[str] = None
+    _votes: Optional[Deque[int]] = None
     events: Deque[Event] = field(default_factory=lambda: deque(maxlen=1000))  # bounded; full log is JSONL
 
     def update(self, r: WindowResult) -> Optional[Event]:
@@ -101,6 +107,8 @@ class EventStateMachine:
         if not r.valid:
             self._invalid_run += 1
             self._anom_run = self._norm_run = 0
+            if self._votes is not None:
+                self._votes.clear()
             if self._invalid_run >= c.invalid_count:
                 return State.SENSOR_INVALID, "validator:" + ",".join(r.issues)
             return self.state, ""
@@ -119,9 +127,14 @@ class EventStateMachine:
                 return self.state, ""
             self._anom_run = self._norm_run = 0
             return State.UNKNOWN, f"low confidence {r.confidence:.2f}"
+        voting = c.vote_window > 0
+        if voting and (self._votes is None or self._votes.maxlen != c.vote_window):
+            self._votes = deque(maxlen=c.vote_window)
         if r.predicted in (c.normal_class, "idle"):  # idle = machine at rest (rule-based gate)
             self._norm_run += 1
             self._anom_run = 0
+            if voting:
+                self._votes.append(0)
             if self.state == State.ANOMALY and self._norm_run < c.exit_count:
                 return self.state, ""
             return State.NORMAL, "normal windows"
@@ -129,6 +142,11 @@ class EventStateMachine:
         self._anom_run += 1
         self._norm_run = 0
         self._last_label = r.predicted
+        if voting:
+            self._votes.append(1)
+            if sum(self._votes) >= c.vote_k or self.state == State.ANOMALY:
+                return State.ANOMALY, f"{r.predicted} {sum(self._votes)}/{len(self._votes)} of last {c.vote_window}"
+            return State.SUSPECTED_ANOMALY, f"{r.predicted} {sum(self._votes)}/{len(self._votes)}"
         if self._anom_run >= c.enter_count or self.state == State.ANOMALY:
             return State.ANOMALY, f"{r.predicted} x{self._anom_run}"
         return State.SUSPECTED_ANOMALY, f"{r.predicted} x{self._anom_run}"
