@@ -348,6 +348,6 @@ Başka bir dört rotorlu araçta (QDrone 2; kenar kesiği, çatlak, yüzey kesi�
 Model başka bir platforma doğrudan taşınamıyor. **Çekince:** DronePropA'nın 1 kHz sinyali yalnızca kenar
 örtüşmesi süzgeciyle 375 Hz'e indirildi; eğitim verisindeki uçuş kontrolcüsü süzgeci (ivme 20 Hz, jiroskop 46 Hz)
 ya da kartın DLPF'si uygulanmadı. Model, eğitim/dağıtım zinciri yerine filtresiz 1 kHz zincirle beslendi; bu
-yüzden sonuç platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri eşlenmiş ön kayıtlı yeniden test
-(ADR-0019) devam ediyor. Kaynak: [`benchmarks/dis_dogrulama_dronepropa.json`](../benchmarks/dis_dogrulama_dronepropa.json).
+yüzden sonuç platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri eşlenmiş yeniden test
+(ADR-0019) planlanıyor; ön kaydı henüz yok. Kaynak: [`benchmarks/dis_dogrulama_dronepropa.json`](../benchmarks/dis_dogrulama_dronepropa.json).
 

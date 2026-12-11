@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uzaktan erişim oturumu (yaklaşık 1 saat, her açılışta temiz imaj) için tek komutluk akış (ADR-0013).
+# Uzaktan erişim oturumu (randevulu; /home kalıcı, /home dışı her oturumda silinir) için tek komutluk akış (ADR-0013).
 #
 #   bash scripts/remote_session.sh --check            # 1 dk: ortam, Edge AI paketi, IMU, root, ağ
 #   sudo bash scripts/remote_session.sh               # ~15 dk: board_day.sh + otomatik demo provası + paket

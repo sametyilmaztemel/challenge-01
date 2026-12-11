@@ -17,7 +17,7 @@ ICM-20948 IMU'sundan gelen 6 eksenli ivme ve açısal hız verisini tamamen kart
 |---|---|---|
 | Resmî `calistir.py` ARM64'te `basarili`; CPU model çıkarımı 0,103 ms; 20 dk akış testi; otomatik testler | TIDL 14/14 düğüm (x86 derleyici raporu) ve INT8 uyumu; uzaktan öz-test demo akışı | TIDL'nin kartta çalışması ve C7x gecikmesi; `basarili` ve numpy; canlı IMU, `/dev/spidev0.3`, root; öz-test büyüklüğü; demo videosu |
 
-**En önemli 3 sınırlama:** (1) başka bir drone'a eğitimsiz aktarım şans düzeyinde (AUROC 0,48); bu deney eğitimdeki sensör zincirine değil filtresiz 1 kHz zincire dayanıyordu, eşlenmiş yeniden test (ADR-0019) devam ediyor; (2) darbe sınıfı yarı sentetik; (3) hareketsiz kartta NORMAL kararı modelden değil, kural tabanlı boşta kapısından gelir.
+**En önemli 3 sınırlama:** (1) başka bir drone'a eğitimsiz aktarım şans düzeyinde (AUROC 0,48); bu deney eğitimdeki sensör zincirine değil filtresiz 1 kHz zincire dayanıyordu, eşlenmiş yeniden test (ADR-0019) planlanıyor; (2) darbe sınıfı yarı sentetik; (3) hareketsiz kartta NORMAL kararı modelden değil, kural tabanlı boşta kapısından gelir.
 
 [Teknik rapor (PDF)](docs/TEKNIK_RAPOR.pdf) · [Sınırlamalar](docs/LIMITATIONS.md) · [Deneyler ve test erişim kaydı](docs/EXPERIMENTS.md) · [Ham kanıt dizini](benchmarks/README.md) · Durum ve engeller: [docs/BLOCKERS.md](docs/BLOCKERS.md)
 
@@ -88,7 +88,7 @@ PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 #   tek komutla canlı izleme + pano: bash scripts/demo.sh (docs/DEMO_GUIDE.md)
 #   tüm kart doğrulama ölçümleri: bash scripts/board_day.sh → benchmarks/o1_<tarih>/ (ADR-0012)
 #   uzaktan erişim kartında demo: bash scripts/demo_remote.sh + (2. terminal) bash scripts/stimulus.sh square 8
-#   uzaktan oturum (1 saat, temiz imaj): bash scripts/remote_session.sh → ölçüm + demo provası + sonuç paketi
+#   uzaktan oturum (randevulu; /home kalıcı, paketler her oturumda silinir): bash scripts/remote_session.sh → ölçüm + demo provası + sonuç paketi
 # Öğren ve izle (ADR-0009): makine normal çalışırken öğren, sonra tabanla canlı izle. Uzaktan demoda kart
 # hareketsiz olduğu için 30 s ve --ignore-idle-gate kullanılır (demo_remote.sh bunu kendisi yapar).
 PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl          # → device_baseline.json
@@ -266,8 +266,8 @@ QDrone 2; kenar kesiği, çatlak, yüzey kesiği; drone 1, hız SP1, 60 uçuş d
 **Çekince:** Bu deneyde DronePropA'nın 1 kHz IMU sinyali yalnızca kenar örtüşmesi süzgeciyle 375 Hz'e indirildi.
 Eğitim verisindeki uçuş kontrolcüsü alçak geçiren süzgeci (ivme 20 Hz, jiroskop 46 Hz) ya da kartın DLPF'si
 uygulanmadı. Yani model eğitim ve dağıtım zincirine değil, **filtresiz 1 kHz zincire** bakıyordu; sonuç "platform
-farkı" ile "girdi zinciri farkı"nı ayıramaz. Sensör zinciri eşlenmiş, ön kayıtlı yeniden test (ADR-0019, daha önce
-kullanılmamış veriyle) **devam ediyor**; sonucu henüz yok. O zamana kadar ihtiyatlı okuma şudur: model başka bir
+farkı" ile "girdi zinciri farkı"nı ayıramaz. Sensör zinciri eşlenmiş bir yeniden test
+(ADR-0019) **planlanıyor**; ön kaydı henüz repoda yok, sonucu yok. O zamana kadar ihtiyatlı okuma şudur: model başka bir
 platforma doğrudan taşınamaz, yeni platformda uyarlama gerekir. Kaynak:
 [`benchmarks/dis_dogrulama_dronepropa.json`](benchmarks/dis_dogrulama_dronepropa.json),
 [ADR-0018](docs/adr/0018-external-validation-dronepropa.md). Veri: DronePropA, CC BY 4.0 (atıf: "Takım ve lisans").
@@ -307,7 +307,9 @@ videosu çekmeye ilişkin herhangi bir kısıt bulunmamaktadır." Resmî "Uzakta
 demonun takımın kendi düzeneğiyle yapılacağını yazıyor ve bu cevap henüz SSS'ye eklenmedi. Takımın 2026-12-11
 tarihli ek sorusu yanıt bekliyor. Takımın kararı: demo yanıttan bağımsız olarak uzaktan erişim kartında çekilir;
 videonun açıklamasında ve ekranda bunun organizatörün uzaktan erişim kartı olduğu (/t/1049) ve uyarımın yapay
-(sensör öz-testi) olduğu açıkça yazılır ([docs/BLOCKERS.md](docs/BLOCKERS.md) B9).
+(sensör öz-testi) olduğu açıkça yazılır ([docs/BLOCKERS.md](docs/BLOCKERS.md) B9). Erişim sistemi 2026-12-11'de
+açıldı; hesap onayı ve randevu bekleniyor (B1). Oturum kuralları (randevu, `/home` kalıcılığı, kayıt) ve
+organizatörün finalist takımlara O1 kartı verileceği bildirimi [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) içindedir.
 
 **Nasıl:** Uzaktaki karta dokunulamadığı için uyarım, kart üstü ICM-20948'in kendi **öz-testi** ile yapılır.
 Sensör ölçüm elemanını kendisi saptırır; kart hareket etmez ve bu bir mekanik arıza değildir. Yedek olarak gerçek

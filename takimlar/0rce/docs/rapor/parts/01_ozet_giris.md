@@ -16,7 +16,7 @@ FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_
 gerçek O1 kartında henüz çalıştırılmamıştır. Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan
 yapılan ön kayıtlı dış doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481;
 `benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018). Bu deneyde model eğitimdeki sensör zinciriyle değil,
-filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) devam etmektedir (Bölüm 4.7).
+filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır (Bölüm 4.7).
 
 ### 1.1 Problem ve motivasyon
 

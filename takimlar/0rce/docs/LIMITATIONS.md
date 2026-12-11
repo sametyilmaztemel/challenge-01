@@ -86,5 +86,5 @@
    deneyde DronePropA'nın 1 kHz sinyali yalnızca kenar örtüşmesi süzgeciyle 375 Hz'e indirildi; eğitim verisindeki
    uçuş kontrolcüsü süzgeci (ivme 20 Hz, jiroskop 46 Hz; md. 8) ya da kartın DLPF'si uygulanmadı. Model eğitim ve
    dağıtım zincirine değil, filtresiz 1 kHz zincire bakıyordu; sonuç platform farkını girdi zinciri farkından
-   ayıramaz. Zinciri eşlenmiş ön kayıtlı yeniden test (ADR-0019) devam ediyor.
+   ayıramaz. Zinciri eşlenmiş yeniden test (ADR-0019) planlanıyor; ön kaydı henüz yok.
 

@@ -23,7 +23,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 
 ## C. Gerçek O1 üzerinde (BLOCKED: B1)
 
-- [ ] (Kaptan) Kart ya da uzaktan erişim sağlandı (`support@t3gemstone.org`, forum /t/984) — B1
+- [ ] (Kaptan) Kart ya da uzaktan erişim sağlandı (`support@t3gemstone.org`, forum /t/984; erişim sistemi 2026-12-11'de açıldı, hesap onayı ve randevu bekleniyor) — B1
 - [ ] (Yazılım) Referans ortam doğrulandı: `TIDLExecutionProvider` listede, `import numpy` çalışıyor — No 6, B4
 - [ ] (Yazılım) `sudo python3 olcum/calistir.py --takim 0rce` → `basarili`; `tidl_aktif == 1`;
       `calistirma_sn` < 1800 — No 1, 3, 33, 36
@@ -45,6 +45,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 ## E. Demo videosu (BLOCKED: uzaktan erişim oturumu)
 
 - [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
+- [ ] (Kaptan) Forum /t/1049 cevabının tarihli ekran görüntüsü ya da PDF'i `docs/forum_t1049_<tarih>.pdf` olarak eklendi (B9 ve uyum tablosu No 42'deki alıntının repodaki kanıtı; şu an yok)
 - [ ] (Kaptan) Video açıklamasına ve ekrana: "Organizatörün uzaktan erişim kartında çekildi (/t/1049); uyarım sensör öz-testidir, mekanik arıza değildir"
 - [ ] (Yazılım) Uzaktan kartta `scripts/board_day.sh` çalıştı; `selftest.json` öz-test tepkisi gürültünün üstünde
       (değilse `inject-vibration` yedeği) — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0

@@ -94,7 +94,9 @@ Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında ç
 cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
 bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
 sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
-açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9).
+açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişim sistemi 2026-12-11'de açılmıştır;
+hesap onayı ve randevu beklenmektedir (B1). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+(`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılacaktır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli

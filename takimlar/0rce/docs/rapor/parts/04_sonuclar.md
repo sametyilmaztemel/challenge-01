@@ -179,6 +179,6 @@ izle" katmanı şansın biraz üstündedir ama zayıftır.
 375 Hz'e indirildi. Eğitim verisindeki uçuş kontrolcüsü alçak geçiren süzgeci (ivme 20 Hz, jiroskop 46 Hz;
 `docs/LIMITATIONS.md` md. 8) ya da kartın DLPF'si uygulanmadı. Model, eğitim ve dağıtım zinciri yerine **filtresiz
 1 kHz zincirle** beslendi. Bu yüzden sonuç, platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri
-eşlenmiş, ön kayıtlı yeniden test (ADR-0019, daha önce kullanılmamış veriyle) devam ediyor; sonucu bu raporda
+eşlenmiş bir yeniden test (ADR-0019) planlanmaktadır; ön kaydı henüz yapılmamıştır ve sonucu bu raporda
 yoktur. O zamana kadar ihtiyatlı sonuç şudur: model ve izleme katmanları başka bir platforma doğrudan
 taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).

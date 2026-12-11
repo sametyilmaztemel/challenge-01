@@ -34,12 +34,12 @@ Son güncelleme: 2026-12-11. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 
 - "n pencerenin k'sı" oylamalı alarm (ADR-0017): eğitim+doğrulamada mevcut kuraldan iyi çıkmadı; ön kayıtlı kural gereği mevcut kural korundu, **test koşulmadı**; oylama modu kodda var ama kapalı.
 
-- Dış doğrulama (ADR-0018, DronePropA, sıfır atış): sınıflandırıcı şans düzeyinde (pencere AUROC 0,475 / 0,481), öğren ve izle 0,58–0,59; projenin en önemli genelleme sınırlaması olarak raporlandı. Çekince: girdi filtresiz 1 kHz zincirdi, eğitim zinciri değil; zinciri eşlenmiş yeniden test (ADR-0019) devam ediyor.
+- Dış doğrulama (ADR-0018, DronePropA, sıfır atış): sınıflandırıcı şans düzeyinde (pencere AUROC 0,475 / 0,481), öğren ve izle 0,58–0,59; projenin en önemli genelleme sınırlaması olarak raporlandı. Çekince: girdi filtresiz 1 kHz zincirdi, eğitim zinciri değil; zinciri eşlenmiş yeniden test (ADR-0019) planlanıyor; ön kaydı henüz yok.
 
 - Belgeler (2026-12-11): README'ye "Bir bakışta" bloğu, test erişim kaydının tamamlanması, DronePropA atfı, ham kanıt dizini (`benchmarks/README.md`), güven aralıkları (`benchmarks/guven_araliklari.json`), teknik rapora ADR-0017/0018.
 
 ## Bekleyenler (donanım)
-- O1 erişimi (uzaktan erişim talebi ve/veya kart temini) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, `tiny_aero selftest` ile öz-test tepkisi, uzaktan demo akışı (`scripts/demo_remote.sh`, DEMO_GUIDE §0), demo videosu ([BLOCKERS.md](BLOCKERS.md)).
+- O1 erişimi (uzaktan erişim sistemi 2026-12-11'de açıldı; hesap onayı ve randevu bekleniyor, BLOCKERS B1) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, `tiny_aero selftest` ile öz-test tepkisi, uzaktan demo akışı (`scripts/demo_remote.sh`, DEMO_GUIDE §0), demo videosu ([BLOCKERS.md](BLOCKERS.md)).
 - Uzaktan demo: takım kararı, demo uzaktan erişim kartında çekilir ve videoda açıkça belirtilir; ek sorunun yanıtı bekleniyor (BLOCKERS B9).
 - Teslim: `tiny-aero/dev` → `main` birleştirme, Actions etkinleştirme, başvuru formu ([SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 

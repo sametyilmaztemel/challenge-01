@@ -36,7 +36,8 @@ Kartın imajı, overlay'leri ve sistem paketleri bu adımlar dışında değişt
 
 **Uzaktan erişim kartları** (Uzaktan Erişim sayfası, forum /t/984, /t/1049):
 - Erişim SSH ya da web arayüzündeki terminal/uzak masaüstüyle sağlanır; randevu platformundan oturum alınır.
-- Kart her açılışta temiz imajla başlar; dosyalar kalıcı değildir. Repo her oturumda yeniden klonlanır.
+- `/home` oturumlar arasında korunur (en fazla 2 GB); `/home` dışı (kurulan paketler dahil) her oturumda silinir.
+  Repo `/home` altında klonlanır (organizatör e-postası, 2026-12-11; [DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - Temiz imajda `t3-gem-o1-edgeai` yoktur. Paketi kurup yeniden başlatmak kural ihlali değildir; paket kurulu
   kart da istenebilir.
 - Kartlara takıma özel çevre birimi bağlanmaz; kart üstü IMU kullanılır. Demo akışı: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.
