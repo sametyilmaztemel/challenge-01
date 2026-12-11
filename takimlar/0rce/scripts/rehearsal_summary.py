@@ -6,7 +6,8 @@ classifier labels seen per segment. Pure standard library (runs on the board).
 
 python3 scripts/rehearsal_summary.py <live.jsonl> <ozet.json>
 Exit 0 if every SQUARE/ON segment produced a device anomaly whose last episode ended after the stimulus was
-switched off, and there was no false episode at rest, else 3. Pulse segments are reported but do not decide the
+switched off, there was no false episode at rest, the run ended without an error and the sensor counters are healthy
+(no SPI read errors, dropped sample slots <= 1 % of samples), else 3. Unparsable lines are skipped and counted. Pulse segments are reported but do not decide the
 verdict: a 50 ms pulse touches only ~4 windows and is not expected to be detectable at small self-test
 responses (simulation: only from ~25 mg).
 """
@@ -20,17 +21,41 @@ from pathlib import Path
 TAIL_S = 2.0  # window length (0.34 s) + debounce: detections/ends this long after a segment still count
 
 
+BAD_LINES = "_bad_lines"
+
+
 def load(path: Path):
-    recs = []
-    with open(path) as f:
+    recs, bad = [], 0
+    with open(path, errors="replace") as f:
         for line in f:
             line = line.strip()
             if line:
                 try:
-                    recs.append(json.loads(line))
+                    d = json.loads(line)
                 except ValueError:
-                    pass
+                    bad += 1
+                    continue
+                if isinstance(d, dict):
+                    recs.append(d)
+                else:
+                    bad += 1
+    if bad:
+        recs.append({"kind": BAD_LINES, "count": bad})
     return recs
+
+
+def sensor_problems(stats, samples) -> list:
+    """Same rule as live_summary.py: SPI read errors or more than 1 % dropped sample slots."""
+    if not isinstance(stats, dict):
+        return []
+    out = []
+    if (stats.get("read_errors") or 0) > 0:
+        out.append(f"read_errors={stats['read_errors']}")
+    n = stats.get("samples") or samples or 0
+    dropped = (stats.get("dropped") or 0) + (stats.get("queue_overflow") or 0)
+    if n and dropped / n > 0.01:
+        out.append(f"dropped={dropped}/{n}")
+    return out
 
 
 def segments(recs):
@@ -86,6 +111,10 @@ def summarize(recs):
             "segments": rows, "device_false_episodes_at_rest": len(false_eps), "rest_labels": rest,
             "infer_mean_ms": summ.get("infer_mean_ms"), "infer_p99_ms": summ.get("infer_p99_ms"),
             "e2e_p95_ms": summ.get("e2e_p95_ms"), "peak_rss_mb": summ.get("peak_rss_mb"),
+            "sensor_stats": summ.get("sensor_stats"),
+            "sensor_problems": sensor_problems(summ.get("sensor_stats"), summ.get("samples")),
+            "error": summ.get("error"),
+            "bad_lines": sum(r.get("count", 0) for r in recs if r.get("kind") == BAD_LINES),
             "note": "rehearsal on the board; stimulus = sensor self-test or labelled software injection, not motion"}
 
 
@@ -99,7 +128,8 @@ def main(argv=None) -> int:
     print(json.dumps(out, indent=2, ensure_ascii=False))
     req = [s for s in out["segments"] if s["required"]]
     ok = bool(req) and all(s["device_anomaly_latency_s"] is not None and s["episode_end_after_off_s"] is not None
-                           for s in req) and out["device_false_episodes_at_rest"] == 0 and out["backend"] is not None
+                           for s in req) and out["device_false_episodes_at_rest"] == 0 and out["backend"] is not None \
+        and not out["error"] and not out["sensor_problems"]
     return 0 if ok else 3
 
 

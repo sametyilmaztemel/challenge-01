@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from .contracts import json_safe
 from .events import JsonlLogger
 
 DEFAULTS: Dict[str, Any] = {
@@ -34,6 +35,7 @@ DEFAULTS: Dict[str, Any] = {
     "backend": "tidl",
     "allow_cpu_fallback": False,
     "threads": 1,
+    "probe_timeout_s": 180.0,  # TIDL availability probe (child process); generous: a service may boot cold
     "device": "/dev/spidev0.3",
     "spi_hz": 1_000_000,
     "stride": 32,
@@ -102,7 +104,7 @@ def _validate(cfg: Dict[str, Any]) -> None:
     for key, lo in (("threads", 1), ("stride", 1), ("log_keep", 1), ("max_restarts", 0), ("spi_hz", 1)):
         need(_is_int(cfg[key]) and cfg[key] >= lo, f"{key} must be an integer >= {lo}")
     need(cfg["spi_hz"] <= 7_000_000, "spi_hz must be <= 7000000 (board DTS limit)")
-    for key, lo in (("log_max_mb", 0.1), ("status_every_s", 0.2)):
+    for key, lo in (("log_max_mb", 0.1), ("status_every_s", 0.2), ("probe_timeout_s", 1.0)):
         need(_is_num(cfg[key]) and cfg[key] >= lo, f"{key} must be a number >= {lo}")
     need(isinstance(cfg["device"], str) and cfg["device"], "device must be a path string")
     need(isinstance(cfg["log_dir"], str) and cfg["log_dir"], "log_dir must be a path string")
@@ -189,10 +191,6 @@ def write_status(path: Path, status: Dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def _finite(x):
-    return x if isinstance(x, (int, float)) and math.isfinite(x) else None
-
-
 @dataclass
 class ServiceState:
     started_wall: float = field(default_factory=time.time)
@@ -229,6 +227,8 @@ class Service:
         self.logger = RotatingJsonlLogger(log_dir / "tiny-aero.jsonl", int(cfg["log_max_mb"] * 1e6), cfg["log_keep"])
         self.status_path = log_dir / "status.json"
         self._last_status = 0.0
+        self._src = None
+        self._last_src = None
 
     # ------------------------------------------------------------------ helpers
     def _record(self, event: str, **kw) -> None:
@@ -239,15 +239,44 @@ class Service:
         return {"service": "tiny-aero", "pid": os.getpid(), "started": s.started_wall,
                 "uptime_s": round(time.monotonic() - s.started_mono, 1), "runs": s.runs, "restarts": s.restarts,
                 "windows": s.windows, "state": s.state, "predicted": s.predicted,
-                "p_anomaly": _finite(s.p_anomaly), "health_index": _finite(s.health_index),
+                "p_anomaly": json_safe(s.p_anomaly), "health_index": json_safe(s.health_index),
                 "backend": s.backend, "model_version": s.model_version, "source": s.source,
                 "last_error": s.last_error, "last_error_wall": s.last_error_wall,
+                "sensor_stats": self._sensor_stats(),
                 "log": str(self.logger.path), "log_rotations": self.logger.rotations,
                 "log_dropped_records": self.logger.dropped, "log_last_error": self.logger.last_error,
                 "mavlink": None if self.publisher is None else {
                     "sent": getattr(self.publisher, "sent", None), "errors": getattr(self.publisher, "errors", None),
                     "last_error": getattr(self.publisher, "last_error", None)},
                 "updated": time.time()}
+
+    def _sensor_stats(self):
+        """Counters of the current (or last) sensor: read errors, late reads, dropped slots, queue overflow."""
+        from .runtime import sensor_stats_of
+
+        src = self._src if self._src is not None else self._last_src
+        if src is None:
+            return None
+        try:
+            return sensor_stats_of(src)
+        except Exception:  # noqa: BLE001 - status must never fail
+            return None
+
+    def _identity(self, model=None, source=None) -> None:
+        from .runtime import identity_record
+
+        manifest = None
+        if model is None:
+            try:
+                from .contracts import ModelManifest
+
+                manifest = ModelManifest.load(Path(self.cfg["model_dir"]) / "manifest.json")
+            except Exception:  # noqa: BLE001 - identity is informative only
+                manifest = None
+        try:
+            self.logger.write("identity", identity_record(model, source=source, manifest=manifest))
+        except Exception:  # noqa: BLE001
+            pass
 
     def _maybe_status(self, force: bool = False) -> None:
         now = time.monotonic()
@@ -325,6 +354,8 @@ class Service:
         cfg = self.cfg
         backoff = list(cfg["restart_backoff_s"])
         self._src = None
+        # first record of the log: who/what is running (backend and source follow per run, see below)
+        self._identity()
         threading.Thread(target=self._watch_stop, name="stop-watcher", daemon=True).start()
         stop_flag = _EventFlag(self.stop_event)
         self._record("start", config={**{k: v for k, v in cfg.items() if k != "mavlink"}, "mavlink": cfg["mavlink"]})
@@ -344,6 +375,8 @@ class Service:
                     if self.stop_event.is_set():  # shutdown raced with opening
                         break
                     self.st.source = getattr(getattr(src, "provider", src), "source_id", None)
+                    self._last_src = src
+                    self._identity(model, source=self.st.source)
                     self.st.state, self.st.predicted, self.st.p_anomaly, self.st.health_index = (
                         "INITIALIZING", None, None, None)
                     self._record("run_start", run=self.st.runs, backend=self.st.backend,
@@ -411,3 +444,5 @@ class _EventFlag:
 
 class _Stop(Exception):
     """Raised from the per-window callback to leave run_stream promptly on shutdown."""
+
+    clean_stop = True  # run_stream: a requested shutdown, not an error

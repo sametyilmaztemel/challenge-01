@@ -56,11 +56,12 @@ out of scope for this module, which only emits UDP datagrams.
 """
 from __future__ import annotations
 
-import math
 import socket
 import struct
 import time
 from typing import Any, Callable, Dict, Optional
+
+from .contracts import finite_float
 
 __all__ = [
     "MSG_HEARTBEAT", "MSG_NAMED_VALUE_FLOAT", "MSG_STATUSTEXT", "CRC_EXTRA", "STATE_CODES",
@@ -177,14 +178,6 @@ def statustext_severity(fsm_state: str) -> int:
     return MAV_SEVERITY_INFO
 
 
-def _finite(v: Any) -> Optional[float]:
-    try:
-        f = float(v)
-    except (TypeError, ValueError):
-        return None
-    return f if math.isfinite(f) else None
-
-
 class MavlinkPublisher:
     """Push monitor state as MAVLink v2 over UDP. Call :meth:`on_window` once per window."""
 
@@ -243,7 +236,7 @@ class MavlinkPublisher:
                                            self.sysid, self.compid))
 
     def send_value(self, name: str, value: Any) -> bool:
-        v = _finite(value)
+        v = finite_float(value)
         if v is None:
             return False
         try:
@@ -265,12 +258,12 @@ class MavlinkPublisher:
         """Finite NAMED_VALUE_FLOAT values for one window (missing / non-finite are skipped)."""
         out: Dict[str, float] = {}
         snap = snapshot if isinstance(snapshot, dict) else {}
-        hi = _finite(snap.get("health_index"))
+        hi = finite_float(snap.get("health_index"))
         if hi is not None:
             out["TA_HLTH"] = hi
         probs = getattr(result, "probs", None)
         if isinstance(probs, dict) and "normal" in probs:
-            pn = _finite(probs.get("normal"))
+            pn = finite_float(probs.get("normal"))
             if pn is not None:
                 out["TA_PANOM"] = 1.0 - pn
         if fsm_state in STATE_CODES:
@@ -278,9 +271,9 @@ class MavlinkPublisher:
         out["TA_DEV"] = ABSENT
         dev = snap.get("device_baseline")
         if isinstance(dev, dict):
-            score, thr = _finite(dev.get("last_score")), _finite(dev.get("threshold"))
+            score, thr = finite_float(dev.get("last_score")), finite_float(dev.get("threshold"))
             if score is not None and thr is not None and thr > 0:
-                r = _finite(score / thr)
+                r = finite_float(score / thr)
                 if r is not None:
                     out["TA_DEV"] = r
         out["TA_SEV"] = ABSENT  # always sent: a GCS keeps the last value, so "no severity" must be explicit
@@ -296,7 +289,7 @@ class MavlinkPublisher:
             label = getattr(result, "predicted", None)
             if label:
                 text += f" {label}"
-            conf = _finite(getattr(result, "confidence", None))
+            conf = finite_float(getattr(result, "confidence", None))
             if conf is not None:
                 text += f" p={conf:.2f}"
         return _ascii(text, TEXT_LEN).decode("ascii")

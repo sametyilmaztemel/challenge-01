@@ -18,12 +18,13 @@ States: INITIALIZING, NORMAL, SUSPECTED_ANOMALY, ANOMALY, SENSOR_INVALID, UNKNOW
 from __future__ import annotations
 
 import json
-import math
 import time
 from collections import deque
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import IO, Deque, Dict, List, Optional
+
+from .contracts import json_safe
 
 
 class State(str, Enum):
@@ -162,16 +163,5 @@ class JsonlLogger:
         if self.stream is None:
             return
         rec = {"kind": kind, **(asdict(obj) if hasattr(obj, "__dataclass_fields__") else dict(obj))}
-        self.stream.write(json.dumps(_finite(rec), ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+        self.stream.write(json.dumps(json_safe(rec), ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
         self.stream.flush()
-
-
-def _finite(o):
-    """Replace NaN/inf with None so every JSONL line is strict JSON."""
-    if isinstance(o, float):
-        return o if math.isfinite(o) else None
-    if isinstance(o, dict):
-        return {k: _finite(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_finite(v) for v in o]
-    return o

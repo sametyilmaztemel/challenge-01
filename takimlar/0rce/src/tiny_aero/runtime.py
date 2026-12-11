@@ -17,7 +17,7 @@ import numpy as np
 from .contracts import VALID_ALL, SensorSample
 from .events import EventConfig, JsonlLogger, WindowResult
 from .inference import OnnxModel
-from .preprocessing import StreamWindower, ValidatorConfig, validate_window
+from .preprocessing import StreamWindower, ValidationReport, ValidatorConfig, validate_window
 
 
 def peak_rss_mb() -> float:
@@ -49,21 +49,123 @@ class RuntimeStats:
 
 
 class StopFlag:
-    """SIGINT/SIGTERM -> graceful stop."""
+    """SIGINT/SIGTERM -> graceful stop.
+
+    The signal handler only sets a plain attribute and hands ``event.set()`` to a short-lived thread:
+    ``threading.Event.set`` takes the event's non-reentrant condition lock, so calling it directly in the
+    handler could deadlock when the main thread is interrupted while waiting on the same event (serve)."""
 
     def __init__(self):
         self.event = threading.Event()
+        self.requested = False  # set by the signal handler (plain attribute: async-signal friendly)
+
+    def _on_signal(self, *_):
+        self.requested = True
+        threading.Thread(target=self.event.set, name="stop-signal", daemon=True).start()
 
     def install(self) -> "StopFlag":
         for sig in (signal.SIGINT, signal.SIGTERM):
             try:
-                signal.signal(sig, lambda *_: self.event.set())
+                signal.signal(sig, self._on_signal)
             except ValueError:  # not in main thread
                 pass
         return self
 
     def __bool__(self) -> bool:
-        return self.event.is_set()
+        return self.requested or self.event.is_set()
+
+
+def sensor_stats_of(samples) -> Optional[Dict[str, int]]:
+    """Counters of the REAL sensor behind ``samples`` (read errors, late reads, dropped slots, ...).
+
+    Looks through ThreadedSource (``.provider``) and wrappers that expose ``sensor_stats`` (InjectingProvider),
+    so the numbers describe the chip/bus, not a software wrapper. None if nothing exposes counters."""
+    obj = samples
+    for _ in range(4):
+        nxt = getattr(obj, "provider", None)
+        if nxt is None:
+            break
+        obj = nxt
+    st = getattr(obj, "sensor_stats", None)
+    if st is None:
+        st = getattr(obj, "stats", None)
+    if st is None:
+        return None
+    d = st.as_dict() if hasattr(st, "as_dict") else dict(getattr(st, "__dict__", {}))
+    out = {k: int(v) for k, v in d.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    overflow = getattr(samples, "overflow", None)
+    if overflow is not None:
+        out["queue_overflow"] = int(overflow)
+    return out
+
+
+def check_window(win: StreamWindower, t: np.ndarray, x: np.ndarray, vcfg: ValidatorConfig) -> ValidationReport:
+    """THE window-validity rule, shared by monitoring (run_stream) and learning (cli learn).
+
+    Rule-based validator plus the driver's per-sample flags: a window containing a sample the driver marked
+    unusable (valid == 0, e.g. an all-zero/all-one SPI frame) is invalid; a partially flagged one is noted."""
+    rep = validate_window(t, x, vcfg)
+    if win.last_valid_min == 0:  # driver flagged a sample as unusable (e.g. bus fault)
+        rep.issues.append("sensor_flag_invalid")
+        rep.ok = False
+    elif win.last_valid_min < VALID_ALL:
+        rep.issues.append("sensor_flag_partial")
+    return rep
+
+
+def _read_text(path: str) -> Optional[str]:
+    try:
+        with open(path, "rb") as f:
+            return f.read(256).replace(b"\x00", b"").decode("utf-8", "replace").strip() or None
+    except OSError:
+        return None
+
+
+def _edgeai_version() -> Optional[str]:
+    import shutil
+    import subprocess
+
+    if shutil.which("dpkg-query") is None:
+        return None
+    try:
+        r = subprocess.run(["dpkg-query", "-W", "-f=${Version}", "t3-gem-o1-edgeai"], capture_output=True,
+                           text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return (r.stdout.strip() or None) if r.returncode == 0 else None
+
+
+def identity_record(model=None, source: Optional[str] = None, manifest=None) -> Dict[str, object]:
+    """Who/what produced this log: board, OS, runtime, active backend, model and sensor source.
+
+    Written as the FIRST record of every live/serve JSONL log (kind "identity"). Fields that cannot be
+    determined on this machine are null, never guessed."""
+    import platform
+    import socket
+
+    try:
+        import onnxruntime as ort
+
+        ort_version: Optional[str] = getattr(ort, "__version__", None)
+        available: Optional[list] = list(ort.get_available_providers())
+    except Exception:  # noqa: BLE001 - identity must never stop a run
+        ort_version, available = None, None
+    info = getattr(model, "info", None)
+    man = manifest if manifest is not None else getattr(model, "manifest", None)
+    return {
+        "t_wall": time.time(),
+        "board_model": _read_text("/proc/device-tree/model"),
+        "hostname": socket.gethostname(),
+        "kernel": platform.release(),
+        "edgeai_version": _edgeai_version(),
+        "onnxruntime_version": ort_version,
+        "providers": available,
+        "backend": getattr(info, "active", None),
+        "session_providers": list(getattr(info, "session_providers", []) or []) or None,
+        "model_version": getattr(man, "model_version", None),
+        "onnx_sha256": getattr(man, "onnx_sha256", None),
+        "source": source,
+    }
 
 
 class ThreadedSource:
@@ -146,50 +248,57 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
     t_spec = None
     from .spectrum import window_spectrum
     stim_state = None  # ADR-0013: log every stimulus on/off transition seen in the sample stream
-    for s in samples:
-        if stop is not None and stop:
-            break
-        stats.samples += 1
-        mode = s.meta.get("stimulus_mode") if s.meta else None
-        if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
-            stim_state = mode
-            kind = "inject" if "+inject" in s.source else "selftest"
-            logger.write("stimulus", {"t_mono": s.t_mono, "mode": mode, "active": mode != "off", "stimulus_kind": kind,
-                                      "source": s.source})
-        out = win.push(s)
-        if out is None:
-            continue
-        t, x = out
-        rep = validate_window(t, x, vcfg)
-        if win.last_valid_min == 0:  # driver flagged a sample as unusable (e.g. bus fault)
-            rep.issues.append("sensor_flag_invalid")
-            rep.ok = False
-        elif win.last_valid_min < VALID_ALL:
-            rep.issues.append("sensor_flag_partial")
-        r, records = mon.process(float(t[-1]), x, rep, s.source)
-        e2e_ms = (time.monotonic() - s.t_mono) * 1000.0
-        stats.windows += 1
-        stats.invalid_windows += 0 if rep.ok else 1
-        stats.infer_ms.append(r.latency_ms)
-        if measure_e2e:  # only meaningful when t_mono is the live monotonic clock
-            stats.e2e_ms.append(e2e_ms)
-        logger.write("window", r)
-        for kind, payload in records:
-            logger.write(kind, payload)
-        if spectrum_every_s > 0 and (t_spec is None or r.t_mono - t_spec >= spectrum_every_s):
-            t_spec = r.t_mono
-            logger.write("spectrum", {"t_mono": r.t_mono, **window_spectrum(x, m.sample_rate_hz)})
-        if t_snap is None or r.t_mono - t_snap >= snapshot_every_s:
-            t_snap = r.t_mono
-            logger.write("health", {"t_mono": r.t_mono, **mon.snapshot()})
-        if on_result is not None:
-            on_result(r, mon.fsm.state)
-        if max_windows is not None and stats.windows >= max_windows:
-            break
-    overflow = getattr(samples, "overflow", 0)
-    logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped, "queue_overflow": overflow,
-                             "window_resets": win.resets, "backend": model.info.active,
-                             "model_version": m.model_version, "explanations": mon.n_explanations,
-                             **{k: v for k, v in mon.snapshot().items() if k in ("health_index", "sensor_health",
-                                                                                   "novel_episodes")}})
+    error: Optional[str] = None
+    try:
+        for s in samples:
+            if stop is not None and stop:
+                break
+            stats.samples += 1
+            mode = s.meta.get("stimulus_mode") if s.meta else None
+            if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
+                stim_state = mode
+                kind = "inject" if "+inject" in s.source else "selftest"
+                logger.write("stimulus", {"t_mono": s.t_mono, "mode": mode, "active": mode != "off",
+                                          "stimulus_kind": kind, "source": s.source})
+            out = win.push(s)
+            if out is None:
+                continue
+            t, x = out
+            rep = check_window(win, t, x, vcfg)
+            r, records = mon.process(float(t[-1]), x, rep, s.source)
+            e2e_ms = (time.monotonic() - s.t_mono) * 1000.0
+            stats.windows += 1
+            stats.invalid_windows += 0 if rep.ok else 1
+            stats.infer_ms.append(r.latency_ms)
+            if measure_e2e:  # only meaningful when t_mono is the live monotonic clock
+                stats.e2e_ms.append(e2e_ms)
+            logger.write("window", r)
+            for kind, payload in records:
+                logger.write(kind, payload)
+            if spectrum_every_s > 0 and (t_spec is None or r.t_mono - t_spec >= spectrum_every_s):
+                t_spec = r.t_mono
+                logger.write("spectrum", {"t_mono": r.t_mono, **window_spectrum(x, m.sample_rate_hz)})
+            if t_snap is None or r.t_mono - t_snap >= snapshot_every_s:
+                t_snap = r.t_mono
+                logger.write("health", {"t_mono": r.t_mono, **mon.snapshot(), "sensor_stats": sensor_stats_of(samples)})
+            if on_result is not None:
+                on_result(r, mon.fsm.state)
+            if max_windows is not None and stats.windows >= max_windows:
+                break
+    except BaseException as exc:
+        if not getattr(exc, "clean_stop", False):  # e.g. the service's shutdown signal is not an error
+            error = f"{type(exc).__name__}: {exc}"
+        raise
+    finally:
+        # always written, also when the sensor/model failed: a crashed run still leaves its numbers
+        try:
+            snap = {k: v for k, v in mon.snapshot().items() if k in ("health_index", "sensor_health",
+                                                                     "novel_episodes")}
+        except Exception:  # noqa: BLE001 - the summary must not mask the original error
+            snap = {}
+        logger.write("summary", {**stats.summary(), "dropped_out_of_order": win.dropped,
+                                 "queue_overflow": getattr(samples, "overflow", 0),
+                                 "window_resets": win.resets, "backend": model.info.active,
+                                 "model_version": m.model_version, "explanations": mon.n_explanations,
+                                 **snap, "sensor_stats": sensor_stats_of(samples), "error": error})
     return stats

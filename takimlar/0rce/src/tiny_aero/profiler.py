@@ -203,6 +203,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--backend", choices=("cpu", "tidl", "auto"), default="cpu")
     p.add_argument("--allow-cpu-fallback", action="store_true")
     p.add_argument("--threads", type=int, default=1)
+    p.add_argument("--probe-timeout", type=float, default=20.0, help="TIDL availability probe timeout, seconds")
     p.add_argument("--windows", type=int, default=2000)
     p.add_argument("--stride", type=int, default=32)
     p.add_argument("--seed", type=int, default=0)
@@ -210,7 +211,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--out", default=None, help="write the JSON result here")
     a = p.parse_args(argv)
     model = OnnxModel(Path(a.model_dir), backend=a.backend, allow_cpu_fallback=a.allow_cpu_fallback,
-                      threads=a.threads)
+                      threads=a.threads, probe_timeout_s=a.probe_timeout)
     res = profile(model, n_windows=a.windows, stride=a.stride, include_explain=not a.no_explain, seed=a.seed)
     if a.out:
         Path(a.out).write_text(json.dumps(res, indent=2), encoding="utf-8")

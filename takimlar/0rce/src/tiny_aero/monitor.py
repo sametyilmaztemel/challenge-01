@@ -83,7 +83,10 @@ class Monitor:
         # device baseline (ADR-0009)
         self.device = None
         self.device_scores_idle = False
-        if device_baseline is not None and Path(device_baseline).is_file():
+        if device_baseline is not None and not Path(device_baseline).is_file():
+            # a typo must not silently switch the learn-and-monitor layer off (same rule as serve's config)
+            raise FileNotFoundError(f"device baseline not found: {device_baseline}")
+        if device_baseline is not None:
             from .baseline import DeviceAnomalyMonitor, DeviceBaseline
 
             bl = DeviceBaseline.load(Path(device_baseline))
