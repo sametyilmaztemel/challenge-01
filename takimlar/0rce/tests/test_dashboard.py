@@ -148,10 +148,13 @@ def test_health_records(srv):
                              "cnn_prediction": "normal"})
         lg.write("novelty", {"t_mono": 8.0, "state": "NOVEL_PATTERN_END"})
     s = _wait(port, lambda s: len(s["novelty"]) == 2 and s["health"] is not None
-              and s["health"]["t_mono"] == 699.0 and len(s["explanations"]) == 20)
-    assert len(s["health_history"]) == 600 and s["health_history"][-1]["t_mono"] == 699.0
+              and s["health"]["t_mono"] == 699.0 and s["explanations"][-1]["summary_tr"] == "ozet 24")
+    # the store keeps 600 points; the API thins them evenly to 150 and always includes the newest one
+    hh = s["health_history"]
+    assert len(hh) == 150 and hh[-1]["t_mono"] == 699.0 and hh[0]["t_mono"] >= 100.0
+    assert [p["t_mono"] for p in hh] == sorted(p["t_mono"] for p in hh)
     assert s["health"]["gyro_bias_dps"] == [0.1, -0.2, 0.3] and s["health"]["early_warning"] is True
-    assert s["explanations"][-1]["summary_tr"] == "ozet 24" and s["explanations"][0]["summary_tr"] == "ozet 5"
+    assert [e["summary_tr"] for e in s["explanations"]] == ["ozet 22", "ozet 23", "ozet 24"]  # only the newest
     assert [e["state"] for e in s["novelty"]] == ["NOVEL_PATTERN", "NOVEL_PATTERN_END"]
     assert s["novelty"][0]["top_features"][0]["feature"] == "ax_rms"
     assert s["health_events"][0]["state"] == "EARLY_WARNING" and s["health_events"][1]["flag"] == "gyro_bias_drift"
@@ -177,9 +180,14 @@ def test_spectrogram_records(srv):
     s = _wait(port, lambda s: len(s["spectrogram"]["frames"]) > 0
               and s["spectrogram"]["frames"][-1]["t"] == 299 * 0.25)
     sg = s["spectrogram"]
-    assert len(sg["freq_edges"]) == 49 and 0 < len(sg["frames"]) <= 120
+    assert len(sg["freq_edges"]) == 49 and 0 < len(sg["frames"]) <= 60 and sg["encoding"] == "hex8"
     fr = sg["frames"][-1]
-    assert len(fr["accel"]) == 48 and len(fr["gyro"]) == 48 and fr["dom_accel"] is not None
+    # 48 bins, 2 hex digits each, on one 0..255 scale shared by all returned frames
+    assert len(fr["accel"]) == 96 and len(fr["gyro"]) == 96 and fr["dom_accel"] is not None
+    vals = [int(q["accel"][i:i + 2], 16) for q in sg["frames"] for i in range(0, 96, 2)]
+    assert min(vals) == 0 and max(vals) == 255
+    lo, hi = sg["scale"]["accel"]
+    assert lo < hi
     ts = [q["t"] for q in sg["frames"]]
     assert ts == sorted(ts) and ts[0] >= (299 - 239) * 0.25  # only the last 240 are retained
     assert s["total_windows"] == 3 and len(s["windows"]) == 3  # other panels unaffected
@@ -247,8 +255,22 @@ def test_demo_view_served_and_offline(srv):
     code, body = _get(port, "/?view=demo")
     assert code == 200 and b'id="proof"' in body and b"body.demo" in body
     assert b"http://" not in body and b"https://" not in body
+    assert b"@import" not in body and b"url(" not in body and b"<link" not in body  # no fonts/CDN/stylesheets
     s = _wait(port, lambda s: s["summary"] is not None)
     assert "server_time" in s and "last_update" in s  # freshness indicator inputs
+
+
+def test_demo_view_headline_is_device_baseline():
+    """The demo headline is learn-and-monitor; the UAV classifier is relabelled as out of domain (ADR-0018)."""
+    from tiny_aero.dashboard.server import STATIC_INDEX
+    html = STATIC_INDEX.read_text(encoding="utf-8")
+    assert 'grid-template-areas:"dev spec" "dev uav"' in html  # device card spans the whole left column
+    assert "Öğren ve izle" in html and 'id="cdev"' in html
+    assert "eğitim alanı dışında (ADR-0018)" in html and "İHA sınıflandırıcısı" in html
+    for k in ("Sağlayıcı", "Çıkarım (son pencere)", "İşlenen pencere", "Kart", "Edge AI", "veri tazeliği"):
+        assert k in html  # proof strip
+    # chained polling only: never two requests in flight
+    assert "setTimeout(poll" in html and "setInterval(poll" not in html
 
 
 def test_stimulus_record_and_reset(srv):
@@ -288,3 +310,133 @@ def test_rotation_keeps_history_and_drains_old_file(tmp_path):
     tl.poll_once()
     tl.poll_once()
     assert st.total_windows == 5 and st.resets == 0
+
+
+# ------------------------------------------------------------------------------- payload, liveness, limits
+def _synthetic_log_120s(tmp_path):
+    """A 120 s synthetic run through the real runtime (CLI learn + synth) with an identity record first."""
+    import signal
+
+    from tiny_aero import cli
+    from tiny_aero.inference import OnnxModel, default_model_dir
+    from tiny_aero.runtime import identity_record
+
+    old = {sg: signal.getsignal(sg) for sg in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        bl, raw = tmp_path / "bl.json", tmp_path / "raw.jsonl"
+        assert cli.main(["learn", "--source", "synth", "--backend", "cpu", "--seconds", "20", "--out", str(bl),
+                         "--ignore-idle-gate"]) == 0
+        assert cli.main(["synth", "--backend", "cpu", "--seconds", "120", "--mode", "vibration", "--quiet",
+                         "--baseline", str(bl), "--log", str(raw)]) == 0
+    finally:
+        for sg, h in old.items():
+            signal.signal(sg, h)
+    log = tmp_path / "s120.jsonl"
+    ident = identity_record(OnnxModel(default_model_dir(), backend="cpu"), source="synthetic:vibration")
+    log.write_text(json.dumps({"kind": "identity", **ident}) + "\n" + raw.read_text())
+    return log
+
+
+def test_payload_small_for_120s_synthetic_log(tmp_path):
+    import gzip
+
+    log = _synthetic_log_120s(tmp_path)
+    httpd, tailer, state = make_server(str(log), "127.0.0.1", 0, poll_interval=0.05)
+    tailer.start()
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        port = httpd.server_address[1]
+        s = _wait(port, lambda s: s["summary"] is not None, timeout=15)
+        assert state.total_windows > 1000 and len(state.windows) == 600 and len(state.spectra) == 240
+        assert s["identity"] is not None and s["identity"]["host_id"] and s["device_baseline"] is not None
+        assert len(s["windows"]) <= 150 and len(s["spectrogram"]["frames"]) <= 60
+        assert len(s["health_history"]) <= 150 and all("dev_ratio" in p for p in s["health_history"])
+        code, raw = _get(port, "/api/state")
+        assert code == 200 and len(raw) < 60_000, len(raw)  # one update, uncompressed
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        c.request("GET", "/api/state", headers={"Accept-Encoding": "gzip, deflate"})
+        r = c.getresponse()
+        body = r.read()
+        c.close()
+        assert r.getheader("Content-Encoding") == "gzip" and len(body) < len(raw) / 2
+        assert json.loads(gzip.decompress(body))["total_windows"] == s["total_windows"]
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        c.request("GET", "/api/state", headers={"Accept-Encoding": "gzip;q=0, identity"})
+        r = c.getresponse()
+        assert r.getheader("Content-Encoding") is None and json.loads(r.read())["total_windows"]
+        c.close()
+    finally:
+        httpd.stopping.set()
+        httpd.shutdown()
+        tailer.stop()
+        httpd.server_close()
+
+
+@pytest.mark.parametrize("source,live", [
+    ("synthetic:rest", False), ("replay:flight.csv", False), ("dryrun-sim:icm20948-spi", False),
+    ("dryrun-sim:icm20948-spi+selftest", False), ("icm20948-spi", True), ("icm20948-spi+selftest", True)])
+def test_only_onboard_sensor_is_live(source, live):
+    """Replay, synthetic and dry-run never show as LIVE, even when an identity record claims a live source."""
+    from tiny_aero.dashboard.server import DashboardState
+    st = DashboardState()
+    st.add_line(json.dumps({"kind": "identity", "source": "icm20948-spi", "board_model": None}))
+    st.add_line(json.dumps({"kind": "window", "t_mono": 1.0, "source": source, "predicted": "normal",
+                            "probs": {"normal": 1.0}, "valid": True}))
+    assert st.snapshot()["is_live"] is live
+
+
+def test_identity_cleared_on_truncation():
+    from tiny_aero.dashboard.server import DashboardState
+    st = DashboardState()
+    st.add_line(json.dumps({"kind": "identity", "board_model": "x", "session_providers": ["CPUExecutionProvider"]}))
+    assert st.snapshot()["identity"]["board_model"] == "x"
+    st.reset()
+    assert st.snapshot()["identity"] is None
+
+
+def test_timeouts_and_stream_caps(srv):
+    from tiny_aero.dashboard.server import MAX_STREAMS, Handler
+    assert Handler.timeout == 10.0
+    port, _ = srv
+    # loopback by default
+    import inspect
+
+    from tiny_aero.dashboard import server as srvmod
+    assert inspect.signature(srvmod.make_server).parameters["host"].default == "127.0.0.1"
+    conns = []
+    try:
+        for _ in range(MAX_STREAMS):
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/api/stream")
+            r = c.getresponse()
+            assert r.status == 200 and r.fp.readline().startswith(b"data: ")
+            conns.append((c, r))
+        assert _get(port, "/api/stream")[0] == 503  # over the cap
+    finally:
+        for c, _ in conns:
+            c.close()
+
+
+def test_stream_ends_after_max_duration(tmp_path):
+    log = tmp_path / "rt.jsonl"
+    _write(log)
+    httpd, tailer, _ = make_server(str(log), "127.0.0.1", 0, poll_interval=0.05)
+    httpd.stream_max_s = 0.5
+    tailer.start()
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        port = httpd.server_address[1]
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        t0 = time.time()
+        c.request("GET", "/api/stream")
+        r = c.getresponse()
+        r.read()  # returns only when the server closes the stream
+        assert time.time() - t0 < 4.0
+        c.close()
+        code, _ = _get(port, "/api/stream")  # the slot was released
+        assert code == 200
+    finally:
+        httpd.stopping.set()
+        httpd.shutdown()
+        tailer.stop()
+        httpd.server_close()
