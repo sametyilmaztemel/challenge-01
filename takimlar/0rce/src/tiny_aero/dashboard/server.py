@@ -19,6 +19,7 @@ from typing import Deque, Dict, Optional
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
 MAX_LINE = 1 << 20  # ignore absurd lines (1 MiB)
 LIVE_PREFIXES = ("icm20948",)  # allow-list: only the real on-board sensor counts as live; anything else is replay
+LIVE_MAX_AGE_S = 5.0  # a window older than this (server clock, time it was read) is stale: not live
 
 
 # /api/state is polled once per second, often through an SSH tunnel: every list it returns is capped and
@@ -26,8 +27,9 @@ LIVE_PREFIXES = ("icm20948",)  # allow-list: only the real on-board sensor count
 API_WINDOWS = 150  # newest window records returned (slim form: only what the page plots)
 API_SPECTRUM_FRAMES = 60  # spectrogram frames returned (the store keeps up to 240)
 API_HEALTH_POINTS = 150  # health-trend points returned, thinned evenly over the stored ~10 min
-API_EVENTS = 40  # rows of each event list returned (the page shows at most 40)
-API_EXPLANATIONS = 3  # the page shows only the newest explanation
+API_EVENTS = 40  # UAV state-machine transitions returned (slim rows; the page shows at most 40)
+API_EVENT_ROWS = 40  # health + novelty + device rows returned COMBINED (the page shows the newest 40 of them)
+API_EXPLANATIONS = 1  # the page shows only the newest explanation
 STREAM_MAX_S = 300.0  # an SSE stream is closed after this long (the client may reconnect)
 MAX_STREAMS = 2  # concurrent SSE streams; more get 503
 HANDLER_TIMEOUT_S = 10.0  # socket timeout of every request (a stalled tunnel cannot pin a thread forever)
@@ -84,6 +86,53 @@ def _slim_window(w: dict) -> dict:
             "p_normal": _r(probs.get("normal"), 4), "valid": w.get("valid")}
 
 
+REASON_MAX = 120  # characters of a free-text reason returned per row (the table cell is one line anyway)
+
+
+def _clip(v):
+    return v[:REASON_MAX] if isinstance(v, str) else v
+
+
+def _slim_event(e: dict) -> dict:
+    return {k: _clip(_r(e.get(k), 4)) for k in ("t_mono", "state", "previous", "label", "confidence", "reason")}
+
+
+def _slim_row(e: dict, full: bool) -> dict:
+    """One health/novelty/device record with only the fields the page reads. ``top_features`` is kept in
+    full (5) only on the record a card details (``full``); table rows need just the first one."""
+    keep = ("t_mono", "kind", "flag", "active", "state", "health_index", "reason", "score", "threshold",
+            "nearest_class", "cnn_prediction")
+    out = {k: _clip(_r(e[k], 4)) for k in keep if k in e}
+    tf = e.get("top_features")
+    if isinstance(tf, list) and tf:
+        out["top_features"] = [{"feature": x.get("feature"), "z": _r(x.get("z"), 2)}
+                               for x in tf[:5 if full else 1] if isinstance(x, dict)]
+    return out
+
+
+def _event_rows(lists: Dict[str, list], pinned_state: Dict[str, str], n: int) -> Dict[str, list]:
+    """The newest ``n`` rows across all ``lists`` together (that is what the page's table shows), plus,
+    per list, its newest record and its newest record in ``pinned_state`` (the cards read those)."""
+    keys = []
+    for name, recs in lists.items():
+        for i, e in enumerate(recs):
+            t = e.get("t_mono")
+            keys.append((t if isinstance(t, (int, float)) else float("-inf"), name, i))
+    chosen = {(name, i) for _, name, i in sorted(keys, key=lambda k: (k[0], k[2]))[-n:]} if n > 0 else set()
+    out = {}
+    for name, recs in lists.items():
+        full_i = None
+        if recs:
+            chosen.add((name, len(recs) - 1))
+            st = pinned_state.get(name)
+            hits = [i for i, e in enumerate(recs) if st is not None and e.get("state") == st]
+            full_i = hits[-1] if hits else None
+            if full_i is not None:
+                chosen.add((name, full_i))
+        out[name] = [_slim_row(e, i == full_i) for i, e in enumerate(recs) if (name, i) in chosen]
+    return out
+
+
 class DashboardState:
     """Thread-safe bounded store of the parsed log."""
 
@@ -108,6 +157,8 @@ class DashboardState:
         self.resets = 0
         self.version = 0
         self.updated = None  # wall time of last record
+        self.window_seen_at = None  # server wall time when the newest window was read
+        self.summary_after_window = False  # a summary (end of run) arrived after the newest window
 
     def reset(self) -> None:
         with self.lock:
@@ -124,6 +175,8 @@ class DashboardState:
             self.stimulus = None
             self.severity = None
             self.identity = None
+            self.window_seen_at = None
+            self.summary_after_window = False
             self.total_windows = 0
             self.resets += 1
             self.version += 1
@@ -147,10 +200,13 @@ class DashboardState:
                 sev = rec.get("severity")
                 self.severity = sev if isinstance(sev, dict) else None
                 self.total_windows += 1
+                self.window_seen_at = time.time()
+                self.summary_after_window = False
             elif kind == "event":
                 self.events.append(rec)
             elif kind == "summary":
                 self.summary = rec
+                self.summary_after_window = True
             elif kind == "health":
                 self.health = rec
                 db = rec.get("device_baseline") if isinstance(rec.get("device_baseline"), dict) else {}
@@ -191,28 +247,43 @@ class DashboardState:
             source = last.get("source") if last else None
             health = self.health
             dev_bl = health.get("device_baseline") if isinstance(health, dict) else None
+            now = time.time()
+            onboard = source is not None and str(source).startswith(LIVE_PREFIXES)
+            fresh = self.window_seen_at is not None and now - self.window_seen_at <= LIVE_MAX_AGE_S
+            # live = on-board sensor AND the run has not ended AND windows are still arriving; an archived
+            # board log (ended, or simply old) is a recording and must never show as LIVE
+            live_reason = None
+            if onboard and self.summary_after_window:
+                live_reason = "ended"
+            elif onboard and not fresh:
+                live_reason = "stale"
+            rows = _event_rows({"health_events": list(self.health_events), "novelty": list(self.novelty),
+                                "device_events": list(self.device_events)},
+                               {"novelty": "NOVEL_PATTERN", "device_events": "DEVICE_ANOMALY"}, API_EVENT_ROWS)
             return {
                 "version": self.version,
-                "server_time": time.time(),
+                "server_time": now,
                 "last_update": self.updated,
                 "state": ev[-1]["state"] if ev else ("INITIALIZING" if last is None else "NORMAL"),
                 "last_window": last,
                 "source": source,
                 # allow-list on the WINDOW source: replay, synthetic and dry-run ("dryrun-sim:") are never live
-                "is_live": None if source is None else str(source).startswith(LIVE_PREFIXES),
+                "is_live": None if source is None else (onboard and live_reason is None),
+                "not_live_reason": None if source is None or (onboard and live_reason is None)
+                else (live_reason or "replay"),
                 "identity": self.identity,
                 "windows": [_slim_window(w) for w in wins[-API_WINDOWS:]],
                 "windows_in_store": len(wins),
-                "events": ev[-API_EVENTS:],
+                "events": [_slim_event(e) for e in ev[-API_EVENTS:]],
                 "summary": self.summary,
                 "health": self.health,
                 "health_history": _thin(list(self.health_history), API_HEALTH_POINTS),
                 "explanations": list(self.explanations)[-API_EXPLANATIONS:],
-                "health_events": list(self.health_events)[-API_EVENTS:],
-                "novelty": list(self.novelty)[-API_EVENTS:],
+                "health_events": rows["health_events"],
+                "novelty": rows["novelty"],
                 "spectrogram": _spectrogram(spec),
                 "severity": self.severity,
-                "device_events": list(self.device_events)[-API_EVENTS:],
+                "device_events": rows["device_events"],
                 "stimulus": self.stimulus,
                 "device_baseline": dev_bl if isinstance(dev_bl, dict) else None,
                 "total_windows": self.total_windows,

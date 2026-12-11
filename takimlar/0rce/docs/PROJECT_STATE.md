@@ -24,7 +24,7 @@ Son güncelleme: 2026-12-11. Genel durum: **YAZILIM HAZIR / GERÇEK O1'DE ÇALI�
 
 - Uzaktan erişim demosu (ADR-0013; forum /t/1049): IMU öz-test uyarımı (`live --stimulus selftest`, `scripts/stimulus.sh`), etiketli yazılım enjeksiyonu yedeği, pano uyarım bandı, `scripts/demo_remote.sh`, `tiny_aero selftest` ölçümü; simülasyonda (varsayılan öz-test büyüklükleri) kare dalgada cihaz anomalisi 0,33–0,46 s, 50 ms darbe yalnızca ≥25 mg varsayımında algılandı, dinlenmede yanlış bölüm 0. Forum cevabı belgelerle çelişiyor (BLOCKERS B9).
 
-- Uzaktan oturum araçları: `scripts/remote_session.sh` (ön kontrol, ölçümler, otomatik demo provası, sonuç paketi), `scripts/rehearsal_summary.py`, `scripts/unpack_results.sh` (sha256 ve yol denetimi), pano tek ekran demo görünümü (`?view=demo`: arka uç, pencere aralığı, veri tazeliği, saat).
+- Uzaktan oturum araçları: `scripts/remote_session.sh` (ön kontrol, ölçümler, otomatik demo provası, sonuç paketi), `scripts/rehearsal_summary.py`, `scripts/unpack_results.sh` (sha256 ve yol denetimi), pano tek ekran demo görünümü (`?view=demo`: manşette "öğren ve izle" cihaz anomalisi kartı; İHA kartı ADR-0018 gereği "eğitim alanı dışında" notuyla küçük; kanıt şeridinde sağlayıcı, pencere başı gecikme, işlenen pencere, pencere aralığı, kimlik kaydından kart/`host_id`, veri tazeliği, saat; `LIVE` yalnızca karttaki sensör, bitmemiş koşu ve ≤5 s taze veriyle).
 
 - Kuru çalıştırma (`remote_session.sh --dry-run`): simüle IMU + CPU ile tüm oturum akışı ARM64 konteynerinde root olarak gerçek zamanda çalıştı (prova, demo_remote, base64 paketi).
 

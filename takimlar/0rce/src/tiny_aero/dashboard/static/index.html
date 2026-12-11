@@ -220,14 +220,16 @@ const INFERNO=(()=>{const st=[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,7
   for(let i=0;i<256;i++){const t=i/255*(st.length-1),k=Math.min(st.length-2,Math.floor(t)),u=t-k;o.push(st[k].map((v,j)=>Math.round(v+(st[k+1][j]-v)*u)))}return o})();
 function unhex(x){if(Array.isArray(x))return x;const o=[];if(typeof x==="string")for(let i=0;i+1<x.length;i+=2)o.push(parseInt(x.substr(i,2),16));return o}
 function drawSpec(cv,fr,key,domKey,edges){
-  const c=cv.getContext("2d"),w=cv.width,h=cv.height,L=40,B=14,pw=w-L,ph=h-B;c.fillStyle="#12151a";c.fillRect(0,0,w,h);
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height,fs=DEMO&&h>=120?13:10,B=14,ph=h-B;
+  c.font=fs+"px ui-monospace,Menlo,monospace";
+  const L=Math.max(40,Math.ceil(c.measureText("150 Hz").width)+8),pw=w-L;  // labels never run into the heatmap
+  c.fillStyle="#12151a";c.fillRect(0,0,w,h);
   if(!fr.length||!edges.length)return;
   let lo=Infinity,hi=-Infinity;for(const q of fr)for(const v of q[key]){if(v<lo)lo=v;if(v>hi)hi=v}
   hi=Math.max(hi,lo+1);const nb=fr[0][key].length,nf=fr.length,cw=pw/Math.max(nf,1),rh=ph/Math.max(nb,1);
   fr.forEach((q,i)=>{for(let b=0;b<nb;b++){const u=Math.max(0,Math.min(1,(q[key][b]-lo)/(hi-lo)));const k=INFERNO[Math.round(u*255)];
     c.fillStyle="rgb("+k[0]+","+k[1]+","+k[2]+")";c.fillRect(L+i*cw,ph-(b+1)*rh,Math.ceil(cw)+.5,Math.ceil(rh)+.5)}});
-  const fs=DEMO&&h>=120?13:10;
-  const nyq=edges[edges.length-1];c.fillStyle="#8a94a3";c.font=fs+"px ui-monospace,Menlo,monospace";c.strokeStyle="#2a303a";c.lineWidth=1;
+  const nyq=edges[edges.length-1];c.fillStyle="#8a94a3";c.strokeStyle="#2a303a";c.lineWidth=1;
   const step=ph/nyq*50<12?100:50;  // keep the frequency labels readable on short canvases
   for(const hz of[0,50,100,150]){if(hz>nyq||hz%step)continue;const y=ph-hz/nyq*ph;c.fillText(hz+" Hz",1,Math.max(9,Math.min(ph,y+(hz===0?-2:3))));c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke()}
   const d=fr[fr.length-1][domKey];
@@ -273,9 +275,16 @@ function renderUav(s){
   const lw=s.last_window,st=s.state||"UNKNOWN",be=lw?lw.backend:null;
   $("uavt").textContent="İHA sınıflandırıcısı ("+(be==="tidl"?"TIDL":be?String(be).toUpperCase():"-")+")";
   const b=$("ubadge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
-  $("upred").textContent=lw?lw.predicted:"-";$("uconf").textContent=lw?"güven "+f(lw.confidence,2):"";
+  $("upred").textContent=lw?predText(lw):"-";$("uconf").textContent=lw&&lw.predicted!=="idle"?"güven "+f(lw.confidence,2):"";
   $("uprobs").innerHTML=lw?Object.entries(lw.probs||{}).map(([k,v])=>barRow(k,v)).join(""):'<span class="mut">pencere yok</span>';
   $("uev").innerHTML=s.events.slice(-3).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("")||"<tr><td colspan=3 class='mut'>geçiş yok</td></tr>";
+}
+// "idle" is the rule-based rest gate (valid, still window), not a model class: say so and show the model's
+// own top class next to it, so the label and the probability bars never read as a contradiction
+function predText(lw){
+  if(lw.predicted!=="idle")return lw.predicted;
+  const top=Object.entries(lw.probs||{}).sort((a,b)=>b[1]-a[1])[0];
+  return "idle (boşta kapısı, model kararı değil)"+(top?" · model: "+top[0]+" %"+f(top[1]*100,0):"");
 }
 function safe(fn,s){try{fn(s)}catch(e){}}
 let LAST=null;
@@ -290,14 +299,15 @@ function render(s){
   // LIVE only when the server's allow-list says so (on-board sensor); replay/synthetic/dry-run never are
   if(s.source==null){p.textContent="NO SOURCE";p.className="pill nosrc"}
   else if(s.is_live===true){p.textContent="LIVE: "+s.source;p.className="pill live"}
-  else{p.textContent="NOT LIVE (replay/synthetic): "+s.source;p.className="pill nonlive"}
+  else{const why=s.not_live_reason==="ended"?"kayıt: koşu bitti":s.not_live_reason==="stale"?"kayıt/bayat: yeni pencere yok":"replay/synthetic";
+    p.textContent="NOT LIVE ("+why+"): "+s.source;p.className="pill nonlive"}
   const sb=$("stim"),sr=s.stimulus;
   if(sr&&sr.active){sb.className=sr.stimulus_kind==="inject"?"inj":"st";
     sb.textContent=sr.stimulus_kind==="inject"
       ?"YAZILIM ENJEKSİYONU AÇIK ("+sr.mode+"): gerçek sensör akışına sentetik sinyal EKLENİYOR — fiziksel olay değil"
       :"SENSÖR ÖZ-TEST UYARIMI AÇIK ("+sr.mode+"): ICM-20948 kendi ölçüm elemanını elektrostatik saptırıyor — kart hareket etmiyor, mekanik arıza değil"}
   else{sb.className="";sb.textContent=""}
-  $("pred").textContent=lw?lw.predicted:"-";$("conf").textContent=lw?"confidence "+f(lw.confidence,3):"";
+  $("pred").textContent=lw?predText(lw):"-";$("conf").textContent=lw?"confidence "+f(lw.confidence,3):"";
   const pr=$("probs");pr.innerHTML="";
   if(lw){for(const [k,v] of Object.entries(lw.probs||{})){const r=document.createElement("div");r.className="bar";
     r.innerHTML='<span class="n">'+esc(k)+'</span><span class="t"><span class="f" style="display:block;width:'+(Math.max(0,Math.min(1,v))*100)+'%"></span></span><span class="v mono">'+f(v,3)+'</span>';pr.appendChild(r)}}

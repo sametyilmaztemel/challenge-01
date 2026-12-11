@@ -154,7 +154,7 @@ def test_health_records(srv):
     assert len(hh) == 150 and hh[-1]["t_mono"] == 699.0 and hh[0]["t_mono"] >= 100.0
     assert [p["t_mono"] for p in hh] == sorted(p["t_mono"] for p in hh)
     assert s["health"]["gyro_bias_dps"] == [0.1, -0.2, 0.3] and s["health"]["early_warning"] is True
-    assert [e["summary_tr"] for e in s["explanations"]] == ["ozet 22", "ozet 23", "ozet 24"]  # only the newest
+    assert [e["summary_tr"] for e in s["explanations"]] == ["ozet 24"]  # only the newest (the page shows one)
     assert [e["state"] for e in s["novelty"]] == ["NOVEL_PATTERN", "NOVEL_PATTERN_END"]
     assert s["novelty"][0]["top_features"][0]["feature"] == "ax_rms"
     assert s["health_events"][0]["state"] == "EARLY_WARNING" and s["health_events"][1]["flag"] == "gyro_bias_drift"
@@ -383,6 +383,133 @@ def test_only_onboard_sensor_is_live(source, live):
     st.add_line(json.dumps({"kind": "window", "t_mono": 1.0, "source": source, "predicted": "normal",
                             "probs": {"normal": 1.0}, "valid": True}))
     assert st.snapshot()["is_live"] is live
+
+
+def _board_win(t):
+    return json.dumps({"kind": "window", "t_mono": t, "source": "icm20948-spi+selftest", "predicted": "idle",
+                       "confidence": 0.99, "probs": {"normal": 0.01, "abnormal_vibration": 0.99}, "valid": True})
+
+
+def test_finished_or_stale_board_log_is_not_live(monkeypatch):
+    """An archived board recording is not a live run: once the run ended (summary after the newest window)
+    or no new window arrived for LIVE_MAX_AGE_S, is_live is False even though the source is the sensor."""
+    from tiny_aero.dashboard import server as srvmod
+    st = srvmod.DashboardState()
+    st.add_line(_board_win(1.0))
+    s = st.snapshot()
+    assert s["is_live"] is True and s["not_live_reason"] is None
+    st.add_line(json.dumps({"kind": "summary", "windows": 1.0}))
+    s = st.snapshot()
+    assert s["is_live"] is False and s["not_live_reason"] == "ended"
+    st.add_line(_board_win(2.0))  # a new run appended to the same file is live again
+    assert st.snapshot()["is_live"] is True
+    now = time.time()
+    monkeypatch.setattr(srvmod.time, "time", lambda: now + srvmod.LIVE_MAX_AGE_S + 1.0)
+    s = st.snapshot()
+    assert s["is_live"] is False and s["not_live_reason"] == "stale"
+    st2 = srvmod.DashboardState()
+    st2.add_line(json.dumps({"kind": "window", "t_mono": 1.0, "source": "synthetic:rest", "probs": {}}))
+    assert st2.snapshot()["not_live_reason"] == "replay"
+
+
+def test_real_board_log_replay_not_live():
+    """The archived O1 board rehearsal log (ends with a summary) must never show as LIVE."""
+    from pathlib import Path
+
+    from tiny_aero.dashboard.server import DashboardState
+    log = Path(__file__).resolve().parents[1] / "benchmarks/o1_2026-12-11/oturum_olcumleri_r2/rehearsal.jsonl"
+    if not log.exists():
+        pytest.skip("board rehearsal log not present")
+    st = DashboardState()
+    for ln in log.read_text().splitlines():
+        st.add_line(ln)
+    s = st.snapshot()
+    assert s["source"].startswith("icm20948") and s["is_live"] is False and s["not_live_reason"] == "ended"
+
+
+def _heavy_log_lines():
+    """Every stored list at its cap, with large records (long reasons, many top features, full spectra)."""
+    import random
+    rnd = random.Random(0)
+    tf = [{"feature": "g%s_band%d-%dHz" % ("xyz"[i % 3], i * 25, i * 25 + 25), "z": rnd.uniform(1, 60)}
+          for i in range(8)]
+    edges = [round(i * 3.90625, 2) for i in range(49)]  # 48 bins: the runtime default (spectrum.py)
+    yield json.dumps({"kind": "identity", "board_model": "board", "host_id": "h" * 16, "source": "icm20948-spi",
+                      "session_providers": ["TIDLExecutionProvider", "CPUExecutionProvider"]})
+    reason = "H 23.3 < 73 for 12.3 s; main contributor impact_or_shock (ewma p=0.74) " * 4  # clipped to 120
+    for i in range(700):
+        t = 1000.0 + i * 0.1171875
+        yield json.dumps({"kind": "window", "t_mono": t, "source": "icm20948-spi+selftest", "predicted": "idle",
+                          "confidence": rnd.random(), "probs": {"normal": rnd.random(),
+                                                                "abnormal_vibration": rnd.random(),
+                                                                "impact_or_shock": rnd.random()},
+                          "valid": True, "issues": [], "latency_ms": 1.8, "backend": "tidl",
+                          "model_version": "tmn-w-375hz-dcyf-sev-v2", "severity": None})
+        yield json.dumps({"kind": "spectrum", "t_mono": t, "freq_edges": edges,
+                          "accel": [rnd.uniform(-6, 2) for _ in range(48)],
+                          "gyro": [rnd.uniform(-6, 2) for _ in range(48)],
+                          "dominant_hz_accel": rnd.uniform(0, 180), "dominant_hz_gyro": rnd.uniform(0, 180)})
+        yield json.dumps({"kind": "event", "t_mono": t, "t_wall": 1.8e9 + t, "state": "SUSPECTED_ANOMALY",
+                          "previous": "NORMAL", "label": "impact_or_shock", "confidence": rnd.random(),
+                          "reason": reason})
+        yield json.dumps({"kind": "health_event", "t_mono": t, "category": "health", "state": "EARLY_WARNING",
+                          "previous": "OK", "reason": reason, "health_index": 23.25, "slope_per_min": 0.0})
+        yield json.dumps({"kind": "novelty", "t_mono": t, "state": "NOVEL_PATTERN", "score": 12.5,
+                          "threshold": 3.2, "nearest_class": "abnormal_vibration",
+                          "cnn_prediction": "impact_or_shock", "top_features": tf})
+        yield json.dumps({"kind": "device", "t_mono": t, "state": "DEVICE_ANOMALY", "feature_kind": "bands",
+                          "score": 156.7, "threshold": 10.39, "top_features": tf})
+        yield json.dumps({"kind": "health", "t_mono": t, "fsm_state": "NORMAL", "health_index": 50.0,
+                          "sensor_health": 100.0, "reason": reason, "class_ewma": {"normal": 0.5},
+                          "device_baseline": {"feature_kind": "bands", "threshold": 10.39, "last_score": 30.0,
+                                              "active": True, "episodes": 3, "windows": 700,
+                                              "novel_windows": 90}})
+        if i % 10 == 0:
+            yield json.dumps({"kind": "explanation", "t_mono": t, "state": "SUSPECTED_ANOMALY", "target": 2,
+                              "target_class": "impact_or_shock", "target_prob": 0.99, "summary_tr": reason,
+                              "axis_attribution": {a: {"share": 0.1, "drop": 0.2}
+                                                   for a in ("ax", "ay", "az", "gx", "gy", "gz")},
+                              "sensor_attribution": {"accel": {"share": 0.5}, "gyro": {"share": 0.5}},
+                              "frequency_attribution": {"axis": "gz", "model_band_hz": [0, 25],
+                                                        "bands": [{"band_hz": [k * 25, k * 25 + 25], "drop": 0.1}
+                                                                  for k in range(8)]}})
+
+
+def test_payload_small_with_every_list_at_cap():
+    """Worst case: every list full, long records. One /api/state update stays under 60 KB uncompressed;
+    the health/novelty/device rows are capped TOGETHER (the page's table shows the newest 40 of them)."""
+    from tiny_aero.dashboard.server import API_EVENT_ROWS, DashboardState
+    st = DashboardState()
+    for ln in _heavy_log_lines():
+        st.add_line(ln)
+    assert len(st.device_events) == 50 and len(st.novelty) == 50 and len(st.health_events) == 50
+    s = st.snapshot()
+    rows = len(s["health_events"]) + len(s["novelty"]) + len(s["device_events"])
+    assert rows <= API_EVENT_ROWS + 3  # + the pinned newest/anomaly records the cards read
+    dev = [e for e in s["device_events"] if e["state"] == "DEVICE_ANOMALY"]
+    assert len(dev[-1]["top_features"]) == 5 and all(len(e["top_features"]) == 1 for e in dev[:-1])
+    assert "t_wall" not in s["events"][-1] and s["events"][-1]["state"] == "SUSPECTED_ANOMALY"
+    assert len(s["events"][-1]["reason"]) <= 120 and len(s["health_events"][-1]["reason"]) <= 120
+    raw = json.dumps(s, separators=(",", ":")).encode()  # as the server encodes it
+    assert len(raw) < 60_000, len(raw)
+
+
+def test_payload_small_for_real_board_log():
+    from pathlib import Path
+
+    from tiny_aero.dashboard.server import DashboardState
+    log = Path(__file__).resolve().parents[1] / "benchmarks/o1_2026-12-11/oturum_olcumleri_r2/rehearsal.jsonl"
+    if not log.exists():
+        pytest.skip("board rehearsal log not present")
+    st = DashboardState()
+    lines = log.read_text().splitlines()
+    for ln in lines:
+        st.add_line(ln)
+    dev = [ln for ln in lines if '"kind": "device"' in ln]
+    for _ in range(10):  # replay its device events until that list is full (as in a longer demo)
+        for ln in dev:
+            st.add_line(ln)
+    assert len(json.dumps(st.snapshot(), separators=(",", ":")).encode()) < 60_000
 
 
 def test_identity_cleared_on_truncation():

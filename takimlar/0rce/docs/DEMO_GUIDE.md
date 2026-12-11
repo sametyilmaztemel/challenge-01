@@ -129,9 +129,21 @@ bash scripts/stimulus.sh pulse 50           # tek darbe (alarm beklenmez, aşağ
   ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §2).
 - Çekim başarısızsa terminal 1 Ctrl-C ile kapatılır, `bash scripts/stimulus.sh off` verilir ve baştan alınır.
 
-Pano için tarayıcıda `http://127.0.0.1:8765/?view=demo` açılır. Bu görünüm 1920×1080 tek ekrana sığar; üst
-şeritte canlılık kanıtları görünür: arka uç (TIDL), model sürümü, sensör saatine göre pencere
-aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir, işlem hızını değil), son verinin kaç saniye önce geldiği (2 s'yi aşarsa kırmızı) ve saat.
+Pano için tarayıcıda `http://127.0.0.1:8765/?view=demo` açılır. Bu görünüm 1920×1080 ve 1280×720'de tek ekrana
+sığar. Düzen:
+- **Manşet kartı "Öğren ve izle — cihaz anomalisi"**: kartın kendi dinlenme verisinden öğrenilen taban
+  (ADR-0009), skor/eşik oranı ve eğilimi, son tespitte öne çıkan özellikler. Demodaki asıl iddia budur.
+- **İHA sınıflandırıcısı kartı** küçük ve "eğitim alanı dışında (ADR-0018)" notuyla gösterilir: masadaki kart
+  bu modelin alanı değildir, etiket teşhis değildir; yalnızca modelin cihazda (TIDL/CPU) çalıştığını gösterir.
+  `idle` etiketi kural tabanlı boşta kapısıdır (model kararı değil); yanında modelin en olası sınıfı yazar.
+- **Üst kanıt şeridi**: sağlayıcı (kimlik kaydındaki ilk oturum sağlayıcısı, TIDL ise yeşil), son pencerenin
+  çıkarım gecikmesi, işlenen pencere sayısı, pencere aralığı (sensör saatine göre, beklenen ≈85,3 ms; sensörün
+  çıkış hızını gösterir, işlem hızını değil), kimlik kaydından kart modeli ve makine kimliği özeti (`host_id`),
+  Edge AI / ONNX Runtime sürümleri, model sürümü, saat ve verinin kaç saniye önce geldiği (2 s'yi aşarsa kırmızı).
+- **Kaynak etiketi**: `LIVE: icm20948-…` yalnızca kaynak karttaki sensörse, koşu bitmemişse (pencereden sonra
+  `summary` gelmemişse) ve son pencere 5 s içinde okunduysa görünür. Bitmiş ya da bayat bir kart kaydı
+  `NOT LIVE (kayıt: koşu bitti)` / `NOT LIVE (kayıt/bayat: …)`, replay/sentetik/kuru çalıştırma
+  `NOT LIVE (replay/synthetic)` olarak gösterilir; eski bir kayıt canlı diye sunulamaz.
 
 Önerilen 60–75 s akış:
 1. Kimlik satırları: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.

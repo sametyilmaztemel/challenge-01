@@ -76,10 +76,14 @@ derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`AR
   Uzaktan izleme SSH tüneliyle yapılır (`ssh -L 8765:127.0.0.1:8765`); pano bu yüzden tünel dostu ve sınırlıdır:
   her isteğin soket zaman aşımı 10 s; sayfa `/api/state`'i zincirleme `setTimeout` ile sorar (aynı anda tek
   istek, takılan istek 8 s'de iptal); `/api/state` geçmişi kırpar (en çok 150 pencere, 60 spektrum karesi, 150
-  sağlık noktası, liste başına 40 olay) ve istemci izin verirse gzip ile sıkıştırılır; `/api/stream` (SSE) en
+  sağlık noktası, 40 durum geçişi, sağlık/örüntü/cihaz olaylarından toplamda en yeni 40 satır, yalnızca sayfanın
+  okuduğu alanlar, neden metni ≤120 karakter) ve istemci izin verirse gzip ile sıkıştırılır; `/api/stream` (SSE) en
   çok 2 eşzamanlı akış ve akış başına 300 s ile sınırlıdır (fazlası 503). Sayfa dış kaynak (CDN, yazı tipi)
   yüklemez. Testler: `test_payload_small_for_120s_synthetic_log` (120 s sentetik günlükte bir güncelleme
-  < 60 KB), `test_timeouts_and_stream_caps`, `test_stream_ends_after_max_duration`, `test_only_onboard_sensor_is_live`.
+  < 60 KB), `test_payload_small_with_every_list_at_cap` (her liste dolu, uzun kayıtlar), `test_payload_small_for_real_board_log`,
+  `test_timeouts_and_stream_caps`, `test_stream_ends_after_max_duration`, `test_only_onboard_sensor_is_live`,
+  `test_finished_or_stale_board_log_is_not_live`, `test_real_board_log_replay_not_live` (bitmiş ya da bayat kart
+  kaydı `LIVE` görünmez).
 - İsteğe bağlı MAVLink telemetrisi (`mavlink_out.py`, varsayılan kapalı) yalnızca yapılandırılmış tek hedefe
   **giden** UDP paketi gönderir, hiçbir paket dinlemez ve hiçbir komut göndermez (pasif). Servis panosu da
   yapılandırma düzeyinde loopback dışına açılamaz (`service.load_config` reddeder).
