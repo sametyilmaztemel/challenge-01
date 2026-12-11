@@ -40,6 +40,33 @@ aşağıdaki seçim kuralı test verisine dokunmaz.
 - **Jüri değerlendirmesi değişmez:** `sonuc.json` pencere düzeyindedir; durum makinesi resmî metriği
   etkilemez.
 
-## Sonuç
+## Sonuç (2026-12-11)
 
-(Ölçümden sonra eklenecek.)
+**Seçim** (yalnızca eğitim ve doğrulama; `benchmarks/dogrulama_2026-12-09/alarm_kaliciligi_secim.json`):
+- 12 adayın hepsi kısıtları sağladı.
+- Yanlış alarm, `enter_count` 2'de 3 bölümdü (65,1/sa); 6 ve üstünde 0 oldu.
+- Kural, 0 yanlış alarmlılar arasından en küçük `enter_count`'u ve `exit_count`'u seçti: **(6, 3)**.
+- Eğitim ve doğrulamada bu adayla tespit 26/26 akışta gerçekleşti; ortanca gecikme 0,80 s, en kötüsü 1,90 s;
+  arızalı uçuşlarda ANOMALY oranı 0,934.
+- Bu değer, test çalıştırılmadan önce çalışma zamanının yeni varsayılanı oldu (`src/tiny_aero/events.py`).
+
+**Test** (tek çalıştırma; `benchmarks/dogrulama_2026-12-09/alarm_kaliciligi_test.json`; O1 ölçümü değildir):
+
+| Ölçü | (2, 3), ADR-0015 | **(6, 3)** |
+|---|---|---|
+| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 | **3** (NO_FAULT5 2, NO_FAULT6 1) |
+| Saat başına | 245,7 | **92,2** |
+| Sağlam uçuşta ANOMALY'de geçen süre | %3,3–3,6 | **%1,1** |
+| Arızalı uçuşlarda 2 s sonrası ANOMALY oranı | 0,896 / 0,996 | 0,803 / 0,990 |
+| Başlangıç tespiti | 4/4, 0,32–0,52 s | 4/4; M4_10: 0,66 / 0,77 s; **M4_5: 4,70 / 4,93 s** |
+
+**Yorum:**
+- Yanlış alarm yaklaşık %60 azaldı.
+- Bedeli tespit gecikmesidir, özellikle hafif hasarda (%5, M4_5). Bu uçuşta model kararları aralıklı olduğundan
+  6 ardışık anomali penceresi geç birikiyor.
+- Test ortancası (2,74 s), eğitim ve doğrulamadaki 0,80 s'den belirgin biçimde kötüdür. Seçim verisindeki
+  iyimser sonuç (model eğitim uçuşlarına uyar) teste tam taşınmadı; bu bir genelleme açığıdır.
+- Sağlam uçuşlarda hâlâ yanlış alarm vardır.
+- Ürün varsayılanı ön kayıt gereği (6, 3) olarak kalır. Daha hızlı tespit isteyen bir kurulum `EventConfig` ile
+  (2, 3)'e dönebilir. Takası iki tablo birlikte gösterir.
+- Kartta ve gerçek makinede "öğren ve izle" katmanı ayrı bir doğrulama sunar; bu değerlendirmeye katılmadı.

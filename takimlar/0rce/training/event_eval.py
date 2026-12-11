@@ -40,7 +40,7 @@ OUT_DIR = ROOT / "benchmarks" / "dogrulama_2026-12-09"
 
 def _episodes(t, states):
     """[(start, end)] of contiguous ANOMALY runs (end = last window time of the run)."""
-    eps, start = [], None
+    eps, start, prev = [], None, None
     for ti, s in zip(t, states):
         if s == "ANOMALY" and start is None:
             start = ti
@@ -73,9 +73,18 @@ def _longest_gap(t, states, t_from):
     return best, censored
 
 
+# ADR-0015 was run with the runtime default of that time (enter 2 / exit 3). The default changed in ADR-0016, so
+# the protocol configuration is pinned here to keep the committed ADR-0015 results reproducible.
+ADR15_EVENT_CFG = dict(enter_count=2, exit_count=3, latency_budget_ms=1000.0 * STRIDE / FS, normal_class="normal")
+
+
 def evaluate_stream(model, hcfg, t, x, source, event_cfg=None):
-    mon, states, hist, recs = run(model, t, x, source, health_cfg=HealthConfig(**asdict(hcfg)), event_cfg=event_cfg,
-                                  explain=event_cfg is None)
+    from tiny_aero.events import EventConfig
+
+    pinned = event_cfg is None
+    ec = EventConfig(**ADR15_EVENT_CFG) if pinned else event_cfg
+    mon, states, hist, recs = run(model, t, x, source, health_cfg=HealthConfig(**asdict(hcfg)), event_cfg=ec,
+                                  explain=pinned)
     tw = hist[:, 0]
     return tw, states, recs
 
@@ -161,6 +170,7 @@ def main(argv=None) -> int:
     res = {"protocol": "docs/adr/0015-event-level-evaluation.md", "split": a.split,
            "model_version": model.manifest.model_version, "onnx_sha256": model.manifest.onnx_sha256,
            "backend": "cpu", "stride": STRIDE, "sample_rate_hz": FS,
+           "event_config": {"enter_count": 2, "exit_count": 3, "note": "ADR-0015 configuration (pinned)"},
            "constants": {"healthy_part": HEALTHY_PART, "fault_start": FAULT_START, "xfade_s": XFADE_S,
                          "miss_after_s": MISS_AFTER_S, "skip_start_s": SKIP_START_S},
            "definitions": {

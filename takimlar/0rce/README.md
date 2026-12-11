@@ -12,7 +12,7 @@ ICM-20948 IMU'sundan gelen 6 eksenli ivme ve açısal hız verisini tamamen kart
 > **Durum:** Yazılım hazır; gerçek O1 erişimi bekleniyor ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki
 > sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her tabloda ortam yazılıdır.
 >
-> **Teknik rapor (PDF, 19 sayfa):** [docs/TEKNIK_RAPOR.pdf](docs/TEKNIK_RAPOR.pdf) · Markdown:
+> **Teknik rapor (PDF, 20 sayfa):** [docs/TEKNIK_RAPOR.pdf](docs/TEKNIK_RAPOR.pdf) · Markdown:
 > [docs/TEKNIK_RAPOR.md](docs/TEKNIK_RAPOR.md). Yöntem, sonuçlar, hipotezler, sınırlamalar; her sayı ham dosyasına bağlı.
 >
 > **Kartta henüz doğrulanmayanlar:** TIDL bölümlemesi ve gecikmesi (14/14 düğüm yalnızca derleyici raporunda);
@@ -234,7 +234,8 @@ ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerç
 
 | Katman | Ne yapar | Doğrulama sonucu |
 |---|---|---|
-| Olay durum makinesi | Histerezisli NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID / UNKNOWN / DEGRADED | Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY; arıza uçuş boyunca mevcut olduğundan bu bir tespit gecikmesi değildir. Sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu |
+| Olay durum makinesi | Histerezisli NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID / UNKNOWN / DEGRADED | (Önceki 2 pencerelik ayarla:) Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY; arıza uçuş boyunca mevcut olduğundan bu bir tespit gecikmesi değildir. Sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu |
+| Olay düzeyi (ADR-0015/0016, gerçek test uçuşları, tek çalıştırma) | Sahada önemli olan: sağlam makinede yanlış alarm sıklığı, arıza başlangıcının tespit süresi. Alarm kalıcılığı (ANOMALY için 6 ardışık pencere) yalnızca eğitim/doğrulamayla seçildi | Eski ayar (2 pencere): tespit 4/4, ≤0,52 s ama sağlam uçuşlarda 117 s'de 8 yanlış alarm. **Yeni varsayılan:** 3 yanlış alarm (%1,1 süre), tespit 4/4; ağır hasarda 0,66–0,77 s, hafif hasarda 4,7–4,9 s. Takas açıkça raporlanır |
 | Sağlık skoru (0–100) ve sağlık uyarısı | Zamana dayalı, aykırıya dayanıklı sürekli şiddet göstergesi + eğilim (puan/dk); kademeli düşüşte "sağlık uyarısı" | Eşikler yalnızca eğitim uçuşlarından; sağlam doğrulama uçuşunda yanlış uyarı 0. Sentetik kademeli bozulmada uyarı ilk alarmdan **sonra** geldi (geçişteki ilk ANOMALY 92,07 s, arıza karışımı %26,7; uyarı 94,89 s; geçiş başlamadan önce 24,49 s'de bir yanlış alarm epizodu da var); öncü süre iddia edilmez |
 | Açıklanabilir alarm | Alarm anında: kararın en duyarlı olduğu sensör/eksen, model hangi frekans bandına dayanıyor, olay pencerenin neresinde; Türkçe tek cümle | Model, doğru tahmin edilen titreşim pencerelerinin %62,8'inde (1711/2726) ve normal pencerelerin %76,2'sinde (642/843) en çok 95–140 Hz'e (rotor bandı) dayanıyor; bu arızaya özgü bir imza değildir. Sentetik enjekte darbelerde (n=600) yön sinyal enerjisiyle %99,2, model örtmesiyle %40,3 doğru (şans %33) |
 | Bilinmeyen örüntü | Modelin eğitimde görmediği örüntüler (bant enerjilerinde Mahalanobis + 4 pencere doğrulaması) | Sentetik gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalanıyor. CNN'in "normal" sandığı gürültü patlamalarının %98,8'i işaretleniyor |

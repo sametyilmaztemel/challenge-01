@@ -139,7 +139,7 @@ Kalibrasyon (`model/health_calibration.json`): `warn_level` 72,66, `slope_k` 10,
 | train | NO_FAULT1–3 (sağlam) | 35–47 | 0,88–0,96 | %0–1,8 | 0–2,56 | — / 0,42 | 0 | 0–1,69 |
 | train | 8 arızalı uçuş | 36–101 | 0,03–0,37 | %76–100 | 0,6–20,6 | 0,42–0,85 | 0–1 | 0 |
 
-- Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY. 0,42 s mümkün olan en
+- (Bu bölümdeki sayılar ADR-0016 öncesindeki 2 pencerelik giriş ayarıyladır.) Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY. 0,42 s mümkün olan en
   erken karardır: ≈ (128 + 32) / 375 s (iki pencere, adım 32; `persist_count` 2). Arıza uçuş boyunca mevcut olduğundan bu bir tespit
   gecikmesi değildir; sağlam eğitim uçuşu NO_FAULT3 de 0,42 s'de alarm veriyor. Sağlam doğrulama uçuşunda 43 s'de
   1 yanlış alarm epizodu var (24,49 s; 1,39/dk).
@@ -311,4 +311,17 @@ dalgada 0,33–0,41 s, 3 Hz'de 0,38–0,46 s, 50 ms darbede ≥25 mg için 0,35 
 çoğunluk `unknown` (83/129), ≥200 mg'da `impact_or_shock`; 50 ms darbede birkaç pencere `abnormal_vibration`
 ya da `impact_or_shock`; öz-test İHA arızası olmadığı
 için bu etiket teşhis sayılmaz. Kaynak: `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`.
+
+## Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016; gerçek uçuş akışları, O1 değil)
+
+Pencere düzeyindeki test başarımı (macro F1 0,950) sahadaki yanlış alarm sıklığını göstermez. Önceden yazılmış
+protokolle dondurulmuş izleyici test uçuşlarında bir kez çalıştırıldı:
+- Eski varsayılan (ANOMALY'ye girmek için 2 pencere): başlangıç tespiti 4/4, 0,32–0,52 s; ancak sağlam
+  uçuşlarda 117 s'de 8 yanlış alarm bölümü.
+- Kalıcılık, yalnızca eğitim ve doğrulama uçuşlarıyla ve önceden yazılmış kuralla 6 pencereye çıkarıldı
+  (yeni varsayılan).
+- Testte yeni varsayılanla yanlış alarm 3 bölüm (%1,1 süre). Tespit 4/4, ancak hafif hasarda (M4_5) 4,7–4,9 s
+  sürdü.
+
+Ayrıntı: `benchmarks/dogrulama_2026-12-09/olay_duzeyi_{val,test}.json`, `alarm_kaliciligi_{secim,test}.json`.
 

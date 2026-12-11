@@ -6,6 +6,11 @@
   "backend": "cpu",
   "stride": 32,
   "sample_rate_hz": 375.0,
+  "event_config": {
+    "enter_count": 2,
+    "exit_count": 3,
+    "note": "ADR-0015 configuration (pinned)"
+  },
   "constants": {
     "healthy_part": 0.6,
     "fault_start": 0.2,

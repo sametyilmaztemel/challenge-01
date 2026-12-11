@@ -5,7 +5,7 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 269 otomatik test.
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 273 otomatik test.
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -29,6 +29,8 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 - Kuru çalıştırma (`remote_session.sh --dry-run`): simüle IMU + CPU ile tüm oturum akışı ARM64 konteynerinde root olarak gerçek zamanda çalıştı (prova, demo_remote, base64 paketi).
 
 - Ürün modu (ADR-0014): `serve` (yapılandırma, döndürme, otomatik toparlanma, `status.json`), systemd birimi, pasif MAVLink v2 telemetrisi (pymavlink ile bayt bayt aynı), `scripts/quality_gate.sh`.
+
+- Olay düzeyinde değerlendirme (ADR-0015) ve alarm kalıcılığı seçimi (ADR-0016): test uçuşlarında yanlış alarm 8 → 3 (117 s), tespit 4/4 (hafif hasarda 4,7–4,9 s); yeni varsayılan giriş 6 pencere.
 
 ## Bekleyenler (donanım)
 - O1 erişimi (uzaktan erişim talebi ve/veya kart temini) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, `tiny_aero selftest` ile öz-test tepkisi, uzaktan demo akışı (`scripts/demo_remote.sh`, DEMO_GUIDE §0), demo videosu ([BLOCKERS.md](BLOCKERS.md)).

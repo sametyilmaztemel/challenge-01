@@ -74,6 +74,10 @@ O1 ölçümü değildir. M3'teki geçişler yapaydır.
 | M2 en uzun alarmsız boşluk | 2,82 s / 0 s | **2,56 s / 0,26 s** |
 | M3 başlangıç tespiti | 2/2 (0,46 / 0,20 s) | **4/4 (0,52 / 0,43 / 0,49 / 0,32 s)** |
 
+Not: Bu sonuçlar o tarihteki çalışma zamanı varsayılanıyla (giriş 2 / çıkış 3) üretildi. Varsayılan ADR-0016'da
+değiştiği için betik bu yapılandırmayı açıkça sabitler (`training/event_eval.py` → `ADR15_EVENT_CFG`). Doğrulama
+sonucu yeniden çalıştırmayla birebir yeniden üretildi.
+
 **Yorum:**
 - Arıza başlangıcı her akışta yarım saniye içinde yakalanıyor ve arıza sürerken alarm büyük ölçüde kesintisiz
   kalıyor.
@@ -82,4 +86,5 @@ O1 ölçümü değildir. M3'teki geçişler yapaydır.
   (girişte 2 pencere, 0,17 s) bir alarm bölümü açmaya yetiyor.
 - Uçuşlar kısa olduğu için saat başı oranın güven aralığı geniştir; ham sayılar yukarıdadır.
 - Bu sonuç hiçbir eşik ya da model kararında kullanılmadı. Alarm kalıcılığının eğitim ve doğrulama verisiyle
-  ayarlanması ayrı bir ön kayıtlı çalışmadır ([ADR-0016](0016-alarm-persistence.md)).
+  ayarlanması ayrı bir ön kayıtlı çalışmadır ([ADR-0016](0016-alarm-persistence.md)). Sonuç: varsayılan (6, 3) oldu;
+  testte yanlış alarm 8 → 3, buna karşılık hafif hasarda tespit 4,7–4,9 s'ye uzadı.

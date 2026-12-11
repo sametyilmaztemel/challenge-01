@@ -38,7 +38,7 @@ alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCK
    │
    ▼ WindowResult
  EventStateMachine ── INITIALIZING / NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID /
-   │                  UNKNOWN / DEGRADED; histerezis enter_count=2, exit_count=3, invalid_count=2
+   │                  UNKNOWN / DEGRADED; histerezis enter_count=6 (ADR-0016), exit_count=3, invalid_count=2
    ▼
  Monitor katmanları (CPU) ── şiddet yumuşatma, sağlık, bilinmeyen örüntü, açıklama, cihaz tabanı (--baseline)
    │                          + en fazla 4 Hz'de window_spectrum (yalnızca gösterim)
@@ -173,7 +173,7 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 | `latency_ms > latency_budget_ms` | `DEGRADED`; bütçe = stride / örnekleme hızı (375 Hz, stride 32 → 85,3 ms, hesap) |
 | `predicted == "unknown"` | `UNKNOWN` |
 | `normal` | `NORMAL`; `ANOMALY`'den çıkış için art arda `exit_count` (3) normal pencere |
-| Anomali sınıfı | 1. pencere `SUSPECTED_ANOMALY`, art arda `enter_count` (2) → `ANOMALY` |
+| Anomali sınıfı | 1. pencere `SUSPECTED_ANOMALY`, art arda `enter_count` (6; ADR-0016, önceden 2) → `ANOMALY` |
 
 ## 5. Backend politikası ([ADR-0005](adr/0005-backend-policy.md))
 

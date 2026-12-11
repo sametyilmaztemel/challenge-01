@@ -17,7 +17,7 @@ izleme sistemine çevirir. Çalışma zamanı ve doğrulama aynı `Monitor` sın
 3. **Boşta kapısı:** geçerli ve durağan pencereye `idle` etiketi verilir; bu bir model kararı değildir.
 4. **Çıkarım:** tek çıkarımda sınıf, şiddet ve gömme çıkışları; düşük güvende `unknown`.
 5. **Durum makinesi (histerezis):** NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID / UNKNOWN / DEGRADED;
-   girişte art arda 2, çıkışta 3 pencere (`docs/ARCHITECTURE.md` §4).
+   girişte art arda 6 (ADR-0016; önceden 2), çıkışta 3 pencere (`docs/ARCHITECTURE.md` §4).
 6. **CPU katmanları:** sağlık skoru (0–100) ve eğilim, alarm anında açıklama, bilinmeyen örüntü (bant
    enerjilerinde Mahalanobis), 3 s zaman sabitli şiddet yumuşatma ve isteğe bağlı "öğren ve izle" cihaz tabanı.
 
@@ -35,7 +35,7 @@ Aşağıdaki sonuçların hiçbiri test setini kullanmaz; tek istisna, açıkça
 
 | Katman | Sonuç | Veri türü |
 |---|---|---|
-| Durum makinesi | Arızalı doğrulama uçuşlarında ilk 2 pencerede (0,42 s) ANOMALY; sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu (24,49 s; 1,39/dk) (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama |
+| Durum makinesi | (Önceki 2 pencerelik ayarla.) Arızalı doğrulama uçuşlarında ilk 2 pencerede (0,42 s) ANOMALY; sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu (24,49 s; 1,39/dk) (`benchmarks/dogrulama_2026-12-09/izleme_gercek_ucus_akislari.json`) | Gerçek uçuş, doğrulama |
 | Sağlık uyarısı | Sağlam doğrulama uçuşunda yanlış uyarı 0. Kademeli bozulmada uyarı (94,89 s) ilk ANOMALY'den (92,07 s) sonra geldi; öncü süre iddia edilmez (aynı dosya) | Gerçek uçuş (doğrulama) + sentetik karışım |
 | Açıklama | Doğru tahmin edilen titreşim pencerelerinin %62,8'inde (1711/2726) en çok 95–140 Hz bandı öne çıkıyor; ancak normal pencerelerin de %76,2'sinde (642/843) aynı bant öne çıkıyor. Bu bant rotor bandıdır, arızaya özgü bir imza değildir. Enjekte darbelerde (n=600) yön, sinyal enerjisiyle %99,2, model örtmesiyle %40,3 doğru (şans %33) (`benchmarks/dogrulama_2026-12-09/aciklanabilirlik.json`) | Doğrulama + sentetik |
 | Bilinmeyen örüntü | Gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalandı; CNN'in "normal" dediği gürültü patlamalarının %98,8'i işaretlendi (`benchmarks/dogrulama_2026-12-09/bilinmeyen_oruntu.json`) | Sentetik |

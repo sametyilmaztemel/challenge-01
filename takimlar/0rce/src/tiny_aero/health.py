@@ -64,7 +64,7 @@ class HealthConfig:
     slope_k: float = 10.0              # points per minute
     slope_h_max: float = 95.0
     clear_margin: float = 5.0
-    persist_count: int = 2             # = EventConfig.enter_count: consecutive anomalous windows
+    persist_count: int = 2             # health-index persistence; independent of EventConfig.enter_count (6 since ADR-0016)
     exit_count: int = 3                # = EventConfig.exit_count: normal windows needed to leave "persistent"
     warmup_s: float = 30.0             # no warning / no trend until H has seen this much valid data
     max_dt_s: float = 1.0              # cap of dt between valid windows (a gap is not evidence)

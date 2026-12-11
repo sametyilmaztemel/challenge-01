@@ -2,7 +2,7 @@
 
 Bu bölümdeki sayıların hiçbiri T3 Gemstone O1 kartında ölçülmemiştir. Kart üstü çalıştırma donanım erişimi
 beklemektedir (`docs/BLOCKERS.md`). 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden
-gelir; 4.4 ve 4.5'te her sayının hangi bölmeden geldiği ayrıca belirtilmiştir.
+gelir; 4.4–4.6'da her sayının hangi bölmeden geldiği ayrıca belirtilmiştir.
 
 ### 4.1 Final test sonuçları
 
@@ -101,7 +101,27 @@ n = 682) sonucu macro F1 **0,801**, doğruluk 0,834'tür
 sayılmasıdır (187 ağır örneğin 60'ı); FAULT_M4_10 uçuşunda doğruluk 0,679'a düşer. Şiddet etiketleri uçuş
 kimliğinden türetildiği için başlık, hasar düzeyiyle birlikte uçuşa özgü koşulları da öğreniyor olabilir.
 
-### 4.5 Olumsuz ve eşik altı sonuçlar
+### 4.5 Olay düzeyinde değerlendirme ve alarm kalıcılığı (ADR-0015, ADR-0016)
+
+Pencere düzeyindeki 0,950, sahadaki yanlış alarm sıklığını göstermez. Önceden yazılmış protokolle dondurulmuş
+izleyici gerçek test uçuşlarında tek sefer çalıştırıldı. Arıza başlangıcı, aynı bölmeden sağlam ve arızalı iki
+gerçek uçuşun 0,2 s çapraz geçişle eklenmesiyle oluşturuldu; geçiş yapaydır
+(`benchmarks/dogrulama_2026-12-09/olay_duzeyi_test.json`).
+
+| Ölçü (test uçuşları, O1 değil) | Eski ayar (giriş 2 pencere) | Yeni varsayılan (giriş 6 pencere) |
+|---|---|---|
+| Sağlam uçuşlarda yanlış alarm bölümü (117,2 s) | 8 | 3 |
+| Sağlam uçuşta ANOMALY'de geçen süre | %3,3–3,6 | %1,1 |
+| Arızalı uçuşlarda 2 s sonrası ANOMALY oranı | 0,896 / 0,996 | 0,803 / 0,990 |
+| Eklenmiş başlangıç tespiti | 4/4, 0,32–0,52 s | 4/4; %10 hasar 0,66–0,77 s, %5 hasar 4,70–4,93 s |
+
+Yeni ayar yalnızca eğitim ve doğrulama uçuşlarıyla, önceden yazılmış kuralla seçildi ve test çalıştırılmadan
+önce varsayılan yapıldı (`alarm_kaliciligi_secim.json`; seçim verisinde ortanca gecikme 0,80 s). Testte
+yanlış alarm yaklaşık %60 azaldı, ancak hafif hasarda tespit belirgin biçimde gecikti. Seçim verisindeki gecikme
+teste tam taşınmadı (ortanca 2,74 s ↔ 0,80 s). Bu bir genelleme açığı olarak raporlanır
+(`alarm_kaliciligi_test.json`).
+
+### 4.6 Olumsuz ve eşik altı sonuçlar
 
 - **Arızalı motorun konumu (ADR-0011): eşik altı.** Şiddetler arası iki katlı protokolde CNN ortalaması 0,561,
   lojistik regresyon 0,527'dir; ön kayıtlı eşik 0,6, şans düzeyi 0,20 (`benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`).

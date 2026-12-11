@@ -74,3 +74,9 @@
    Öz-test tepkisinin büyüklüğü veri sayfasında verilmiyor ve kartta ölçülmedi. Simülasyon sonuçları varsayılan
    büyüklüklere dayanıyor. Uzaktan demonun kurallara uygunluğu forumda (/t/1049) destekleniyor ama belgelerle
    çelişiyor ve SSS'ye girmedi.
+25. **Olay düzeyinde yanlış alarm ve gecikme takası.** Sağlam test uçuşlarında (117 s) varsayılan ayarla hâlâ 3 yanlış
+   alarm bölümü var (eski ayarla 8). Kalıcılık artırıldığı için hafif hasarda (%5) tespit 4,7–4,9 s'ye uzadı.
+   Eğitim/doğrulamada seçilen ayarın test gecikmesi seçim verisindekinden kötü (ortanca 2,74 s ↔ 0,80 s). Uçuşlar
+   kısa olduğundan saat başı oranlar geniş belirsizlik taşır ([ADR-0015](adr/0015-event-level-evaluation.md),
+   [ADR-0016](adr/0016-alarm-persistence.md)).
+
