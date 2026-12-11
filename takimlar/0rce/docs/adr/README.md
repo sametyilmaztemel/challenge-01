@@ -18,3 +18,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0012](0012-board-day-adaptation.md) | Kart günü uyarlaması: jüri modeli / demo modeli ayrımı | Kabul, uygulandı (araçlar; gerçek kart kaydı yok) |
 | [0013](0013-remote-board-demo.md) | Uzaktan erişim kartında demo: öz-test uyarımı, etiketli enjeksiyon | Kabul, uygulandı (simülasyon; kartta ölçülmedi) |
 | [0014](0014-service-mode.md) | Ürün modu: servis, MAVLink telemetrisi, kalite kapısı | Kabul, uygulandı (ARM64 konteynerde; kartta denenmedi) |
+| [0015](0015-event-level-evaluation.md) | Olay düzeyinde değerlendirme (ön kayıt) | Kabul (sonuçlardan önce) |
