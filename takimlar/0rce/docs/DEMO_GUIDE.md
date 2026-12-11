@@ -1,6 +1,8 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-11. Durum: **BLOCKED (uzaktan erişim oturumu bekleniyor)**. Forumdaki resmî cevaba
+Son güncelleme: 2026-12-11. Durum: **kartta prova yapıldı, video çekilmedi.** İlk uzaktan erişim oturumunda
+(2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Forumdaki resmî cevaba
 göre demo uzaktan erişim kartında çekilebilir ([/t/1049](https://community.t3gemstone.org/t/1049)). Belgelerle
 çelişki için bkz. [ADR-0013](adr/0013-remote-board-demo.md) ve [`BLOCKERS.md`](BLOCKERS.md) B5/B9.
 
@@ -22,13 +24,64 @@ Uzaktan erişim kuralları (organizatör e-postası, 2026-12-11):
 - Terminal ve SSH çıktıları organizatörce kaydedilir: ekrana parola ya da anahtar yazdırılmaz.
 - Finalist takımlara O1 kartı verileceği bildirildi; final gösterimi fiziksel kartla yapılabilir.
 
+İlk oturumda öğrenilenler (2026-12-11, gerçek O1; kaynak: [`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)
+ve `oturum_olcumleri_r2/on_kontrol.txt`):
+- Laboratuvar imajında **Edge AI paketi yok**. `t3-gem-o1-edgeai` (11.0-3) oturum içinde `apt` ile kuruldu;
+  paket `edgeai-apps` overlay'ini kendisi ekledi (elle overlay düzenlenmez).
+- Kurulumdan hemen sonra TIDL çalışmadı ("Create state function failed", remoteproc'lar çevrimdışı); **tek bir
+  yeniden başlatma** (`sudo systemctl reboot`) çözdü. Paket o randevunun sonuna kadar kaldı.
+- `/home` dışı her randevu sonunda silindiği için kurulum + yeniden başlatma **her randevuda tekrarlanır**.
+- Kullanıcı `spi` grubunda: IMU `sudo` olmadan okunur. TIDL için `sudo` ve `source /opt/t3-edgeai-env` gerekir;
+  ortam dosyası tanımsız değişkenlere başvurabildiği için önce `set +u` (betikler bunu kendisi yapar).
+- Sitede eklenen SSH anahtarı **bir sonraki** oturumdan itibaren geçerli olur (aşağıdaki not).
+- `calistir.py` çıktı klasörü takım klasörünün dışında olmalı; ilk denemede içeride olduğu için "olcum_hatasi"
+  verdi, `scripts/board_day.sh` içinde düzeltildi (`055f130`).
+- Uzaktan bekleme döngülerinde `pgrep -f <desen>` kullanılmaz: desen, döngüyü çalıştıran `ssh` komut satırının
+  kendisiyle de eşleşir ve döngü hiç bitmez. PID dosyası ya da `ps -eo pid,args | grep '[t]iny_aero'` kullanılır.
+
+### 0.1 Bir saatlik randevu akışı (zamanlı)
+
+Süreler 2026-12-11 oturumundandır. Ölçüm paketi için kaynak: prova adımı betiğin 145. saniyesinde başladı
+(`oturum_olcumleri_r2/rehearsal.txt`), ardından 30 s öğrenme + 75 s canlı izleme ve paketleme gelir: toplam
+~4,5 dk. Paket kurulumu (~5 dk, indirme dahil) ve yeniden başlatma süreleri **operatör gözlemidir, kayıtlı
+ölçüm değildir**. Son 5 dakika organizatörün yedekleme/sıfırlamasına ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
+
+| Dakika | Adım | Komut / not |
+|---|---|---|
+| 0–3 | Bağlan, repoyu güncelle | SSH (ya da web terminali); `cd ~/challenge-01/takimlar/0rce && git pull` (repo `/home` altında kalır) |
+| 3–11 | Kurulum + tek yeniden başlatma (~8 dk) | `sudo bash scripts/remote_session.sh --setup` → "YENİDEN BAŞLATMA GEREKLİ" (kod 10) yazarsa `sudo systemctl reboot`, ~1–2 dk sonra yeniden bağlan, `--setup` tekrar → "HAZIR" |
+| 11–17 | Ölçüm paketi (~4,5 dk) | `sudo bash scripts/remote_session.sh` → `OZET.md` satırı `prova: tamam ...` olmalı; değilse çekime geçmeden `rehearsal_ozet.json`'a bak |
+| 17–32 | Demo çekimi (birkaç deneme) | §0.3; her deneme ~2 dk (30 s öğrenme + 60–75 s çekim) |
+| 32–48 | Sonraki ölçüm (isteğe bağlı) | §0.4: 15 dk dayanıklılık testi; zaman kalmadıysa atlanır |
+| 48–52 | Sonuçları al | `remote_session.sh`'in yazdırdığı `scp ...tar.gz` komutu; ek klasörler için `tar czf ~/ek_<tarih>.tar.gz ...` + `scp`. `/tmp` randevu sonunda silinir: **scp randevu içinde yapılır**. `benchmarks/o1_<tarih>/` `/home`'da kalır |
+| 52–55 | Temizlik | Pano ve canlı izleme Ctrl-C ile kapatılır; `ps -eo pid,args \| grep '[t]iny_aero'` boş olmalı; `rm -f /tmp/tiny-aero-uyarim /tmp/tiny-aero-canli.jsonl`; oturum kapatılır |
+
+Kurulum hiç gerekmezse (paket zaten varsa `--setup` doğrudan "HAZIR" der) kazanılan ~8 dk çekime ya da ölçüme
+eklenir. Yalnızca web terminali varsa sonuçlar `--base64` ile alınır (aşağıda).
+
+**SSH anahtarı notu.** Randevu sitesine eklenen açık anahtar yalnızca bir **sonraki** oturumda etkinleşir. Aynı
+oturumda SSH gerekiyorsa web terminalinde yalnızca **açık** anahtar `~/.ssh/authorized_keys` sonuna eklenir:
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+echo '<açık anahtar satırı, ssh-ed25519 ...>' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+```
+Terminal çıktısı organizatörce kaydedilir: gizli anahtar, parola ya da belirteç hiçbir zaman yazılmaz ya da
+yapıştırılmaz. Dosya `/home` altında olduğu için sonraki randevularda da geçerlidir.
+
+### 0.2 Komutlar
+
 Oturum hazırlığı (repo `/home` altında klonlanır; sonuçlar kalıcıdır):
 ```bash
-git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01/takimlar/0rce
+git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01/takimlar/0rce   # yalnızca ilk kez
+sudo bash scripts/remote_session.sh --setup     # her randevuda: paket yoksa kurar, TIDL'i dener; gerekirse reboot ister
 bash scripts/remote_session.sh --check          # 1 dk: Edge AI paketi, IMU, root, TIDL sağlayıcısı
-sudo bash scripts/remote_session.sh --install-edgeai   # yalnızca paket yoksa (forum /t/984), sonra sudo reboot
-sudo bash scripts/remote_session.sh             # ~15 dk: board_day.sh + otomatik demo provası + sonuç paketi
+sudo bash scripts/remote_session.sh             # ~4,5 dk: board_day.sh + otomatik demo provası + sonuç paketi
 ```
+`--setup` hiçbir zaman kendisi yeniden başlatmaz; çıkış kodu 0 hazır, 10 yeniden başlatma gerekli, 1 hatadır.
+Paket yokken `sudo bash scripts/remote_session.sh` ölçüme başlamadan durur ve `--setup`'ı gösterir.
+`bash scripts/remote_session.sh --dry-run --setup` kurulum adımının kart dışı provasıdır: `apt` çalışmaz, root
+istenmez, model yalnızca CPU'da açılır.
+
 - **Kart olmadan kuru çalıştırma:** `bash scripts/remote_session.sh --dry-run` aynı betikleri simüle IMU ve CPU ile
   gerçek zamanda çalıştırır; kaynak kimliği `dryrun-sim:` ile başlar, sonuçlar `dryrun_<tarih>/` klasörüne yazılır
   ve hiçbir zaman kart sonucu sayılmaz. 2026-12-11'de ARM64 Ubuntu 22.04 konteynerinde root olarak tüm akış
@@ -47,15 +100,33 @@ sudo bash scripts/remote_session.sh             # ~15 dk: board_day.sh + otomati
   terminali varsa `--base64` ile paket ekrana yazılır. Metin bilgisayarda bir dosyaya yapıştırılıp
   `bash scripts/unpack_results.sh dosya.txt` ile açılır; betik sha256'yı ve dosya yollarını denetler.
 
-Çekim (ekran kaydı; iki SSH terminali ve SSH tüneliyle tarayıcıda pano):
+### 0.3 Video çekimi (iki terminal + tarayıcı yan yana)
+
+Ekran düzeni (1920×1080 kayıt): solda üst üste iki SSH terminali, sağda tarayıcıda pano. Pano tüneli
+bilgisayarda açılır: `ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>`; tarayıcıda
+`http://127.0.0.1:8765/?view=demo` (2026-12-11'de bu yolla çalıştı). Ekranda kart adresi, kullanıcı adı ya da
+anahtar görünmemeli; terminal istemi gerekirse `PS1='$ '` ile sadeleştirilir.
+
 ```bash
-# terminal 1 (kart): kimlik + TIDL kontrolü, 30 s dinlenme öğrenmesi, canlı izleme + pano
+# terminal 1 (kart): kimlik satırları + TIDL kontrolü, 30 s dinlenme öğrenmesi, canlı izleme + pano
 sudo bash scripts/demo_remote.sh            # ya da: sudo bash scripts/demo_remote.sh inject-vibration
-# terminal 2 (kart): uyarımı kamerada görünür biçimde aç/kapat
+# terminal 2 (kart): önce etiket, sonra uyarımı kamerada görünür biçimde aç/kapat
+echo "UYARIM: ICM-20948 öz-testi = simüle arıza uyarımı (fiziksel titreşim değil; kart uzakta ve hareketsiz)"
 bash scripts/stimulus.sh square 8           # ~15 s
 bash scripts/stimulus.sh off                # normale dönüş
-bash scripts/stimulus.sh pulse 50           # tek darbe
+bash scripts/stimulus.sh pulse 50           # tek darbe (alarm beklenmez, aşağıya bakın)
 ```
+
+Çekim kuralları:
+- Kayıt, terminal 1'deki **kimlik satırları** ekrandayken başlar ve kesilmez (tek çekim). Kimlik satırları
+  kayıtta okunur kalmalı: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.
+- Uyarım her zaman **simüle** diye etiketlenir: terminal 2'deki `echo` satırı, panodaki kaynak
+  `icm20948-spi+selftest` ve anlatım. Yazılım enjeksiyonu (`inject-vibration`) kullanılırsa etiket ona göre
+  değiştirilir. Hiçbiri fiziksel arıza diye sunulmaz.
+- Hız iddiası yapılmaz: bu küçük modelde TIDL CPU'dan hızlı değil (1,37 ms ↔ 1,06 ms) ve CPU yükünü azaltmıyor
+  (tek çekirdeğin %44,1'i ↔ %40,9'u). TIDL, yarışmanın hızlandırıcı koşulu için kullanılır
+  ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §2).
+- Çekim başarısızsa terminal 1 Ctrl-C ile kapatılır, `bash scripts/stimulus.sh off` verilir ve baştan alınır.
 
 Pano için tarayıcıda `http://127.0.0.1:8765/?view=demo` açılır. Bu görünüm 1920×1080 tek ekrana sığar; üst
 şeritte canlılık kanıtları görünür: arka uç (TIDL), model sürümü, sensör saatine göre pencere
@@ -64,14 +135,37 @@ aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir, işle
 Önerilen 60–75 s akış:
 1. Kimlik satırları: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.
 2. Pano: `LIVE: icm20948-spi+selftest`, durum NORMAL/idle.
-3. `stimulus.sh square 8` → mavi öz-test bandı, spektrumda yeni çizgi, "CİHAZ ANOMALİSİ".
+3. Terminal 2'de etiket satırı, sonra `stimulus.sh square 8` → mavi öz-test bandı, spektrumda yeni çizgi, "CİHAZ ANOMALİSİ".
 4. `stimulus.sh off` → bölüm kapanır, NORMAL.
-5. Anlatım: kart uzakta ve hareketsiz; uyarım sensörün kendi öz-testi; çıkarım kartın C7x hızlandırıcısında;
-   test seti eğitimde kullanılmadı (README, split hash'leri).
+5. Anlatım: kart uzakta ve hareketsiz; uyarım sensörün kendi öz-testi (simüle arıza uyarımı); çıkarım kartın
+   C7x hızlandırıcısında; test seti eğitimde kullanılmadı (README, split hash'leri).
 
-Simülasyonda (gerçek kart değil; öz-test büyüklüğü varsayım) kare dalgada cihaz anomalisi 0,33–0,46 s içinde
-geliyor, 50 ms darbe yalnızca ≥25 mg varsayımında algılanıyor, uyarım kapanınca bölüm kapanıyor ve dinlenmede
-yanlış bölüm oluşmuyor (`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
+Gerçek O1 provasında (TIDL + öz-test) cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s sonra geldi;
+uyarım kapanınca bölüm 0,63 s / 0,88 s içinde bitti; dinlenmede yanlış bölüm 0; 50 ms tek darbe, 6 ardışık
+pencere isteyen alarm kuralı (ADR-0016) yüzünden beklendiği gibi alarm üretmedi
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Öz-test tepkisi ivmeölçerde
+437–533 mg, gürültü ~1,2 mg (aynı belge §5). Önceki kart dışı simülasyon değerleri
+(`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`) yalnızca tarihsel kayıttır.
+
+### 0.4 Sonraki oturumda ölçülecek: FIFO okuma modu dayanıklılık testi
+
+15 dakikalık TIDL dayanıklılık testinde pencerelerin %2,4'ü (255/10 546) `timestamp_gap` yüzünden geçersiz
+sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: sürücü sensörü zamanlayıcıyla tek tek örnekliyor,
+donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §9).
+
+Sonraki randevuda, ICM-20948 FIFO okuma modu koda eklenmişse (bu belge yazılırken eklenmemişti), aynı test
+o modla tekrarlanır ve yan yana raporlanır:
+```bash
+# takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
+sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;
+  python3 -m tiny_aero live --backend tidl --seconds 900 --quiet --log $HOME/soak_fifo.jsonl <FIFO modu seçeneği>"
+python3 training/soak_summary.py ~/soak_fifo.jsonl ~/soak_fifo_ozet.json
+```
+Karşılaştırma ölçütleri: geçersiz pencere oranı (%2,4'e karşı), etkin örnekleme hızı (372,0 Hz'e karşı), yanlış
+alarm (0 kalmalı), çıkarım gecikmesi ve tepe bellek. Sonuç ne çıkarsa çıksın olduğu gibi yazılır; FIFO modu yoksa
+bu adım atlanır ve süre çekime verilir. Test süresince kart hareketsiz kalır, aynı anda demo çalıştırılmaz
+(ikisi de aynı IMU'yu kullanır).
 
 Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek
 O1 üzerinde gerçek zamanlı canlı çalışma; kart ve düzenek görünür; YouTube'a liste dışı ya da herkese açık.

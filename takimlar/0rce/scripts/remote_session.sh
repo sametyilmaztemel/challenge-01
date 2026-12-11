@@ -1,24 +1,33 @@
 #!/usr/bin/env bash
 # Uzaktan erişim oturumu (randevulu; /home kalıcı, /home dışı her oturumda silinir) için tek komutluk akış (ADR-0013).
 #
+#   sudo bash scripts/remote_session.sh --setup        # HER RANDEVUNUN BAŞINDA: Edge AI paketi yoksa kurar (~5 dk),
+#                                                      # TIDL'i dener; yeniden başlatma gerekirse söyler (kendisi yapmaz):
+#                                                      #   sudo systemctl reboot  ->  yeniden bağlanınca --setup tekrar
 #   bash scripts/remote_session.sh --check            # 1 dk: ortam, Edge AI paketi, IMU, root, ağ
-#   sudo bash scripts/remote_session.sh               # ~15 dk: board_day.sh + otomatik demo provası + paket
+#   sudo bash scripts/remote_session.sh               # ~5 dk: board_day.sh + otomatik demo provası + paket
 #   sudo bash scripts/remote_session.sh --rehearse    # ~2 dk: yalnızca demo provası + paket
-#   sudo bash scripts/remote_session.sh --install-edgeai   # Edge AI paketi yoksa kurar (sonra: sudo reboot)
 #   sudo bash scripts/remote_session.sh --rehearse --stimulus inject-vibration   # öz-test zayıfsa yedek uyarım
 #   bash scripts/remote_session.sh --dry-run          # KART OLMADAN prova: simüle IMU + CPU; sonuçlar dryrun_<tarih>/
 #                                                     # (asla kart sonucu değildir; paket o1_ adını almaz)
+#   bash scripts/remote_session.sh --dry-run --setup  # kurulum adımının kuru provası: apt çalışmaz, model CPU'da yüklenir
+#   (--install-edgeai: --setup'ın eski adı)
+# --setup çıkış kodları: 0 hazır, 10 yeniden başlatma gerekli, 1 hata.
 # (Ayarlar argümanla verilir: sudo, ortam değişkenlerini varsayılan olarak siler.)
 #
 # Organizatör kuralları (2026-12-11 e-postası): /home her oturum sonunda yedeklenir ve sonraki randevuda geri gelir
 # (en fazla 2 GB); /home dışındaki her şey (kurulan paketler dahil) silinir. Repo /home altında klonlanmalı: sonuçlar
 # kalıcıdır. Yine de her oturumun sonuçları tek bir .tar.gz olarak paketlenir ve scp ile alınır.
-# Edge AI paketi /home dışında olduğu için her oturumda yeniden kurulması gerekebilir (--install-edgeai). Yalnızca web terminali varsa --base64 ile paket ekrana yazılır ve
+# Laboratuvar imajında Edge AI paketi yoktur; --setup her randevuda kurar. 2026-12-11'de TIDL kurulumdan sonra bir
+# yeniden başlatmaya kadar çalışmadı ("Create state function failed", remoteproc'lar çevrimdışı); yeniden başlatma
+# sonrası paket randevu boyunca kaldı. Yalnızca web terminali varsa --base64 ile paket ekrana yazılır ve
 # bilgisayarda scripts/unpack_results.sh ile açılır. Hiçbir sonuç uydurulmaz; adımların durumu OZET.md'dedir.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SELF="$HERE/scripts/$(basename "${BASH_SOURCE[0]}")"
 cd "$HERE"
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SELF"; }
 MODE=full
 B64=0
 KIND=selftest
@@ -27,11 +36,12 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --check) MODE=check ;;
         --rehearse) MODE=rehearse ;;
-        --install-edgeai) MODE=install ;;
+        --setup|--install-edgeai) MODE=setup ;;
         --base64) B64=1 ;;
         --stimulus) shift; KIND="${1:-}" ;;
         --dry-run) DRY=1 ;;
-        *) sed -n 2,13p "$0"; exit 2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage; exit 2 ;;
     esac
     shift
 done
@@ -51,7 +61,13 @@ CTL="${TINY_AERO_STIMULUS_CONTROL:-/tmp/tiny-aero-uyarim}"
 T0=$(date +%s)
 el() { echo "[$(( $(date +%s) - T0 )) s]"; }
 
-edgeai_version() { dpkg-query -W -f='${Version}' t3-gem-o1-edgeai 2>/dev/null || true; }
+PKG=t3-gem-o1-edgeai
+EDGEAI_ENV="${TINY_AERO_EDGEAI_ENV:-/opt/t3-edgeai-env}"
+RPROC_DIR="${TINY_AERO_REMOTEPROC_DIR:-/sys/class/remoteproc}"
+edgeai_version() {  # installed version, empty if missing ('deinstall'/'config-files' states count as missing)
+    local st; st="$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$PKG" 2>/dev/null || true)"
+    case "$st" in "installed "*) echo "${st#installed }" ;; esac
+}
 
 check() {
     local fail=0
@@ -61,7 +77,7 @@ check() {
     echo "os          : $(grep -E '^PRETTY_NAME=' /etc/os-release 2>/dev/null | cut -d= -f2)"
     echo "python      : $(python3 --version 2>&1)"
     local v; v="$(edgeai_version)"
-    if [ -n "$v" ]; then echo "edgeai      : t3-gem-o1-edgeai $v"; else echo "edgeai      : YOK (sudo bash scripts/remote_session.sh --install-edgeai)"; fail=1; fi
+    if [ -n "$v" ]; then echo "edgeai      : t3-gem-o1-edgeai $v"; else echo "edgeai      : YOK (sudo bash scripts/remote_session.sh --setup)"; fail=1; fi
     if [ -e /dev/spidev0.3 ]; then echo "imu         : /dev/spidev0.3 var ($(stat -c '%U:%G %a' /dev/spidev0.3 2>/dev/null))"; else echo "imu         : /dev/spidev0.3 YOK"; fail=1; fi
     if [ "$(id -u)" -eq 0 ] || sudo -n true 2>/dev/null; then echo "root        : var"; else echo "root        : sudo parola isteyebilir"; fi
     if [ -f /opt/t3-edgeai-env ]; then
@@ -77,15 +93,85 @@ check() {
     return $fail
 }
 
-install_edgeai() {
-    [ "$(id -u)" -eq 0 ] || { echo "HATA: sudo ile çalıştırın"; exit 1; }
-    if [ -n "$(edgeai_version)" ]; then echo "t3-gem-o1-edgeai zaten kurulu: $(edgeai_version)"; exit 0; fi
-    # Forum /t/984: paketin kurulumu (uEnv/overlay'i paket kendisi düzenler) kural ihlali sayılmaz.
-    # Elle overlay ya da sistem paketi değişikliği YAPILMAZ.
-    apt-get update && apt-get install -y t3-gem-o1-edgeai || exit 1
-    echo "Kuruldu. Şimdi: sudo reboot  ->  yeniden bağlanınca repoyu tekrar klonlayıp --check çalıştırın"
-    echo "(temiz imaj: yeniden başlatmada paket korunuyor mu, --check gösterecek)"
-    exit 0
+rproc_summary() {  # "<offline> <total>" over the remote processors (C7x/R5F); "0 0" if not readable
+    local f n=0 off=0
+    for f in "$RPROC_DIR"/remoteproc*/state; do
+        [ -r "$f" ] || continue
+        n=$((n + 1)); [ "$(cat "$f" 2>/dev/null)" = offline ] && off=$((off + 1))
+    done
+    echo "$off $n"
+}
+
+# Child-process TIDL check with the same model and loader the runtime uses (model/ manifest + artifacts).
+PROBE_PY='import sys
+from tiny_aero.inference import OnnxModel, default_model_dir
+m = OnnxModel(default_model_dir(), backend=sys.argv[1], probe_timeout_s=120)
+print("SETUP_PROBE_OK", m.info.active, m.info.session_providers)'
+
+probe() {  # probe <log>: 0 if the model opens on $BE and runs one window
+    local log="$1" to=()
+    command -v timeout >/dev/null 2>&1 && to=(timeout 300)
+    (set +u; [ -f "$EDGEAI_ENV" ] && source "$EDGEAI_ENV" >/dev/null 2>&1
+     export PYTHONPATH="$HERE/src"
+     exec "${to[@]}" python3 -c "$PROBE_PY" "$BE") > "$log" 2>&1
+    local rc=$?
+    [ "$rc" -eq 0 ] && grep -q SETUP_PROBE_OK "$log"
+}
+
+setup() {
+    local installed=0 v log rc
+    echo "== kurulum (--setup) $(el)"
+    v="$(edgeai_version)"
+    if [ "$DRY" -eq 1 ]; then
+        echo "KURU: paket durumu: ${v:-YOK}; apt ÇALIŞTIRILMAZ, root istenmez, yeniden başlatma önerilmez."
+        echo "KURU: gerçek kartta çalışacak komut: DEBIAN_FRONTEND=noninteractive apt-get install -y $PKG"
+    else
+        [ "$(id -u)" -eq 0 ] || { echo "HATA: --setup root ister: sudo bash scripts/remote_session.sh --setup"; return 1; }
+        if [ -n "$v" ]; then
+            echo "edgeai      : $PKG $v zaten kurulu"
+        else
+            # Forum /t/984: installing the package (it edits uEnv/overlay itself) is allowed.
+            # No manual overlay or system package changes are made here.
+            echo "edgeai      : YOK -> kuruluyor (2026-12-11'de indirme dahil ~5 dk sürdü)"
+            DEBIAN_FRONTEND=noninteractive apt-get update -q || echo "UYARI: apt-get update hata verdi; kurulum yine denenecek"
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -q "$PKG" || { echo "HATA: $PKG kurulamadı"; return 1; }
+            v="$(edgeai_version)"
+            [ -n "$v" ] || { echo "HATA: apt bitti ama $PKG kurulu görünmüyor"; return 1; }
+            echo "edgeai      : $PKG $v kuruldu"
+            installed=1
+        fi
+        if grep -qs 'edgeai-apps' /boot/uEnv.txt; then echo "overlay     : edgeai-apps var (/boot/uEnv.txt)"
+        else echo "overlay     : edgeai-apps görünmüyor (paket ekler; elle düzenlenmez)"; fi
+    fi
+    log="$(mktemp "${TMPDIR:-/tmp}/tiny-aero-setup-probe.XXXXXX")"
+    echo "== model denemesi (arka uç: $BE) $(el)"
+    if probe "$log"; then
+        grep SETUP_PROBE_OK "$log" | sed 's/^SETUP_PROBE_OK/model       : açıldı, arka uç/'
+        rm -f "$log"
+        if [ "$DRY" -eq 1 ]; then echo "KURU: kurulum provası tamam (TIDL denenmedi; kart sonucu değildir)"
+        else echo "HAZIR: sudo bash scripts/remote_session.sh   (ya da --rehearse / scripts/demo_remote.sh)"; fi
+        return 0
+    fi
+    echo "model denemesi başarısız; son satırlar:"
+    tail -4 "$log" | sed 's/^/  | /'
+    [ "$DRY" -eq 1 ] && { rm -f "$log"; echo "HATA: kuru provada model CPU'da açılamadı"; return 1; }
+    local rp off total
+    rp="$(rproc_summary)"; off="${rp% *}"; total="${rp#* }"
+    echo "remoteproc  : $off/$total çevrimdışı"
+    if [ "$installed" -eq 1 ] || [ "$off" -gt 0 ] || grep -q 'Create state function failed' "$log"; then
+        rm -f "$log"
+        echo
+        echo "######## YENİDEN BAŞLATMA GEREKLİ ########"
+        echo "Edge AI paketi kurulu ama TIDL henüz çalışmıyor (yeni kurulum / hızlandırıcı çekirdekleri çevrimdışı)."
+        echo "2026-12-11'de de böyleydi ve tek bir yeniden başlatma çözdü. Betik kendisi YENİDEN BAŞLATMAZ."
+        echo "  1) sudo systemctl reboot"
+        echo "  2) ~1-2 dk sonra yeniden bağlanın (repo /home altında, yerinde kalır)"
+        echo "  3) sudo bash scripts/remote_session.sh --setup   (bu kez 'HAZIR' yazmalı)"
+        return 10
+    fi
+    rm -f "$log"
+    echo "HATA: TIDL çalışmıyor ve yeniden başlatma belirtisi yok (yeniden başlattıysanız: docs/GEMSTONE_DEPLOYMENT.md §6)"
+    return 1
 }
 
 rehearse() {
@@ -146,9 +232,15 @@ pack() {
 
 case "$MODE" in
     check) check; exit $? ;;
-    install) install_edgeai ;;
+    setup) setup; exit $? ;;
 esac
 [ "$(id -u)" -eq 0 ] || [ "$DRY" -eq 1 ] || { echo "HATA: TIDL root ister: sudo bash scripts/remote_session.sh"; exit 1; }
+if [ "$DRY" -eq 0 ] && [ "$BE" = tidl ] && [ -z "$(edgeai_version)" ]; then
+    # the lab image ships without the package and it is wiped at the end of every booking
+    echo "HATA: $PKG kurulu değil (laboratuvar imajında yok, her randevu sonunda silinir)."
+    echo "Önce: sudo bash scripts/remote_session.sh --setup   (gerekirse sudo systemctl reboot, sonra --setup tekrar)"
+    exit 1
+fi
 mkdir -p "$OUT"
 check | tee "$OUT/on_kontrol.txt"; CHK=${PIPESTATUS[0]}
 [ "$CHK" -eq 0 ] || echo "UYARI: ön kontrolde eksik var; ölçümler yine denenecek ve durumları kaydedilecek"
