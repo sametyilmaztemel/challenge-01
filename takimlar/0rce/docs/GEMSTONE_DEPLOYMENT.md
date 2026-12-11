@@ -1,10 +1,19 @@
 # T3 Gemstone O1 üzerinde kurulum ve çalıştırma
 
-Son güncelleme: 2026-12-10.
+Son güncelleme: 2026-12-11.
 
-> **Durum: KARTTA HENÜZ ÇALIŞTIRILMADI.** Aşağıdaki kart komutları kodun ve resmî belgelerin okunmasıyla
-> yazılmıştır; gerçek O1 erişimi olmadığı için doğrulanmamıştır ([`BLOCKERS.md`](BLOCKERS.md) B1–B4).
-> Kart üzerinde ölçülmüş bir sayı bu belgede yoktur.
+> **Durum: GERÇEK O1'DE ÇALIŞTIRILDI (2026-12-11, organizatörün uzaktan erişim kartı).** Resmî `calistir.py`
+> TIDL etkinken **basarili** verdi (macro F1 0,9499, `tidl_aktif` 1); kart ölçümlerinin tamamı ve olumsuz
+> bulgular [`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)'dedir. Bu belgedeki
+> diğer komutlar (kendi kartında servis kurulumu gibi) kodun ve resmî belgelerin okunmasıyla yazılmıştır;
+> kartta denenmemiş olanlar ayrıca belirtilir.
+
+Gerçek O1'de öğrenilen, olumsuz olanlar dahil (aynı kaynak):
+- Bu küçük modelde TIDL CPU'dan **hızlı değil**: model tek başına ortalama 1,37 ms (TIDL) ↔ 1,06 ms (CPU, 1 iş
+  parçacığı) (o1 README §2). CPU yükünü de azaltmıyor: canlı izlemede süreç tek çekirdeğin %44,1'ini (TIDL) ↔ %40,9'unu
+  (CPU) kullandı (`cpu_kullanimi.json`). Hız ya da CPU kazancı iddia edilmez.
+- 15 dk TIDL dayanıklılık testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (etkin hız
+  372,0 Hz); neden, sensörün donanım FIFO'su yerine zamanlayıcıyla tek tek okunması. Yanlış alarm 0 (o1 README §9).
 
 İlgili belgeler: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md),
 [`DEMO_GUIDE.md`](DEMO_GUIDE.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md),
@@ -34,14 +43,66 @@ python3 -c "import numpy; print(numpy.__version__)"                          # A
 
 Kartın imajı, overlay'leri ve sistem paketleri bu adımlar dışında değiştirilmez (şartname md. 4).
 
-**Uzaktan erişim kartları** (Uzaktan Erişim sayfası, forum /t/984, /t/1049):
+**Uzaktan erişim kartları** (Uzaktan Erişim sayfası, forum /t/984, /t/1049; ilk oturum 2026-12-11):
 - Erişim SSH ya da web arayüzündeki terminal/uzak masaüstüyle sağlanır; randevu platformundan oturum alınır.
 - `/home` oturumlar arasında korunur (en fazla 2 GB); `/home` dışı (kurulan paketler dahil) her oturumda silinir.
   Repo `/home` altında klonlanır (organizatör e-postası, 2026-12-11; [DEMO_GUIDE.md](DEMO_GUIDE.md)).
-- Temiz imajda `t3-gem-o1-edgeai` yoktur. Paketi kurup yeniden başlatmak kural ihlali değildir; paket kurulu
-  kart da istenebilir.
+- Laboratuvar imajında `t3-gem-o1-edgeai` **yoktur**. Paketi kurup yeniden başlatmak kural ihlali değildir.
+  2026-12-11'de `apt` ile 11.0-3 kuruldu; paket `edgeai-apps` overlay'ini kendisi ekledi (yukarıdaki adım 3
+  elle yapılmadı). Kurulumdan sonra TIDL "Create state function failed" ile açılmadı (remoteproc'lar
+  çevrimdışı); **bir** yeniden başlatmadan sonra çalıştı ve paket randevu sonuna kadar kaldı. Bu yüzden
+  kurulum + yeniden başlatma her randevuda tekrarlanır: `sudo bash scripts/remote_session.sh --setup` (§1b).
+- `/dev/spidev0.3` `root:spi 660`'tır (`benchmarks/o1_2026-12-11/oturum_olcumleri_r2/on_kontrol.txt`); oturum
+  kullanıcısı `spi` grubunda olduğu için IMU `sudo` olmadan okundu (operatör gözlemi). TIDL `sudo` ve `source /opt/t3-edgeai-env` ister;
+  ortam dosyası tanımsız değişkenlere başvurabildiği için `set -u` açık kabuklarda önce `set +u` verilir.
 - Kartlara takıma özel çevre birimi bağlanmaz; kart üstü IMU kullanılır. Demo akışı: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.
-- Bağlantı bilgileri repoya ya da sohbete yazılmaz.
+- Bağlantı bilgileri repoya ya da sohbete yazılmaz. Terminal çıktısı organizatörce kaydedilir.
+
+## 1b. Uzaktan erişim randevusu: kurulum ve bir saatlik akış
+
+Kurulum her randevunun başında:
+```bash
+cd ~/challenge-01/takimlar/0rce && git pull
+sudo bash scripts/remote_session.sh --setup
+#   paket yoksa: DEBIAN_FRONTEND=noninteractive apt-get install -y t3-gem-o1-edgeai (~5 dk, indirme dahil)
+#   ardından model/ ile TIDL denemesi (çalışma zamanıyla aynı yükleyici, ayrı süreçte)
+#   çıkış 0 "HAZIR"  |  10 "YENİDEN BAŞLATMA GEREKLİ"  |  1 hata
+sudo systemctl reboot                          # yalnızca kod 10 ise; betik kendisi yeniden başlatmaz
+sudo bash scripts/remote_session.sh --setup    # yeniden bağlandıktan sonra: "HAZIR" beklenir
+```
+Yeniden başlatma kararı: paket bu çalıştırmada kurulduysa, `/sys/class/remoteproc/*/state` içinde
+`offline` varsa ya da deneme çıktısında "Create state function failed" geçiyorsa. Hiçbiri yoksa betik kod 1
+ile durur (§6). Betik yeniden başlatma istediği açılışın `boot_id` değerini `.setup_reboot_requested`
+dosyasına yazar; yeniden başlatmadan sonra TIDL yine açılmazsa ikinci kez yeniden başlatma istemez, "yeniden
+başlatma zaten yapıldı" yazıp kod 1 ile durur (§6). "HAZIR" bu dosyayı siler. Paket yokken varsayılan çalıştırma (`sudo bash scripts/remote_session.sh`) ölçüme başlamadan
+durur ve `--setup`'ı gösterir. Kart dışında `bash scripts/remote_session.sh --dry-run --setup` aynı adımı `apt`
+çalıştırmadan, root istemeden ve modeli yalnızca CPU'da açarak prova eder.
+
+Bir saatlik randevu (süreler 2026-12-11 oturumundan; ayrıntılı tablo, çekim yöntemi ve SSH anahtarı notu
+[DEMO_GUIDE.md](DEMO_GUIDE.md) §0.1–0.4'te). Ölçüm paketinin süresi kayıttan çıkarılır: prova adımı betiğin
+145. saniyesinde başladı (`benchmarks/o1_2026-12-11/oturum_olcumleri_r2/rehearsal.txt`), üstüne 30 s öğrenme +
+75 s canlı izleme + paketleme ≈ 4,5 dk. Paket kurulumu ve yeniden başlatma süreleri operatör gözlemidir.
+
+| Dakika | Adım |
+|---|---|
+| 0–3 | Bağlan, `git pull` |
+| 3–11 | `--setup` → `sudo systemctl reboot` → yeniden bağlan → `--setup` ("HAZIR") (~8 dk) |
+| 11–17 | `sudo bash scripts/remote_session.sh` (~4,5 dk): `board_day.sh` + otomatik prova + `.tar.gz` |
+| 17–32 | Demo çekimi: `scripts/demo_remote.sh` + `scripts/stimulus.sh`, pano `ssh -L 8765:127.0.0.1:8765` tüneliyle |
+| 32–48 | İsteğe bağlı ölçüm: FIFO okuma modu eklendiyse 15 dk dayanıklılık testi (DEMO_GUIDE §0.4) |
+| 48–52 | Sonuçları al: yazdırılan `scp ...tar.gz` komutu (paket `/tmp`'de, randevu sonunda silinir) |
+| 52–55 | Temizlik: canlı süreçleri kapat, `/tmp/tiny-aero-*` dosyalarını sil; **son 5 dk organizatöre ayrılmıştır** |
+
+Notlar:
+- `calistir.py` çıktı klasörü takım klasörünün dışında olmalıdır: içeride olunca resmî betik takım klasörünü
+  kopyalarken çıktıyı kendi içine kopyaladı ve "olcum_hatasi" verdi. `scripts/board_day.sh` bunu `055f130`'da
+  düzeltti; düzeltilmiş betik aynı oturumda **basarili** verdi (`benchmarks/o1_2026-12-11/README.md` §1, §10).
+- Bilgisayardan uzaktaki bir sürecin bitmesini beklerken `ssh kart "pgrep -f desen"` döngüsü kullanılmaz:
+  desen, `ssh`'in başlattığı kabuğun kendi komut satırıyla da eşleşir ve döngü hiç bitmez. PID dosyası ya da
+  `ps -eo pid,args | grep '[t]iny_aero'` kullanılır.
+- Sitede eklenen SSH anahtarı bir sonraki oturumda etkinleşir; aynı oturum için açık anahtar web terminalinden
+  `~/.ssh/authorized_keys` sonuna eklenir (DEMO_GUIDE §0.1).
+
 `requirements.txt` ve `apt.txt` bilerek boştur ([ADR-0001](adr/0001-runtime-python-numpy-ort.md)).
 
 ## 2. Model artefaktlarının üretimi (x86_64, kart dışında)
@@ -160,7 +221,10 @@ Uzaktan erişim kartlarında servis kurulmaz (sistem değişikliği yasak); orad
 
 Şartname md. 4: modelin hızlandırıcıda çalışan kısmı ve CPU'da kalan katmanlar belirtilmelidir.
 
-Kaynak: `model/manifest.json` → `extra.tidl` (x86 derleyici raporu; **kartta doğrulanmadı**).
+Kaynak: `model/manifest.json` → `extra.tidl` (x86 derleyici raporu). Gerçek O1'de (2026-12-11) TIDL oturumu
+etkin açıldı ve `tidl_aktif` 1 oldu; TIDL ↔ CPU karar uyumu aynı kartta 0,9833
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §1). Katman başına yerleşim
+kartta ayrıca ölçülmedi; aşağıdaki tablo derleyici raporundandır.
 
 | ONNX düğümü (op_type) | Katman | Çalıştığı yer |
 |---|---|---|
@@ -188,13 +252,18 @@ tarihsel kayıt olarak [`training/tidl/README.md`](../training/tidl/README.md)'d
 
 | Belirti | Olası neden | Eylem |
 |---|---|---|
-| `BackendUnavailable: TIDLExecutionProvider not available` | Ortam yüklenmedi, Edge AI paketi ya da overlay eksik | `source /opt/t3-edgeai-env`; §1 adım 2–4'ü doğrula |
+| `BackendUnavailable: TIDLExecutionProvider not available` | Ortam yüklenmedi, Edge AI paketi ya da overlay eksik | `source /opt/t3-edgeai-env`; uzaktan kartta `sudo bash scripts/remote_session.sh --setup` (§1b), kendi kartında §1 adım 2–4 |
 | `TIDL artifacts not found in .../model/tidl` | `model/tidl/` boş ya da `.bin` yok | §2'deki dört dosyayı kopyala; `manifest.tidl_artifacts_dir` = `tidl` |
 | `session created but TIDLExecutionProvider not active` | Artefakt/SDK/firmware uyumsuzluğu | `11_00_06_00` + `c7x_firmware_version=11_00_00_00` ile yeniden derle (forum /t/984) |
 | `sha256 mismatch for tinymotionnet.onnx` | ONNX değişti, manifest güncellenmedi | `training.package_model` ile yeniden paketle; artefaktları da yeniden derle |
 | `ek_metrikler.tidl_aktif = 0` | `auto` modunda CPU'ya geçildi | `sonuc_meta.json` → `backend.fallback_reason`; katı mod için `TINY_AERO_BACKEND=tidl` |
 | TIDL çıktısı CPU'dan belirgin farklı | Nicemleme; uç darbe pencerelerinde logit doygunluğu | `emulate_report.json`'a bak; yedek olarak `--deny-op Gemm` ile derlenebilir (emülasyonda argmax uyumu değişmedi) |
 | TIDL aygıt izni hatası | Root değil | `sudo su` ile çalıştır |
+| `Create state function failed`, remoteproc'lar `offline` | Edge AI paketi yeni kuruldu, kart yeniden başlatılmadı (2026-12-11'de görüldü) | `sudo systemctl reboot`, sonra `sudo bash scripts/remote_session.sh --setup` |
+| `--setup` kod 1: TIDL çalışmıyor, yeniden başlatma belirtisi yok | Artefakt/manifest sorunu ya da yeniden başlatma sonrası da açılmayan hızlandırıcı | Deneme çıktısının son satırlarına bak; yukarıdaki satırlar; çözülmezse CPU sonuçları TIDL diye raporlanmaz |
+| `source /opt/t3-edgeai-env` "unbound variable" ile çıkıyor | Kabukta `set -u` açık, ortam dosyası tanımsız değişken kullanıyor | Önce `set +u` |
+| `calistir.py` "olcum_hatasi", çıktı takım klasörünün içinde | Çıktı klasörü takım klasörünün içinde | Çıktıyı takım klasörünün dışına yaz (`board_day.sh` `055f130`) |
+| Uzaktan `pgrep -f` bekleme döngüsü bitmiyor | Desen `ssh` komut satırıyla da eşleşiyor | PID dosyası ya da `grep '[t]iny_aero'` |
 | `WHO_AM_I` hatası / `SensorError` | spidev yolu, izin, SPI hızı | `ls -l /dev/spidev0.3`; `--device`, `--spi-hz` (≤ 7 MHz) |
 | `WARNING: sensor ODR ... != model rate` | Manifest hızı ICM-20948 bölücüsüyle elde edilemiyor | Manifest 375 Hz olmalı (bölücü 2) |
 | Sürekli `SENSOR_INVALID` | Donma, boşluk, `impossible_value` | JSONL `issues` alanı; `summary.window_resets`, `dropped_out_of_order` |

@@ -13,3 +13,4 @@ device_baseline.json
 docs/TEKNIK_RAPOR.html
 .coverage
 .mypy_cache/
+.setup_reboot_requested

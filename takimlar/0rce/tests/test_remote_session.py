@@ -196,3 +196,144 @@ def test_dry_run_provider_is_labelled_and_never_live(monkeypatch, tmp_path):
     (tmp_path / "a.json").write_text(json.dumps({"label": "normal", "source": prov.source_id}))
     with pytest.raises(SystemExit):
         load_recordings(tmp_path, ["normal", "abnormal_vibration", "impact_or_shock"], 375.0, 128, 64)
+
+
+# ---- remote_session.sh --setup (mocked: fake dpkg-query/apt-get/id/python3 on PATH; never root, never reboots) ----
+
+_FAKES = {
+    "id": '[ "${1:-}" = -u ] && { echo "${FAKE_UID:-0}"; exit 0; }; exec /usr/bin/id "$@"',
+    "dpkg-query": '[ -f "$FAKE_STATE/pkg" ] && { printf "installed 11.0-3"; exit 0; }; '
+                  'echo "dpkg-query: no packages found" >&2; exit 1',
+    "apt-get": 'echo "DEBIAN_FRONTEND=${DEBIAN_FRONTEND:-} $*" >> "$FAKE_STATE/apt.log"; '
+               'case " $* " in *" install "*) touch "$FAKE_STATE/pkg" ;; esac; exit 0',
+    "python3": 'cat "$FAKE_STATE/probe_out" 2>/dev/null; exit "$(cat "$FAKE_STATE/probe_rc" 2>/dev/null || echo 0)"',
+    "systemctl": 'echo "systemctl $*" >> "$FAKE_STATE/reboot.log"',
+    "reboot": 'echo reboot >> "$FAKE_STATE/reboot.log"',
+    "shutdown": 'echo shutdown >> "$FAKE_STATE/reboot.log"',
+}
+
+
+@pytest.fixture()
+def fake_board(tmp_path):
+    """Copy of remote_session.sh in a fake team folder plus fake system tools; returns a runner."""
+    team = tmp_path / "team"
+    (team / "scripts").mkdir(parents=True)
+    (team / "scripts" / "remote_session.sh").write_text((ROOT / "scripts" / "remote_session.sh").read_text())
+    (team / "src").symlink_to(ROOT / "src")
+    (team / "model").symlink_to(ROOT / "model")
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    for name, body in _FAKES.items():
+        (fake / name).write_text("#!/bin/bash\n" + body + "\n")
+        (fake / name).chmod(0o755)
+    state = tmp_path / "state"
+    state.mkdir()
+    rproc = tmp_path / "rproc"
+    rproc.mkdir()
+
+    def run(*args, uid=0, pkg=False, probe_rc=0, probe_out="SETUP_PROBE_OK tidl ['TIDLExecutionProvider']\n",
+            rproc_states=(), real_python=False, boot_id="boot-a"):
+        if pkg:
+            (state / "pkg").touch()
+        (state / "probe_rc").write_text(str(probe_rc))
+        (state / "probe_out").write_text(probe_out)
+        for i, st in enumerate(rproc_states):
+            (rproc / f"remoteproc{i}").mkdir(exist_ok=True)
+            (rproc / f"remoteproc{i}" / "state").write_text(st + "\n")
+        if real_python:
+            (fake / "python3").write_text(f'#!/bin/bash\nexec "{sys.executable}" "$@"\n')  # keeps the venv
+        env = {"PATH": f"{fake}:/usr/bin:/bin:/usr/sbin:/sbin", "HOME": str(tmp_path), "TMPDIR": str(tmp_path),
+               "FAKE_STATE": str(state), "FAKE_UID": str(uid), "TINY_AERO_REMOTEPROC_DIR": str(rproc),
+               "TINY_AERO_EDGEAI_ENV": str(tmp_path / "no-env"), "TINY_AERO_BOARD_OUT": str(tmp_path / "out"),
+               "TINY_AERO_BOOT_ID_FILE": str(state / "boot_id")}
+        (state / "boot_id").write_text(boot_id + "\n")
+        r = subprocess.run(["bash", str(team / "scripts" / "remote_session.sh"), *args], capture_output=True,
+                           text=True, env=env, timeout=120)
+        apt = (state / "apt.log").read_text() if (state / "apt.log").exists() else ""
+        reboot = (state / "reboot.log").read_text() if (state / "reboot.log").exists() else ""
+        return r, apt, reboot
+
+    run.team = team
+    run.tmp = tmp_path
+    return run
+
+
+def test_setup_installs_missing_package_then_asks_for_reboot(fake_board):
+    r, apt, reboot = fake_board("--setup", probe_rc=1, probe_out="Create state function failed\n",
+                                rproc_states=("offline", "offline"))
+    assert r.returncode == 10, r.stdout + r.stderr
+    assert "DEBIAN_FRONTEND=noninteractive install -y -q t3-gem-o1-edgeai" in apt
+    assert "sudo systemctl reboot" in r.stdout and "YENİDEN BAŞLATMA GEREKLİ" in r.stdout
+    assert reboot == ""  # never reboots by itself
+
+
+def test_setup_ready_when_package_present_and_tidl_works(fake_board):
+    r, apt, reboot = fake_board("--setup", pkg=True, rproc_states=("running", "running"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert apt == "" and reboot == ""
+    assert "HAZIR" in r.stdout and "zaten kurulu" in r.stdout
+
+
+def test_setup_old_flag_is_an_alias(fake_board):
+    r, apt, _ = fake_board("--install-edgeai", pkg=True)
+    assert r.returncode == 0 and apt == "" and "HAZIR" in r.stdout
+
+
+@pytest.mark.parametrize("states,out,code", [
+    (("offline", "running"), "TIDL probe failed\n", 10),            # accelerator cores offline -> reboot
+    (("running", "running"), "Create state function failed\n", 10),  # the 2026-12-11 symptom -> reboot
+    (("running", "running"), "TIDL artifacts not found\n", 1),       # no reboot sign -> plain error
+])
+def test_setup_reboot_decision_with_package_present(fake_board, states, out, code):
+    r, apt, reboot = fake_board("--setup", pkg=True, probe_rc=1, probe_out=out, rproc_states=states)
+    assert r.returncode == code, r.stdout + r.stderr
+    assert apt == "" and reboot == ""
+    assert ("sudo systemctl reboot" in r.stdout) == (code == 10)
+
+
+def test_setup_requires_root_outside_dry_run(fake_board):
+    r, apt, _ = fake_board("--setup", uid=1000)
+    assert r.returncode == 1 and "root" in r.stdout and apt == ""
+
+
+def test_default_run_stops_early_without_package(fake_board):
+    r, apt, _ = fake_board(probe_rc=1)
+    assert r.returncode == 1 and "--setup" in r.stdout
+    assert apt == "" and not (fake_board.tmp / "out").exists()  # nothing measured, nothing written
+
+
+def test_setup_dry_run_never_installs_and_loads_model_on_cpu(fake_board):
+    pytest.importorskip("onnxruntime")
+    r, apt, reboot = fake_board("--dry-run", "--setup", uid=1000, real_python=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert apt == "" and reboot == ""
+    assert "KURU" in r.stdout and "SETUP_PROBE_OK" not in r.stdout and "cpu" in r.stdout
+
+
+def test_help_lists_setup(fake_board):
+    r, _, _ = fake_board("--help")
+    assert r.returncode == 0 and "--setup" in r.stdout and "#" not in r.stdout.splitlines()[0]
+
+
+def test_setup_asks_for_reboot_only_once(fake_board):
+    """After the requested reboot (new boot id) a still-failing TIDL is an error, not a second reboot request."""
+    mark = fake_board.team / ".setup_reboot_requested"
+    args = dict(pkg=True, probe_rc=1, probe_out="Create state function failed\n", rproc_states=("offline", "running"))
+    r, _, reboot = fake_board("--setup", boot_id="boot-a", **args)
+    assert r.returncode == 10 and mark.read_text().strip() == "boot-a" and reboot == ""
+    r, _, _ = fake_board("--setup", boot_id="boot-a", **args)  # not rebooted yet: still asks
+    assert r.returncode == 10, r.stdout
+    r, _, reboot = fake_board("--setup", boot_id="boot-b", **args)  # rebooted, still failing
+    assert r.returncode == 1, r.stdout + r.stderr
+    assert "yeniden başlatma zaten yapıldı" in r.stdout and "sudo systemctl reboot" not in r.stdout
+    assert reboot == ""
+    r, _, _ = fake_board("--setup", boot_id="boot-b", pkg=True, rproc_states=("offline", "running"))
+    assert r.returncode == 0 and "HAZIR" in r.stdout and not mark.exists()  # marker cleared when ready
+
+
+def test_setup_fresh_install_ignores_stale_reboot_marker(fake_board):
+    """A marker left in /home from an earlier booking must not block the reboot a fresh install needs."""
+    (fake_board.team / ".setup_reboot_requested").write_text("old-booking\n")
+    r, apt, _ = fake_board("--setup", probe_rc=1, probe_out="Create state function failed\n", boot_id="boot-c")
+    assert r.returncode == 10 and "install" in apt, r.stdout + r.stderr
+    assert (fake_board.team / ".setup_reboot_requested").read_text().strip() == "boot-c"
