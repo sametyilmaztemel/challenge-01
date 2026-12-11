@@ -1,7 +1,7 @@
 # ADR-0013: Uzaktan erişim kartında demo: öz-test uyarımı ve etiketli yazılım enjeksiyonu
 
-- Durum: Kabul, uygulandı (araçlar ve simülasyon; gerçek kartta ölçülmedi)
-- Tarih: 2026-12-11
+- Durum: Kabul, uygulandı; gerçek O1'de prova edildi (2026-12-11, `benchmarks/o1_2026-12-11/README.md` §5–6)
+- Tarih: 2026-12-11; ek 2026-12-12 (öz-test kuralı, tek randevuda çekim akışı)
 - İlgili: [ADR-0009](0009-device-baseline-learning.md), [ADR-0012](0012-board-day-adaptation.md),
   [DEMO_GUIDE.md](../DEMO_GUIDE.md), [COMPETITION_COMPLIANCE.md](../COMPETITION_COMPLIANCE.md)
 
@@ -94,3 +94,67 @@ ARM64 konteynerinde gerçek zamanda uçtan uca çalıştı; ayrıntı `benchmark
 - Uzaktaki kartta `/dev/spidev0.3` erişimi ve root yetkisi belgelenmemiş. İlk oturumda doğrulanacak.
 - Öz-test bitlerini çalışma sırasında açıp kapatmak veri sayfasında yasaklanmıyor ama ayrıca da
   anlatılmıyor. Kullanım düşük frekansla ve süre sınırıyla tutuldu.
+
+## Ek (2026-12-12): öz-test için önceden kayıtlı devam/vazgeç kuralı ve tek randevuda çekim akışı
+
+Bu ek, bir sonraki uzaktan erişim randevusundan **önce** yazıldı. Eşik, o randevunun sonucuna bakılarak
+değiştirilmez; değişirse yeni bir tarihli ek gerekir.
+
+### Kural
+
+`python -m tiny_aero selftest` her duyarga grubu için öz-test tepkisini (öz-test açık eksi kapalı ortalama,
+DS-000189 §4.13) ve kapalı durumdaki gürültü standart sapmasını eksen başına yazar (`selftest.json`).
+
+- Oran: her grup (ivmeölçer, jiroskop) için `max_x,y,z |tepki| / gürültü_std`.
+- Uyarım türü `selftest`: ivmeölçer **ya da** jiroskop oranı **≥ 5** ise kullanılır.
+  `selftest-accel` yalnızca ivmeölçer oranı, `selftest-gyro` yalnızca jiroskop oranı ≥ 5 ise kullanılır.
+- Aksi hâlde ve ölçüm yoksa, başarısızsa ya da dosya okunamıyorsa: **etiketli yazılım enjeksiyonu**
+  (`inject-vibration`). Belirsizlikte her zaman daha az iddialı etiket seçilir.
+- İstenen bir enjeksiyon (`inject-*`) hiçbir zaman öz-teste yükseltilmez.
+- Kural yalnızca uyarımın **adını ve türünü** belirler; modelin, tabanın ya da alarm eşiklerinin hiçbirini
+  değiştirmez.
+
+Neden 5: eşik, tepkinin tek örnek gürültüsünden açıkça ayrıldığını söyleyen basit ve sabit bir alt sınırdır;
+kart dışı simülasyonda bile varsayılan en küçük tepki (2–5 mg) için cihaz anomalisi oluşmuştu (yukarıdaki
+tablo), dolayısıyla eşik demonun görünürlüğü için değil, "öz-test" adının hak edilip edilmediği için konur.
+2026-12-11 ölçümlerine aynı kural uygulandığında oranlar ivmede 394,6 / 449,1, jiroskopta 1517,8 / 1619,8 çıkar
+(`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json` ve `oturum_olcumleri_r2/selftest.json`,
+`scripts/selftest_gate.py` ile hesaplanır); eşik bu değerlere göre ayarlanmadı.
+
+Ölçüm her randevuda yeniden yapılır: randevuda hangi kartın verileceği önceden bilinmez ve bir kartın ölçümü
+diğerine aktarılmaz.
+
+### Uygulama
+
+- `scripts/selftest_gate.py`: kuralın tek uygulaması; karar stdout'a (tek kelime), gerekçe stderr'e yazılır.
+  Simüle çipin (`dryrun-sim:`) ölçümü "kart ölçümü değil" diye işaretlenir.
+- `scripts/demo_remote.sh --prepare`: öz-test tepkisini her hazırlıkta ölçer (`demo_cekim/selftest_<saat>.json`),
+  kuralı uygular ve çekimin uyarım türünü durum dosyasına yazar. `--show` bu türü değiştirmez.
+- `scripts/remote_session.sh`: `board_day.sh` aynı klasöre `selftest.json` yazdıysa provadan önce kuralı uygular
+  ve kararı `OZET.md`'ye ekler; ölçüm yoksa kural uygulanmaz ve bu yazılır.
+  `--stimulus-rule` yalnızca kararı gösterir (ölçüm yapmaz, dosya yazmaz).
+- Açık nokta: `src/tiny_aero/cli.py` içindeki `selftest` çıktısının `verdict_rule` metni hâlâ "PROVISIONAL"
+  diyor. Bağlayıcı kural bu ek ve `scripts/selftest_gate.py`'dir; metin, o dosyanın sahibi tarafından bu eke
+  bağlanacak.
+
+### Tek randevuda kesintisiz çekim (karar 4 ve 7'ye ek)
+
+- Hazırlık kamera dışında yapılır (`demo_remote.sh --prepare`): TIDL denemesi üst süreyle sınırlıdır (varsayılan
+  30 s + 15 s) ve başarısızlıkta ne yapılacağını yazarak kod 2 ile biter; öz-test kuralı; 30 s dinlenme
+  öğrenmesi; pano arka planda ve mümkünse `sudo`'yu çağıran kullanıcı olarak çalışır; sonunda `READY` satırı.
+- Çekim tek komuttur (`demo_remote.sh --show --auto-stimulus`): kimlik bloğu bir kez basılır (kart modeli,
+  makine adı, çekirdek, `t3-gem-o1-edgeai` sürümü, ONNX Runtime sağlayıcıları, tarih, açık kalma süresi,
+  okunabiliyorsa SoC sıcaklığı), ardından saniyede bir kısa satır ve yalnızca değişiklik satırları (cihaz
+  anomalisi başladı/bitti, uyarım açıldı/kapandı). Sabit takvim: 10 s dinlenme, 10 s 8 Hz kare, 10 s kapalı,
+  8 s 3 Hz kare, 12 s kapalı; her komut zaman damgasıyla yazılır. Tek operatör yeterlidir; ikinci terminalden
+  elle uyarım (`stimulus.sh`) aynen çalışır.
+- Çekimin kaydı `benchmarks/o1_<tarih>/demo_cekim/take_<saat>.jsonl.gz` ve `.txt` olarak `/home`'da kalır;
+  `.txt`'ye kimlik bloğu ve makine adı yazılmaz.
+- **CPU yedeği** (`--cpu`) yalnızca TIDL açılmadığında kabul edilir; TIDL çalışırken `--prepare --cpu`
+  reddedilir. CPU çekiminde terminalde büyük "TIDL BU OTURUMDA YOK - CPU ARKA UCU" bandı basılır, her satır ve
+  pano arka ucu `CPU` olarak gösterir. Böyle bir çekim hızlandırıcı kanıtı sayılmaz ve video açıklamasında
+  bu açıkça yazılır.
+- Sınıflandırıcı etiketi demonun ana sinyali değildir: gerçek O1'deki ilk provada dinlenme pencerelerinin
+  105/530'u `abnormal_vibration` etiketi aldı (`benchmarks/o1_2026-12-11/oturum_olcumleri/rehearsal_ozet.json`,
+  `rest_labels`); hareketsiz masa kartı eğitim alanının dışındadır. Ana sinyal öğren-izle (cihaz anomalisi)
+  olarak kalır.

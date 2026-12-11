@@ -78,8 +78,10 @@ başlatma zaten yapıldı" yazıp kod 1 ile durur (§6). "HAZIR" bu dosyayı sil
 durur ve `--setup`'ı gösterir. Kart dışında `bash scripts/remote_session.sh --dry-run --setup` aynı adımı `apt`
 çalıştırmadan, root istemeden ve modeli yalnızca CPU'da açarak prova eder.
 
-Bir saatlik randevu (süreler 2026-12-11 oturumundan; ayrıntılı tablo, çekim yöntemi ve SSH anahtarı notu
-[DEMO_GUIDE.md](DEMO_GUIDE.md) §0.1–0.4'te). Ölçüm paketinin süresi kayıttan çıkarılır: prova adımı betiğin
+Bir saatlik randevu (ayrıntılı tablo, yedek yollar, çekim yöntemi, video açıklaması ve SSH anahtarı notu
+[DEMO_GUIDE.md](DEMO_GUIDE.md) §0.1–0.5'te; önce çekim, sonra ölçüm). Kurulum, yeniden başlatma ve ölçüm
+paketi süreleri 2026-12-11 oturumundandır; `--prepare` ve çekim süreleri betik ayarlarından gelir, kartta
+henüz ölçülmedi. Ölçüm paketinin süresi kayıttan çıkarılır: prova adımı betiğin
 145. saniyesinde başladı (`benchmarks/o1_2026-12-11/oturum_olcumleri_r2/rehearsal.txt`), üstüne 30 s öğrenme +
 75 s canlı izleme + paketleme ≈ 4,5 dk. Paket kurulumu ve yeniden başlatma süreleri operatör gözlemidir.
 
@@ -87,11 +89,12 @@ Bir saatlik randevu (süreler 2026-12-11 oturumundan; ayrıntılı tablo, çekim
 |---|---|
 | 0–3 | Bağlan, `git pull` |
 | 3–11 | `--setup` → `sudo systemctl reboot` → yeniden bağlan → `--setup` ("HAZIR") (~8 dk) |
-| 11–17 | `sudo bash scripts/remote_session.sh` (~4,5 dk): `board_day.sh` + otomatik prova + `.tar.gz` |
-| 17–32 | Demo çekimi: `scripts/demo_remote.sh` + `scripts/stimulus.sh`, pano `ssh -L 8765:127.0.0.1:8765` tüneliyle |
-| 32–48 | İsteğe bağlı ölçüm: FIFO okuma modu eklendiyse 15 dk dayanıklılık testi (DEMO_GUIDE §0.4) |
-| 48–52 | Sonuçları al: yazdırılan `scp ...tar.gz` komutu (paket `/tmp`'de, randevu sonunda silinir) |
-| 52–55 | Temizlik: canlı süreçleri kapat, `/tmp/tiny-aero-*` dosyalarını sil; **son 5 dk organizatöre ayrılmıştır** |
+| 11–13 | Kamera dışı hazırlık: `sudo bash scripts/demo_remote.sh --prepare` (TIDL denemesi, öz-test kuralı, 30 s dinlenme öğrenmesi, pano arka planda) → `READY` |
+| 13–28 | Demo çekimi: kayıt başlar → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` (~60 s) → kayıt durur; pano `ssh -L 8765:127.0.0.1:8765` tüneliyle. TIDL yoksa yalnızca `--prepare --cpu` (büyük CPU bandı) |
+| 28–34 | Zaman varsa ölçüm paketi: `--stop`, sonra `sudo bash scripts/remote_session.sh` (~4,5 dk): `board_day.sh` + otomatik prova + `.tar.gz` |
+| 34–48 | İsteğe bağlı ölçüm: FIFO okuma modu eklendiyse 15 dk dayanıklılık testi (DEMO_GUIDE §0.4) |
+| 48–52 | Sonuçları al: `benchmarks/o1_<tarih>/demo_cekim/` (çekim kayıtları, `/home`'da kalır) ve yazdırılan `scp ...tar.gz` komutu (paket `/tmp`'de, randevu sonunda silinir) |
+| 52–55 | Temizlik: `sudo bash scripts/demo_remote.sh --stop`, canlı süreç kalmadığını denetle; **son 5 dk organizatöre ayrılmıştır** |
 
 Notlar:
 - `calistir.py` çıktı klasörü takım klasörünün dışında olmalıdır: içeride olunca resmî betik takım klasörünü
