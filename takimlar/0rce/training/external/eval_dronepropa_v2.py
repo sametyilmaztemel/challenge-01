@@ -510,13 +510,15 @@ def run(after_crash: bool = False) -> int:
     from tiny_aero.inference import OnnxModel
 
     model = OnnxModel(ROOT / "model", backend="cpu")
+    # Capture provenance before the run marker exists, so git_dirty_team_dir reflects the tree, not the marker.
+    prov = provenance()
     marker.write_text(json.dumps({"started": time.time(), "after_crash": after_crash}) + "\n")
     t0 = time.time()
     res: Dict[str, object] = {
         "protocol": "docs/adr/0019-external-validation-matched-chain.md", "after_crash_rerun": after_crash,
         "data": "DronePropA doi:10.17632/ftdyxrr3c5.1 (CC BY 4.0), drone 1",
         "model_version": model.manifest.model_version, "onnx_sha256": model.manifest.onnx_sha256, "backend": "cpu",
-        "provenance": provenance(), "uavfd_reference": uavfd_reference(),
+        "provenance": prov, "uavfd_reference": uavfd_reference(),
         "settings": {"fs": FS, "window": WIN, "stride": STRIDE, "native_fs": NAT_FS, "native_window": NAT_WIN,
                      "native_hop": NAT_HOP, "matched_chain": f"butter2 lowpass {ACC_FC:g} Hz accel / {GYRO_FC:g} Hz "
                      "gyro at 1 kHz, causal, before resampling", "k": K, "budget": "1 episode / 10 min"},

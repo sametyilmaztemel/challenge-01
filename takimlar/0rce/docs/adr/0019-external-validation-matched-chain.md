@@ -191,7 +191,19 @@ noktalar:
 
 Kaynak: `benchmarks/dis_dogrulama_dronepropa_v2.json`. Tek çalıştırma, çökme yok (`after_crash_rerun: false`),
 commit `19bb59d`. Sonuç dosyasında `git_dirty_team_dir: true` yazar. Bunun nedeni, kökenin çalışma işareti
-(`.started`) yazıldıktan sonra kaydedilmesidir. Çalıştırmadan hemen önce takım klasörü temizdi.
+(`.started`) yazıldıktan sonra kaydedilmesidir. Çalıştırmadan hemen önce takım klasörü temizdi. Sonradan betik,
+kökeni işaretten önce kaydedecek şekilde düzeltildi (yalnızca sonraki çalıştırmalar için). Bu yüzden güncel
+betiğin sha256 değeri sonuçtaki `script_sha256` ile aynı değildir; sonucu üreten betik `19bb59d` commit'indeki
+sürümdür.
+- **Ön kayıt:** bu ADR'nin protokol bölümü `247f597` commit'iyle, SP2'nin tek baytı indirilmeden önce kaydedildi.
+  SP2 indirmesi bu commit'ten sonra başladı. İndirme, fetcher'ın `--speed` seçeneğiyle, bu seçenek henüz
+  commit'lenmeden (`19bb59d`'den önce) yapıldı. Bütünlüğe etkisi yoktur: 60 dosyanın tamamının CRC32 değeri
+  doğrulandı ve sonuç dosyasına yazıldı.
+- **ADR-0018 betiğinin kökeni:** düzeltme listesi, `training/external/eval_dronepropa.py` dosyasına köken
+  alanları (git commit, CRC listesi) eklenmesini bu iş paketine vermişti. Ön kayıt gereği ADR-0018 betiği
+  değiştirilmedi; betik tek çalıştırma kuralıyla sonuç dosyası varken zaten çalışmaz, yani eklenen alanlar hiç
+  kullanılmazdı. ADR-0018 sonucunun kökeni git geçmişinden okunur: betik `2df5a20`, sonuç `3e12c23`. Bu madde
+  WP-5'e geri bırakılmıştır.
 - SP2'de 1, SP1'de 4 dosyanın zaman adımı düzensizdi ve 1 kHz ızgaraya alındı. Hiçbir dosya atlanmadı.
 - Tüm sayılar IMU 1, SP2 (onay seti) içindir. Aksi yazıyorsa belirtilmiştir.
 
@@ -242,8 +254,8 @@ farkı kapatmaz. Harmonik 1x tepe ortancası sağlam ve arızalı dosyalarda 152
     büyük kısmı yöntemden değil, SP2 verisinden gelir.
   - Aynı B5 yöntemi SP1'de 0,643 AUROC ve 0,11 tespit oranıyla kuralı geçemez. SP1'in daha önce görülmüş olması
     bu farkı açıklamaz.
-  - F3 (yüzey kesiği) neredeyse kusursuz ayrılır (0,99). Önceden yazılan arıza/oturum karışıklığı burada en
-    olası açıklamadır: SP2 arızalı uçuşları, sağlam tekrarlardan farklı bir oturumda kaydedilmiş olabilir.
+  - F3 (yüzey kesiği) neredeyse kusursuz ayrılır (0,99). Bu, önceden yazılan arıza/oturum karışıklığıyla
+    tutarlıdır ama onu kanıtlamaz: SP2 arızalı uçuşları, sağlam tekrarlardan farklı bir oturumda kaydedilmiş olabilir.
     Mevcut veriyle bu dışlanamaz.
   - Sabit kural (q99,5 × 1,5) sağlam uçuşlarda hiç yanlış alarm üretmez, ama arızaların ancak %15'ini yakalar
     (SP2 IMU 1, B5). Bütçedeki tespit oranı, değerlendirme verisinden okunmuş bir ROC noktasıdır; sahada
