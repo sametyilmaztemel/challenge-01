@@ -48,7 +48,7 @@ Kurala uyan tek aday E08yfw'dir; tohum 2 (doğrulama macro F1 0,928) paketlenmi�
 
 Derleme yalnızca x86-64 üzerinde, ağ erişimi kapalı Docker konteynerinde edgeai-tidl-tools `11_00_06_00` ile yapılmıştır; kartta derleme yoktur (`docs/GEMSTONE_DEPLOYMENT.md` §2). Ayarlar: INT8 (`tensor_bits` 8), `accuracy_level` 1, `c7x_firmware_version` 11_00_00_00, 64 kalibrasyon karesi ve 5 kalibrasyon iterasyonu (`model/manifest.json` → `extra.tidl.options`). Kalibrasyon pencereleri yalnızca train bölmesinden, çalışma zamanıyla aynı DC çıkarımı ve normalizasyonla üretilmiştir (mevcut 120 pencereden 64'ü kullanıldı; `model/manifest.json` → `extra.tidl.calibration`, `docs/GEMSTONE_DEPLOYMENT.md` §2).
 
-Derleyici raporuna göre modelin tamamı tek alt-grafta hızlandırıcıya devredilmiştir: 14/14 düğüm, CPU'da kalan düğüm yok (`model/manifest.json` → `extra.tidl.nodes_delegated`, `not_delegated_nodes`). **Bu bölümleme x86 derleyici raporudur; O1 kartında C7x üzerinde çalıştırma henüz doğrulanmamıştır** (`model/manifest.json` → `extra.tidl.note`).
+Derleyici raporuna göre modelin tamamı tek alt-grafta hızlandırıcıya devredilmiştir: 14/14 düğüm, CPU'da kalan düğüm yok (`model/manifest.json` → `extra.tidl.nodes_delegated`, `not_delegated_nodes`). Bu bölümleme gerçek O1'de de doğrulanmıştır: resmî betiğin TIDL günlüğü "Offloaded Nodes - 14, Total Nodes - 14" yazar ve oturum sağlayıcıları `TIDLExecutionProvider`, `CPUExecutionProvider`'dır (`benchmarks/o1_2026-12-11/resmi_calistir/0rce/calistirma.log`). Kartta ölçülen hız ve CPU yükü Bölüm 4.8'dedir: bu küçük modelde TIDL, CPU'dan hızlı değildir.
 
 | İşlem | Çalıştığı yer (derleyici raporu) |
 |---|---|
@@ -62,7 +62,7 @@ Kaynak: `docs/GEMSTONE_DEPLOYMENT.md` §5. Gemm'in CPU'ya alındığı yedek der
 
 ### 3.5 Kuantalama paritesi
 
-INT8 etkisi TI'nin x86 emülasyonuyla, CPU FP32 çıktısına karşı ölçülmüştür. `test-seti/` satırındaki FP32 değeri ARM64 sunucuda CPU arka ucuyla (TIDL etkin değil), INT8 değeri x86 konteynerinde TIDL emülasyonuyla elde edilmiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_meta.json`, `x86_tidl_emulasyon_meta.json`). Bu ölçümler O1 kartı üzerinde değildir; C7x üzerindeki gerçek INT8 davranışı ayrıca doğrulanmalıdır.
+INT8 etkisi TI'nin x86 emülasyonuyla, CPU FP32 çıktısına karşı ölçülmüştür. `test-seti/` satırındaki FP32 değeri ARM64 sunucuda CPU arka ucuyla (TIDL etkin değil), INT8 değeri x86 konteynerinde TIDL emülasyonuyla elde edilmiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_meta.json`, `x86_tidl_emulasyon_meta.json`). Tablonun ilk satırları O1 dışıdır; son satır gerçek O1'de, aynı kartta TIDL INT8 ile CPU FP32 karşılaştırmasıdır.
 
 | Karşılaştırma | Veri | Sonuç | Kaynak |
 |---|---|---|---|
@@ -71,6 +71,7 @@ INT8 etkisi TI'nin x86 emülasyonuyla, CPU FP32 çıktısına karşı ölçülm�
 | `logits` argmax uyumu | 258 doğrulama penceresi | 0,992 | `benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json` |
 | `severity_logits` argmax uyumu | 258 doğrulama penceresi (172 gerçek) | 0,915 (gerçek pencerelerde 0,936) | aynı dosya, "int8 (deployed)" |
 | `embedding` kosinüs benzerliği | 258 doğrulama penceresi | 0,974 | aynı dosya |
+| **Gerçek O1:** `logits` argmax uyumu, TIDL INT8 (C7x) ↔ CPU FP32, aynı kart | `test-seti/`, 480 pencere | 0,9833 (en büyük logit farkı 3,03); macro F1 0,9499, şiddet macro F1 0,789 | `benchmarks/o1_2026-12-11/resmi_calistir/ozet.json` |
 
 258 doğrulama penceresi sınıf başına 86 pencereden oluşur; darbe pencereleri yarı sentetiktir (`tidl_karisik_hassasiyet.json` → `description`). Büyük logit farkları darbe pencerelerinde görülür (normalize girişte 20–100σ); TIDL çıktısında bir logit doyar, ancak sınıf kararını nadiren etkiler (`docs/EXPERIMENTS.md`). Şiddet başlığında INT8 kaybı daha belirgindir: `test-seti/` gerçek örneklerinde şiddet macro F1 0,802 (FP32) → 0,789 (INT8 emülasyonu) (`docs/BENCHMARKS.md`). Karma hassasiyet denemeleri (yalnız şiddet başlığı veya şiddet başlığıyla birlikte gövdenin son katmanları 16 bit) 172 gerçek pencerenin en fazla 2'sinin kararını değiştirdiği ve C7x gecikmesini artırabileceği için INT8 korunmuştur (`tidl_karisik_hassasiyet.json` → `variants`, `decision`).
 
@@ -83,7 +84,7 @@ Protokol, sonuçlar görülmeden ADR-0010'da sabitlenmiştir: sıcaklık ölçek
 | Sınıflandırma | 0,671 | 0,0434 → 0,0077 | 0,0611 → 0,0163 (480 örnek) |
 | Şiddet | 0,971 | 0,0383 → 0,0345 | 0,0394 → 0,0321 (320 gerçek örnek) |
 
-Kaynak: `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`. T < 1 olması, modelin sınıflandırmada **az emin** olduğunu gösterir. Doğrulama değerleri uydurma kümesine aittir ve iyimserdir; test değeri ayrı raporlanmıştır. Şiddet başlığındaki değişiklik gürültü düzeyindedir. T, CPU FP32 logitlerinden uydurulmuştur; TIDL INT8 çıktılarında ECE ayrıca doğrulanmamıştır. Çalışma zamanı kararları (UNKNOWN eşiği 0,5936, sağlık skoru) T = 1 ile doğrulandığından değiştirilmemiştir; kalibrasyon şu an çevrimdışı analizdir ve kalibre eşik (0,6566) yalnızca `model/manifest.json` → `calibration` alanında tutulur.
+Kaynak: `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`. T < 1 olması, modelin sınıflandırmada **az emin** olduğunu gösterir. Doğrulama değerleri uydurma kümesine aittir ve iyimserdir; test değeri ayrı raporlanmıştır. Şiddet başlığındaki değişiklik gürültü düzeyindedir. T, CPU FP32 logitlerinden uydurulmuştur. Gerçek O1'de TIDL INT8 çıktılarında (resmî betik, `test-seti/`) ECE 0,0640 → 0,0223'tür; T, TIDL çıktılarında ayrıca uydurulmamıştır (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`). Çalışma zamanı kararları (UNKNOWN eşiği 0,5936, sağlık skoru) T = 1 ile doğrulandığından değiştirilmemiştir; kalibrasyon şu an çevrimdışı analizdir ve kalibre eşik (0,6566) yalnızca `model/manifest.json` → `calibration` alanında tutulur.
 
 ![Sınıflandırma başlığı için güvenilirlik diyagramı](kalibrasyon_guvenilirlik.png)
 *Şekil 3: Sıcaklık ölçekleme öncesi ve sonrası güvenilirlik diyagramı (kaynak `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`).*

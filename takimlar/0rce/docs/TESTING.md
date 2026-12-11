@@ -1,6 +1,6 @@
 # Testler
 
-Son güncelleme: 2026-12-10. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
+Son güncelleme: 2026-12-11. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
 [`INFRASTRUCTURE.md`](INFRASTRUCTURE.md).
 
 ## 1. Çalıştırma
@@ -22,26 +22,32 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_baseline.py` | 12 passed |
 | `tests/test_baselines.py` | 14 passed |
 | `tests/test_calibration.py` | 9 passed |
+| `tests/test_cli_dryrun.py` | 46 passed |
+| `tests/test_collect_results.py` | 1 passed |
 | `tests/test_confidence_intervals.py` | 3 passed |
 | `tests/test_core.py` | 28 passed |
 | `tests/test_dashboard.py` | 12 passed |
-| `tests/test_data_pipeline.py` | 4 passed |
+| `tests/test_data_pipeline.py` | 6 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_event_eval.py` | 5 passed |
 | `tests/test_explain.py` | 10 passed |
+| `tests/test_external_v2.py` | 17 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
+| `tests/test_fetch_dronepropa_inflate.py` | 3 passed |
 | `tests/test_health.py` | 12 passed |
+| `tests/test_mavlink.py` | 26 passed |
 | `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_profiler.py` | 5 passed |
+| `tests/test_quality_gate.py` | 3 passed |
 | `tests/test_remote_session.py` | 10 passed |
-| `tests/test_sensors.py` | 51 passed |
-| `tests/test_service.py` | 22 passed |
-| `tests/test_mavlink.py` | 26 passed |
+| `tests/test_rigour.py` | 9 passed |
+| `tests/test_sensors.py` | 56 passed |
+| `tests/test_service.py` | 28 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
-| `tests/test_stimulus.py` | 15 passed |
-| **Toplam** (`pytest tests -q`) | **277 passed** |
+| `tests/test_stimulus.py` | 16 passed |
+| **Toplam** (`pytest tests -q`) | **370 passed** |
 
 ## 2. Envanter
 
@@ -158,6 +164,17 @@ hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
 uzak pencerede yüksek skor, JSON gidiş-dönüş, ONNX SHA256 bağı, repodaki `model/ood.json`'un repodaki modele bağlı
 olması, numpy AUROC hesabı.
 
+### Diğer test dosyaları (2026-12-11'de eklenenler)
+
+| Dosya | Kapsam |
+|---|---|
+| `tests/test_cli_dryrun.py` | Simüle çiple (`TINY_AERO_DRY_RUN=1`) CLI demo/ürün yolları: `live --stimulus selftest`, `serve --max-seconds`, öz-test kararı, kimlik kaydı, sensör sayaçları, çökmede özet, ortak pencere geçerlilik kuralı, argüman doğrulama, sahte TIDL artefakt denetimi. Resmî test setini okumaz |
+| `tests/test_external_v2.py` | ADR-0019: eşlenmiş sensör zinciri, bölüm/çalışma noktası mantığı, `bands_native` öznitelikleri, girdi yeniden standartlaştırma, gerçek veri olmadan sentetik uçtan uca deneme |
+| `tests/test_rigour.py` | ADR-0020 yardımcıları: kesin aralıklar (Poisson, Wilson, Clopper-Pearson), macro F1 anlamı ve 2 sınıf görünümü, blok bootstrap, alarm dedektörleri, stres üreteçleri |
+| `tests/test_fetch_dronepropa_inflate.py` | DronePropA indiricisinde sınırlı ZIP açma (ağ yok) |
+| `tests/test_quality_gate.py` | `scripts/quality_gate.sh` gizlilik taramasının hedef yolu ve desenleri |
+| `tests/test_collect_results.py` | `training.collect_results` koşu başına kod sürümünü özete taşır |
+
 ## 3. Ek doğrulamalar (pytest dışı)
 
 | Doğrulama | Komut / dosya | Ne kanıtlar | Ne kanıtlamaz |
@@ -168,14 +185,17 @@ olması, numpy AUROC hesabı.
 | TIDL derleme | `training/tidl/run_on_host.sh` → `compile_report.json` | Alt graf sayısı, devredilen düğümler | Kart üstü doğruluk ve hız |
 | TIDL emülasyonu | `training/tidl/emulate_compare.py` → `emulate_report.json` | INT8/16 nicemleme farkı, argmax uyumu (x86 emülasyon) | C7x gecikmesi |
 | Şablon uyumu | `python3 olcum/kontrol.py --takim 0rce` | Klasör yapısı, lisans, gizli bilgi taraması | Çalışma zamanı |
+| **Gerçek O1 oturumu** (2026-12-11, uzaktan erişim kartı) | `scripts/remote_session.sh` / `scripts/board_day.sh` → [`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md) | Resmî `calistir.py` TIDL ile `basarili`; gerçek `TIDLExecutionProvider` oturumu (14/14 düğüm); ICM-20948 375,0 Hz; öz-test tepkisi; demo provası; servis + MAVLink 60 s; 15 dk TIDL dayanıklılık (RSS sabit, yanlış alarm 0, %2,4 zaman boşluğu) | Fiziksel titreşim/darbe, gerçek İHA, 15 dakikadan uzun sıcaklık davranışı |
 
 ## 4. Test edilmeyenler
 
-- **Gerçek donanım:** O1 üzerinde hiçbir test çalışmadı (BLOCKERS B1). TIDL çıkarımı, C7x gecikmesi,
-  `calistir.py` süresi, gerçek ICM-20948 (SPI zamanlaması, ODR düzenliliği, eksen yönü, DLPF etkisi,
-  `/dev/spidev0.3` izinleri) doğrulanmadı.
-- Gerçek `TIDLExecutionProvider` ile `OnnxModel` oturumu (testlerde yalnızca sağlayıcının yokluğu denenir).
-- Uzun süreli canlı çalışmada bellek ve sıcaklık davranışı.
+- **Gerçek donanımda kısmen:** pytest O1 üzerinde çalıştırılmadı; kart doğrulaması yukarıdaki O1 oturumu
+  ölçümleriyle yapıldı. Kartta doğrulanmayanlar: DLPF'nin titreşim altındaki etkisi (kart hareketsizdi), eksen
+  yönünün hareketle doğrulanması, donanım FIFO'lu okuma (yapılmadı; yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü
+  geçersiz kıldı, [`LIMITATIONS.md`](LIMITATIONS.md) md. 28).
+- Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
+  denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.
+- 15 dakikadan uzun canlı çalışmada bellek ve sıcaklık davranışı (15 dakikada RSS sabit 59,8 MB, çıkarım süresinde kayma yok).
 - Masadaki gerçek titreşim/darbe kaynaklarına model tepkisi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §4). Sentetik
   vekillerde seçilen model durağan kartı titreşim sayar (NORMAL boşta kapısından gelir) ve 30 Hz / 2 m/s² sinüsü
   darbe sayar ([`LIMITATIONS.md`](LIMITATIONS.md) md. 3).

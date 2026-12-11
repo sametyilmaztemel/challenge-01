@@ -47,7 +47,7 @@ Darbe sınıfı yarı sentetik olduğu için yalnızca gerçek sınıflar (norma
 | Yanlış alarm oranı (FPR) | Normal örneklerden anomali olarak tahmin edilenlerin oranı | 0,044 |
 | ECE | Beklenen kalibrasyon hatası (ham → sıcaklık ölçekli) | 0,061 → 0,016 |
 
-Sıcaklık ölçeklemesinin parametresi (T = 0,671) yalnızca doğrulama bölmesinde uydurulmuştur; sınıf kararlarını değiştirmez (`docs/EXPERIMENTS.md`, "Güven kalibrasyonu"). Bu bölümdeki test değerleri yöntem tanımı için örnek olarak verilmiştir; sonuçların ayrıntılı tartışması ilgili bölümdedir. Bu ölçümlerin hiçbiri O1 kartında yapılmamıştır.
+Sıcaklık ölçeklemesinin parametresi (T = 0,671) yalnızca doğrulama bölmesinde uydurulmuştur; sınıf kararlarını değiştirmez (`docs/EXPERIMENTS.md`, "Güven kalibrasyonu"). Bu bölümdeki test değerleri yöntem tanımı için örnek olarak verilmiştir; sonuçların ayrıntılı tartışması ilgili bölümdedir. Bu tablodaki değerler O1 dışındadır; aynı metrikler gerçek O1'de TIDL ile de ölçülmüştür (Bölüm 4.1, 4.8).
 
 ### 2.4 Örnekleme hızı seçimi (100 Hz ve 375 Hz)
 
@@ -55,7 +55,7 @@ Sıcaklık ölçeklemesinin parametresi (T = 0,671) yalnızca doğrulama bölmes
 
 Olası açıklama fizikseldir: rotorun 1× frekansı yaklaşık 100–108 Hz'dir (ESC ≈ 6000–6500 rpm) ve kırık kanadın yarattığı dengesizlik bu bileşeni değiştirir; 100 Hz örneklemede Nyquist sınırı 50 Hz olduğundan bu bileşen kenar örtüşmesi önleyici süzgeçle bastırılır (`docs/EXPERIMENTS.md`, E-RATE). Bu bir hipotezdir; ayrıca ablasyonla kanıtlanmamıştır.
 
-375 Hz'in ikinci gerekçesi donanım uyumudur: ICM-20948, DLPF etkinken `ODR = 1125 / (1 + div)` ile çalışır ve `div = 2` için tam olarak 375 Hz verir; böylece kart üstü sensör, eğitim hızıyla yeniden örnekleme gerekmeden okunabilir (`docs/SENSOR_INTEGRATION.md`). Bu yapılandırma henüz gerçek O1 kartında çalıştırılmamıştır. Seçim 375 Hz'dir ve `test-seti/` bu yapılandırmayla üretilmiştir (`docs/DATASET_CARD.md` §6). Şekil 1, 100 Hz CNN'i (R100) 375 Hz CNN varyantları ve RandomForest ile aynı doğrulama bölmesinde karşılaştırır.
+375 Hz'in ikinci gerekçesi donanım uyumudur: ICM-20948, DLPF etkinken `ODR = 1125 / (1 + div)` ile çalışır ve `div = 2` için tam olarak 375 Hz verir; böylece kart üstü sensör, eğitim hızıyla yeniden örnekleme gerekmeden okunabilir (`docs/SENSOR_INTEGRATION.md`). Bu yapılandırma gerçek O1'de çalıştırılmış ve 375,0 Hz ölçülmüştür (`benchmarks/o1_2026-12-11/imu_ilk_okuma.txt`). Seçim 375 Hz'dir ve `test-seti/` bu yapılandırmayla üretilmiştir (`docs/DATASET_CARD.md` §6). Şekil 1, 100 Hz CNN'i (R100) 375 Hz CNN varyantları ve RandomForest ile aynı doğrulama bölmesinde karşılaştırır.
 
 ![Doğrulama bölmesinde yöntemlerin macro F1 karşılaştırması](rapor/yontem_karsilastirma.png)
 

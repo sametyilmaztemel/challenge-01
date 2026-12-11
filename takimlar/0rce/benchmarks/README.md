@@ -1,13 +1,17 @@
 # Ham kanıt dizini
 
-README ve teknik rapordaki her sayının kaynağı bu klasördedir. Hiçbir dosya T3 Gemstone O1 üzerinde
-ölçülmemiştir; kart ölçümleri geldiğinde `o1_<tarih>/` klasörüne yazılacaktır (`scripts/board_day.sh`).
+README ve teknik rapordaki her sayının kaynağı bu klasördedir. **Gerçek T3 Gemstone O1 ölçümleri yalnızca
+`o1_<tarih>/` klasörlerindedir** (ilk oturum: [`o1_2026-12-11/`](o1_2026-12-11/README.md)); diğer tüm dosyalar O1
+dışında (ARM64 / x86 sunucu, geliştirme makinesi, simülasyon) üretilmiştir.
 Test verisine her erişim [`../docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) erişim kaydındadır.
 
 | Yol | İddia | README / rapor bölümü | Bölme / veri |
 |---|---|---|---|
+| [`o1_2026-12-11/`](o1_2026-12-11/README.md) | **Gerçek O1 (uzaktan erişim kartı):** resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); TIDL 1,37 ↔ CPU 1,06 ms; süreç CPU %44,1 ↔ %40,9; aşama profili 13,3 ms; IMU 375 Hz; öz-test tepkisi; demo provası; servis + MAVLink; 15 dk TIDL dayanıklılık (%2,4 `timestamp_gap`) | README "Bir bakışta", "Sonuçlar", "Hızlandırıcıda / CPU'da çalışan kısım", "Demo videosu"; rapor §4.8, §5 | `test-seti/` (480) ve canlı kart sensörü (kart hareketsiz); model değiştirilmedi |
 | [`final_test_2026-12-10_v2/`](final_test_2026-12-10_v2/) | Teslim edilen v2 modelin resmî `calistir.py` sonuçları: macro F1, gerçek veri macro F1, şiddet, FPS, gecikme, INT8 uyumu | README "Bir bakışta", "Sonuçlar"; rapor §1, §4.1 | `test-seti/` (480), ARM64 CPU + x86 TIDL emülasyonu |
 | [`final_test_2026-12-09/`](final_test_2026-12-09/) | İlk final koşusu (v1, yalnız sınıflandırma çıkışı); sınıflandırma v2 ile bit düzeyinde aynı | README "Sonuçlar" (v1 notu) | `test-seti/` (480) |
 | [`dogrulama_2026-12-09/`](dogrulama_2026-12-09/README.md) | Doğrulama deneyleri, izleme katmanları, simülasyonlar ve ön kayıtlı tek seferlik test koşuları (dosya bazında tablo kendi README'sinde) | README "Bilimsel bulgular", "Sistem sağlığı katmanı", "Teşhis ve uyarlama"; rapor §4–§5 | çoğunlukla doğrulama; `*_test*.json` test uçuşları |
-| [`dis_dogrulama_dronepropa.json`](dis_dogrulama_dronepropa.json) | Başka bir drone'da sıfır atış dış doğrulama (ADR-0018): sınıflandırıcı AUROC 0,475 / 0,481, öğren-izle 0,58–0,59. Filtresiz 1 kHz zincirle; eşlenmiş yeniden test (ADR-0019) planlanıyor | README "Genelleme"; rapor §4.7, §6.1 | DronePropA D1/SP1 (60 dosya, CC BY 4.0); UAV-FD test uçuşları kullanılmadı |
+| [`dis_dogrulama_dronepropa.json`](dis_dogrulama_dronepropa.json) | Başka bir drone'da sıfır atış dış doğrulama (ADR-0018): sınıflandırıcı AUROC 0,475 / 0,481, öğren-izle 0,58–0,59. Filtresiz 1 kHz zincirle | README "Genelleme"; rapor §4.7, §6.1 | DronePropA D1/SP1 (60 dosya, CC BY 4.0); UAV-FD test uçuşları kullanılmadı |
+| [`dis_dogrulama_dronepropa_v2.json`](dis_dogrulama_dronepropa_v2.json) | Sensör zinciri eşlenmiş dış doğrulama (ADR-0019): eşlenmiş zincirde sınıflandırıcı AUROC 0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60 ("platform sınırı" korunur); öğren-izle SP2 0,74–0,90, SP1 0,58–0,66 (kanıt sayılmaz) | README "Genelleme"; rapor §4.7 | DronePropA D1/SP2 ve SP1 (CC BY 4.0); UAV-FD test uçuşları kullanılmadı |
+| [`dogrulama_2026-12-12/`](dogrulama_2026-12-12/README.md) | Alan içi istatistiksel sağlamlık (ADR-0020): LOMO (gerçek veri F1 ortancası resmî 0,5624, 2 sınıf 0,7399; test aralığın üstünde), kesin aralıklar, OOF alarm ((6, 3) 29 yanlış alarm bölümü), öğren-izle eşiği, darbe stres, şiddet kontrolleri, DLPF öykünmesi, boşta kapısı marjı | README "Bir bakışta", "Sonuçlar", "Genelleme"; rapor §4.9 | Test dışı 14 uçuş, doğrulama pencereleri, sentetik; test verisine dokunulmadı |
 | [`guven_araliklari.json`](guven_araliklari.json) | Mevcut sayılardan tam Poisson (yanlış alarm) ve Wilson (oranlar) %95 güven aralıkları; `python -m training.confidence_intervals` | README "Sonuçlar", "Sistem sağlığı katmanı"; rapor §4.1, §4.5 | Türetilmiş; yeni çalıştırma ya da test erişimi yok |
