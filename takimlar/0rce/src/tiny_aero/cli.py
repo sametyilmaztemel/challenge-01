@@ -194,14 +194,41 @@ def make_live_source(rate_hz: float, a, **kw):
     divider derived from the model's rate.
 
     Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
-    ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened."""
+    ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened.
+
+    IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, not yet verified on the
+    O1). A self-test stimulus run always uses "poll": the stimulus is switched and labelled per read."""
     from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
 
     div = divider_for_rate(rate_hz)
     if abs(odr_hz(div) - rate_hz) > 0.01 * rate_hz:
         print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != requested rate {rate_hz} Hz",
               file=sys.stderr)
-    return _icm_provider(Icm20948Config(sample_rate_div=div), a, **kw)
+    mode = imu_read_mode(a)
+    if mode == "fifo" and kw.get("stimulus") is not None:
+        print("[tiny-aero] WARNING: self-test stimulus needs the polled read mode; using --imu-read-mode poll",
+              file=sys.stderr)
+        mode = "poll"
+    if mode == "fifo":
+        print("[tiny-aero] IMU read mode: fifo (hardware FIFO; NOT yet verified on the O1 board)", file=sys.stderr)
+    return _icm_provider(Icm20948Config(sample_rate_div=div, read_mode=mode), a, **kw)
+
+
+IMU_READ_MODE_ENV = "TINY_AERO_IMU_READ_MODE"
+
+
+def imu_read_mode(a) -> str:
+    """``--imu-read-mode`` if given, else $TINY_AERO_IMU_READ_MODE, else "poll" (the mode run on the O1).
+
+    The environment variable lets an unchanged board-session script try the FIFO mode."""
+    import os
+
+    from .sensors.icm20948_spi import READ_MODES
+
+    mode = getattr(a, "imu_read_mode", None) or os.environ.get(IMU_READ_MODE_ENV) or "poll"
+    if mode not in READ_MODES:
+        raise SystemExit(f"[tiny-aero] invalid IMU read mode {mode!r} (expected one of {', '.join(READ_MODES)})")
+    return mode
 
 
 def _icm_provider(cfg, a, **kw):
@@ -257,7 +284,8 @@ def cmd_serve(a) -> int:
         from .contracts import ModelManifest
 
         m_rate = ModelManifest.load(Path(c["model_dir"]) / "manifest.json").sample_rate_hz
-        prov = make_live_source(m_rate, types.SimpleNamespace(device=c["device"], spi_hz=c["spi_hz"]))
+        prov = make_live_source(m_rate, types.SimpleNamespace(device=c["device"], spi_hz=c["spi_hz"],
+                                                              imu_read_mode=c["imu_read_mode"]))
         prov.open()
         src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))
         return src
@@ -339,7 +367,9 @@ def cmd_selftest(a) -> int:
 
     from .sensors.icm20948_spi import ACCEL_ST_BITS, GYRO_ST_BITS, Icm20948Config
 
-    cfg = Icm20948Config()
+    # Always the polled read mode: the response is averaged right after each set_self_test() call, and the
+    # FIFO mode would first hand out frames queued before the switch (ADR-0013 measurement stays as run on the O1).
+    cfg = Icm20948Config(read_mode="poll")
     n = max(10, int(a.seconds * cfg.odr_hz))
 
     def mean_std(prov):
@@ -567,6 +597,12 @@ def cmd_info(a) -> int:
     return 0
 
 
+def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--imu-read-mode", choices=("poll", "fifo"), default=None,
+                   help="ICM-20948 read mode: poll (default, run on the O1) or fifo (hardware FIFO, not yet "
+                        "verified on the board); default from $TINY_AERO_IMU_READ_MODE, else poll")
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="tiny_aero", description="Tiny-Aero Edge AI IMU anomaly monitor")
     ap.add_argument("--version", action="version", version=__version__)
@@ -598,6 +634,7 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--spi-hz", type=_positive_int, default=1_000_000,
                            help="SPI clock (<= 7 MHz per board DTS)")
             p.add_argument("--seconds", type=_nonneg_float, default=0.0, help="0 = until Ctrl+C")
+            _add_read_mode_arg(p)
             p.add_argument("--stimulus", default=None,
                            choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact"),
                            help="remote-board stimulus (ADR-0013), switched with scripts/stimulus.sh; labelled in "
@@ -618,6 +655,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--note", default="")
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
+    _add_read_mode_arg(p)
     p.set_defaults(func=cmd_record)
 
     p = sub.add_parser("serve", help="unattended monitoring service: config file, log rotation, auto-recovery")
@@ -651,6 +689,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     p.add_argument("--note", default="")
+    _add_read_mode_arg(p)
     p.set_defaults(func=cmd_learn)
 
     p = sub.add_parser("benchmark", help="inference latency benchmark")
