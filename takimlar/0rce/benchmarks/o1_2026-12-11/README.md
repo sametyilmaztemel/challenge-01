@@ -48,8 +48,11 @@ içinde düzeltildi (`055f130`).
 
 **Dürüst bulgu:** bu kadar küçük bir modelde (≈21 bin parametre, tek pencere) hızlandırıcı CPU'dan
 **hızlı değil**; TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyük. Hedef
-(≤10 ms) iki arka uçta da rahatça karşılanıyor. Hızlandırıcının asıl kazancı CPU'yu
-boşaltmak olabilir; CPU kullanım oranı bu oturumda ölçülmedi.
+(≤10 ms) iki arka uçta da rahatça karşılanıyor. Hızlandırıcının CPU'yu boşaltıp boşaltmadığı da ölçüldü (`cpu_kullanimi.json`, 30 s canlı izleme):
+TIDL ile süreç tek çekirdeğin **%44,1**'ini, CPU arka ucuyla **%40,9**'unu kullandı (4 çekirdekten
+birinin yarısından az). Yani bu modelde hızlandırıcı CPU yükünü de azaltmıyor; yükün çoğu sensör
+okuma ve izleme katmanlarından geliyor. TIDL, yarışmanın hızlandırıcı kullanımı koşulu ve daha
+büyük modellere ölçeklenebilirlik için kullanılıyor; hız ya da CPU kazancı iddia edilmiyor.
 
 ### 3. Tüm işlem hattının aşama profili (`oturum_olcumleri/profile_*.json`, 2000 pencere)
 
@@ -129,5 +132,5 @@ adımı bu kez betik içinden **basarili** (macro F1 0,9499) verdi.
 ## Doğrulanmayanlar
 
 - Fiziksel titreşim ya da darbe (kart uzakta, dokunulamıyor). Demo uyarımı sensör öz-testidir; videoda böyle belirtilir.
-- CPU kullanım oranı, uzun süreli ısınma etkisi.
+- Uzun süreli ısınma etkisi (15 dakikada gözlenmedi).
 - Gerçek bir İHA üzerinde çalışma.

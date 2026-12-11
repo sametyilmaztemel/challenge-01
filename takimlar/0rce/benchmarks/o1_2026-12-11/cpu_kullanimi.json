@@ -1,0 +1,6 @@
+{
+ "aciklama": "tiny_aero live, 30 s, kart masada hareketsiz; süreç (çocuk) CPU zamanı resource.getrusage(RUSAGE_CHILDREN) ile; model yükleme ve başlangıç dahil; kart 4 çekirdekli (nproc=4)",
+ "tarih": "2026-12-11 21:32 TSİ",
+ "tidl": {"wall_s": 33.21, "user_s": 12.68, "sys_s": 1.95, "cpu_pct_of_one_core": 44.1, "windows": 351, "invalid": 0, "infer_mean_ms": 1.737},
+ "cpu": {"wall_s": 31.83, "user_s": 11.13, "sys_s": 1.88, "cpu_pct_of_one_core": 40.9, "windows": 351, "invalid": 0, "infer_mean_ms": 1.447}
+}
