@@ -146,8 +146,9 @@ def block_ids(flights: Sequence[str], t0: Sequence[float], block_s: float = BLOC
 
 
 def block_bootstrap(y: np.ndarray, p: np.ndarray, flights: np.ndarray, blocks: np.ndarray, n_cls: int = 3,
-                    n_boot: int = BOOT_N, seed: int = BOOT_SEED) -> Dict[str, object]:
+                    n_boot: int = BOOT_N, seed: int = BOOT_SEED, metric=None) -> Dict[str, object]:
     """Flight-stratified block bootstrap of macro F1: blocks are resampled with replacement inside each flight."""
+    metric = macro_f1_cm if metric is None else metric
     rng = np.random.default_rng(seed)
     y = np.asarray(y)
     p = np.asarray(p)
@@ -164,9 +165,9 @@ def block_bootstrap(y: np.ndarray, p: np.ndarray, flights: np.ndarray, blocks: n
             pick = rng.integers(0, len(fl), size=len(fl))
             for j in pick:
                 cm += fl[j]
-        vals[r] = macro_f1_cm(cm)
+        vals[r] = metric(cm)
     lo, hi = np.percentile(vals, [2.5, 97.5])
-    return {"point": round(macro_f1(y, p, n_cls), 4), "ci95": [round(float(lo), 4), round(float(hi), 4)],
+    return {"point": round(metric(confusion(y, p, n_cls)), 4), "ci95": [round(float(lo), 4), round(float(hi), 4)],
             "n_boot": n_boot, "n_blocks": int(sum(len(f) for f in per_flight)), "block_s": BLOCK_S}
 
 
@@ -228,7 +229,11 @@ def real_f1_2class(y: np.ndarray, p: np.ndarray) -> float:
     for its true class but the (absent) impact class is not averaged in. Equals the official real-data F1 whenever
     no real window is predicted as impact (as on the test set); the official definition instead averages an
     impact F1 of 0 as soon as one real window is called impact."""
-    cm = confusion(y, p, 3).astype(np.float64)
+    return real_f1_2class_cm(confusion(y, p, 3))
+
+
+def real_f1_2class_cm(cm: np.ndarray) -> float:
+    cm = np.asarray(cm, dtype=np.float64)
     f = []
     for k in (0, 1):
         tp, sup, pr = cm[k, k], cm[k].sum(), cm[:, k].sum()

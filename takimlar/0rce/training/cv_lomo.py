@@ -27,7 +27,8 @@ if str(ROOT / "src") not in sys.path:
 from training.prepare_data import FLIGHTS, array_hash, inject_impact  # noqa: E402
 from training.rigour_common import (DATA_375, FOLDS, LOMO_DATA, LOMO_RUNS, SEEDS, TEST_FLIGHTS,  # noqa: E402
                                     assert_no_test, block_bootstrap, block_ids, confusion, fold_heldout,
-                                    git_commit, macro_f1, prop, write_json)
+                                    git_commit, macro_f1, prop, real_f1_2class, real_f1_2class_cm,
+                                    write_json)
 
 E08YFW = ['data_dir="{data}"', 'preprocess={"accel_dc_removal":true}', "model.widths=[24,48,96]",
           'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']
@@ -173,7 +174,7 @@ def cmd_evaluate(a) -> None:
                      "(patience=1000) so that no held-out information selects the primary checkpoint",
            "folds": FOLDS, "seeds": list(SEEDS), "test_flights_used": False, "runs": {}}
     oof = {ck: {s: {"y": [], "p": [], "g": [], "blk": [], "fold": []} for s in SEEDS} for ck in ("last", "best")}
-    primary, secondary, three_cls = [], [], []
+    primary, primary2, secondary, three_cls = [], [], [], []
     for fold in FOLDS:
         d = np.load(LOMO_DATA / fold / "val.npz", allow_pickle=False)
         meta = json.loads((LOMO_DATA / fold / "val_meta.json").read_text())
@@ -199,13 +200,18 @@ def cmd_evaluate(a) -> None:
                     m = real & (g == f)
                     per_flight[f] = prop(int((pred[m] == y[m]).sum()), int(m.sum()))
                 cm = confusion(y, pred)
-                e = {"epoch": int(ck["epoch"]), "real_macro_f1": round(rf1, 4), "macro_f1_3class": round(f3, 4),
+                r2 = real_f1_2class(y[real], pred[real])
+                e = {"epoch": int(ck["epoch"]), "real_macro_f1": round(rf1, 4),
+                     "real_macro_f1_2class": round(r2, 4), "macro_f1_3class": round(f3, 4),
                      "impact_recall": round(float((pred[~real] == 2).mean()), 4),
                      "real_windows_called_impact": int((pred[real] == 2).sum()),
                      "confusion_3class": cm.tolist(), "per_flight_accuracy": per_flight}
                 if ckname == "last":
                     e["real_macro_f1_block_bootstrap"] = block_bootstrap(y[real], pred[real], g[real], blk[real])
+                    e["real_macro_f1_2class_block_bootstrap"] = block_bootstrap(y[real], pred[real], g[real], blk[real],
+                                                                                metric=real_f1_2class_cm)
                     primary.append(rf1)
+                    primary2.append(r2)
                     three_cls.append(f3)
                     np.savez_compressed(rdir / "heldout_proba_last.npz", p=pr.astype(np.float32), y=y, g=g)
                 else:
@@ -233,15 +239,21 @@ def cmd_evaluate(a) -> None:
             o = oof[ckname][s]
             yy, pp, gg = (np.concatenate(o[k]) for k in ("y", "p", "g"))
             _, bb = np.unique(np.concatenate(o["blk"]), return_inverse=True)
-            pooled[ckname][str(s)] = block_bootstrap(yy, pp, gg, bb) if ckname == "last" else \
-                {"point": round(macro_f1(yy, pp), 4)}
+            pooled[ckname][str(s)] = ({"official": block_bootstrap(yy, pp, gg, bb),
+                                       "2class": block_bootstrap(yy, pp, gg, bb, metric=real_f1_2class_cm)}
+                                      if ckname == "last" else {"official": round(macro_f1(yy, pp), 4),
+                                                                "2class": round(real_f1_2class(yy, pp), 4)})
     test_ref = 0.9249
     dist = summarize(primary)
+    d2 = summarize(primary2)
+    verdict2 = ("consistent" if d2["min"] <= test_ref <= d2["max"] else
+                "test_above_lomo_max" if test_ref > d2["max"] else "test_below_lomo_min")
     verdict = ("consistent" if dist["min"] <= test_ref <= dist["max"] else
                "test_above_lomo_max (test motor favourable; test may be optimistic)" if test_ref > dist["max"] else
                "test_below_lomo_min (test pessimistic)")
     res.update({"per_motor": per_motor,
                 "distribution_real_macro_f1_last": dist,
+                "distribution_real_macro_f1_2class_last": summarize(primary2),
                 "distribution_real_macro_f1_best_heldout_selected": summarize(secondary),
                 "distribution_macro_f1_3class_last": summarize(three_cls),
                 "pooled_oof_real_macro_f1": pooled,
@@ -252,6 +264,12 @@ def cmd_evaluate(a) -> None:
                     "original_E08yfw_val_macro_f1": {s: ORIG[f"E08yfw_s{s}"] for s in SEEDS}},
                 "test_reference_real_macro_f1": test_ref,
                 "interpretation_rule_result": verdict,
+                "interpretation_2class_view": verdict2,
+                "definition_note": "real_macro_f1 = official definition (classification_report over classes present in "
+                                   "y_true or y_pred; one real window predicted 'impact' adds an impact F1 of 0 to the "
+                                   "average). real_macro_f1_2class = mean of normal and vibration F1 (impact "
+                                   "predictions still count as errors). Both equal 0.9249 on test, where no real "
+                                   "window was predicted impact.",
                 "notes": ["NO_FAULT1 is held out in two folds (M1 and M6); the pooled OOF set contains it twice "
                           "(different models).",
                           "Held-out impacts are semi-synthetic (inject_impact, seed 101); real-data F1 excludes them."]})
