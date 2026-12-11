@@ -90,6 +90,9 @@ class Monitor:
             from .baseline import DeviceAnomalyMonitor, DeviceBaseline
 
             bl = DeviceBaseline.load(Path(device_baseline))
+            if bl.kind == "bands_native":
+                raise ValueError("device baseline kind 'bands_native' needs native-rate windows (ADR-0019); "
+                                 "the 375 Hz runtime does not support it")
             if bl.kind == "embedding":
                 bound = (bl.meta or {}).get("onnx_sha256")
                 if bound and bound != m.onnx_sha256:

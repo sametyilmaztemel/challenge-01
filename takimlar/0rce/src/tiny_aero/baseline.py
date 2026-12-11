@@ -10,6 +10,12 @@ watch for deviation from it. No labels, no retraining.
 * Features: kind "bands" = ``tiny_aero.ood.features`` (32-d log band power + AC RMS) of the raw SI window;
   kind "embedding" = any caller-supplied ``feature_fn(x[N,6]) -> 1-D array`` (e.g. the ONNX ``embedding``
   output). The baseline stores the kind and dimension and refuses features of the wrong dimension.
+* Optional kind "bands_native" (ADR-0019, research option, never the default): the same log band powers on a
+  NATIVE-rate window (e.g. 1 kHz), bands extended to 500 Hz, plus rotor-harmonic ratios (2x/1x, 3x/1x for
+  accel and gyro). The 375 Hz runtime Monitor does not accept it (it needs native-rate windows).
+* Optional classifier input re-standardisation (ADR-0019, "AdaBN-style", off by default):
+  ``fit_input_standardisation`` computes per-channel mean/std of the device's healthy learning windows and
+  ``apply_input_standardisation`` swaps them into a loaded OnnxModel. Model weights are never changed.
 
 This layer never changes the classifier's decision; it is reported separately.
 Runtime dependencies: Python stdlib + numpy only.
@@ -29,7 +35,12 @@ from .ood import DEFAULT_BANDS_HZ, DEFAULT_EPS_POWER, DEFAULT_EPS_RMS, NoveltyMo
 from .preprocessing import is_idle
 
 BASELINE_FORMAT = "tiny-aero-device-baseline-v1"
-FEATURE_KINDS = ("bands", "embedding")
+FEATURE_KINDS = ("bands", "embedding", "bands_native")
+NATIVE_BANDS_HZ: Tuple[Tuple[float, float], ...] = ((0.0, 25.0), (25.0, 50.0), (50.0, 95.0), (95.0, 140.0),
+                                                     (140.0, 187.5), (187.5, 250.0), (250.0, 350.0),
+                                                     (350.0, 500.0))
+NATIVE_HARMONIC_SEARCH_HZ = (80.0, 166.0)  # 1x rotor line search band (3 x 166 < 500 Hz)
+NATIVE_HARMONIC_HALFWIDTH_HZ = 5.0
 DEFAULT_QUANTILE = 0.995
 DEFAULT_MULTIPLIER = 1.5
 DEFAULT_K = 4
@@ -94,10 +105,75 @@ def bands_feature_fn(fs: float = 375.0, bands: Sequence[Sequence[float]] = DEFAU
     return fn
 
 
+def harmonic_ratios(x: np.ndarray, fs: float, search_hz: Sequence[float] = NATIVE_HARMONIC_SEARCH_HZ,
+                    halfwidth_hz: float = NATIVE_HARMONIC_HALFWIDTH_HZ,
+                    eps_power: float = DEFAULT_EPS_POWER) -> Tuple[np.ndarray, float]:
+    """x[N,6] -> ([acc log(P2/P1), acc log(P3/P1), gyro log(P2/P1), gyro log(P3/P1)], f1).
+
+    f1 = frequency of the largest summed accel power within ``search_hz``; Ph = power summed over the bins
+    within +-halfwidth_hz of h*f1 (accel: 3 axes summed; gyro: 3 axes summed, same f1). Same spectrum as
+    ood.features (Hann, rfft, accel DC removed per window)."""
+    x = np.asarray(x, dtype=np.float64)
+    n = x.shape[0]
+    xc = x.copy()
+    xc[:, :3] -= xc[:, :3].mean(axis=0)
+    w = np.hanning(n)
+    p = np.abs(np.fft.rfft(xc * w[:, None], axis=0)) ** 2  # [F, 6]
+    f = np.fft.rfftfreq(n, 1.0 / fs)
+    pa, pg = p[:, :3].sum(axis=1), p[:, 3:].sum(axis=1)
+    lo, hi = float(search_hz[0]), float(search_hz[1])
+    sel = np.flatnonzero((f >= lo) & (f <= hi))
+    if sel.size == 0:
+        raise ValueError("harmonic search band contains no FFT bin")
+    f1 = float(f[sel[np.argmax(pa[sel])]])
+
+    def pw(ps: np.ndarray, h: int) -> float:
+        return float(ps[np.abs(f - h * f1) <= halfwidth_hz].sum())
+
+    out = []
+    for ps in (pa, pg):
+        p1 = pw(ps, 1) + eps_power
+        out += [math.log((pw(ps, 2) + eps_power) / p1), math.log((pw(ps, 3) + eps_power) / p1)]
+    return np.asarray(out, dtype=np.float64), f1
+
+
+def native_bands_feature_fn(fs: float = 1000.0, bands: Sequence[Sequence[float]] = NATIVE_BANDS_HZ,
+                            search_hz: Sequence[float] = NATIVE_HARMONIC_SEARCH_HZ,
+                            halfwidth_hz: float = NATIVE_HARMONIC_HALFWIDTH_HZ,
+                            eps_power: float = DEFAULT_EPS_POWER, eps_rms: float = DEFAULT_EPS_RMS) -> FeatureFn:
+    """Kind "bands_native" (ADR-0019): log band power up to 500 Hz on a native-rate window + AC RMS (2) +
+    harmonic ratios (4). With the default 8 bands: 6*8 + 2 + 4 = 54 dims."""
+    bands_t = [tuple(float(v) for v in b) for b in bands]
+    if max(b[1] for b in bands_t) > fs / 2.0 + 1e-9:
+        raise ValueError(f"bands exceed Nyquist ({fs / 2.0} Hz)")
+    if 3.0 * float(search_hz[1]) > fs / 2.0 + 1e-9:
+        raise ValueError("3x harmonic of the search band exceeds Nyquist")
+
+    def fn(x: np.ndarray) -> np.ndarray:
+        x = np.asarray(x)
+        base = features(x, fs=fs, bands=bands_t, eps_power=eps_power, eps_rms=eps_rms)
+        hr, _ = harmonic_ratios(x, fs, search_hz, halfwidth_hz, eps_power)
+        return np.concatenate([base, hr])
+
+    return fn
+
+
+def native_bands_spec(fs: float = 1000.0) -> Dict[str, object]:
+    return {"sample_rate_hz": fs, "bands_hz": [list(b) for b in NATIVE_BANDS_HZ],
+            "harmonic_search_hz": list(NATIVE_HARMONIC_SEARCH_HZ),
+            "harmonic_halfwidth_hz": NATIVE_HARMONIC_HALFWIDTH_HZ,
+            "eps_power": DEFAULT_EPS_POWER, "eps_rms": DEFAULT_EPS_RMS,
+            "spectrum": "tiny_aero.ood.features on the native-rate window + harmonic ratios (ADR-0019)",
+            "names": feature_names(NATIVE_BANDS_HZ) + ["acc_h2_h1", "acc_h3_h1", "gyro_h2_h1", "gyro_h3_h1"]}
+
+
 def make_feature_fn(kind: str, embedding_fn: Optional[FeatureFn] = None, fs: float = 375.0) -> FeatureFn:
-    """"bands" -> bands_feature_fn(fs); "embedding" -> the supplied embedding_fn (required)."""
+    """"bands" -> bands_feature_fn(fs); "embedding" -> the supplied embedding_fn (required);
+    "bands_native" -> native_bands_feature_fn(fs) (fs = the native sample rate, e.g. 1000)."""
     if kind == "bands":
         return bands_feature_fn(fs)
+    if kind == "bands_native":
+        return native_bands_feature_fn(fs)
     if kind == "embedding":
         if embedding_fn is None:
             raise ValueError("kind 'embedding' needs embedding_fn(x[N,6]) -> 1-D array")
@@ -169,6 +245,8 @@ class DeviceBaseline:
         thr = max(q * multiplier, 1e-9)
         if feature_spec is None and kind == "bands":
             feature_spec = default_bands_spec()
+        elif feature_spec is None and kind == "bands_native":
+            feature_spec = native_bands_spec()
         return cls(mean, precision, thr, kind=kind, feature_std=np.sqrt(np.diag(cov)), quantile=quantile,
                    multiplier=multiplier, train_quantile_score=q, shrinkage=shrink, n_windows=f.shape[0],
                    learn_seconds=learn_seconds, feature_spec=feature_spec, meta=meta)
@@ -212,7 +290,16 @@ class DeviceBaseline:
                 "top_features": [{"feature": names[i], "z": round(float(z[i]), 2)} for i in order]}
 
     def default_feature_fn(self) -> FeatureFn:
-        """Feature extractor matching this baseline (kind "bands" only; embeddings come from the caller)."""
+        """Feature extractor matching this baseline ("bands" / "bands_native"; embeddings come from the caller)."""
+        if self.kind == "bands_native":
+            spec = self.feature_spec or native_bands_spec()
+            return native_bands_feature_fn(float(spec.get("sample_rate_hz", 1000.0)),  # type: ignore[arg-type]
+                                           spec.get("bands_hz", NATIVE_BANDS_HZ),  # type: ignore[arg-type]
+                                           spec.get("harmonic_search_hz", NATIVE_HARMONIC_SEARCH_HZ),  # type: ignore[arg-type]
+                                           float(spec.get("harmonic_halfwidth_hz",  # type: ignore[arg-type]
+                                                          NATIVE_HARMONIC_HALFWIDTH_HZ)),
+                                           float(spec.get("eps_power", DEFAULT_EPS_POWER)),  # type: ignore[arg-type]
+                                           float(spec.get("eps_rms", DEFAULT_EPS_RMS)))  # type: ignore[arg-type]
         if self.kind != "bands":
             raise ValueError("kind 'embedding' needs a caller-supplied feature_fn")
         spec = self.feature_spec or default_bands_spec()
@@ -274,6 +361,42 @@ def default_bands_spec(fs: float = 375.0) -> Dict[str, object]:
             "eps_power": DEFAULT_EPS_POWER, "eps_rms": DEFAULT_EPS_RMS,
             "spectrum": "tiny_aero.ood.features (hann, rfft, accel per-window DC removed)",
             "names": feature_names(DEFAULT_BANDS_HZ)}
+
+
+# --------------------------------------------------------------------------- input re-standardisation
+
+
+def fit_input_standardisation(windows: np.ndarray, accel_dc_removal: bool = True,
+                              min_std: float = 1e-6) -> Tuple[np.ndarray, np.ndarray]:
+    """AdaBN-style input statistics (ADR-0019, optional): windows[B,N,6] = the device's healthy learning
+    windows (SI). Returns per-channel (mean[6], std[6]) over all samples, after the same per-window accel DC
+    removal the classifier input uses. Feed them to ``apply_input_standardisation``."""
+    xs = np.asarray(windows, dtype=np.float64)
+    if xs.ndim != 3 or xs.shape[2] != 6 or xs.shape[0] < 1:
+        raise ValueError(f"expected windows[B>=1,N,6], got {xs.shape}")
+    if not np.all(np.isfinite(xs)):
+        raise ValueError("non-finite learning windows")
+    if accel_dc_removal:
+        xs = xs.copy()
+        xs[:, :, :3] -= xs[:, :, :3].mean(axis=1, keepdims=True)
+    flat = xs.reshape(-1, 6)
+    return flat.mean(axis=0), np.maximum(flat.std(axis=0), float(min_std))
+
+
+def apply_input_standardisation(model, mean: Optional[np.ndarray], std: Optional[np.ndarray]):
+    """Swap the classifier input normalisation of a loaded OnnxModel (weights untouched). ``None`` restores
+    the manifest values. Returns the previous (mean, std) so the caller can restore them."""
+    prev = (np.array(model.mean, copy=True), np.array(model.std, copy=True))
+    if mean is None or std is None:
+        model.mean = np.asarray(model.manifest.norm_mean, dtype=np.float32)
+        model.std = np.asarray(model.manifest.norm_std, dtype=np.float32)
+        return prev
+    mean = np.asarray(mean, dtype=np.float32).reshape(-1)
+    std = np.asarray(std, dtype=np.float32).reshape(-1)
+    if mean.shape != (6,) or std.shape != (6,) or not np.all(std > 0) or not np.all(np.isfinite(mean)):
+        raise ValueError("need finite mean[6] and std[6] > 0")
+    model.mean, model.std = mean, std
+    return prev
 
 
 # --------------------------------------------------------------------------- learning

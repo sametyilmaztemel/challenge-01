@@ -1,0 +1,2092 @@
+{
+  "protocol": "docs/adr/0019-external-validation-matched-chain.md",
+  "after_crash_rerun": false,
+  "data": "DronePropA doi:10.17632/ftdyxrr3c5.1 (CC BY 4.0), drone 1",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "backend": "cpu",
+  "provenance": {
+    "git_commit": "19bb59d0aa3d631388b5b3086c7d0f6c40e5df95",
+    "git_dirty_team_dir": true,
+    "script_sha256": "a4e880736a89e330b214d9e1a00486768670554c57c6bd4f2b4a0f270aefd489"
+  },
+  "uavfd_reference": {
+    "source": "UAV-FD train split, normal windows, 375 Hz (no test flights)",
+    "windows": 3273,
+    "acc_ac_rms_median": 0.3262,
+    "gyro_ac_rms_median": 0.1079
+  },
+  "settings": {
+    "fs": 375.0,
+    "window": 128,
+    "stride": 32,
+    "native_fs": 1000.0,
+    "native_window": 341,
+    "native_hop": 85,
+    "matched_chain": "butter2 lowpass 20 Hz accel / 46 Hz gyro at 1 kHz, causal, before resampling",
+    "k": 4,
+    "budget": "1 episode / 10 min"
+  },
+  "speeds": {
+    "SP2": {
+      "role": "confirmation (never touched before)",
+      "n_files": 60,
+      "file_crc32": {
+        "F0_SV0_SP2_t1_D1_R1.mat": "e4dedbc8",
+        "F0_SV0_SP2_t1_D1_R2.mat": "09cc9ad5",
+        "F0_SV0_SP2_t1_D1_R3.mat": "d85d2de6",
+        "F0_SV0_SP2_t2_D1_R1.mat": "e4bcbb2c",
+        "F0_SV0_SP2_t2_D1_R2.mat": "900ed8a1",
+        "F0_SV0_SP2_t2_D1_R3.mat": "c888bbe8",
+        "F0_SV0_SP2_t3_D1_R1.mat": "18c8dce4",
+        "F0_SV0_SP2_t3_D1_R2.mat": "e3050682",
+        "F0_SV0_SP2_t3_D1_R3.mat": "9dba0924",
+        "F0_SV0_SP2_t4_D1_R1.mat": "84e91581",
+        "F0_SV0_SP2_t4_D1_R2.mat": "3fca860c",
+        "F0_SV0_SP2_t4_D1_R3.mat": "2dec90e2",
+        "F0_SV0_SP2_t5_D1_R1.mat": "8c647d93",
+        "F0_SV0_SP2_t5_D1_R2.mat": "7066fa7a",
+        "F0_SV0_SP2_t5_D1_R3.mat": "3ff26404",
+        "F1_SV1_SP2_t1.mat": "241efa35",
+        "F1_SV1_SP2_t2.mat": "58a6aefb",
+        "F1_SV1_SP2_t3.mat": "2049b17f",
+        "F1_SV1_SP2_t4.mat": "584c2b23",
+        "F1_SV1_SP2_t5.mat": "9c7fc5bb",
+        "F1_SV2_SP2_t1.mat": "8a52b284",
+        "F1_SV2_SP2_t2.mat": "d56f9963",
+        "F1_SV2_SP2_t3.mat": "1511aa37",
+        "F1_SV2_SP2_t4.mat": "3f3cf821",
+        "F1_SV2_SP2_t5.mat": "8aee387d",
+        "F1_SV3_SP2_t1.mat": "b81a0e94",
+        "F1_SV3_SP2_t2.mat": "80cb36da",
+        "F1_SV3_SP2_t3.mat": "02e2eebb",
+        "F1_SV3_SP2_t4.mat": "864e6c8c",
+        "F1_SV3_SP2_t5.mat": "1a899f5b",
+        "F2_SV1_SP2_t1.mat": "7bf6d9d8",
+        "F2_SV1_SP2_t2.mat": "422a6f7c",
+        "F2_SV1_SP2_t3.mat": "e2722fbe",
+        "F2_SV1_SP2_t4.mat": "f519b2cd",
+        "F2_SV1_SP2_t5.mat": "89072fd2",
+        "F2_SV2_SP2_t1.mat": "74cb14c1",
+        "F2_SV2_SP2_t2.mat": "eea518cc",
+        "F2_SV2_SP2_t3.mat": "d705e47f",
+        "F2_SV2_SP2_t4.mat": "6195b292",
+        "F2_SV2_SP2_t5.mat": "17715be7",
+        "F2_SV3_SP2_t1.mat": "d1bb942e",
+        "F2_SV3_SP2_t2.mat": "1901fc52",
+        "F2_SV3_SP2_t3.mat": "05d6f0a0",
+        "F2_SV3_SP2_t4.mat": "6c89ba40",
+        "F2_SV3_SP2_t5.mat": "a2c54ac7",
+        "F3_SV1_SP2_t1.mat": "6bd08f72",
+        "F3_SV1_SP2_t2.mat": "f388ddf0",
+        "F3_SV1_SP2_t3.mat": "bb6fdf1f",
+        "F3_SV1_SP2_t4.mat": "c2158d19",
+        "F3_SV1_SP2_t5.mat": "d3d3c36e",
+        "F3_SV2_SP2_t1.mat": "2568526b",
+        "F3_SV2_SP2_t2.mat": "d2e34692",
+        "F3_SV2_SP2_t3.mat": "17004c2d",
+        "F3_SV2_SP2_t4.mat": "7c0fc06c",
+        "F3_SV2_SP2_t5.mat": "55cf5395",
+        "F3_SV3_SP2_t1.mat": "175ba31d",
+        "F3_SV3_SP2_t2.mat": "3688886c",
+        "F3_SV3_SP2_t3.mat": "b7767721",
+        "F3_SV3_SP2_t4.mat": "fc0cab00",
+        "F3_SV3_SP2_t5.mat": "17fa2cda"
+      },
+      "imu1": {
+        "diagnostics": {
+          "acc_ac_rms_median": {
+            "raw": {
+              "healthy": 2.7428,
+              "faulty": 2.3595
+            },
+            "matched": {
+              "healthy": 0.292,
+              "faulty": 0.2722
+            }
+          },
+          "gyro_ac_rms_median": {
+            "raw": {
+              "healthy": 0.0502,
+              "faulty": 0.0493
+            },
+            "matched": {
+              "healthy": 0.0376,
+              "faulty": 0.0391
+            }
+          },
+          "used_window_fraction": {
+            "raw": 1.0,
+            "matched": 1.0
+          },
+          "native_used_window_fraction": 1.0,
+          "harmonic_f1_hz_median": {
+            "healthy": 152.49,
+            "faulty": 152.49
+          },
+          "healthy_mean_acc_preflip_median": [
+            0.066,
+            -0.139,
+            9.882
+          ],
+          "healthy_axis_ac_std_1khz_median": {
+            "ax": 2.8919,
+            "ay": 2.5674,
+            "az": 5.2354,
+            "gx": 0.0712,
+            "gy": 0.0741,
+            "gz": 0.0157
+          },
+          "flip_applied_files": 60,
+          "airborne_seconds": {
+            "healthy": 980.5,
+            "faulty": 2933.3
+          },
+          "skipped_files_short_airborne": [],
+          "regularised_timestamp_files": 1,
+          "acc_ac_rms_ratio_vs_uavfd": {
+            "raw": 8.408,
+            "matched": 0.895
+          },
+          "gyro_ac_rms_ratio_vs_uavfd": {
+            "raw": 0.465,
+            "matched": 0.348
+          }
+        },
+        "variants": {
+          "A1": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.5336966787540711,
+            "per_fault_type_auroc": {
+              "F1": 0.5193421389052316,
+              "F2": 0.6329598307485689,
+              "F3": 0.4484157674510294
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4837115974406543,
+              "SV2": 0.5529153126763792,
+              "SV3": 0.5653636247692391
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9996262858330738,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0222,
+              "detected_streams": 3,
+              "faulty_window_fraction_above_tau": 0.002,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0,
+                "F2": 0.0667,
+                "F3": 0.0
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.6917,
+            "argmax_anomaly_fraction_faulty": 0.6915,
+            "chain": "raw",
+            "standardisation": "manifest"
+          },
+          "A2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.44938521775663176,
+            "per_fault_type_auroc": {
+              "F1": 0.4452424048553892,
+              "F2": 0.4792731503810237,
+              "F3": 0.42352851838901845
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4429092390287139,
+              "SV2": 0.454980193300727,
+              "SV3": 0.45032655311864284
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9977931396570057,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0444,
+              "detected_streams": 6,
+              "faulty_window_fraction_above_tau": 0.0017,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0667,
+                "F2": 0.0667,
+                "F3": 0.0
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9692,
+            "argmax_anomaly_fraction_faulty": 0.9746,
+            "chain": "matched",
+            "standardisation": "manifest"
+          },
+          "A3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.5804115160781195,
+            "per_fault_type_auroc": {
+              "F1": 0.5983428757921838,
+              "F2": 0.5798948501661435,
+              "F3": 0.5630504322528129
+            },
+            "per_severity_auroc": {
+              "SV1": 0.622293988983787,
+              "SV2": 0.5673023701084151,
+              "SV3": 0.5508293391680661
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.999997180082346,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.3481,
+              "detected_streams": 47,
+              "faulty_window_fraction_above_tau": 0.0241,
+              "detection_rate_per_fault_type": {
+                "F1": 0.3333,
+                "F2": 0.4444,
+                "F3": 0.2667
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9919,
+            "argmax_anomaly_fraction_faulty": 0.9856,
+            "chain": "raw",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                -0.00168,
+                -0.01233,
+                -0.03368
+              ],
+              "std": [
+                0.91422,
+                1.48785,
+                2.27028,
+                0.0627,
+                0.0667,
+                0.01534
+              ]
+            }
+          },
+          "A4": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.5360556461561807,
+            "per_fault_type_auroc": {
+              "F1": 0.5731624696717755,
+              "F2": 0.5250482959455356,
+              "F3": 0.5101002279620711
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5938111951875006,
+              "SV2": 0.5335356791929694,
+              "SV3": 0.47942240880371567
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999911366239758,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1852,
+              "detected_streams": 25,
+              "faulty_window_fraction_above_tau": 0.0129,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2,
+                "F2": 0.2222,
+                "F3": 0.1333
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.951,
+            "argmax_anomaly_fraction_faulty": 0.955,
+            "chain": "matched",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                -0.00167,
+                -0.01233,
+                -0.03368
+              ],
+              "std": [
+                0.16783,
+                0.10005,
+                0.28891,
+                0.05485,
+                0.06543,
+                0.01448
+              ]
+            }
+          },
+          "B1": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 654.0,
+            "n_healthy_windows": 7630,
+            "n_faulty_windows": 34217,
+            "window_auroc": 0.8462708805809626,
+            "per_fault_type_auroc": {
+              "F1": 0.7223726102811722,
+              "F2": 0.8206488568592454,
+              "F3": 0.9955180243027095
+            },
+            "per_severity_auroc": {
+              "SV1": 0.8209410620822589,
+              "SV2": 0.8466457023060797,
+              "SV3": 0.8718520971487691
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7475392849564092,
+              "allowed_episodes": 1.09,
+              "healthy_episodes": 1,
+              "detection_rate": 0.7111,
+              "detected_streams": 32,
+              "faulty_window_fraction_above_tau": 0.2711,
+              "detection_rate_per_fault_type": {
+                "F1": 0.6,
+                "F2": 0.5333,
+                "F3": 1.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.2889,
+              "faulty_time_in_alarm": 0.0143
+            },
+            "feature_kind": "bands",
+            "learning": "R1",
+            "threshold_median": 14.904
+          },
+          "B2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.8353814254214318,
+            "per_fault_type_auroc": {
+              "F1": 0.696098845947651,
+              "F2": 0.8155165782458139,
+              "F3": 0.9941920000075226
+            },
+            "per_severity_auroc": {
+              "SV1": 0.8054175384195472,
+              "SV2": 0.8328898177059136,
+              "SV3": 0.8686309560888076
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7165780528375789,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.6667,
+              "detected_streams": 90,
+              "faulty_window_fraction_above_tau": 0.2598,
+              "detection_rate_per_fault_type": {
+                "F1": 0.3556,
+                "F2": 0.6444,
+                "F3": 1.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.2148,
+              "faulty_time_in_alarm": 0.0047
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 15.358
+          },
+          "B3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.8271466469611382,
+            "per_fault_type_auroc": {
+              "F1": 0.6859526203987499,
+              "F2": 0.8023959443451945,
+              "F3": 0.9927652733529783
+            },
+            "per_severity_auroc": {
+              "SV1": 0.7949803266558311,
+              "SV2": 0.8266139672153167,
+              "SV3": 0.8606591833582237
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.6748570933808686,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.8296,
+              "detected_streams": 112,
+              "faulty_window_fraction_above_tau": 0.2874,
+              "detection_rate_per_fault_type": {
+                "F1": 0.6,
+                "F2": 0.8889,
+                "F3": 1.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.1259,
+              "faulty_time_in_alarm": 0.0017
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 15.001
+          },
+          "B4": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 654.0,
+            "n_healthy_windows": 7659,
+            "n_faulty_windows": 34354,
+            "window_auroc": 0.9042916701413528,
+            "per_fault_type_auroc": {
+              "F1": 0.8031276874205182,
+              "F2": 0.9144709700050828,
+              "F3": 0.9949562291304156
+            },
+            "per_severity_auroc": {
+              "SV1": 0.8736598040201942,
+              "SV2": 0.9175268807786143,
+              "SV3": 0.9222170558176751
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.737949458597205,
+              "allowed_episodes": 1.09,
+              "healthy_episodes": 1,
+              "detection_rate": 0.8889,
+              "detected_streams": 40,
+              "faulty_window_fraction_above_tau": 0.2926,
+              "detection_rate_per_fault_type": {
+                "F1": 0.8,
+                "F2": 0.8667,
+                "F3": 1.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.2444,
+              "faulty_time_in_alarm": 0.0175
+            },
+            "feature_kind": "bands_native",
+            "learning": "R1",
+            "threshold_median": 18.394
+          },
+          "B5": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11484,
+            "n_faulty_windows": 103062,
+            "window_auroc": 0.8935540696164866,
+            "per_fault_type_auroc": {
+              "F1": 0.7816832958376587,
+              "F2": 0.9044413276346591,
+              "F3": 0.9941849360412157
+            },
+            "per_severity_auroc": {
+              "SV1": 0.8623870538666359,
+              "SV2": 0.9017918811736337,
+              "SV3": 0.9171157259218264
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7577700863073212,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.6667,
+              "detected_streams": 90,
+              "faulty_window_fraction_above_tau": 0.1902,
+              "detection_rate_per_fault_type": {
+                "F1": 0.3556,
+                "F2": 0.6444,
+                "F3": 1.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.1481,
+              "faulty_time_in_alarm": 0.0031
+            },
+            "feature_kind": "bands_native",
+            "learning": "LORO",
+            "threshold_median": 18.966
+          }
+        }
+      },
+      "imu2": {
+        "diagnostics": {
+          "acc_ac_rms_median": {
+            "raw": {
+              "healthy": 4.9648,
+              "faulty": 4.0329
+            },
+            "matched": {
+              "healthy": 0.2547,
+              "faulty": 0.2441
+            }
+          },
+          "gyro_ac_rms_median": {
+            "raw": {
+              "healthy": 0.0829,
+              "faulty": 0.0738
+            },
+            "matched": {
+              "healthy": 0.0384,
+              "faulty": 0.0397
+            }
+          },
+          "used_window_fraction": {
+            "raw": 1.0,
+            "matched": 1.0
+          },
+          "native_used_window_fraction": 1.0,
+          "harmonic_f1_hz_median": {
+            "healthy": 152.49,
+            "faulty": 152.49
+          },
+          "healthy_mean_acc_preflip_median": [
+            0.036,
+            -0.027,
+            9.819
+          ],
+          "healthy_axis_ac_std_1khz_median": {
+            "ax": 1.3465,
+            "ay": 1.5219,
+            "az": 7.7383,
+            "gx": 0.1246,
+            "gy": 0.0768,
+            "gz": 0.0158
+          },
+          "flip_applied_files": 60,
+          "airborne_seconds": {
+            "healthy": 980.5,
+            "faulty": 2933.3
+          },
+          "skipped_files_short_airborne": [],
+          "regularised_timestamp_files": 1,
+          "acc_ac_rms_ratio_vs_uavfd": {
+            "raw": 15.22,
+            "matched": 0.781
+          },
+          "gyro_ac_rms_ratio_vs_uavfd": {
+            "raw": 0.768,
+            "matched": 0.356
+          }
+        },
+        "variants": {
+          "A1": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.5973432528173275,
+            "per_fault_type_auroc": {
+              "F1": 0.5405258378670805,
+              "F2": 0.5456780743724122,
+              "F3": 0.7058335892927728
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5711350236726774,
+              "SV2": 0.5954011698121761,
+              "SV3": 0.626183772840012
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9994972103158943,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0222,
+              "detected_streams": 3,
+              "faulty_window_fraction_above_tau": 0.0019,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0667,
+                "F2": 0.0,
+                "F3": 0.0
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.5284,
+            "argmax_anomaly_fraction_faulty": 0.6025,
+            "chain": "raw",
+            "standardisation": "manifest"
+          },
+          "A2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.40895496756541394,
+            "per_fault_type_auroc": {
+              "F1": 0.39440122213341816,
+              "F2": 0.4160345585108055,
+              "F3": 0.4163634172067725
+            },
+            "per_severity_auroc": {
+              "SV1": 0.36866613986971164,
+              "SV2": 0.4153777604647848,
+              "SV3": 0.4437113359468592
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9984889150364324,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0,
+              "detected_streams": 0,
+              "faulty_window_fraction_above_tau": 0.0014,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0,
+                "F2": 0.0,
+                "F3": 0.0
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9845,
+            "argmax_anomaly_fraction_faulty": 0.9796,
+            "chain": "matched",
+            "standardisation": "manifest"
+          },
+          "A3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.5911415390839615,
+            "per_fault_type_auroc": {
+              "F1": 0.6158972603784627,
+              "F2": 0.5910951155980615,
+              "F3": 0.5665040321290243
+            },
+            "per_severity_auroc": {
+              "SV1": 0.6304895311589274,
+              "SV2": 0.580540897954609,
+              "SV3": 0.5616031658168722
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999965301419707,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.3185,
+              "detected_streams": 43,
+              "faulty_window_fraction_above_tau": 0.031,
+              "detection_rate_per_fault_type": {
+                "F1": 0.3111,
+                "F2": 0.4,
+                "F3": 0.2444
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9809,
+            "argmax_anomaly_fraction_faulty": 0.9769,
+            "chain": "raw",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                0.00449,
+                -0.00185,
+                -0.00519
+              ],
+              "std": [
+                0.67844,
+                0.92344,
+                4.88239,
+                0.09019,
+                0.06892,
+                0.01545
+              ]
+            }
+          },
+          "A4": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.47518523431547144,
+            "per_fault_type_auroc": {
+              "F1": 0.5289735209884545,
+              "F2": 0.4755488451374149,
+              "F3": 0.42118777353125814
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5254184069328856,
+              "SV2": 0.46406360792998613,
+              "SV3": 0.4350200852978031
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999844743033464,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.163,
+              "detected_streams": 22,
+              "faulty_window_fraction_above_tau": 0.0102,
+              "detection_rate_per_fault_type": {
+                "F1": 0.1556,
+                "F2": 0.2,
+                "F3": 0.1333
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9464,
+            "argmax_anomaly_fraction_faulty": 0.8841,
+            "chain": "matched",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                0.00449,
+                -0.00185,
+                -0.00519
+              ],
+              "std": [
+                0.05568,
+                0.09941,
+                0.27778,
+                0.05555,
+                0.06551,
+                0.01457
+              ]
+            }
+          },
+          "B1": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 654.0,
+            "n_healthy_windows": 7630,
+            "n_faulty_windows": 34217,
+            "window_auroc": 0.7766537070798352,
+            "per_fault_type_auroc": {
+              "F1": 0.661080445035444,
+              "F2": 0.7385976408912188,
+              "F3": 0.930075407539053
+            },
+            "per_severity_auroc": {
+              "SV1": 0.7686358619787743,
+              "SV2": 0.7772424836493558,
+              "SV3": 0.784272468252181
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7317985355730793,
+              "allowed_episodes": 1.09,
+              "healthy_episodes": 1,
+              "detection_rate": 0.8444,
+              "detected_streams": 38,
+              "faulty_window_fraction_above_tau": 0.0601,
+              "detection_rate_per_fault_type": {
+                "F1": 0.7333,
+                "F2": 0.8667,
+                "F3": 0.9333
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "R1",
+            "threshold_median": 14.01
+          },
+          "B2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.753071309926161,
+            "per_fault_type_auroc": {
+              "F1": 0.6278858480984737,
+              "F2": 0.7094539611675604,
+              "F3": 0.9216572088158962
+            },
+            "per_severity_auroc": {
+              "SV1": 0.7397040341686042,
+              "SV2": 0.7470442295043089,
+              "SV3": 0.7729090784938597
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7279231570187914,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.5185,
+              "detected_streams": 70,
+              "faulty_window_fraction_above_tau": 0.0344,
+              "detection_rate_per_fault_type": {
+                "F1": 0.5111,
+                "F2": 0.4222,
+                "F3": 0.6222
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0148,
+              "faulty_time_in_alarm": 0.0001
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 14.805
+          },
+          "B3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11439,
+            "n_faulty_windows": 102651,
+            "window_auroc": 0.7397402713152907,
+            "per_fault_type_auroc": {
+              "F1": 0.61520814152258,
+              "F2": 0.6964185547319779,
+              "F3": 0.9073781114607818
+            },
+            "per_severity_auroc": {
+              "SV1": 0.7286505293854282,
+              "SV2": 0.7319654948914555,
+              "SV3": 0.7590229924324849
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7731471480815191,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.2963,
+              "detected_streams": 40,
+              "faulty_window_fraction_above_tau": 0.0159,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2667,
+                "F2": 0.1111,
+                "F3": 0.5111
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 14.332
+          },
+          "B4": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 654.0,
+            "n_healthy_windows": 7659,
+            "n_faulty_windows": 34354,
+            "window_auroc": 0.8380081763233146,
+            "per_fault_type_auroc": {
+              "F1": 0.7397105676408562,
+              "F2": 0.8195757001183269,
+              "F3": 0.9545311193975855
+            },
+            "per_severity_auroc": {
+              "SV1": 0.8158443012964421,
+              "SV2": 0.8404741150079522,
+              "SV3": 0.8582171699018804
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7379642826155831,
+              "allowed_episodes": 1.09,
+              "healthy_episodes": 1,
+              "detection_rate": 0.8667,
+              "detected_streams": 39,
+              "faulty_window_fraction_above_tau": 0.1194,
+              "detection_rate_per_fault_type": {
+                "F1": 0.8,
+                "F2": 0.9333,
+                "F3": 0.8667
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.1111,
+              "faulty_time_in_alarm": 0.0004
+            },
+            "feature_kind": "bands_native",
+            "learning": "R1",
+            "threshold_median": 16.696
+          },
+          "B5": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 980.5,
+            "n_healthy_windows": 11484,
+            "n_faulty_windows": 103062,
+            "window_auroc": 0.8120080929328158,
+            "per_fault_type_auroc": {
+              "F1": 0.6976012414741785,
+              "F2": 0.789720974538357,
+              "F3": 0.9484640334118635
+            },
+            "per_severity_auroc": {
+              "SV1": 0.7883661654989891,
+              "SV2": 0.8116067151319494,
+              "SV3": 0.8366513225660519
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7651654427966134,
+              "allowed_episodes": 1.63,
+              "healthy_episodes": 1,
+              "detection_rate": 0.6,
+              "detected_streams": 81,
+              "faulty_window_fraction_above_tau": 0.0369,
+              "detection_rate_per_fault_type": {
+                "F1": 0.4444,
+                "F2": 0.6889,
+                "F3": 0.6667
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0444,
+              "faulty_time_in_alarm": 0.0001
+            },
+            "feature_kind": "bands_native",
+            "learning": "LORO",
+            "threshold_median": 17.899
+          }
+        }
+      },
+      "imu_agreement": {
+        "A1": {
+          "windows": 114090,
+          "spearman": 0.0738,
+          "decision_agreement_at_tau": 0.9959
+        },
+        "A2": {
+          "windows": 114090,
+          "spearman": 0.3271,
+          "decision_agreement_at_tau": 0.9964
+        },
+        "A3": {
+          "windows": 114090,
+          "spearman": 0.9694,
+          "decision_agreement_at_tau": 0.9849
+        },
+        "A4": {
+          "windows": 114090,
+          "spearman": 0.8477,
+          "decision_agreement_at_tau": 0.9937
+        },
+        "B1": {
+          "windows": 41847,
+          "spearman": 0.7537,
+          "decision_agreement_at_tau": 0.812
+        },
+        "B2": {
+          "windows": 114090,
+          "spearman": 0.7673,
+          "decision_agreement_at_tau": 0.7895
+        },
+        "B3": {
+          "windows": 114090,
+          "spearman": 0.7556,
+          "decision_agreement_at_tau": 0.7525
+        },
+        "B4": {
+          "windows": 42013,
+          "spearman": 0.7822,
+          "decision_agreement_at_tau": 0.8406
+        },
+        "B5": {
+          "windows": 114546,
+          "spearman": 0.776,
+          "decision_agreement_at_tau": 0.8525
+        }
+      }
+    },
+    "SP1": {
+      "role": "secondary (already seen in ADR-0018)",
+      "n_files": 60,
+      "file_crc32": {
+        "F0_SV0_SP1_t1_D1_R1.mat": "7ab456d1",
+        "F0_SV0_SP1_t1_D1_R2.mat": "33c0be6c",
+        "F0_SV0_SP1_t1_D1_R3.mat": "a75cad40",
+        "F0_SV0_SP1_t2_D1_R1.mat": "a191064d",
+        "F0_SV0_SP1_t2_D1_R2.mat": "72361793",
+        "F0_SV0_SP1_t2_D1_R3.mat": "b786af77",
+        "F0_SV0_SP1_t3_D1_R1.mat": "2cd16dcd",
+        "F0_SV0_SP1_t3_D1_R2.mat": "7ecfc63a",
+        "F0_SV0_SP1_t3_D1_R3.mat": "9c178702",
+        "F0_SV0_SP1_t4_D1_R1.mat": "d1d9f38f",
+        "F0_SV0_SP1_t4_D1_R2.mat": "25998972",
+        "F0_SV0_SP1_t4_D1_R3.mat": "01518171",
+        "F0_SV0_SP1_t5_D1_R1.mat": "c3d33927",
+        "F0_SV0_SP1_t5_D1_R2.mat": "8a6ebb4f",
+        "F0_SV0_SP1_t5_D1_R3.mat": "8a38943f",
+        "F1_SV1_SP1_t1.mat": "81d6fc77",
+        "F1_SV1_SP1_t2.mat": "52321251",
+        "F1_SV1_SP1_t3.mat": "3e550929",
+        "F1_SV1_SP1_t4.mat": "d9597dc0",
+        "F1_SV1_SP1_t5.mat": "178ebbd2",
+        "F1_SV2_SP1_t1.mat": "6f2e06fe",
+        "F1_SV2_SP1_t2.mat": "375f6ea9",
+        "F1_SV2_SP1_t3.mat": "56acd45e",
+        "F1_SV2_SP1_t4.mat": "bbf88b5a",
+        "F1_SV2_SP1_t5.mat": "29bed258",
+        "F1_SV3_SP1_t1.mat": "0fcedaf2",
+        "F1_SV3_SP1_t2.mat": "df856b55",
+        "F1_SV3_SP1_t3.mat": "fc6f358c",
+        "F1_SV3_SP1_t4.mat": "a6f4bf27",
+        "F1_SV3_SP1_t5.mat": "d33600ac",
+        "F2_SV1_SP1_t1.mat": "759a24cd",
+        "F2_SV1_SP1_t2.mat": "416837e6",
+        "F2_SV1_SP1_t3.mat": "f63d13ce",
+        "F2_SV1_SP1_t4.mat": "f222545f",
+        "F2_SV1_SP1_t5.mat": "734265f1",
+        "F2_SV2_SP1_t1.mat": "2603a190",
+        "F2_SV2_SP1_t2.mat": "9abcd6f7",
+        "F2_SV2_SP1_t3.mat": "c5d91e87",
+        "F2_SV2_SP1_t4.mat": "4c356eb6",
+        "F2_SV2_SP1_t5.mat": "cb7d29fd",
+        "F2_SV3_SP1_t1.mat": "f3d4a176",
+        "F2_SV3_SP1_t2.mat": "424218fe",
+        "F2_SV3_SP1_t3.mat": "0e3ad631",
+        "F2_SV3_SP1_t4.mat": "94346167",
+        "F2_SV3_SP1_t5.mat": "3f4f4486",
+        "F3_SV1_SP1_t1.mat": "63ddc6f2",
+        "F3_SV1_SP1_t2.mat": "1c80d90e",
+        "F3_SV1_SP1_t3.mat": "b17e7faf",
+        "F3_SV1_SP1_t4.mat": "89b7e085",
+        "F3_SV1_SP1_t5.mat": "0b99c95f",
+        "F3_SV2_SP1_t1.mat": "122f7eba",
+        "F3_SV2_SP1_t2.mat": "252c40b5",
+        "F3_SV2_SP1_t3.mat": "0c7e4528",
+        "F3_SV2_SP1_t4.mat": "8881258e",
+        "F3_SV2_SP1_t5.mat": "f0699944",
+        "F3_SV3_SP1_t1.mat": "332a4e95",
+        "F3_SV3_SP1_t2.mat": "794002d0",
+        "F3_SV3_SP1_t3.mat": "805eff60",
+        "F3_SV3_SP1_t4.mat": "d8a92c8d",
+        "F3_SV3_SP1_t5.mat": "ea1c57b9"
+      },
+      "imu1": {
+        "diagnostics": {
+          "acc_ac_rms_median": {
+            "raw": {
+              "healthy": 2.3774,
+              "faulty": 2.2349
+            },
+            "matched": {
+              "healthy": 0.2613,
+              "faulty": 0.2825
+            }
+          },
+          "gyro_ac_rms_median": {
+            "raw": {
+              "healthy": 0.0496,
+              "faulty": 0.05
+            },
+            "matched": {
+              "healthy": 0.0396,
+              "faulty": 0.041
+            }
+          },
+          "used_window_fraction": {
+            "raw": 1.0,
+            "matched": 1.0
+          },
+          "native_used_window_fraction": 1.0,
+          "harmonic_f1_hz_median": {
+            "healthy": 152.49,
+            "faulty": 152.49
+          },
+          "healthy_mean_acc_preflip_median": [
+            0.051,
+            -0.129,
+            9.886
+          ],
+          "healthy_axis_ac_std_1khz_median": {
+            "ax": 2.7603,
+            "ay": 2.6207,
+            "az": 4.5166,
+            "gx": 0.0681,
+            "gy": 0.0714,
+            "gz": 0.0293
+          },
+          "flip_applied_files": 60,
+          "airborne_seconds": {
+            "healthy": 919.1,
+            "faulty": 2774.0
+          },
+          "skipped_files_short_airborne": [],
+          "regularised_timestamp_files": 4,
+          "acc_ac_rms_ratio_vs_uavfd": {
+            "raw": 7.288,
+            "matched": 0.801
+          },
+          "gyro_ac_rms_ratio_vs_uavfd": {
+            "raw": 0.46,
+            "matched": 0.367
+          }
+        },
+        "variants": {
+          "A1": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.4750585905548557,
+            "per_fault_type_auroc": {
+              "F1": 0.43075023500097737,
+              "F2": 0.5507973713574705,
+              "F3": 0.4435969491392686
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5528114285370734,
+              "SV2": 0.4178145493139922,
+              "SV3": 0.4545860674651141
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.999905794778897,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1556,
+              "detected_streams": 21,
+              "faulty_window_fraction_above_tau": 0.0031,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2,
+                "F2": 0.1333,
+                "F3": 0.1333
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.7248,
+            "argmax_anomaly_fraction_faulty": 0.7288,
+            "chain": "raw",
+            "standardisation": "manifest"
+          },
+          "A2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.43327223371223567,
+            "per_fault_type_auroc": {
+              "F1": 0.38256332321287567,
+              "F2": 0.5081057333398469,
+              "F3": 0.4090681418850888
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4709124531426267,
+              "SV2": 0.4005248432702963,
+              "SV3": 0.42835284268405843
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9967320209834725,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1556,
+              "detected_streams": 21,
+              "faulty_window_fraction_above_tau": 0.008,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0,
+                "F2": 0.4667,
+                "F3": 0.0
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9756,
+            "argmax_anomaly_fraction_faulty": 0.9707,
+            "chain": "matched",
+            "standardisation": "manifest"
+          },
+          "A3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.4779092010486961,
+            "per_fault_type_auroc": {
+              "F1": 0.5293467613291577,
+              "F2": 0.4481593926905707,
+              "F3": 0.4564726743893856
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4924886417741273,
+              "SV2": 0.5017026824557974,
+              "SV3": 0.4398456165649444
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.999994918558059,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0593,
+              "detected_streams": 8,
+              "faulty_window_fraction_above_tau": 0.0072,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0667,
+                "F2": 0.0444,
+                "F3": 0.0667
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9945,
+            "argmax_anomaly_fraction_faulty": 0.996,
+            "chain": "raw",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                -0.00192,
+                -0.01216,
+                -0.03315
+              ],
+              "std": [
+                0.57978,
+                1.57912,
+                1.81479,
+                0.06257,
+                0.07137,
+                0.02603
+              ]
+            }
+          },
+          "A4": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.4481399603254849,
+            "per_fault_type_auroc": {
+              "F1": 0.47236397821058973,
+              "F2": 0.4757736991659971,
+              "F3": 0.39655441118605506
+            },
+            "per_severity_auroc": {
+              "SV1": 0.47942405964815016,
+              "SV2": 0.45832818044655704,
+              "SV3": 0.406973321416769
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999928039064798,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0444,
+              "detected_streams": 6,
+              "faulty_window_fraction_above_tau": 0.006,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0444,
+                "F2": 0.0444,
+                "F3": 0.0444
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9485,
+            "argmax_anomaly_fraction_faulty": 0.9399,
+            "chain": "matched",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                -0.00192,
+                -0.01216,
+                -0.03315
+              ],
+              "std": [
+                0.16168,
+                0.09301,
+                0.24111,
+                0.05555,
+                0.07097,
+                0.02565
+              ]
+            }
+          },
+          "B1": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 613.1,
+            "n_healthy_windows": 7151,
+            "n_faulty_windows": 32356,
+            "window_auroc": 0.590873597200934,
+            "per_fault_type_auroc": {
+              "F1": 0.5549192528630499,
+              "F2": 0.5499642981185425,
+              "F3": 0.6673336096037509
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5767421591507906,
+              "SV2": 0.5924313650076393,
+              "SV3": 0.6033631621213577
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 1.0033478939638028,
+              "allowed_episodes": 1.02,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0,
+              "detected_streams": 0,
+              "faulty_window_fraction_above_tau": 0.0006,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0,
+                "F2": 0.0,
+                "F3": 0.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 2,
+              "healthy_episodes_per_10min": 1.957,
+              "healthy_time_in_alarm": 0.0011,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "R1",
+            "threshold_median": 13.187
+          },
+          "B2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.6101207293373855,
+            "per_fault_type_auroc": {
+              "F1": 0.589369317974787,
+              "F2": 0.5604302444586095,
+              "F3": 0.68023329015205
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5852608026864736,
+              "SV2": 0.6013916545137519,
+              "SV3": 0.6434612751204474
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.8759750154716047,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.037,
+              "detected_streams": 5,
+              "faulty_window_fraction_above_tau": 0.0022,
+              "detection_rate_per_fault_type": {
+                "F1": 0.1111,
+                "F2": 0.0,
+                "F3": 0.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 1,
+              "healthy_episodes_per_10min": 0.653,
+              "healthy_time_in_alarm": 0.0004,
+              "detection_rate": 0.0074,
+              "faulty_time_in_alarm": 0.0001
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 14.119
+          },
+          "B3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.605936696340394,
+            "per_fault_type_auroc": {
+              "F1": 0.5932084078239308,
+              "F2": 0.5502957435331953,
+              "F3": 0.6740109461600335
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5783010140245242,
+              "SV2": 0.6012409988445122,
+              "SV3": 0.6380357603952928
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9468900323383327,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0074,
+              "detected_streams": 1,
+              "faulty_window_fraction_above_tau": 0.0007,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0222,
+                "F2": 0.0,
+                "F3": 0.0
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 1,
+              "healthy_episodes_per_10min": 0.653,
+              "healthy_time_in_alarm": 0.0005,
+              "detection_rate": 0.0074,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 13.705
+          },
+          "B4": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 613.1,
+            "n_healthy_windows": 7176,
+            "n_faulty_windows": 32479,
+            "window_auroc": 0.5779520927389048,
+            "per_fault_type_auroc": {
+              "F1": 0.5503376152245573,
+              "F2": 0.5628897659110089,
+              "F3": 0.6203697021214956
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5625957732287987,
+              "SV2": 0.6009709147885599,
+              "SV3": 0.5703790765960364
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9585728898180711,
+              "allowed_episodes": 1.02,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0889,
+              "detected_streams": 4,
+              "faulty_window_fraction_above_tau": 0.0037,
+              "detection_rate_per_fault_type": {
+                "F1": 0.1333,
+                "F2": 0.0667,
+                "F3": 0.0667
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 1,
+              "healthy_episodes_per_10min": 0.979,
+              "healthy_time_in_alarm": 0.0006,
+              "detection_rate": 0.0667,
+              "faulty_time_in_alarm": 0.0005
+            },
+            "feature_kind": "bands_native",
+            "learning": "R1",
+            "threshold_median": 16.151
+          },
+          "B5": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10759,
+            "n_faulty_windows": 97437,
+            "window_auroc": 0.6434326472879586,
+            "per_fault_type_auroc": {
+              "F1": 0.6506142076360376,
+              "F2": 0.6014138229917525,
+              "F3": 0.6781513259262594
+            },
+            "per_severity_auroc": {
+              "SV1": 0.6083991685407683,
+              "SV2": 0.6712452848565288,
+              "SV3": 0.6506510535865304
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.8228728741521709,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1111,
+              "detected_streams": 15,
+              "faulty_window_fraction_above_tau": 0.0061,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2444,
+                "F2": 0.0,
+                "F3": 0.0889
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.037,
+              "faulty_time_in_alarm": 0.0003
+            },
+            "feature_kind": "bands_native",
+            "learning": "LORO",
+            "threshold_median": 17.747
+          }
+        }
+      },
+      "imu2": {
+        "diagnostics": {
+          "acc_ac_rms_median": {
+            "raw": {
+              "healthy": 3.759,
+              "faulty": 3.6526
+            },
+            "matched": {
+              "healthy": 0.2201,
+              "faulty": 0.2465
+            }
+          },
+          "gyro_ac_rms_median": {
+            "raw": {
+              "healthy": 0.076,
+              "faulty": 0.0749
+            },
+            "matched": {
+              "healthy": 0.0402,
+              "faulty": 0.0416
+            }
+          },
+          "used_window_fraction": {
+            "raw": 1.0,
+            "matched": 1.0
+          },
+          "native_used_window_fraction": 1.0,
+          "harmonic_f1_hz_median": {
+            "healthy": 152.49,
+            "faulty": 152.49
+          },
+          "healthy_mean_acc_preflip_median": [
+            0.014,
+            -0.021,
+            9.812
+          ],
+          "healthy_axis_ac_std_1khz_median": {
+            "ax": 1.0299,
+            "ay": 1.6896,
+            "az": 6.1186,
+            "gx": 0.1124,
+            "gy": 0.0737,
+            "gz": 0.0295
+          },
+          "flip_applied_files": 60,
+          "airborne_seconds": {
+            "healthy": 919.1,
+            "faulty": 2774.0
+          },
+          "skipped_files_short_airborne": [],
+          "regularised_timestamp_files": 4,
+          "acc_ac_rms_ratio_vs_uavfd": {
+            "raw": 11.524,
+            "matched": 0.675
+          },
+          "gyro_ac_rms_ratio_vs_uavfd": {
+            "raw": 0.704,
+            "matched": 0.373
+          }
+        },
+        "variants": {
+          "A1": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.4814287422861852,
+            "per_fault_type_auroc": {
+              "F1": 0.45265546504887455,
+              "F2": 0.5064946614661539,
+              "F3": 0.4850267015720161
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4967848494148645,
+              "SV2": 0.47062794651352563,
+              "SV3": 0.4768850185003784
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9998737187852385,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1556,
+              "detected_streams": 21,
+              "faulty_window_fraction_above_tau": 0.0033,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2,
+                "F2": 0.1333,
+                "F3": 0.1333
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.5727,
+            "argmax_anomaly_fraction_faulty": 0.5913,
+            "chain": "raw",
+            "standardisation": "manifest"
+          },
+          "A2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.43942907637607637,
+            "per_fault_type_auroc": {
+              "F1": 0.3426766478542074,
+              "F2": 0.4876217598741979,
+              "F3": 0.4874875762753099
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4423104043369502,
+              "SV2": 0.39287472775551396,
+              "SV3": 0.4827141092547385
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.998115214984864,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1333,
+              "detected_streams": 18,
+              "faulty_window_fraction_above_tau": 0.007,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0,
+                "F2": 0.2,
+                "F3": 0.2
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9834,
+            "argmax_anomaly_fraction_faulty": 0.9796,
+            "chain": "matched",
+            "standardisation": "manifest"
+          },
+          "A3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.47681800274929315,
+            "per_fault_type_auroc": {
+              "F1": 0.530562094497695,
+              "F2": 0.44428615267732585,
+              "F3": 0.4558629004825039
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4965028387995356,
+              "SV2": 0.4958987057068029,
+              "SV3": 0.4383558237751816
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999973820956711,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0519,
+              "detected_streams": 7,
+              "faulty_window_fraction_above_tau": 0.0061,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0444,
+                "F2": 0.0444,
+                "F3": 0.0667
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9938,
+            "argmax_anomaly_fraction_faulty": 0.9926,
+            "chain": "raw",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                0.00449,
+                -0.00187,
+                -0.00495
+              ],
+              "std": [
+                0.46762,
+                0.9753,
+                3.70975,
+                0.08948,
+                0.07269,
+                0.02619
+              ]
+            }
+          },
+          "A4": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.442369768603612,
+            "per_fault_type_auroc": {
+              "F1": 0.4002691601110139,
+              "F2": 0.4786830194555164,
+              "F3": 0.4479957149165746
+            },
+            "per_severity_auroc": {
+              "SV1": 0.4624310777361395,
+              "SV2": 0.4348819923183632,
+              "SV3": 0.42986940117210903
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.9999899215335972,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.0444,
+              "detected_streams": 6,
+              "faulty_window_fraction_above_tau": 0.0053,
+              "detection_rate_per_fault_type": {
+                "F1": 0.0444,
+                "F2": 0.0444,
+                "F3": 0.0444
+              }
+            },
+            "argmax_anomaly_fraction_healthy": 0.9491,
+            "argmax_anomaly_fraction_faulty": 0.8913,
+            "chain": "matched",
+            "standardisation": "adabn_device",
+            "adabn_stats_median": {
+              "mean": [
+                0.0,
+                0.0,
+                0.0,
+                0.00448,
+                -0.00187,
+                -0.00495
+              ],
+              "std": [
+                0.04968,
+                0.10625,
+                0.23782,
+                0.05585,
+                0.07113,
+                0.0258
+              ]
+            }
+          },
+          "B1": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 613.1,
+            "n_healthy_windows": 7151,
+            "n_faulty_windows": 32356,
+            "window_auroc": 0.5790767976849079,
+            "per_fault_type_auroc": {
+              "F1": 0.5721623460159773,
+              "F2": 0.5445708787382977,
+              "F3": 0.6203211026052621
+            },
+            "per_severity_auroc": {
+              "SV1": 0.554544664999983,
+              "SV2": 0.5958034917517934,
+              "SV3": 0.5868590972128335
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.784100926728085,
+              "allowed_episodes": 1.02,
+              "healthy_episodes": 1,
+              "detection_rate": 0.2222,
+              "detected_streams": 10,
+              "faulty_window_fraction_above_tau": 0.0124,
+              "detection_rate_per_fault_type": {
+                "F1": 0.1333,
+                "F2": 0.2667,
+                "F3": 0.2667
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "R1",
+            "threshold_median": 12.776
+          },
+          "B2": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.6271916056050981,
+            "per_fault_type_auroc": {
+              "F1": 0.6362196586305977,
+              "F2": 0.5782098460632327,
+              "F3": 0.6670276903225231
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5968155971194616,
+              "SV2": 0.6427067072664818,
+              "SV3": 0.6419783318373391
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.692080230615127,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.2741,
+              "detected_streams": 37,
+              "faulty_window_fraction_above_tau": 0.0166,
+              "detection_rate_per_fault_type": {
+                "F1": 0.2444,
+                "F2": 0.2667,
+                "F3": 0.3111
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 14.212
+          },
+          "B3": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10721,
+            "n_faulty_windows": 97068,
+            "window_auroc": 0.6245470943729124,
+            "per_fault_type_auroc": {
+              "F1": 0.6304860565508212,
+              "F2": 0.5789479896587588,
+              "F3": 0.6640804258353359
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5946144329411778,
+              "SV2": 0.6369264824722537,
+              "SV3": 0.6420017781703548
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.731433387271073,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.1704,
+              "detected_streams": 23,
+              "faulty_window_fraction_above_tau": 0.0123,
+              "detection_rate_per_fault_type": {
+                "F1": 0.1778,
+                "F2": 0.1333,
+                "F3": 0.2
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0,
+              "faulty_time_in_alarm": 0.0
+            },
+            "feature_kind": "bands",
+            "learning": "LORO",
+            "threshold_median": 13.753
+          },
+          "B4": {
+            "n_healthy_streams": 10,
+            "n_faulty_streams": 45,
+            "healthy_seconds": 613.1,
+            "n_healthy_windows": 7176,
+            "n_faulty_windows": 32479,
+            "window_auroc": 0.6046502545869361,
+            "per_fault_type_auroc": {
+              "F1": 0.6111320569600339,
+              "F2": 0.5611004723723612,
+              "F3": 0.6415884276894476
+            },
+            "per_severity_auroc": {
+              "SV1": 0.5609869041842741,
+              "SV2": 0.6500443761152147,
+              "SV3": 0.6030061887714637
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.762468474173129,
+              "allowed_episodes": 1.02,
+              "healthy_episodes": 1,
+              "detection_rate": 0.4444,
+              "detected_streams": 20,
+              "faulty_window_fraction_above_tau": 0.0293,
+              "detection_rate_per_fault_type": {
+                "F1": 0.4667,
+                "F2": 0.4667,
+                "F3": 0.4
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0222,
+              "faulty_time_in_alarm": 0.0002
+            },
+            "feature_kind": "bands_native",
+            "learning": "R1",
+            "threshold_median": 16.253
+          },
+          "B5": {
+            "n_healthy_streams": 15,
+            "n_faulty_streams": 135,
+            "healthy_seconds": 919.1,
+            "n_healthy_windows": 10759,
+            "n_faulty_windows": 97437,
+            "window_auroc": 0.6631616142152784,
+            "per_fault_type_auroc": {
+              "F1": 0.6978485311391192,
+              "F2": 0.5982528449831179,
+              "F3": 0.6933696258751988
+            },
+            "per_severity_auroc": {
+              "SV1": 0.6099145283768761,
+              "SV2": 0.7097910427413214,
+              "SV3": 0.6698120112325974
+            },
+            "at_budget": {
+              "budget": "<= 1 episode / 10 min on held-out healthy",
+              "tau": 0.7438168353071809,
+              "allowed_episodes": 1.53,
+              "healthy_episodes": 1,
+              "detection_rate": 0.2593,
+              "detected_streams": 35,
+              "faulty_window_fraction_above_tau": 0.015,
+              "detection_rate_per_fault_type": {
+                "F1": 0.3111,
+                "F2": 0.3111,
+                "F3": 0.1556
+              }
+            },
+            "fixed_rule": {
+              "rule": "score/threshold > 1 (q99.5 x 1.5), k=4",
+              "healthy_episodes": 0,
+              "healthy_episodes_per_10min": 0.0,
+              "healthy_time_in_alarm": 0.0,
+              "detection_rate": 0.0222,
+              "faulty_time_in_alarm": 0.0002
+            },
+            "feature_kind": "bands_native",
+            "learning": "LORO",
+            "threshold_median": 17.958
+          }
+        }
+      },
+      "imu_agreement": {
+        "A1": {
+          "windows": 107789,
+          "spearman": 0.1334,
+          "decision_agreement_at_tau": 0.9981
+        },
+        "A2": {
+          "windows": 107789,
+          "spearman": 0.3582,
+          "decision_agreement_at_tau": 0.9849
+        },
+        "A3": {
+          "windows": 107789,
+          "spearman": 0.8895,
+          "decision_agreement_at_tau": 0.9981
+        },
+        "A4": {
+          "windows": 107789,
+          "spearman": 0.4775,
+          "decision_agreement_at_tau": 0.9983
+        },
+        "B1": {
+          "windows": 39507,
+          "spearman": 0.6551,
+          "decision_agreement_at_tau": 0.9888
+        },
+        "B2": {
+          "windows": 107789,
+          "spearman": 0.6193,
+          "decision_agreement_at_tau": 0.9847
+        },
+        "B3": {
+          "windows": 107789,
+          "spearman": 0.5931,
+          "decision_agreement_at_tau": 0.9883
+        },
+        "B4": {
+          "windows": 39655,
+          "spearman": 0.6621,
+          "decision_agreement_at_tau": 0.9761
+        },
+        "B5": {
+          "windows": 108196,
+          "spearman": 0.6604,
+          "decision_agreement_at_tau": 0.9881
+        }
+      }
+    }
+  },
+  "seconds": 407.7,
+  "note": "nothing trained on DronePropA; AdaBN-style stats and baselines use only healthy learning reps; tau at budget is read off held-out healthy streams (ROC operating point, not a field threshold); not an O1 measurement"
+}

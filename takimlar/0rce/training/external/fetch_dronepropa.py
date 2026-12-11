@@ -5,6 +5,7 @@ central directory, then fetch only members matching D1 / SP1 (all trajectories, 
 and verify each member's CRC32. Files go to a directory OUTSIDE the repo (data are CC BY 4.0 but large).
 
 python -m training.external.fetch_dronepropa [--out ~/code/tiny-aero-data/external/dronepropa] [--list]
+python -m training.external.fetch_dronepropa --speed 2   # ADR-0019 confirmation set -> .../dronepropa_sp2
 """
 
 from __future__ import annotations
@@ -23,6 +24,18 @@ UA = {"User-Agent": "research-data-fetch/1.0"}
 # ADR-0018: drone 1, speed 1, all trajectories. Healthy files carry _D1_R<rep>; fault files (all on drone 1 per the
 # data paper) are named F<type>_SV<severity>_SP1_t<traj>.mat without a drone tag.
 SUBSET = re.compile(r"(F0_SV0_SP1_t[1-5]_D1_R\d|F[1-3]_SV[1-3]_SP1_t[1-5])\.mat$")
+
+
+def subset_pattern(speed: int = 1) -> re.Pattern:
+    """Drone 1, speed SP<speed>, all trajectories, healthy and faulty (speed 1 == SUBSET, ADR-0018)."""
+    if speed not in (1, 2):
+        raise ValueError("speed must be 1 or 2")
+    return re.compile(rf"(F0_SV0_SP{speed}_t[1-5]_D1_R\d|F[1-3]_SV[1-3]_SP{speed}_t[1-5])\.mat$")
+
+
+def default_out(speed: int = 1) -> Path:
+    base = Path("~/code/tiny-aero-data/external").expanduser()
+    return base / ("dronepropa" if speed == 1 else f"dronepropa_sp{speed}")
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -127,11 +140,15 @@ def fetch_member(e) -> bytes:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path("~/code/tiny-aero-data/external/dronepropa").expanduser())
+    ap.add_argument("--out", type=Path, default=None, help="default: .../dronepropa (SP1) or .../dronepropa_sp2")
+    ap.add_argument("--speed", type=int, default=1, choices=(1, 2), help="1 = ADR-0018 subset, 2 = ADR-0019")
     ap.add_argument("--list", action="store_true")
     a = ap.parse_args(argv)
+    if a.out is None:
+        a.out = default_out(a.speed)
+    pat = subset_pattern(a.speed)
     entries = central_directory(presigned())
-    sub = [e for e in entries if SUBSET.search(e["name"])]
+    sub = [e for e in entries if pat.search(e["name"])]
     print(f"{len(entries)} members, subset {len(sub)} files, {sum(e['usize'] for e in sub) / 1e9:.2f} GB")
     if a.list:
         for e in sub:
@@ -146,7 +163,7 @@ def main(argv=None) -> int:
         manifest.append({"file": dst.name, "bytes": e["usize"], "crc32": f"{e['crc']:08x}"})
         print(f"[{i}/{len(sub)}] {dst.name}", flush=True)
     (a.out / "manifest.json").write_text(json.dumps({"source": "doi:10.17632/ftdyxrr3c5.1 (CC BY 4.0)",
-                                                     "subset": SUBSET.pattern, "files": manifest}, indent=1))
+                                                     "subset": pat.pattern, "files": manifest}, indent=1))
     return 0
 
 
