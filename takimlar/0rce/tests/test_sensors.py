@@ -1061,3 +1061,51 @@ def test_fifo_survives_host_jitter_that_makes_poll_mode_lose_samples():
     assert not any({"timestamp_gap", "excessive_jitter", "out_of_order_or_duplicate"} & i for i in iss_fifo)
     st_poll, iss_poll = run("poll")
     assert st_poll.dropped > 0 and any("timestamp_gap" in i for i in iss_poll)
+
+
+class WideFrameSim(SimIcm20948):
+    """Chip whose FIFO frame is 13 bytes instead of the assumed 12 (layout differs from the driver's assumption)."""
+
+    def _fifo_push(self, data: bytes) -> None:
+        if len(data) == icm.FIFO_FRAME_LEN:
+            data = data + b"\x00"
+        super()._fifo_push(data)
+
+
+def test_fifo_persistently_wrong_frame_size_is_fatal_not_a_silent_hang():
+    prov, _, clock = _fifo_provider(375.0, sim_cls=WideFrameSim, max_consecutive_errors=5)
+    t0 = clock.t
+    with prov:
+        with pytest.raises(SensorError, match="without a sample"):
+            _take(prov, 10)
+    assert prov.stats.samples == 0 and prov.stats.fifo_resets == 5
+    assert clock.t - t0 < 5.0  # fails within seconds, not after an unbounded loop
+
+
+def test_fifo_occasional_overflow_does_not_accumulate_toward_the_error_limit():
+    prov, _, clock = _fifo_provider(375.0, max_consecutive_errors=2)
+    with prov:
+        for _ in range(4):
+            _take(prov, 200)
+            clock.t += 0.40  # stall: overflow + reset, then samples again
+        _take(prov, 200)
+    assert prov.stats.fifo_resets == 4
+
+
+def test_fifo_fast_chip_timeline_stays_bounded_to_the_clock():
+    prov, _, clock = _fifo_provider(390.0)  # about 4 % fast: beyond FIFO_MAX_RATE_ERROR
+    ahead = []
+    got = []
+    t0 = clock.t
+    with prov:
+        while clock.t - t0 < 60.0:
+            s = prov.read()
+            got.append(s)
+            ahead.append(s.t_mono - clock.t)
+    t = np.array([s.t_mono for s in got])
+    dt = np.diff(t)
+    assert (dt > 0).all() and dt.min() >= 0.5 * P375 - 1e-9
+    assert max(ahead) < (icm.FIFO_REANCHOR_PERIODS + 2) * P375  # bounded, not growing for 60 s
+    assert prov.stats.timestamp_reanchors > 0
+    assert prov.stats.timestamp_reanchors == sum("timestamp_reanchor" in s.meta for s in got)
+    assert prov.stats.fifo_resets == 0 and prov.stats.dropped == 0

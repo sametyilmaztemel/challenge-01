@@ -227,6 +227,7 @@ READ_MODES = ("poll", "fifo")
 FIFO_SLEW_GAIN = 0.1  # fraction of the clock error corrected per drain
 FIFO_MAX_RATE_ERROR = 0.02  # slew bound per drain: 2 % of the burst length (tracks ODR offsets up to 2 %)
 FIFO_REANCHOR_PERIODS = 8.0  # timeline behind the clock by more than this -> re-anchor (visible gap)
+FIFO_REANCHOR_STEP = 0.5  # timeline ahead by more than FIFO_REANCHOR_PERIODS -> pull back this many periods
 FIFO_PARTIAL_LIMIT = 2  # consecutive non-frame-multiple counts -> treat as lost alignment, reset
 FIFO_STALL_S = 0.25  # no frame for this long (or 4 drain periods if longer) -> read error
 
@@ -588,6 +589,9 @@ class Icm20948Provider(SensorProvider):
         if self._bank != 0:
             self.select_bank(0)
         self.write_register(REG_FIFO_RST, FIFO_RST_ALL)
+        # Not re-checked against DS-000189 / on the O1: InvenSense's reference driver reportedly releases the
+        # reset with 0x1E (keeps FIFOs 1-4 in reset). 0x00 is expected to be harmless; it is on the S6 board
+        # checklist (docs/SENSOR_INTEGRATION.md section 3b) together with the 12-byte frame assumption.
         self.write_register(REG_FIFO_RST, 0x00)
         self.read_register(REG_INT_STATUS_2)  # read-to-clear
 
@@ -725,6 +729,7 @@ class Icm20948Provider(SensorProvider):
                 self.stats.late += 1
                 self._deadline = now
             self._deadline += self._drain_period
+            resets_before = self.stats.fifo_resets
             try:
                 self._drain_fifo()
             except OSError as exc:
@@ -743,6 +748,16 @@ class Icm20948Provider(SensorProvider):
                 continue
             if self._pending:
                 self._consecutive_errors = 0
+            elif self.stats.fifo_resets > resets_before:
+                # An overflow / misaligned resync that produced no sample counts toward the same limit as a
+                # read error: if the frame layout never lines up (e.g. the chip's FIFO frame is not the
+                # assumed 12 bytes) the driver must fail loudly instead of resetting forever.
+                self._consecutive_errors += 1
+                if self._consecutive_errors >= self.config.max_consecutive_errors:
+                    raise SensorError(
+                        f"ICM-20948: {self._consecutive_errors} consecutive FIFO drains without a sample "
+                        f"(last FIFO reset: {self._gap_reason})"
+                    )
         return None
 
     def _fifo_resync(self, reason: str) -> None:
@@ -763,7 +778,9 @@ class Icm20948Provider(SensorProvider):
         host clock (the newest frame was written on average half a period before the count was read) and
         slews the anchor by a bounded fraction of the error (FIFO_SLEW_GAIN, at most FIFO_MAX_RATE_ERROR of
         the burst length), so a chip ODR off nominal by up to that rate is tracked without steps. An error
-        above FIFO_REANCHOR_PERIODS re-anchors to the clock (meta ``timestamp_reanchor``); after a FIFO reset
+        above FIFO_REANCHOR_PERIODS re-anchors to the clock (meta ``timestamp_reanchor``); a timeline more than
+        FIFO_REANCHOR_PERIODS ahead of the clock is pulled back by FIFO_REANCHOR_STEP periods per drain (same
+        meta, keeps monotonic order); both count in stats.timestamp_reanchors. After a FIFO reset
         the first burst is always anchored to the clock and the frames lost in between go to stats.dropped."""
         p = self._period
         if self._bank != 0:
@@ -815,6 +832,15 @@ class Icm20948Provider(SensorProvider):
             if err > FIFO_REANCHOR_PERIODS * p:
                 self._t_anchor, self._i_anchor = target - (n - 1) * p, self._fifo_index
                 meta0["timestamp_reanchor"] = True
+                self.stats.timestamp_reanchors += 1
+            elif err < -FIFO_REANCHOR_PERIODS * p:
+                # Timeline ahead of the clock (chip faster than nominal by more than FIFO_MAX_RATE_ERROR): it
+                # cannot step back without breaking monotonic order, so pull it back by up to half a period
+                # per drain. The first frame of this burst then follows the previous one after >= 0.5 period;
+                # the newest timestamp stays within about FIFO_REANCHOR_PERIODS of the clock.
+                self._t_anchor += max(err, -FIFO_REANCHOR_STEP * p)
+                meta0["timestamp_reanchor"] = True
+                self.stats.timestamp_reanchors += 1
             else:
                 bound = min(FIFO_MAX_RATE_ERROR * n, 0.5) * p
                 self._t_anchor += max(-bound, min(bound, FIFO_SLEW_GAIN * err))

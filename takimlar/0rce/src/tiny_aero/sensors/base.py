@@ -45,6 +45,8 @@ class SensorStats:
                  e.g. chip oscillator and host clock drifting against each other); counted, still delivered
     fifo_resets  hardware-FIFO resets (overflow, lost frame alignment, read error); the samples lost with
                  them are counted in ``dropped``. Always 0 for providers without a hardware FIFO
+    timestamp_reanchors  hardware-FIFO timeline corrections beyond the bounded slew (sample meta
+                 ``timestamp_reanchor``). Always 0 for providers without a hardware FIFO
     """
 
     samples: int = 0
@@ -53,6 +55,7 @@ class SensorStats:
     late: int = 0
     duplicates: int = 0
     fifo_resets: int = 0
+    timestamp_reanchors: int = 0
 
     def as_dict(self) -> Dict[str, int]:
         return asdict(self)

@@ -91,8 +91,9 @@ anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam de�
   `FIFO_EN_1/2` temizlenir, anlık görüntü kipi ve taşma durum biti açılır, FIFO sıfırlanır, ivme + jiroskop
   FIFO'ya yönlendirilir ve `USER_CTRL.FIFO_EN` açılır.
 - **Boşaltma döngüsü:** `INT_STATUS_2` (taşma) → `FIFO_COUNTH/L` → tam çerçeveler `FIFO_R_W` üzerinden,
-  SPI aktarımı başına en çok `fifo_max_burst_frames` çerçeve (varsayılan 42 → 1 adres + 504 bayt; spidev'in
-  tipik 4096 baytlık sınırının altında) → `TEMP_OUT` bir kez.
+  SPI aktarımı başına en çok `fifo_max_burst_frames` çerçeve (varsayılan 42 → 1 adres + 504 bayt; spidev
+  çekirdek modülünün varsayılan tampon sınırının altında olması beklenir — bu sınır O1'de ölçülmedi) →
+  `TEMP_OUT` bir kez.
 - **Çerçeve çözme:** 12 bayt, veri yazmaçlarıyla aynı eksen sırası, bayt sırası ve işaret; ölçekleme,
   doyma ve "veri yolu şüpheli" işaretleri `poll` ile aynı koddan geçer (`_validity`).
 - **Sıcaklık:** FIFO'ya yazılmaz; her boşaltmada `TEMP_OUT` bir kez okunur ve o boşaltmanın tüm
@@ -102,7 +103,10 @@ anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam de�
   periyot) ile tahmin karşılaştırılır; çapa farkın %10'u kadar, en çok çerçeve sayısının %2'si kadar
   kaydırılır. Böylece nominalden %2'ye kadar sapan bir çip saati basamaksız izlenir. Sayı okuması kendisi
   bir periyottan uzun sürdüyse karşılaştırma atlanır. Zaman çizelgesi saatin 8 periyottan fazla gerisinde
-  kalırsa yeniden çapalanır (`meta.timestamp_reanchor`, görünür bir boşluk olur).
+  kalırsa yeniden çapalanır (`meta.timestamp_reanchor`, görünür bir boşluk olur). Çip nominalden %2'den
+  fazla hızlıysa zaman çizelgesi saatin önüne geçer; 8 periyottan fazla öndeyse her boşaltmada en çok yarım
+  periyot geri çekilir (sıra bozulmaz, aynı `meta.timestamp_reanchor` işareti). Her iki düzeltme de
+  `stats.timestamp_reanchors`'a sayılır.
 - **Taşma:** `FIFO_OVERFLOW_INT` ya da sayı ≥ 512 → FIFO sıfırlanır (`stats.fifo_resets`). FIFO'daki çerçeveler
   de atılır; 512, 12'nin katı olmadığından dolu FIFO yarım çerçeveyle bitebilir. Sonraki ilk boşaltma saate
   yeniden çapalanır; iki zaman damgası arasındaki kayıp `stats.dropped`'a eklenir, ilk örnek
@@ -115,7 +119,9 @@ anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam de�
 - **Hatalar:** SPI hatası `stats.read_errors`'a sayılır ve FIFO sıfırlanır (yarım okunmuş çerçeve hizayı
   bozabilir; `fifo_reset = "read_error"`). 512'den büyük sayı (ör. 0xFF okuyan boşta veri yolu) ve
   0,25 s'den (ya da 4 boşaltma periyodundan) uzun süre hiç dolmayan FIFO da okuma hatasıdır. Art arda
-  `max_consecutive_errors` (10) hatada `SensorError`.
+  `max_consecutive_errors` (10) hatada `SensorError`. Hiç örnek üretmeyen taşma/hiza sıfırlamaları da aynı
+  sayaca girer: çerçeve düzeni hiç tutmazsa (ör. çipin FIFO çerçevesi varsayılan 12 bayt değilse) sürücü
+  sonsuza dek sıfırlamak yerine `SensorError` verir (`... drains without a sample`).
 - **Öz-test (ADR-0013):** `selftest` komutu her zaman `poll` kullanır (tepki her `set_self_test`
   çağrısından hemen sonra ortalanır; FIFO önce anahtarlamadan önce kuyruğa girmiş çerçeveleri verirdi).
   `live --stimulus selftest*` de `poll`'a döner ve uyarı basar; sürücü `stimulus` ile `fifo`'yu birlikte kabul
@@ -135,6 +141,18 @@ erişimi (hizanın kayması). Belgelenmiş yazmaç davranışının modelidir; g
 `read_errors` kaydedilecek. Ayrıca kısa bir `record --imu-read-mode fifo` ile FIFO çerçevelerinin `poll` ile
 aynı eksen/işareti verdiği (durgunlukta `az ≈ −9,7 m/s²`, README §4) kontrol edilecek. Sonuç olumluysa
 varsayılan `fifo` yapılır; o zamana kadar `poll` kalır.
+
+S6 kart kontrol listesi (`fifo` kipinin DS-000189'a karşı yeniden doğrulanmamış varsayımları; kartta takılma
+ya da hiza sorunu görülürse ilk bakılacak yerler):
+
+- **Çerçeve boyutu 12 bayt** (yalnızca ivme + jiroskop, sıcaklık yok, yardımcı I2C yok). Kartta
+  `SensorError: ... drains without a sample` ya da sürekli `fifo_reset = "misaligned"` görülürse ilk şüpheli
+  budur: `FIFO_COUNT` art arda okunup artışın 12'nin katı olup olmadığına bakılmalı.
+- **`FIFO_RST` bırakma değeri:** sürücü `0x1F` yazıp `0x00` ile bırakıyor. InvenSense başvuru sürücüsünün
+  yalnız FIFO 0'ı ayakta tutacak biçimde `0x1E` ile bıraktığı belirtiliyor; `0x00` büyük olasılıkla
+  zararsızdır ama FIFO dolmazsa (`not filling`) `0x1E` denenmeli.
+- **`FIFO_MODE = 0x1F`** (anlık görüntü kipi): taşma davranışı (`INT_STATUS_2` biti, sayı ≥ 512) kartta
+  kısa bir bilinçli duraklatmayla gözlenmeli.
 
 ## 4. Örnekleme hızı
 
@@ -227,7 +245,7 @@ beklemelerini (ortalama 2 ms aşım, %1 olasılıkla 20–80 ms duraklama) simü
 örnek kaybeder ve `timestamp_gap` üretir, `fifo` kaybetmez. Bu bir simülasyondur, kart ölçümü değildir.
 
 ```bash
-python -m pytest tests/test_sensors.py -q      # 2026-12-11: 81 passed
+python -m pytest tests/test_sensors.py -q      # 2026-12-11: 84 passed
 ```
 
 ## 8. Açık işler
