@@ -270,7 +270,7 @@ def run(after_crash: bool = False) -> int:
             p.pop("_median_raw", None)
         res["units"][f"imu{unit}"] = {"A_classifier": A, "B_learn_and_monitor": B, "per_file": per_file}
         print(f"IMU{unit}: A window AUROC {A['window_auroc']}, file AUROC {A['file_auroc']}, argmax recall "
-              f"{A['argmax_recall_faulty_windows']} FA {A['argmax_false_alarm_rate_healthy_windows']}; "
+              f"{A['argmax_recall_window_pooled']} FA {A['argmax_false_alarm_rate_window_pooled']}; "
               f"B pooled AUROC {B['window_auroc_pooled_ratio']}", flush=True)
     res["seconds"] = round(time.time() - t0, 1)
     res["note"] = "zero-shot: nothing was trained or tuned on DronePropA; not an O1 measurement"

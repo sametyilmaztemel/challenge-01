@@ -79,4 +79,8 @@
    Eğitim/doğrulamada seçilen ayarın test gecikmesi seçim verisindekinden kötü (ortanca 2,74 s ↔ 0,80 s). Uçuşlar
    kısa olduğundan saat başı oranlar geniş belirsizlik taşır ([ADR-0015](adr/0015-event-level-evaluation.md),
    [ADR-0016](adr/0016-alarm-persistence.md)).
+26. **Başka bir araca genelleme yok (dış doğrulama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA,
+   QDrone 2, CC BY 4.0) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481). Sağlam uçuşun çoğunu
+   anomali saydı. Etiketsiz "öğren ve izle" katmanı da zayıf kaldı (AUROC 0,58–0,59). Yeni bir platform için o
+   platformdan veriyle uyarlama gerekir ([ADR-0018](adr/0018-external-validation-dronepropa.md)).
 

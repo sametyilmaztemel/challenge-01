@@ -328,3 +328,12 @@ Ayrıntı: `benchmarks/dogrulama_2026-12-09/olay_duzeyi_{val,test}.json`, `alarm
   Hızlı adaylar yanlış alarm üretti; diğerleri eşit kaldı. Önceden yazılmış eşitlik kuralı mevcut kuralı seçti,
   test çalıştırılmadı (`alarm_oylama_secim.json`).
 
+## Dış doğrulama: DronePropA (ADR-0018; sıfır atış, başarısız)
+
+Başka bir dört rotorlu araçta (QDrone 2; kenar kesiği, çatlak, yüzey kesiği; 60 uçuş) hiç eğitim yapılmadan:
+- sınıflandırıcının pencere AUROC değeri 0,475 / 0,481, yani şans düzeyi;
+- sağlam pencerelerin %57–72'si anomali sayıldı;
+- öğren ve izle katmanının AUROC değeri 0,58–0,59.
+
+Model başka bir platforma taşınamıyor. Kaynak: `benchmarks/dis_dogrulama_dronepropa.json`.
+

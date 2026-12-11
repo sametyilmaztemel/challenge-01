@@ -85,6 +85,34 @@ Hiçbir model, eşik ya da parametre bu verilerle ayarlanmaz.
 - **Bütünlük:** 60 dosyanın tamamı ve indirme manifestindeki CRC32 değerleri doğrulanmadan çalışma başlamaz.
   Çökmüş bir çalışma iz bırakır; yeniden çalıştırma yalnızca `--after-crash` ile yapılır ve sonuçta kayıtlıdır.
 
-## Sonuç
+## Sonuç (2026-12-11): sıfır atış dış doğrulama BAŞARISIZ
 
-(Ölçümden sonra eklenecek.)
+Kaynak: `benchmarks/dis_dogrulama_dronepropa.json` (60 dosya, D1/SP1).
+- İlk çalıştırma, IMU 1 hesaplandıktan sonra **ekrana yazdırma satırında** çöktü: yeniden adlandırılmış bir anahtar
+  kullanılıyordu. Hiçbir sonuç yazdırılmadı ya da görülmedi.
+- Satır düzeltildi ve `--after-crash` ile ikinci kez çalıştırıldı; bu durum sonuç dosyasında kayıtlıdır
+  (`after_crash_rerun: true`).
+
+| Ölçü | IMU 1 | IMU 2 |
+|---|---|---|
+| A. Sınıflandırıcı, pencere AUROC (sağlam ↔ arızalı) | 0,475 | 0,481 |
+| A. Dosya AUROC | 0,511 | 0,329 |
+| A. Arıza türü AUROC (F1 / F2 / F3) | 0,43 / 0,55 / 0,44 | 0,45 / 0,51 / 0,49 |
+| A. Sağlam pencerelerde anomali kararı (pencere havuzlu) | 0,725 | 0,573 |
+| A. Olay düzeyi: sağlam uçuşta ANOMALY bölümü (919 s) | 15 | 15 |
+| B. Öğren ve izle, havuzlanmış AUROC (skor/eşik) | 0,591 | 0,579 |
+| B. Yörünge başına AUROC | 0,57–0,63 | 0,47–0,64 |
+
+**Yorum:**
+- UAV-FD'de eğitilen sınıflandırıcı, başka bir araçta (QDrone 2) ve başka arıza türlerinde **şans
+  düzeyindedir**. Sağlam uçuşun büyük kısmını da anomali sayar: alan kayması modeli bozuyor.
+- Olası nedenler (önceden yazılan riskler):
+  - farklı rotor/kanat geçiş frekansı ve 375 Hz örneklemenin bunu kırpması;
+  - manevralı uçuş;
+  - farklı gövde ve IMU yerleşimi;
+  - farklı arıza türleri (kenar kesiği, çatlak, yüzey kesiği; UAV-FD'de kırık kanat).
+- Etiketsiz "öğren ve izle" katmanı şans üstünde ama zayıftır (AUROC 0,58–0,59). Sabit eşikte arızalı
+  uçuşlarda neredeyse hiç alarm üretmez: bu arızalar, aracın kendi tekrarlar arası değişkenliği içinde kalıyor.
+- **Sonuç:** model ve izleme katmanları başka bir platforma doğrudan taşınamaz. Yeni bir makine ya da araç için
+  o platformdan etiketli veriyle uyarlama gerekir (ADR-0012 araçları). Bu, projenin en önemli genelleme
+  sınırlamasıdır ve README'de açıkça yazılıdır.
