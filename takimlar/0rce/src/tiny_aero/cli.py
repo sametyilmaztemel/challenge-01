@@ -81,7 +81,7 @@ def cmd_replay(a) -> int:
 
 def cmd_live(a) -> int:
     from .runtime import StopFlag, ThreadedSource, run_stream
-    from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate, odr_hz
+    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
 
     model = _open_model(a)
     logger, fh = _log_stream(a.log)
@@ -104,8 +104,7 @@ def cmd_live(a) -> int:
         control.reset_file()  # every run starts with the stimulus OFF
     selftest = a.stimulus.startswith("selftest") if a.stimulus else False
     axes = {"selftest": "both", "selftest-accel": "accel", "selftest-gyro": "gyro"}.get(a.stimulus or "", "both")
-    inner = Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz,
-                             stimulus=control if selftest else None, selftest_axes=axes)
+    inner = _icm_provider(cfg, a, stimulus=control if selftest else None, selftest_axes=axes)
     if control is not None and not selftest:
         from .stimulus import InjectingProvider
 
@@ -134,11 +133,38 @@ def _windows_arg(v: str) -> int:
     return n
 
 
+DRY_RUN_PREFIX = "dryrun-sim:"
+
+
+def _icm_provider(cfg, a, **kw):
+    """The live ICM-20948 provider, or - only with TINY_AERO_DRY_RUN=1 - the same driver on a simulated chip.
+
+    Dry run exists to rehearse the board-session scripts without a board; its source id is prefixed with
+    "dryrun-sim:" so logs, live_summary and the dashboard (allow-list) never treat it as live data."""
+    import os
+
+    from .sensors.icm20948_spi import Icm20948Provider
+
+    if os.environ.get("TINY_AERO_DRY_RUN") != "1":
+        return Icm20948Provider(config=cfg, device=a.device, speed_hz=getattr(a, "spi_hz", 1_000_000), **kw)
+    import time as _t
+
+    from .sensors.sim_icm20948 import SimIcm20948
+
+    mg = float(os.environ.get("TINY_AERO_DRY_RUN_ST_MG", "100"))
+    sim = SimIcm20948(_t.monotonic, st_accel_mg=mg, st_gyro_dps=mg / 5.0)
+    prov = Icm20948Provider(config=cfg, transport=sim, **kw)
+    prov.source_id = DRY_RUN_PREFIX + prov.source_id
+    print(f"[tiny-aero] DRY RUN: simulated ICM-20948 (assumed self-test {mg:g} mg), NOT a real sensor",
+          file=sys.stderr)
+    return prov
+
+
 def cmd_selftest(a) -> int:
     """Mean sensor output with self-test off/on per sensor group (DS-000189 §4.13 definition)."""
     import time as _time
 
-    from .sensors.icm20948_spi import ACCEL_ST_BITS, GYRO_ST_BITS, Icm20948Config, Icm20948Provider
+    from .sensors.icm20948_spi import ACCEL_ST_BITS, GYRO_ST_BITS, Icm20948Config
 
     cfg = Icm20948Config()
     n = max(10, int(a.seconds * cfg.odr_hz))
@@ -153,9 +179,10 @@ def cmd_selftest(a) -> int:
         x = np.asarray(xs)
         return x.mean(0), x.std(0)
 
-    out = {"source": "icm20948-spi", "odr_hz": cfg.odr_hz, "samples_per_state": n, "accel_fs_g": cfg.accel_fs_g,
+    out = {"source": None, "odr_hz": cfg.odr_hz, "samples_per_state": n, "accel_fs_g": cfg.accel_fs_g,
            "gyro_fs_dps": cfg.gyro_fs_dps, "definition": "response = output(ST on) - output(ST off), DS-000189 4.13"}
-    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+    with _icm_provider(cfg, a) as prov:
+        out["source"] = prov.source_id
         for _ in range(int(0.3 * cfg.odr_hz)):  # settle after reset
             prov.read()
         off, noise = mean_std(prov)
@@ -205,7 +232,7 @@ def cmd_record(a) -> int:
     import time
 
     from .runtime import StopFlag
-    from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
+    from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
 
     import csv as _csv
 
@@ -216,7 +243,7 @@ def cmd_record(a) -> int:
     n, t0 = 0, None
     out = Path(a.out)
     with open(out, "w", encoding="utf-8", newline="") as fh, \
-            Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+            _icm_provider(cfg, a) as prov:
         w = _csv.writer(fh, lineterminator="\n")
         w.writerow(HEADER)
         print(f"[tiny-aero] RECORDING live {prov.source_id} @ {prov.nominal_rate_hz:.2f} Hz for {a.seconds} s "
@@ -234,7 +261,7 @@ def cmd_record(a) -> int:
         out.unlink(missing_ok=True)
         print("[tiny-aero] ERROR: no samples recorded", file=sys.stderr)
         return 1
-    meta = {"label": a.label, "rate_hz": prov.nominal_rate_hz, "samples": n, "source": "icm20948-spi",
+    meta = {"label": a.label, "rate_hz": prov.nominal_rate_hz, "samples": n, "source": prov.source_id,
             "note": a.note, "stats": stats}
     Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(meta), file=sys.stderr)
@@ -269,10 +296,9 @@ def cmd_learn(a) -> int:
                                     "learned_with_idle": bool(a.ignore_idle_gate)})
     if a.source == "live":
         from .runtime import ThreadedSource
-        from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
+        from .sensors.icm20948_spi import Icm20948Config, divider_for_rate
 
-        prov = Icm20948Provider(config=Icm20948Config(sample_rate_div=divider_for_rate(m.sample_rate_hz)),
-                                device=a.device)
+        prov = _icm_provider(Icm20948Config(sample_rate_div=divider_for_rate(m.sample_rate_hz)), a)
     elif a.source == "replay":
         from .sensors.csv_replay import CsvReplayProvider
 

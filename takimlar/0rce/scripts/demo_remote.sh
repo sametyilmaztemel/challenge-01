@@ -29,6 +29,11 @@ echo "== kimlik (videoda görünmeli)"
 echo "kart modeli : $( (tr -d '\0' < /proc/device-tree/model) 2>/dev/null || echo bilinmiyor)"
 echo "makine      : $(hostname -s)  $(uname -srm)"
 echo "zaman       : $(date '+%Y-%m-%d %H:%M:%S %Z')"
+BE=tidl
+if [ "${TINY_AERO_DRY_RUN:-}" = "1" ]; then  # rehearsal of this script without a board (simulated IMU, CPU)
+    BE=cpu
+    echo "######## KURU ÇALIŞTIRMA: simüle IMU, CPU. Bu bir demo DEĞİLDİR. ########"
+else
 [ -e /dev/spidev0.3 ] || { echo "HATA: /dev/spidev0.3 yok (kart üstü IMU)."; exit 1; }
 echo "sensör      : /dev/spidev0.3 (kart üstü ICM-20948)"
 python3 - <<'PYEOF' || { echo "HATA: TIDLExecutionProvider yok"; exit 2; }
@@ -36,12 +41,13 @@ import onnxruntime as ort, sys
 p = ort.get_available_providers(); print("providers   :", p)
 sys.exit(0 if "TIDLExecutionProvider" in p else 2)
 PYEOF
+fi
 echo "uyarım türü : $KIND ($( [ "${KIND#selftest}" != "$KIND" ] && echo 'sensör öz-testi: gerçek ölçüm elemanı, kart hareket etmez' || echo 'yazılım enjeksiyonu: fiziksel olay değil'))"
 
 # stale files from another user would block root's writes in sticky /tmp (fs.protected_regular)
 rm -f "$CTL" "$LOG" /tmp/tiny-aero-pano.log
 echo "== kartın dinlenme normali öğreniliyor (${LEARN_S} s; uyarım yok)"
-python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --seconds "$LEARN_S" \
+python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend "$BE" --seconds "$LEARN_S" \
     --ignore-idle-gate --out "$BASELINE" --note "remote board at rest"
 
 : > "$LOG"
@@ -50,5 +56,5 @@ DASH=$!
 trap '[ -w "$CTL" ] && printf "off\n" > "$CTL"; kill $DASH 2>/dev/null || true' EXIT INT TERM
 echo "== pano: http://127.0.0.1:$PORT/?view=demo (video için tek ekran; SSH tüneliyle)"
 echo "== canlı izleme (Ctrl+C ile durdurun). Uyarım: bash scripts/stimulus.sh square 8 | pulse 50 | off"
-python3 -m tiny_aero live ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend tidl --log "$LOG" \
-    --baseline "$BASELINE" --stimulus "$KIND" --stimulus-control "$CTL"
+python3 -m tiny_aero live ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} --backend "$BE" --log "$LOG" \
+    --baseline "$BASELINE" --stimulus "$KIND" --stimulus-control "$CTL" --seconds "${TINY_AERO_LIVE_S:-0}"

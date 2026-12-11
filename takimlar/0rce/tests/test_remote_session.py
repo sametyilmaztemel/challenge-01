@@ -9,6 +9,7 @@ import sys
 import tarfile
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -166,3 +167,32 @@ def test_rehearsal_verdict_rules(tmp_path):
     # no summary record (live crashed) -> fail
     code, _ = run(base[:-1])
     assert code == 3
+
+
+def test_dry_run_provider_is_labelled_and_never_live(monkeypatch, tmp_path):
+    """TINY_AERO_DRY_RUN=1 swaps in the simulated chip; the source id must make it impossible to pass as live."""
+    import argparse
+
+    from tiny_aero.cli import DRY_RUN_PREFIX, _icm_provider
+    from tiny_aero.dashboard.server import LIVE_PREFIXES
+    from tiny_aero.sensors.icm20948_spi import Icm20948Config
+
+    monkeypatch.setenv("TINY_AERO_DRY_RUN", "1")
+    a = argparse.Namespace(device="/dev/spidev0.3", spi_hz=1_000_000)
+    prov = _icm_provider(Icm20948Config(), a)
+    assert prov.source_id.startswith(DRY_RUN_PREFIX) and not prov.source_id.startswith(LIVE_PREFIXES)
+    with prov:
+        s = prov.read()
+    assert s.source.startswith(DRY_RUN_PREFIX) and abs(s.az - 9.80665) < 0.5
+    # dry-run recordings are refused by the fine-tune loader
+    from training.finetune_device import load_recordings
+
+    t = np.arange(400) / 375.0
+    x = np.zeros((400, 6))
+    x[:, 2] = 9.80665
+    from tiny_aero.io_csv import write_imu_csv
+
+    write_imu_csv(tmp_path / "a.csv", t, x)
+    (tmp_path / "a.json").write_text(json.dumps({"label": "normal", "source": prov.source_id}))
+    with pytest.raises(SystemExit):
+        load_recordings(tmp_path, ["normal", "abnormal_vibration", "impact_or_shock"], 375.0, 128, 64)

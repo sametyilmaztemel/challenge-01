@@ -78,6 +78,12 @@ Dağıtılan ONNX CPU'da çalıştı.
 Bu sonuçlar boru hattının mantığını sınar; sensörün gerçek tepkisini değil. Kartta önce `selftest` ölçülür.
 Tepki gürültünün üstünde değilse öz-test demosu bırakılır ve yedek akışa geçilir.
 
+## Kuru çalıştırma (2026-12-11)
+
+`TINY_AERO_DRY_RUN=1` / `remote_session.sh --dry-run`: aynı sürücü kodu simüle çipte çalışır, kaynak kimliği
+`dryrun-sim:` ile başlar (pano bunu CANLI göstermez, ince ayar yükleyicisi bu kayıtları reddeder). Oturum akışı
+ARM64 konteynerinde gerçek zamanda uçtan uca çalıştı; ayrıntı `benchmarks/dogrulama_2026-12-09/uzaktan_oturum_kuru_calistirma.json`.
+
 ## Riskler ve açık sorular
 
 - Forum ile belgeler arasındaki çelişki. Organizatörden yazılı teyit istenecek: uzaktaki ve hareketsiz bir

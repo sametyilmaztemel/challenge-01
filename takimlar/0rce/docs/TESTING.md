@@ -32,12 +32,12 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_profiler.py` | 5 passed |
-| `tests/test_remote_session.py` | 9 passed |
+| `tests/test_remote_session.py` | 10 passed |
 | `tests/test_sensors.py` | 51 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 15 passed |
-| **Toplam** (`pytest tests -q`) | **219 passed** |
+| **Toplam** (`pytest tests -q`) | **220 passed** |
 
 ## 2. Envanter
 

@@ -74,8 +74,9 @@ selftest() {
 
 live_rest() {
     echo "   kart masada hareketsiz durmalı; 20 s canlı ölçüm (TIDL)"
-    python3 -m tiny_aero live --backend tidl --seconds 20 --quiet --log "$OUT/live_rest.jsonl" || return $?
-    python3 "$HERE/scripts/live_summary.py" "$OUT/live_rest.jsonl" "$OUT/live_rest_ozet.json"
+    python3 -m tiny_aero live --backend "${TINY_AERO_BACKEND:-tidl}" --seconds 20 --quiet --log "$OUT/live_rest.jsonl" || return $?
+    python3 "$HERE/scripts/live_summary.py" "$OUT/live_rest.jsonl" "$OUT/live_rest_ozet.json" \
+        --expect-source "${TINY_AERO_EXPECT_SOURCE:-icm20948}"
 }
 
 step "ortam ve TIDL sağlayıcısı" ortam
@@ -91,7 +92,9 @@ step "IMU öz-test tepkisi (ADR-0013)" selftest
 {
     echo "# O1 kart günü ölçümleri ($(date +%Y-%m-%d))"
     echo
-    if grep -q TIDLExecutionProvider "$OUT/ortam.txt" 2>/dev/null && [ -e /dev/spidev0.3 ]; then
+    if [ "${TINY_AERO_DRY_RUN:-}" = "1" ]; then
+        echo "**KURU ÇALIŞTIRMA: simüle IMU ve CPU; bu klasör O1 doğrulaması DEĞİLDİR.**"
+    elif grep -q TIDLExecutionProvider "$OUT/ortam.txt" 2>/dev/null && [ -e /dev/spidev0.3 ]; then
         echo "Bu klasördeki dosyalar T3 Gemstone O1 üzerinde \`scripts/board_day.sh\` ile üretildi."
     else
         echo "**UYARI: TIDL sağlayıcısı veya /dev/spidev0.3 bulunamadı; bu klasör O1 doğrulaması SAYILMAZ.**"
@@ -101,8 +104,8 @@ step "IMU öz-test tepkisi (ADR-0013)" selftest
     echo "|---|---|"
     printf '%s\n' "${STEPS[@]}"
     echo
-    echo "Sonraki adımlar (docs/GEMSTONE_DEPLOYMENT.md): masa düzeneği kaydı (record), gerekirse"
-    echo "training/device_update.py ile karta uyarlanmış demo modeli, ardından scripts/demo.sh --learn 60."
+    echo "Sonraki adımlar: uzaktan kartta demo provası (scripts/remote_session.sh --rehearse) ve çekim"
+    echo "(scripts/demo_remote.sh, docs/DEMO_GUIDE.md §0). Kendi kartla: scripts/demo.sh --learn 60."
 } > "$OUT/OZET.md"
 echo
 cat "$OUT/OZET.md"

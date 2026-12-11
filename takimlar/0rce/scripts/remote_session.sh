@@ -6,6 +6,8 @@
 #   sudo bash scripts/remote_session.sh --rehearse    # ~2 dk: yalnızca demo provası + paket
 #   sudo bash scripts/remote_session.sh --install-edgeai   # Edge AI paketi yoksa kurar (sonra: sudo reboot)
 #   sudo bash scripts/remote_session.sh --rehearse --stimulus inject-vibration   # öz-test zayıfsa yedek uyarım
+#   bash scripts/remote_session.sh --dry-run          # KART OLMADAN prova: simüle IMU + CPU; sonuçlar dryrun_<tarih>/
+#                                                     # (asla kart sonucu değildir; paket o1_ adını almaz)
 # (Ayarlar argümanla verilir: sudo, ortam değişkenlerini varsayılan olarak siler.)
 #
 # Kart kapanınca dosyalar silinir: sonuçlar tek bir .tar.gz olarak paketlenir. Bilgisayara almak için betiğin
@@ -18,6 +20,7 @@ cd "$HERE"
 MODE=full
 B64=0
 KIND=selftest
+DRY=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --check) MODE=check ;;
@@ -25,6 +28,7 @@ while [ $# -gt 0 ]; do
         --install-edgeai) MODE=install ;;
         --base64) B64=1 ;;
         --stimulus) shift; KIND="${1:-}" ;;
+        --dry-run) DRY=1 ;;
         *) sed -n 2,13p "$0"; exit 2 ;;
     esac
     shift
@@ -32,7 +36,15 @@ done
 case "$KIND" in selftest|selftest-accel|selftest-gyro|inject-vibration|inject-impact) ;;
     *) echo "HATA: --stimulus selftest|selftest-accel|selftest-gyro|inject-vibration|inject-impact"; exit 2 ;; esac
 DAY="$(date +%Y-%m-%d)"
-OUT="${TINY_AERO_BOARD_OUT:-$HERE/benchmarks/o1_$DAY}"
+PREFIX=o1
+if [ "$DRY" -eq 1 ]; then
+    # Dry run: the same scripts, but the IMU is simulated (source id "dryrun-sim:...") and inference uses the CPU.
+    export TINY_AERO_DRY_RUN=1 TINY_AERO_BACKEND=cpu TINY_AERO_EXPECT_SOURCE=dryrun-sim:icm20948
+    PREFIX=dryrun
+    echo "######## KURU ÇALIŞTIRMA: simüle IMU, CPU. Bu çıktılar KART SONUCU DEĞİLDİR. ########"
+fi
+BE="${TINY_AERO_BACKEND:-tidl}"
+OUT="${TINY_AERO_BOARD_OUT:-$HERE/benchmarks/${PREFIX}_$DAY}"
 CTL="${TINY_AERO_STIMULUS_CONTROL:-/tmp/tiny-aero-uyarim}"
 T0=$(date +%s)
 el() { echo "[$(( $(date +%s) - T0 )) s]"; }
@@ -80,12 +92,12 @@ rehearse() {
     rm -f "$CTL" "$log" "$OUT/rehearsal_ozet.json"
     (set +u; [ -f /opt/t3-edgeai-env ] && source /opt/t3-edgeai-env
      export PYTHONPATH="$HERE/src"
-     python3 -m tiny_aero learn --backend tidl --seconds 30 --ignore-idle-gate --out "$bl" \
+     python3 -m tiny_aero learn --backend "$BE" --seconds 30 --ignore-idle-gate --out "$bl" \
         --note "remote board at rest (rehearsal)" > "$OUT/rehearsal_learn.txt" 2>&1) \
         || { tail -5 "$OUT/rehearsal_learn.txt"; return 1; }
     (set +u; [ -f /opt/t3-edgeai-env ] && source /opt/t3-edgeai-env
      export PYTHONPATH="$HERE/src"
-     exec python3 -m tiny_aero live --backend tidl --seconds 75 --quiet --log "$log" --baseline "$bl" \
+     exec python3 -m tiny_aero live --backend "$BE" --seconds 75 --quiet --log "$log" --baseline "$bl" \
         --stimulus "$kind" --stimulus-control "$CTL") > "$OUT/rehearsal_live.txt" 2>&1 &
     local pid=$!
     local i
@@ -107,7 +119,7 @@ rehearse() {
 
 pack() {
     echo "== paketleme $(el)"
-    local tgz="/tmp/tiny-aero-o1-$DAY-$(date +%H%M%S).tar.gz"
+    local tgz="/tmp/tiny-aero-$PREFIX-$DAY-$(date +%H%M%S).tar.gz"
     tar czf "$tgz" -C "$(dirname "$OUT")" "$(basename "$OUT")" || return 1
     chmod 644 "$tgz"
     local sum; sum="$(sha256sum "$tgz" | cut -d' ' -f1)"
@@ -134,13 +146,13 @@ case "$MODE" in
     check) check; exit $? ;;
     install) install_edgeai ;;
 esac
-[ "$(id -u)" -eq 0 ] || { echo "HATA: TIDL root ister: sudo bash scripts/remote_session.sh"; exit 1; }
+[ "$(id -u)" -eq 0 ] || [ "$DRY" -eq 1 ] || { echo "HATA: TIDL root ister: sudo bash scripts/remote_session.sh"; exit 1; }
 mkdir -p "$OUT"
 check | tee "$OUT/on_kontrol.txt"; CHK=${PIPESTATUS[0]}
 [ "$CHK" -eq 0 ] || echo "UYARI: ön kontrolde eksik var; ölçümler yine denenecek ve durumları kaydedilecek"
 if [ "$MODE" = full ]; then
     echo "== kart günü ölçümleri $(el)"
-    TINY_AERO_BOARD_OUT="$OUT" bash "$HERE/scripts/board_day.sh"
+    TINY_AERO_BOARD_OUT="$OUT" bash "$HERE/scripts/board_day.sh" $([ "$DRY" -eq 1 ] && echo --skip-harness)
 fi
 rehearse | tee "$OUT/rehearsal.txt"; RH=${PIPESTATUS[0]}
 case "$RH" in

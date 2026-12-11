@@ -1,0 +1,131 @@
+{
+  "ne": "KURU ÇALIŞTIRMA: scripts/remote_session.sh --dry-run, ARM64 Ubuntu 22.04 / Python 3.10 konteyner, root. IMU SİMÜLE (varsayılan öz-test 100 mg), çıkarım CPU. KART SONUCU DEĞİLDİR; yalnızca oturum betiklerinin gerçek zamanda uçtan uca çalıştığını gösterir.",
+  "tarih": "2026-12-11",
+  "prova_ozeti": {
+    "source": "dryrun-sim:icm20948-spi+selftest",
+    "stimulus_kinds": [
+      "selftest"
+    ],
+    "backend": "cpu",
+    "windows": 878,
+    "segments": [
+      {
+        "mode": "square:8Hz",
+        "start": 2297624.756182834,
+        "duration_s": 12.06,
+        "required": true,
+        "device_anomaly_latency_s": 0.304,
+        "episodes_in_segment": 1,
+        "episode_end_after_off_s": 0.619,
+        "labels": {
+          "abnormal_vibration": 3,
+          "impact_or_shock": 135,
+          "unknown": 7,
+          "idle": 2
+        }
+      },
+      {
+        "mode": "square:3Hz",
+        "start": 2297646.745445834,
+        "duration_s": 12.06,
+        "required": true,
+        "device_anomaly_latency_s": 0.331,
+        "episodes_in_segment": 1,
+        "episode_end_after_off_s": 0.643,
+        "labels": {
+          "abnormal_vibration": 46,
+          "unknown": 99,
+          "idle": 2
+        }
+      },
+      {
+        "mode": "pulse:50ms",
+        "start": 2297666.812141215,
+        "duration_s": 0.05,
+        "required": false,
+        "device_anomaly_latency_s": 0.317,
+        "episodes_in_segment": 1,
+        "episode_end_after_off_s": 0.608,
+        "labels": {
+          "abnormal_vibration": 4,
+          "idle": 2
+        }
+      }
+    ],
+    "device_false_episodes_at_rest": 0,
+    "rest_labels": {
+      "idle": 525
+    },
+    "infer_mean_ms": 0.22850186332574032,
+    "infer_p99_ms": 0.41356320000000024,
+    "e2e_p95_ms": 3.0869048321619625,
+    "peak_rss_mb": 45.90234375,
+    "note": "rehearsal on the board; stimulus = sensor self-test or labelled software injection, not motion"
+  },
+  "oz_test_olcumu": {
+    "source": "dryrun-sim:icm20948-spi",
+    "odr_hz": 375.0,
+    "samples_per_state": 375,
+    "accel_fs_g": 8,
+    "gyro_fs_dps": 2000,
+    "definition": "response = output(ST on) - output(ST off), DS-000189 4.13",
+    "accel": {
+      "unit": "mg",
+      "response_xyz": [
+        100.097,
+        100.087,
+        99.917
+      ],
+      "return_error_xyz": [
+        0.09,
+        0.015,
+        -0.033
+      ],
+      "noise_std_xyz": [
+        1.4371,
+        1.4296,
+        1.3928
+      ]
+    },
+    "gyro": {
+      "unit": "dps",
+      "response_xyz": [
+        20.002,
+        20.008,
+        19.994
+      ],
+      "return_error_xyz": [
+        -0.008,
+        0.002,
+        -0.007
+      ],
+      "noise_std_xyz": [
+        0.1331,
+        0.1356,
+        0.1347
+      ]
+    }
+  },
+  "dinlenme_kontrolu": {
+    "kaynak": "dryrun-sim:icm20948-spi",
+    "pencere": 234,
+    "etiketler": {
+      "idle": 234
+    },
+    "olay_durumlari": {
+      "NORMAL": 1
+    },
+    "bosta_orani": 1.0,
+    "bilinmeyen_orani": 0.0,
+    "alarm_orani": 0.0,
+    "ornek": 7584.0,
+    "sure_s": 20.224052713718265,
+    "olculen_hiz_hz": 374.99902256760157,
+    "infer_mean_ms": 0.23525759829059825,
+    "infer_p99_ms": 0.4662149999999991,
+    "e2e_p95_ms": 1.738251373171806,
+    "peak_rss_mb": 44.75,
+    "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz"
+  },
+  "board_day_adimlari": "TIDL adımları beklendiği gibi HATA (konteynerde hızlandırıcı yok); kontrol.py doğrulama çalıştırıcısının repo kökünü (sablon/) eşitlememesi nedeniyle HATA; diğer adımlar tamam"
+}

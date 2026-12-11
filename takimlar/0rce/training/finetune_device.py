@@ -36,7 +36,11 @@ def load_recordings(folder: Path, classes, fs: float, window: int, stride: int):
         if not side.is_file():
             print(f"skip {csv_path.name}: no label sidecar")
             continue
-        label = json.loads(side.read_text())["label"]
+        meta = json.loads(side.read_text())
+        if str(meta.get("source", "")).startswith("dryrun-sim:"):
+            print(f"skip {csv_path.name}: simulated dry-run recording, not real sensor data")
+            continue
+        label = meta["label"]
         if label not in classes:
             print(f"skip {csv_path.name}: label {label!r} not in {classes}")
             continue

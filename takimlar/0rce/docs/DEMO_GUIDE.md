@@ -17,6 +17,12 @@ bash scripts/remote_session.sh --check          # 1 dk: Edge AI paketi, IMU, roo
 sudo bash scripts/remote_session.sh --install-edgeai   # yalnızca paket yoksa (forum /t/984), sonra sudo reboot
 sudo bash scripts/remote_session.sh             # ~15 dk: board_day.sh + otomatik demo provası + sonuç paketi
 ```
+- **Kart olmadan kuru çalıştırma:** `bash scripts/remote_session.sh --dry-run` aynı betikleri simüle IMU ve CPU ile
+  gerçek zamanda çalıştırır; kaynak kimliği `dryrun-sim:` ile başlar, sonuçlar `dryrun_<tarih>/` klasörüne yazılır
+  ve hiçbir zaman kart sonucu sayılmaz. 2026-12-11'de ARM64 Ubuntu 22.04 konteynerinde root olarak tüm akış
+  çalıştı: prova her kare dalgada cihaz anomalisini ~0,33 s'de verdi, uyarım kapanınca bölüm bitti, dinlenmede
+  yanlış bölüm 0; `demo_remote.sh` ikinci terminalden açılan uyarımla aynı sonucu verdi; base64 paketi sha256 ile
+  doğrulandı (`benchmarks/dogrulama_2026-12-09/uzaktan_oturum_kuru_calistirma.json`).
 - Ölçümler `board_day.sh` ile alınır: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Tepki gürültünün
   çok üstünde değilse öz-test yerine `inject-vibration` kullanılır (`sudo bash scripts/remote_session.sh --rehearse --stimulus inject-vibration`).
 - **Otomatik prova:** 30 s dinlenme öğrenmesi, ardından 75 s canlı izleme; uyarım takvimi betik tarafından
