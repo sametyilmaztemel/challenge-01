@@ -43,9 +43,9 @@ def assert_no_test(flights: Iterable[str]) -> None:
 def git_commit() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=ROOT, capture_output=True,
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", ".", ":(exclude)benchmarks"], cwd=ROOT, capture_output=True,
                                text=True).stdout.strip()
-        return sha + ("+dirty" if dirty else "")
+        return sha + ("+dirty" if dirty else "")  # result files under benchmarks/ do not count as dirty
     except OSError:
         return "unknown"
 
