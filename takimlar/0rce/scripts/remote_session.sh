@@ -10,8 +10,10 @@
 #                                                     # (asla kart sonucu değildir; paket o1_ adını almaz)
 # (Ayarlar argümanla verilir: sudo, ortam değişkenlerini varsayılan olarak siler.)
 #
-# Kart kapanınca dosyalar silinir: sonuçlar tek bir .tar.gz olarak paketlenir. Bilgisayara almak için betiğin
-# sonunda yazdırılan scp komutu kullanılır. Yalnızca web terminali varsa --base64 ile paket ekrana yazılır ve
+# Organizatör kuralları (2026-12-11 e-postası): /home her oturum sonunda yedeklenir ve sonraki randevuda geri gelir
+# (en fazla 2 GB); /home dışındaki her şey (kurulan paketler dahil) silinir. Repo /home altında klonlanmalı: sonuçlar
+# kalıcıdır. Yine de her oturumun sonuçları tek bir .tar.gz olarak paketlenir ve scp ile alınır.
+# Edge AI paketi /home dışında olduğu için her oturumda yeniden kurulması gerekebilir (--install-edgeai). Yalnızca web terminali varsa --base64 ile paket ekrana yazılır ve
 # bilgisayarda scripts/unpack_results.sh ile açılır. Hiçbir sonuç uydurulmaz; adımların durumu OZET.md'dedir.
 set -uo pipefail
 

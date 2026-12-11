@@ -10,7 +10,19 @@ Uzaktaki karta kimse dokunamaz; titreşim yerine kart üstü ICM-20948'in **öz-
 elektroniği ölçüm elemanını kendisi saptırır, kart hareket etmez. Yedek olarak gerçek akışa **etiketli
 yazılım enjeksiyonu** yapılabilir. İkisi de fiziksel arıza diye sunulmaz.
 
-Oturum hazırlığı (oturum ~1 saat; kart her açılışta temiz imajla başlar, dosyalar kalıcı değildir):
+Uzaktan erişim kuralları (organizatör e-postası, 2026-12-11):
+- Randevu sitesinden hesap açılır (Linux kullanıcı adı sonradan değişmez), yönetici onayı beklenir, randevu alınır;
+  boş kart varsa "Hemen başlat" kullanılabilir.
+- Bağlantı: tarayıcı (web terminal, uzak masaüstü), SSH ya da VS Code Remote-SSH. SSH için açık anahtar sitede eklenir.
+- Randevular 10:00–17:00 arası 1 saatlik dilimler halindedir. Tek randevu en fazla 4 saat, haftalık toplam en fazla
+  10 saat sürebilir.
+- `sudo` yetkisi vardır.
+- **`/home` oturumlar arasında korunur (en fazla 2 GB); `/home` dışı (kurulan paketler dahil) her oturumda silinir.**
+- Son 5 dakika yedekleme ve sıfırlama için ayrılmıştır.
+- Terminal ve SSH çıktıları organizatörce kaydedilir: ekrana parola ya da anahtar yazdırılmaz.
+- Finalist takımlara O1 kartı verileceği bildirildi; final gösterimi fiziksel kartla yapılabilir.
+
+Oturum hazırlığı (repo `/home` altında klonlanır; sonuçlar kalıcıdır):
 ```bash
 git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01/takimlar/0rce
 bash scripts/remote_session.sh --check          # 1 dk: Edge AI paketi, IMU, root, TIDL sağlayıcısı
