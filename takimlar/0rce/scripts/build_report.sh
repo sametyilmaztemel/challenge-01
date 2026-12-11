@@ -17,7 +17,7 @@ OUT=docs/TEKNIK_RAPOR.md
 {
   printf '<div class="baslik">\n\n# Tiny-Aero Edge AI: Teknik Rapor\n\n'
   printf '<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit %s; derleme tarihi %s.</div>\n\n</div>\n\n' "$SHA" "$(date +%Y-%m-%d)"
-  printf '<div class="not">Bu rapordaki hiçbir sonuç henüz gerçek T3 Gemstone O1 kartında ölçülmemiştir. Ölçüm ortamı her tabloda ve figürde yazılıdır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Her sayının kaynağı repodaki ham dosyadır.</div>\n\n'
+  printf '<div class="not">Gerçek T3 Gemstone O1 ölçümleri (2026-12-11, uzaktan erişim kartı) yalnızca "O1" diye belirtilen tablo ve bölümlerdedir (benchmarks/o1_2026-12-11/); diğer tüm sonuçlar O1 dışındadır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Ölçüm ortamı her tabloda ve figürde yazılıdır. Her sayının kaynağı repodaki ham dosyadır.</div>\n\n'
   for f in docs/rapor/parts/[0-9][0-9]_*.md; do cat "$f"; printf '\n\n'; done
 } > "$OUT"
 pandoc "$OUT" -f gfm+attributes -t html5 --standalone --embed-resources --resource-path=docs \

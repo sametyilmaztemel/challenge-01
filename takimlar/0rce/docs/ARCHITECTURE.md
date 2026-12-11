@@ -191,9 +191,9 @@ Her satır bir JSON nesnesidir; `kind` alanı türü verir.
 |---|---|---|
 | SPI okuma, `StreamWindower`, doğrulayıcı | ARM Cortex-A53 (CPU, Python) | |
 | DC çıkarımı, normalizasyon, NCHW dönüşümü | CPU (numpy) | Model grafiğinin dışında |
-| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP → Flatten | **C7x/MMA** (TIDL alt grafı) | v1 derlemesinde (11_00_06_00) 11/11, v2'de 14/14 düğüm tek alt grafta (x86 derleyici raporu; kartta doğrulanmadı) |
+| Conv(1×7)→ReLU→MaxPool(1,2) → Conv(1×5)→ReLU→MaxPool(1,2) → Conv(1×3)→ReLU → GAP → Flatten | **C7x/MMA** (TIDL alt grafı) | v1 derlemesinde (11_00_06_00) 11/11, v2'de 14/14 düğüm tek alt grafta (x86 derleyici raporu; gerçek O1'de TIDL günlüğüyle doğrulandı) |
 | Gemm (96→3, sınıflandırma başı) | **C7x/MMA** | Aynı alt grafta; `--deny-op Gemm` yalnızca yedek seçenek ([`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5) |
-| Gemm (96→32) → ReLU → Gemm (32→3) (şiddet başı); `embedding` çıkışı (GAP) | **C7x/MMA** | v2: aynı alt grafta, toplam 14/14 düğüm (x86 derleyici raporu; kartta doğrulanmadı) |
+| Gemm (96→32) → ReLU → Gemm (32→3) (şiddet başı); `embedding` çıkışı (GAP) | **C7x/MMA** | v2: aynı alt grafta, toplam 14/14 düğüm (x86 derleyici raporu; gerçek O1'de doğrulandı) |
 | softmax, `unknown` eşiği, boşta kapısı, `EventStateMachine`, sağlık katmanı, şiddet yumuşatma, cihaz tabanı skoru, spektrum, JSONL | CPU | |
 
 Seçilen model TinyMotionNet-W (`training/tinymotionnet.py`; gövde `tmn-w-375hz-dcyf-v1`, repodaki paket

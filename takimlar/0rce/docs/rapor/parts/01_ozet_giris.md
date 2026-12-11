@@ -11,12 +11,17 @@ pencerelere modellenmiş şok eklenerek üretilmiştir (yarı sentetik). Donduru
 sunucuda CPU FP32 ile 3 sınıflı macro F1 0,950 vermiştir (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
 Darbe sınıfı yarı sentetik olduğundan, yalnızca gerçek uçuş verisinden oluşan normal ↔ titreşim alt kümesindeki
 macro F1 0,925 ana sonuçla birlikte ve öncelikli olarak raporlanır (aynı dosya). x86 TIDL INT8 emülasyonunda macro F1 0,9499 ve
-FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Tüm
-ölçümler O1 dışındaki ortamlarda (ARM64 sunucu, x86 TIDL emülasyonu, geliştirme makinesi) alınmıştır; sistem
-gerçek O1 kartında henüz çalıştırılmamıştır. Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan
-yapılan ön kayıtlı dış doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481;
-`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018). Bu deneyde model eğitimdeki sensör zinciriyle değil,
-filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır (Bölüm 4.7).
+FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`).
+Sistem 2026-12-11'de organizatörün uzaktan erişim laboratuvarındaki **gerçek bir O1 kartında** çalıştırılmıştır:
+resmî `olcum/calistir.py` TIDL etkin (`tidl_aktif` 1) olarak `basarili` vermiş, macro F1 0,9499, gerçek veri macro
+F1 0,9249, model çıkarımı ortalama 1,47 ms olmuştur (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`). Kartta
+iki olumsuz bulgu da ölçülmüştür: bu küçük modelde TIDL, CPU'dan hızlı değildir (1,37 ↔ 1,06 ms) ve 15 dakikalık
+testte yoklamalı sensör okuması pencerelerin %2,4'ünü geçersiz kılmıştır (Bölüm 4.8). Test başlığı tek bir
+görülmemiş motora dayanır; test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada gerçek veri F1
+ortancası resmî tanımla 0,56, 2 sınıf görünümüyle 0,74'tür, yani 0,925 beklenen genellemeyi iyimser gösterir
+(ADR-0020, Bölüm 4.9). Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan yapılan ön kayıtlı dış
+doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481); sensör zinciri eşlenerek
+tekrarlandığında da sonuç değişmemiştir (0,449; ADR-0018, ADR-0019, Bölüm 4.7).
 
 ### 1.1 Problem ve motivasyon
 
@@ -37,7 +42,7 @@ Hesaplamanın uçta, yani kart üzerinde yapılmasının gerekçeleri şunlardı
 | Gecikme | 375 Hz akışta her 85 ms'de bir pencere değerlendirilir; buluta gidiş-dönüş bu bütçeyi garanti edemez. |
 | Bağlantı | Sahadaki araçta sürekli internet yoktur; sistem kurulumdan sonra çevrimdışı çalışır. |
 | Bant genişliği ve gizlilik | Ham 375 Hz × 6 kanal veri dışarı gönderilmez, yalnızca olaylar kaydedilir. |
-| Kaynak | Model 98 KB'lık bir ONNX dosyasıdır; derleyici raporuna göre 14/14 düğüm TIDL'ye atanır (`benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`). |
+| Kaynak | Model 98 KB'lık bir ONNX dosyasıdır; 14/14 düğüm TIDL'ye atanır (derleyici raporu, `benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`; gerçek O1'de TIDL günlüğüyle doğrulandı, `benchmarks/o1_2026-12-11/resmi_calistir/0rce/calistirma.log`). |
 
 Örnekleme hızının seçimi de problemle doğrudan ilişkilidir: rotorun 1× bileşeni yaklaşık 100–108 Hz'dedir ve
 100 Hz örneklemede kaybolur. Doğrulama verisinde (E03 yapılandırması) macro F1 100 Hz'de 0,686, 375 Hz'de
@@ -65,21 +70,25 @@ katkılar").
    sonradan yapılan seçim kuralı değişikliği için bkz. Bölüm 1.3)
    (`docs/adr/0009-device-baseline-learning.md`, `benchmarks/dogrulama_2026-12-09/ogren_izle_cihaz_tabani.json`).
 5. Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo tasarımı: sensörün kendi öz-testiyle
-   uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Bu akış şimdilik yalnızca simülasyonda denenmiştir
-   (`docs/adr/0013-remote-board-demo.md`, `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
+   uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova. Akış gerçek O1'de prova edilmiştir: öz-test tepkisi
+   ivmede ~437–533 mg, cihaz anomalisi 0,60–0,92 s'de yakalanmış, dinlenmede yanlış cihaz-anomalisi bölümü 0'dır
+   (`docs/adr/0013-remote-board-demo.md`, `benchmarks/o1_2026-12-11/oturum_olcumleri/rehearsal_ozet.json`).
 6. Başarısız ya da eşik altı kalan ön kayıtlı denemelerin de raporlanması: arızalı motor konumu araştırması
    ortalama macro F1 0,561 ile önceden konan 0,6 eşiğinin altında kalmış ve ürüne eklenmemiştir
    (`docs/adr/0011-fault-isolation-research.md`, `benchmarks/dogrulama_2026-12-09/ariza_izolasyonu.json`);
    "n pencerenin k'sı" oylamalı alarm seçim verisinde fayda göstermemiş, kural gereği test koşulmamıştır
-   (ADR-0017, `alarm_oylama_secim.json`); başka bir drone'a sıfır atış aktarım şans düzeyinde kalmıştır
-   (ADR-0018, Bölüm 4.7).
+   (ADR-0017, `alarm_oylama_secim.json`); başka bir drone'a sıfır atış aktarım, sensör zinciri eşlendiğinde de
+   şans düzeyinde kalmıştır (ADR-0018, ADR-0019, Bölüm 4.7); test başlığı bir-motor-dışarıda aralığın üstündedir
+   ve alarm kuralı katlar dışında çok yanlış alarm verir (ADR-0020, Bölüm 4.9); gerçek O1'de TIDL bu modelde hız
+   kazancı sağlamaz (Bölüm 4.8).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
 
 **Ön kayıtlı protokoller.** Model seçim kuralı (ADR-0006), montaja göre kısıtlı dayanıklılık şartı (ADR-0007),
 hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010), arıza izolasyonu
 araştırması (ADR-0011), olay düzeyi değerlendirme (ADR-0015), alarm kalıcılığı (ADR-0016), oylamalı alarm
-(ADR-0017) ve dış doğrulama (ADR-0018) ilgili deneylerin sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
+(ADR-0017), dış doğrulama (ADR-0018, ADR-0019) ve alan içi istatistiksel sağlamlık (ADR-0020) ilgili deneylerin
+sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
 (`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
 test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
 (`docs/adr/0009-device-baseline-learning.md`). Kart günü uyarlaması (ADR-0012) jüri modelini dondurur ve uyarlanmış bir demo modelinin test
@@ -99,19 +108,22 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-10 | Cihaz tabanı ("öğren ve izle"), test uçuşları (ADR-0009) | Tek sefer |
 | 2026-12-10 | v2 model, resmî betik; güven kalibrasyonu yalnızca raporlama (ADR-0010) | Sınıflandırma v1 ile aynı |
 | 2026-12-11 | Olay düzeyi (ADR-0015) ve alarm kalıcılığı (ADR-0016), test uçuşları | Her biri tek çalıştırma |
+| 2026-12-11 | Dondurulmuş v2 model, gerçek O1'de resmî betik (TIDL) | Jüri yolunun kartta doğrulanması; ilk deneme betik yolu hatasıyla sonuç üretmedi, sonraki iki koşu aynı sonuç |
 
-ADR-0017 test verisine dokunmamıştır; ADR-0018 UAV-FD test uçuşlarını kullanmaz.
+ADR-0017 ve ADR-0020 test verisine dokunmamıştır; ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
 ölçüm, ARM64 sunucu / x86 emülasyonu ve O1 kartı her yerde ayrı belirtilir. Darbe sınıfının test F1'i (1,000)
 aynı şok üretecinden gelen örneklere dayandığı için bir üst sınır olarak okunmalıdır; 160 test darbesinin 66'sı
 aynı gerçek taban pencereyi paylaşır (`README.md`, "Sonuçlar").
 
-**Doğrulanmayanlar.** Aşağıdakiler gerçek O1 kartında henüz doğrulanmamıştır (`README.md`, "Durum";
-`docs/LIMITATIONS.md`, madde 1, 3 ve 8):
+**Gerçek O1'de doğrulananlar ve doğrulanmayanlar.** 2026-12-11 oturumunda (uzaktan erişim kartı, kart masada
+hareketsiz) TIDL bölümlemesi (14/14 düğüm), C7x ve CPU gecikmesi, resmî `calistir.py`'nin `basarili` vermesi, numpy
+varlığı, `/dev/spidev0.3` ve root erişimi, ICM-20948 öz-test tepkisinin büyüklüğü, servis + MAVLink ve 15 dakikalık
+dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+8 ve 28):
 
-- TIDL bölümlemesi ve C7x gecikmesi (14/14 düğüm yalnızca derleyici raporundadır);
-- resmî `calistir.py`'nin O1'de `basarili` vermesi ve referans imajda numpy bulunması;
-- uzaktan erişim kartında `/dev/spidev0.3` ve root erişimi, ICM-20948 öz-test tepkisinin büyüklüğü;
-- sensör filtrelerinin kartta gerçek davranışı ve İHA verisinden masadaki karta alan farkının etkisi;
+- sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9);
+- fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma;
+- donanım FIFO'lu okuma düzeltmesi (yapılmadı);
 - demo videosu (henüz çekilmemiştir).

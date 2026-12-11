@@ -2,9 +2,11 @@
 
 Son güncelleme: 2026-12-09.
 
-> **Durum: GERÇEK DONANIMDA TEST EDİLMEDİ.** Sürücü yalnızca sahte yazmaç haritasıyla
-> (`tests/test_sensors.py`) denenmiştir. SPI zamanlaması, örnekleme düzenliliği, DLPF seçimi ve eksen
-> yönelimi kartta doğrulanana kadar varsayımdır (`docs/BLOCKERS.md` B1, B3).
+> **Durum: GERÇEK O1'DE ÇALIŞTI (2026-12-11, uzaktan erişim kartı, kart hareketsiz).** `/dev/spidev0.3`
+> (root:spi 660) üzerinden 375,0 Hz okuma, öz-test tepkisi ve 15 dakikalık canlı akış ölçüldü
+> ([`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md)). Kartta doğrulanmayanlar: DLPF'nin titreşim
+> altındaki etkisi, hareketle eksen eşlemesi (yalnızca yerçekimi işareti görüldü) ve donanım FIFO'lu okuma
+> (yoklamalı okuma 15 dakikada pencerelerin %2,4'ünde zaman boşluğu üretti; `docs/BLOCKERS.md` B11).
 
 ## 1. Donanım bağlantısı
 
@@ -74,8 +76,11 @@ Seçilen model 375 Hz'dir; `live` komutu bölücüyü `manifest.sample_rate_hz` 
 
 SPI yükü (hesap): 375 Hz'de örnek başına 15 baytlık okuma (1 adres + 14 veri) 1 MHz'de 120 µs veri yolu
 süresidir; 2,67 ms periyoda göre küçüktür. Python ioctl ek yükü ve kullanıcı alanı zamanlama titreşimi
-ölçülmemiştir; kartta `stats.late`, `stats.dropped` ve doğrulayıcının `excessive_jitter` bulgusuyla
-ölçülecektir. Gerekirse saat 7 MHz'e kadar artırılabilir.
+gerçek O1'de ölçüldü (2026-12-11, `benchmarks/o1_2026-12-11/`): 3 s ham okumada 1125 örnek, 375,0 Hz, 0 kayıp, örnek
+aralığı medyan 2,67 ms, en çok 3,78 ms. 15 dakikalık TIDL testinde ise etkin hız 372,0 Hz'e indi (~%0,8 örnek kaçtı)
+ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı: zamanlayıcıyla yoklama, Linux süreci kısa süre
+beklettiğinde örnek kaçırıyor. Düzeltme ICM-20948 donanım FIFO'su ile okumadır (yapılmadı;
+[`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Gerekirse saat 7 MHz'e kadar artırılabilir.
 
 ## 5. Filtre ve ölçek seçimi (eğitim verisini taklit)
 
@@ -97,7 +102,9 @@ Filtre türleri aynı değildir (ArduPilot 2. derece yazılım süzgeci, ICM-209
 yakınlığı yalnızca birinci yaklaşıklıktır. Önemli risk: modelin en çok dayandığı ~100 Hz rotor bileşeni
 ([`EXPERIMENTS.md`](EXPERIMENTS.md)) hem 20 Hz eğitim süzgecinin hem 23,9 Hz ICM-20948 DLPF'sinin durdurma
 bandındadır; bu bileşenin modele ulaşması filtrelerin sızıntısına bağlıdır ve iki zincirde farklı olabilir.
-Kart üstündeki en büyük alan farkı riski budur; kartta doğrulanmadı ([`LIMITATIONS.md`](LIMITATIONS.md) md. 8).
+Kart üstündeki en büyük alan farkı riski budur; kartta doğrulanmadı (kart hareketsizdi). DLPF öykünmesinde
+(ADR-0020 (f), kart ölçümü değil) mevcut ayar gerçek veri F1'ini yaklaşık 0,10 düşürüyor
+([`LIMITATIONS.md`](LIMITATIONS.md) md. 8).
 
 Tam ölçek: ±8 g / ±2000 °/s (O1 `imu` örneğiyle aynı). Hazırlanmış verideki en büyük mutlak değerler
 (`np.abs(x).max()`, train/val/test, 100 ve 375 Hz): train ivme 1,25 g, jiroskop 109,6 °/s; yarı sentetik darbeli
@@ -111,7 +118,8 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
 - ICM-20948 kendi sağ el eksen takımındadır; O1 kartındaki montaj yönü (hangi eksen kartın hangi kenarına
   bakar, çip üst/alt yüzde mi) belgelenmemiştir. Kart düz ve yüzü yukarıdayken çipin z ekseni yukarı bakıyorsa
   durgunlukta `az ≈ +g` okunur; FRD'ye geçiş için en az x ekseni etrafında 180° dönüş, yani `(x, −y, −z)`,
-  gerekir. **Bu bir varsayımdır.**
+  gerekir. **Bu bir varsayımdır.** Gerçek O1'de kart düz dururken `az = −9,71 m/s²` okundu, yani yerçekimi ekseninin
+  işareti eğitim verisiyle aynı (`benchmarks/o1_2026-12-11/README.md` §4); x/y eşlemesi hareketle doğrulanmadı.
 - Yapılacak: kartta 6 yönlü durağan ölçümle (her eksen sırasıyla +g/−g) 3×3 dönüşüm matrisi belirlenip
   sürücüde ivme ve jiroskoba aynı matris uygulanacak (şu an uygulanmıyor). Normalizasyon train ortalamasıyla
   yapıldığı için eksen işareti yanlışsa `az` kanalı ~2g kayar ve model girdisi dağılım dışına çıkar.
@@ -127,7 +135,10 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
 ## 6b. Öz-test uyarımı (uzaktan demo, ADR-0013)
 
 Veri sayfası §4.13: öz-test tepkisi = öz-test açıkken çıkış − kapalıyken çıkış. Rev 1.3 metninde tepkinin
-büyüklüğü verilmiyor; kartta `python -m tiny_aero selftest` ile ölçülür (`scripts/board_day.sh` adımı).
+büyüklüğü verilmiyor; kartta `python -m tiny_aero selftest` ile ölçülür (`scripts/board_day.sh` adımı). Gerçek
+O1'de ölçülen (2026-12-11): ivme 442,8 / 436,8 / 532,5 mg (x / y / z, gürültü std ~1,2 mg), jiroskop 111,2 / 130,8 /
+150,7 dps (gürültü ~0,09 dps); simülatörün varsayılan 100 mg'ı gerçeğin ~4–5 katı altındaydı
+(`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`).
 `live --stimulus selftest|selftest-accel|selftest-gyro` her örnekten önce kontrol dosyasını (en çok 10 Hz)
 okur ve bitleri yalnızca durum değiştiğinde yazar (bank 2 → yaz → bank 0). Kaynak kimliği
 `icm20948-spi+selftest` olur, örneklerin `meta` alanında `stimulus` ve `stimulus_mode` taşınır. Bu kartın
@@ -151,5 +162,5 @@ python -m pytest tests/test_sensors.py -q      # 2026-12-09: 51 passed
 | S1 | `cmd_live` ODR'yi manifestten almalı | **Tamamlandı** (`cli.py` `cmd_live`: `divider_for_rate(manifest.sample_rate_hz)`; DLPF sürücü varsayılanı 4/3) |
 | S2 | Doğrulayıcı doyma eşiği | **Tamamlandı**: `ValidatorConfig.accel_limit` ±8 g × 0,995, `gyro_limit` ±2000 °/s × 0,995 (`preprocessing.py`) |
 | S3 | Eksen dönüşüm matrisi | §6 |
-| S4 | Kartta doğrulama | WHO_AM_I, 30 sn canlı akış, `late/dropped/read_errors`, gerçek ODR (zaman damgalarından), sıcaklık makul mü |
-| S5 | Root gereksinimi | `calistir.py` root çalışır; `live` için `/dev/spidev0.3` izinleri kartta kontrol edilecek |
+| S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). Yeni iş: donanım FIFO'lu okuma (15 dk'da %2,4 `timestamp_gap`) |
+| S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
