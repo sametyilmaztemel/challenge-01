@@ -13,7 +13,10 @@ repo dışında `~/code/tiny-aero-data/` altında tutulur (yollar `training/conf
 Kod sürümü kaydı: `training/train.py` her `run.json`'a `git_sha` yanında `git_commit` alanını
 (`git describe --always --dirty`, tam özet; çalışma ağacında commit'lenmemiş değişiklik varsa `-dirty` eki)
 yazar. `training/collect_results.py` topladığı her JSON'a `_provenance` (`git_commit`, `git_dirty`,
-`onnx_sha256`) ekler; ortak yardımcı `training/provenance.py`. Bu alanlar 2026-12-11'den sonra üretilen
+`onnx_sha256`) ekler; ortak yardımcı `training/provenance.py`. Dikkat: `_provenance` toplama anındaki
+kod sürümüdür (`"scope": "collection_time"`), sonucu üreten koşunun commit'i değildir. Koşunun kendi commit'i,
+`run.json`'da varsa, `deneyler_dogrulama_ozeti.json` içindeki her koşu kaydında `git_commit` / `git_sha`
+alanlarıyla taşınır; diğer toplanan JSON'lar için koşu commit'i ayrıca kaydedilmemiştir. Bu alanlar 2026-12-11'den sonra üretilen
 dosyalarda bulunur; daha önce üretilmiş `benchmarks/` dosyalarında yoktur.
 
 ## 1. Veri

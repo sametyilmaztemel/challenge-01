@@ -68,3 +68,12 @@ def test_privacy_patterns_flag_and_allow():
     ]
     assert _grep_hits(bad) == bad
     assert _grep_hits(good) == []
+
+
+def test_mypy_step_fails_closed():
+    """The mypy ratchet must read mypy's summary line and exit code, not count ': error:' lines,
+    so that a crashed mypy (no error lines) cannot pass as '0 errors'."""
+    text = GATE.read_text(encoding="utf-8")
+    assert "grep -c ': error:'" not in text
+    assert "^Found " in text and "^Success: no issues found" in text
+    assert 'bad "mypy (src)" "çalışmadı' in text

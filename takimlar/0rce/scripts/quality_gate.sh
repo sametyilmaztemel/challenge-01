@@ -39,8 +39,14 @@ else echo "  ruff                               atlandı (kurulu değil)"; fi
 # mypy: non-strict, src only. The current error count is a ratchet: it may go down, never up.
 MYPY_BASELINE="${MYPY_BASELINE:-76}"
 if "$PY" -m mypy --version >/dev/null 2>&1; then
-    n=$("$PY" -m mypy src/tiny_aero --ignore-missing-imports --cache-dir "$TMPD/mypy" 2>&1 | grep -c ': error:' || true)
-    if [ "${n:-0}" -le "$MYPY_BASELINE" ]; then ok "mypy (src): $n hata (taban $MYPY_BASELINE)"
+    # Fail closed: the count comes from mypy's own summary line, and only exit 0 ("Success") or
+    # exit 1 ("Found N errors") count as a run. A crash (exit 2, traceback, no summary) is a failure.
+    mrc=0; mout=$("$PY" -m mypy src/tiny_aero --ignore-missing-imports --cache-dir "$TMPD/mypy" 2>&1) || mrc=$?
+    n=""
+    if [ "$mrc" -eq 0 ] && echo "$mout" | grep -q '^Success: no issues found'; then n=0
+    elif [ "$mrc" -eq 1 ]; then n=$(echo "$mout" | sed -n 's/^Found \([0-9][0-9]*\) errors\{0,1\} in .*/\1/p' | tail -1); fi
+    if [ -z "$n" ]; then bad "mypy (src)" "çalışmadı (çıkış $mrc): $(echo "$mout" | tail -1)"
+    elif [ "$n" -le "$MYPY_BASELINE" ]; then ok "mypy (src): $n hata (taban $MYPY_BASELINE)"
     else bad "mypy (src)" "$n hata > taban $MYPY_BASELINE"; fi
 else echo "  mypy                               atlandı (kurulu değil)"; fi
 sh_fail=""; for f in degerlendir.sh kurulum.sh scripts/*.sh deploy/*.sh training/tidl/*.sh scripts/arm64/*.sh; do
