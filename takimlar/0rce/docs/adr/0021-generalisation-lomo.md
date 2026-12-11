@@ -95,6 +95,47 @@ iyi" diye raporlanır; bu çalışma aralarında seçim yapmaz ve hiçbirini ben
   durumda 60 dönemlik ADR-0020 kontrol noktalarıyla değerlendirilir.
 - Zaman biterse tamamlanmamış aday "koşulamadı" olarak raporlanır; kısmi kat sonuçlarıyla karar verilmez.
 
-## Sonuç
+## Sonuç (2026-12-12): üç adayın üçü de önceden yazılan kuralı geçemedi; jüri modeli değişmez
 
-(Henüz çalıştırılmadı.)
+Kaynak: `benchmarks/dogrulama_2026-12-13/genelleme_lomo.json`. Test uçuşları ve `test-seti/` hiçbir adımda
+yüklenmedi (`test_flights_used: false`). Tek tohum (1), son dönem kontrol noktası, tam 60 dönem (geri çekilme
+kuralı tetiklenmedi).
+
+**Uygulama notları ve sapmalar**
+- Eğitimler önce bu Mac'te başladı (B: M1, M2, M3, M5 tamamlandı, koşu başına ~700 s). Bilgisayarın yükü nedeniyle
+  kalan 6 eğitim (B M6, C'nin 5 katı) aynı kod ve aynı veriyle **Apollon sunucusunda** Docker içinde
+  (`python 3.10, torch 2.5.1+cpu`, 6 CPU) tamamlandı (koşu başına ~310 s). Yarıda kesilen iki yerel koşunun
+  (B M6, C M1) klasörleri silindi ve sıfırdan çalıştırıldı; hiçbir yarım sonuç kullanılmadı.
+- Değerlendirme de sunucuda yapıldı. Kod commit'i `a38d2a5` + yalnızca keşif amaçlı bir kontrol fonksiyonu
+  (`adabn_train_stats_control`, aşağıda); konteynerde `.git` olmadığı için sonuç dosyasında `git_commit: unknown`
+  yazar. Bu fonksiyon değerlendirmeden önce eklendi, sonuçlarla birlikte commit'lendi.
+- Taban yeniden hesaplama: M2, M3, M5, M6 commit edilmiş ADR-0020 değerleriyle birebir aynı; M1'de 0,4805 ↔ 0,4807
+  (x86 ile Apple Silicon arasındaki sayısal fark). Karar için ön kayıt gereği commit edilmiş taban kullanıldı.
+
+**Sonuçlar (gerçek veri F1, 2 sınıf görünümü, son dönem; taban ortanca 0,7399)**
+
+| Kat | Taban | (A) AdaBN | (B) uçuş düzeyi artırım | (C) mixup |
+|---|---|---|---|---|
+| M1 | 0,4807 | 0,3189 | **0,6531** | 0,4940 |
+| M2 | 0,5613 | 0,2815 | **0,6170** | 0,5165 |
+| M3 | 0,8437 | 0,4245 | 0,8342 | 0,8294 |
+| M5 | 0,7440 | 0,2960 | 0,7342 | 0,7631 |
+| M6 | 0,7399 | 0,3507 | 0,7707 | 0,7329 |
+| **Ortanca** | **0,7399** | 0,3189 | 0,7342 | 0,7329 |
+| Alan içi 3 sınıf F1 (M3) | 0,8944 | 0,4789 | 0,8885 | 0,8824 |
+| Karar | — | olumsuz (c1, c2, c3 başarısız) | olumsuz (c1 başarısız) | olumsuz (c1, c3 başarısız) |
+
+- **(A) AdaBN zarar verdi**, her katta. Keşif amaçlı kontrol (ön kayıtta yok): BatchNorm istatistikleri dışarıdaki
+  uçuş yerine katın kendi **eğitim** uçuşlarından (artırımsız) yeniden kestirildiğinde de değer düşüyor (2 sınıf
+  0,2487 / 0,3241 / 0,5991 / 0,3989 / 0,2965). Yani bozulmanın nedeni uçuş başına uyarlamanın kendisi değil,
+  artırımla eğitilmiş ağın BatchNorm istatistiklerinin artırımsız veriden yeniden kestirilmesi. Bu yöntem bu model
+  için kullanılmamalı.
+- **(B) ortancayı yükseltmedi** (0,7342; kural +0,05 istiyordu) ama **en kötü iki katı belirgin biçimde iyileştirdi**:
+  M1 0,48 → 0,65, M2 0,56 → 0,62; en düşük kat değeri 0,4807'den 0,6170'e çıktı ve hiçbir kat 0,01'den fazla düşmedi.
+  Önceden yazılan kurala göre bu **olumsuz** sonuçtur; kural sonradan değiştirilmez. Bulgu, gelecekte en kötü
+  durumu (minimum) hedefleyen ayrı bir ön kayıtlı çalışma için gerekçedir.
+- **(C) etkisiz**: ortanca 0,7329, alan içi değer 0,012 düştü.
+
+**Karar:** jüri modeli (`model/`) ve çalışma zamanı değişmez. Proje README'sindeki genelleme sınırlaması
+(LOMO ortancası ~0,74, test motoru iyimser) aynen geçerlidir. Tek tohumdur; tohum değişkenliği ölçülmedi.
+

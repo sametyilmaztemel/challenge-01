@@ -139,6 +139,26 @@ def adabn_fold(model, ck, x: np.ndarray, y: np.ndarray, g: np.ndarray) -> np.nda
     return pr
 
 
+def adabn_train_stats_control(model, ck, fold: str, x: np.ndarray, y: np.ndarray) -> Dict:
+    """Exploratory (not pre-registered): BN statistics from the fold's own TRAINING real windows (no augmentation,
+    no impacts) instead of the held-out flight. Separates 'per-flight adaptation' from 'BN re-estimation as such'."""
+    import torch
+
+    from tiny_aero.preprocessing import batch_to_input
+    from training.flight_augment import adabn_proba
+
+    mean = np.asarray(ck["norm_mean"], np.float32)
+    std = np.asarray(ck["norm_std"], np.float32)
+    dc = bool(ck["accel_dc_removal"])
+    tr = np.load(LOMO_DATA / fold / "train.npz", allow_pickle=False)
+    assert_no_test(tr["g"])
+    xt = tr["x"][np.random.default_rng(0).permutation(len(tr["x"]))]
+    pred = adabn_proba(model, xt, x, lambda xb: torch.from_numpy(batch_to_input(xb, mean, std, dc))).argmax(1)
+    real = y != 2
+    return {"real_macro_f1_2class": round(real_f1_2class(y[real], pred[real]), 4),
+            "macro_f1_3class": round(macro_f1(y, pred), 4)}
+
+
 def decide(base: Dict[str, float], cand: Dict[str, float], base_in: float, cand_in: float) -> Dict:
     b_med = float(np.median(list(base.values())))
     c_med = float(np.median(list(cand.values())))
@@ -182,7 +202,9 @@ def cmd_evaluate(a) -> None:
         for c in cands:
             if c == "A":
                 pr = adabn_fold(model, ck, x, y, g)
-                entry = {"checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch %d)" % int(ck["epoch"])}
+                entry = {"checkpoint": "ADR-0020 lomo_runs/<fold>_s1/last.pt (epoch %d)" % int(ck["epoch"]),
+                         "exploratory_control_bn_stats_from_training_flights": adabn_train_stats_control(
+                             model, ck, fold, x, y)}
             else:
                 rd = run_dir(c, fold)
                 run = json.loads((rd / "run.json").read_text())
