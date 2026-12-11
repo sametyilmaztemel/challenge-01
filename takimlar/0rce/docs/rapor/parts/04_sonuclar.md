@@ -219,7 +219,7 @@ fiziksel uyarım verilemedi. Jüri modeli değiştirilmedi. Kaynak: `benchmarks/
 | Tüm işlem hattı, pencere başına (aşama profili) | 13,3 ms | 13,0 ms | `oturum_olcumleri/profile_*.json` |
 | Süreç CPU kullanımı, 30 s canlı (tek çekirdeğin yüzdesi) | %44,1 | %40,9 | `cpu_kullanimi.json` |
 
-**Dürüst bulgu: bu modelde hızlandırıcı kazanç sağlamaz.** ≈21 bin parametrelik, tek pencerelik bir modelde
+**Dürüst bulgu: bu modelde hızlandırıcı kazanç sağlamaz.** ≈24 bin parametrelik (ONNX), tek pencerelik bir modelde
 TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL, CPU'dan hızlı değildir ve CPU yükünü
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
@@ -231,7 +231,7 @@ modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia 
 | Gerçek ICM-20948, 3 s ham okuma | 1125 örnek, 375,0 Hz, 0 kayıp, 0 okuma hatası; örnek aralığı medyan 2,67 ms, en çok 3,78 ms; `az` = −9,71 m/s² (eğitimle aynı işaret) | `imu_ilk_okuma.txt` |
 | 25 s canlı izleme | 234/234 pencere "boşta", alarm 0, 374,8 Hz, uçtan uca p95 10,8 ms, RSS 58,4 MB | `oturum_olcumleri/live_rest_ozet.json` |
 | Öz-test tepkisi (x / y / z) | İvme 442,8 / 436,8 / 532,5 mg (gürültü ~1,2 mg); jiroskop 111,2 / 130,8 / 150,7 dps (gürültü ~0,09 dps) | `oturum_olcumleri/selftest.json` |
-| Demo provası (öz-test uyarımı) | Cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s; kapanınca 0,63 / 0,88 s'de bitti; 50 ms darbe yakalanmadı (6 pencere kuralı); dinlenmede yanlış bölüm 0 | `oturum_olcumleri/rehearsal_ozet.json` |
+| Demo provası (öz-test uyarımı) | Cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s; kapanınca 0,63 / 0,88 s'de bitti; 50 ms darbe yakalanmadı (6 pencere kuralı); dinlenmede yanlış cihaz-anomalisi bölümü 0; sınıflandırıcı etiketi dinlenme pencerelerinin 105/530'unda `abnormal_vibration` | `oturum_olcumleri/rehearsal_ozet.json` |
 | Servis + MAVLink, 60 s | 679 pencere, yeniden başlama 0, sağlık 100; yerel UDP alıcısı 1195 MAVLink v2 çerçevesi (HEARTBEAT 58), gönderim hatası 0 | `servis_mavlink/` |
 | 15 dk dayanıklılık | 10.546 pencere; etkin 372,0 Hz; çıkarım dakika başına 1,73–1,75 ms; RSS sabit 59,8 MB; yanlış anomali alarmı 0; **255 pencere (%2,4) `timestamp_gap`** | `dayaniklilik_15dk/ozet.json` |
 

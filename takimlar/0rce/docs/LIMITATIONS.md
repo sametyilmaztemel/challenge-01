@@ -99,7 +99,8 @@
    uyarımını (ölçüm elemanını elektrostatik saptırma; kart hareket etmez) ya da etiketli yazılım enjeksiyonunu
    kullanır ([ADR-0013](adr/0013-remote-board-demo.md)). Bu, mekanik arıza tespitinin kanıtı değildir.
    Öz-test tepkisi gerçek O1'de ölçüldü ve güçlü: ivmede ~437–533 mg, jiroskopta 111–151 dps, gürültünün yüzlerce
-   katı; TIDL + öz-test provasında cihaz anomalisi 0,60–0,92 s'de yakalandı, dinlenmede yanlış bölüm 0
+   katı; TIDL + öz-test provasında cihaz anomalisi 0,60–0,92 s'de yakalandı, dinlenmede yanlış cihaz-anomalisi bölümü 0;
+   sınıflandırıcı etiketi ise dinlenme pencerelerinin 105/530'unda `abnormal_vibration` idi
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`). Uyarım yine de mekanik değildir
    ve sınıflandırıcının bu sırada verdiği etiket teşhis sayılmaz. Uzaktan demonun kurallara uygunluğu forumda
    (/t/1049) destekleniyor ama belgelerle çelişiyor ve SSS'ye girmedi.
@@ -140,7 +141,7 @@
    (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
-   arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈21 bin parametrelik modelin hesabından
+   arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
    büyük; yükün çoğu sensör okuma ve izleme katmanlarından geliyor (tüm hat pencere başına 13,3 ms, çıkarım 1,7 ms).
    TIDL hızlandırıcı koşulu ve ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia edilmez
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`).

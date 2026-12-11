@@ -126,6 +126,7 @@ sınar, sensörün gerçek tepkisini değil.
 **Gerçek O1'de** öz-test tepkisi ivmede 442,8 / 436,8 / 532,5 mg, jiroskopta 111,2 / 130,8 / 150,7 dps ölçüldü;
 gürültünün yüzlerce katıdır ve simülasyonun varsayılan değerinin (100 mg) ~4–5 katıdır, bu yüzden yedek akışa gerek
 kalmadı. TIDL + öz-test provasında cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s'de yakalandı ve uyarım
-kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış bölüm 0'dır. 50 ms'lik tek darbe, 6 ardışık pencere isteyen
+kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü 0'dır (sınıflandırıcı etiketi ise dinlenme
+pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
 alarm kuralı yüzünden beklendiği gibi alarm üretmedi. Kartta gecikmeler simülasyondakinden (0,30–0,46 s) uzundur
 (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
