@@ -60,6 +60,26 @@ Test çalıştırılmadan önce yapılan bağımsız incelemenin önerileri uygu
 - **M1:** tüm SUSPECTED girişlerine ek olarak, ANOMALY'ye yükselmeyenlerin sayısı da verilir.
 - Tanımlar sonuç dosyasında `definitions` alanına yazılır.
 
-## Sonuç
+## Sonuç (test, tek çalıştırma, 2026-12-11)
 
-(Ölçümden sonra eklenecek.)
+Kaynak: `benchmarks/dogrulama_2026-12-09/olay_duzeyi_test.json`. Gerçek UAV-FD uçuşlarının yeniden oynatılmasıdır;
+O1 ölçümü değildir. M3'teki geçişler yapaydır.
+
+| Ölçü | Doğrulama (protokol denemesi) | **Test** |
+|---|---|---|
+| M1 yanlış alarm bölümü (sağlam uçuş süresi) | 1 (43,1 s) | **8** (117,2 s: NO_FAULT5 3, NO_FAULT6 5) |
+| M1 saat başına yanlış alarm | 83,5 | **245,7** |
+| M1 ANOMALY'de geçen süre oranı | %1,4 | **%3,6 / %3,3** |
+| M2 2 s sonrası ANOMALY oranı (arızalı) | 0,893 / 1,000 | **0,896 / 0,996** |
+| M2 en uzun alarmsız boşluk | 2,82 s / 0 s | **2,56 s / 0,26 s** |
+| M3 başlangıç tespiti | 2/2 (0,46 / 0,20 s) | **4/4 (0,52 / 0,43 / 0,49 / 0,32 s)** |
+
+**Yorum:**
+- Arıza başlangıcı her akışta yarım saniye içinde yakalanıyor ve arıza sürerken alarm büyük ölçüde kesintisiz
+  kalıyor.
+- Buna karşılık sağlam uçuşlardaki yanlış alarm oranı bir ürün için **yüksektir**. Pencere düzeyindeki 0,950
+  macro F1, olay düzeyindeki bu sorunu göstermez: sağlam bir penceredeki birkaç ardışık hatalı karar
+  (girişte 2 pencere, 0,17 s) bir alarm bölümü açmaya yetiyor.
+- Uçuşlar kısa olduğu için saat başı oranın güven aralığı geniştir; ham sayılar yukarıdadır.
+- Bu sonuç hiçbir eşik ya da model kararında kullanılmadı. Alarm kalıcılığının eğitim ve doğrulama verisiyle
+  ayarlanması ayrı bir ön kayıtlı çalışmadır ([ADR-0016](0016-alarm-persistence.md)).

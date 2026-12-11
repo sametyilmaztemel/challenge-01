@@ -1,0 +1,124 @@
+{
+  "protocol": "docs/adr/0015-event-level-evaluation.md",
+  "split": "test",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "backend": "cpu",
+  "stride": 32,
+  "sample_rate_hz": 375.0,
+  "constants": {
+    "healthy_part": 0.6,
+    "fault_start": 0.2,
+    "xfade_s": 0.2,
+    "miss_after_s": 10.0,
+    "skip_start_s": 2.0
+  },
+  "definitions": {
+    "splice_s": "start of the 0.2 s cross-fade",
+    "detection_delay_s": "end time of the first window whose state entered ANOMALY minus splice_s (includes window fill and the fade); 0 if ANOMALY was already active at the splice",
+    "suspected_episodes": "all entries into SUSPECTED_ANOMALY (incl. those that escalated)",
+    "longest_non_anomaly_gap_s": "first non-ANOMALY window to next ANOMALY window, after 2 s"
+  },
+  "M1_healthy": [
+    {
+      "flight": "NO_FAULT5",
+      "duration_s": 54.8,
+      "windows": 639,
+      "anomaly_episodes": 3,
+      "suspected_not_escalated": 1,
+      "false_alarms_per_hour": 197.1,
+      "time_in_anomaly_fraction": 0.036,
+      "suspected_episodes": 4
+    },
+    {
+      "flight": "NO_FAULT6",
+      "duration_s": 62.4,
+      "windows": 727,
+      "anomaly_episodes": 5,
+      "suspected_not_escalated": 3,
+      "false_alarms_per_hour": 288.6,
+      "time_in_anomaly_fraction": 0.033,
+      "suspected_episodes": 8
+    }
+  ],
+  "M2_faulty": [
+    {
+      "flight": "FAULT_M4_5",
+      "duration_s": 52.2,
+      "windows": 609,
+      "anomaly_fraction_after_2s": 0.8964,
+      "anomaly_episodes": 8,
+      "anomaly_episodes_starting_after_2s": 7,
+      "longest_non_anomaly_gap_s": 2.56,
+      "longest_gap_censored_at_end": false
+    },
+    {
+      "flight": "FAULT_M4_10",
+      "duration_s": 64.1,
+      "windows": 748,
+      "anomaly_fraction_after_2s": 0.9959,
+      "anomaly_episodes": 2,
+      "anomaly_episodes_starting_after_2s": 1,
+      "longest_non_anomaly_gap_s": 0.26,
+      "longest_gap_censored_at_end": false
+    }
+  ],
+  "M3_spliced_onset": [
+    {
+      "healthy": "NO_FAULT5",
+      "faulty": "FAULT_M4_5",
+      "splice_s": 32.67,
+      "duration_s": 74.5,
+      "detection_delay_s": 0.517,
+      "missed": false,
+      "alarm_active_at_splice": false,
+      "false_alarms_before_splice": 2
+    },
+    {
+      "healthy": "NO_FAULT5",
+      "faulty": "FAULT_M4_10",
+      "splice_s": 32.67,
+      "duration_s": 84.0,
+      "detection_delay_s": 0.432,
+      "missed": false,
+      "alarm_active_at_splice": false,
+      "false_alarms_before_splice": 2
+    },
+    {
+      "healthy": "NO_FAULT6",
+      "faulty": "FAULT_M4_5",
+      "splice_s": 37.22,
+      "duration_s": 79.0,
+      "detection_delay_s": 0.491,
+      "missed": false,
+      "alarm_active_at_splice": false,
+      "false_alarms_before_splice": 5
+    },
+    {
+      "healthy": "NO_FAULT6",
+      "faulty": "FAULT_M4_10",
+      "splice_s": 37.22,
+      "duration_s": 88.5,
+      "detection_delay_s": 0.32,
+      "missed": false,
+      "alarm_active_at_splice": false,
+      "false_alarms_before_splice": 5
+    }
+  ],
+  "note": "replays of real UAV-FD flights (IMU 0); M3 transitions are synthetic splices of real signals; not an O1 measurement",
+  "summary": {
+    "healthy_hours": 0.0326,
+    "false_alarms_total": 8,
+    "false_alarms_per_hour": 245.7,
+    "faulty_anomaly_fraction_mean": 0.9462,
+    "onset_detected": 4,
+    "onset_total": 4,
+    "onset_delay_s": [
+      0.517,
+      0.432,
+      0.491,
+      0.32
+    ],
+    "seconds": 2.9
+  }
+}
