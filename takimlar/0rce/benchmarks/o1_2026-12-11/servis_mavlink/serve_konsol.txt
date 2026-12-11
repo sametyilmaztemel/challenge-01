@@ -1,0 +1,34 @@
+[tiny-aero] service: log ~/o1_servis/tiny-aero.jsonl, status ~/o1_servis/status.json
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+libtidl_onnxrt_EP loaded 0xaaaadd5fe680 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 12957.960607 s: MEM: Init ... !!!
+ 12957.960665 s: MEM: Initialized DMA HEAP (fd=7) !!!
+ 12957.960887 s: MEM: Init ... Done !!!
+ 12957.960905 s: IPC: Init ... !!!
+ 12957.968027 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 12957.976111 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 12957.976263 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 12957.976270 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 12957.976275 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 12957.977195 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 12957.977395 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 12957.977538 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 12957.977733 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 12957.977740 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 12957.977754 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 13016.470531 s: IPC: Deinit ... !!!
+ 13016.471469 s: IPC: DeInit ... Done !!!
+ 13016.471494 s: MEM: Deinit ... !!!
+ 13016.471503 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 13016.471508 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 13016.471512 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 13016.471525 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

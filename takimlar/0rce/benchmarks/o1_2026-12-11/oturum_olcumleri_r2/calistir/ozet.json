@@ -1,0 +1,80 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-11T21:26:41+03:00",
+    "bitis": "2026-12-11T21:26:55+03:00",
+    "makine": "o1-02",
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": "11.0-3~ubuntu22.04",
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": "11.0.0-2~ubuntu22.04",
+      "t3-onnxruntime": "1.15.0-3~ubuntu22.04"
+    },
+    "edgeai_ortami": "/opt/t3-edgeai-env",
+    "olcum_commit": "055f1308767ae4452962f676f6387d6d90bf343b",
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "0rce",
+      "durum": "basarili",
+      "hata": null,
+      "commit": "055f1308767ae4452962f676f6387d6d90bf343b",
+      "commit_disi_degisiklik": true,
+      "baslangic": "2026-12-11T21:26:42+03:00",
+      "kurulum_sn": 3.56,
+      "calistirma_sn": 8.81,
+      "sonuc": {
+        "metrik_adi": "macro_f1",
+        "metrik_degeri": 0.949904,
+        "fps": 542.24,
+        "gecikme_ort_ms": 1.459,
+        "gecikme_p95_ms": 1.5447,
+        "ornek_sayisi": 480,
+        "ek_metrikler": {
+          "accuracy": 0.95,
+          "balanced_accuracy": 0.95,
+          "weighted_f1": 0.949904,
+          "macro_precision": 0.952186,
+          "macro_recall": 0.95,
+          "anomaly_precision": 0.98366,
+          "anomaly_recall": 0.940625,
+          "false_positive_rate": 0.03125,
+          "false_negative_rate": 0.059375,
+          "gecikme_p99_ms": 1.586888,
+          "gecikme_medyan_ms": 1.449322,
+          "peak_rss_mb": 60.542969,
+          "tidl_aktif": 1.0,
+          "gecersiz_pencere_orani": 0.0,
+          "bilinmeyen_orani": 0.066667,
+          "bosta_kapisi_orani": 0.0,
+          "tidl_cpu_argmax_uyumu": 0.983333,
+          "tidl_cpu_max_logit_farki": 3.025987,
+          "tidl_cpu_ort_logit_farki": 0.233838,
+          "ece": 0.063995,
+          "brier": 0.090516,
+          "ece_kalibre": 0.022321,
+          "brier_kalibre": 0.080807,
+          "siddet_macro_f1": 0.789212,
+          "siddet_dogruluk": 0.825,
+          "siddet_ornek_sayisi": 320.0,
+          "gercek_veri_macro_f1": 0.924856,
+          "gercek_veri_ornek_sayisi": 320.0,
+          "f1_normal": 0.928144,
+          "recall_normal": 0.96875,
+          "f1_abnormal_vibration": 0.921569,
+          "recall_abnormal_vibration": 0.88125,
+          "f1_impact_or_shock": 1.0,
+          "recall_impact_or_shock": 1.0
+        }
+      },
+      "bitis": "2026-12-11T21:26:55+03:00"
+    }
+  ]
+}

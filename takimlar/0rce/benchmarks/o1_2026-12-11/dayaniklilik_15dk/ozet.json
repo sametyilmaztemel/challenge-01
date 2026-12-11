@@ -1,0 +1,722 @@
+{
+ "kaynak": "icm20948-spi",
+ "backend": "tidl",
+ "model_version": "tmn-w-375hz-dcyf-sev-v2",
+ "pencere": 10546,
+ "sure_s": 907.2,
+ "etiketler": {
+  "idle": 10291,
+  "abnormal_vibration": 255
+ },
+ "gecersiz_pencere": 255,
+ "sorunlar": {
+  "timestamp_gap": 255
+ },
+ "cikarim_ms": {
+  "ort": 1.7403929911814906,
+  "medyan": 1.720792,
+  "p95": 1.855945,
+  "p99": 2.075581,
+  "max": 4.078168
+ },
+ "dakika_bazinda_cikarim_ort_ms": {
+  "0": 1.744,
+  "1": 1.744,
+  "2": 1.732,
+  "3": 1.744,
+  "4": 1.737,
+  "5": 1.751,
+  "6": 1.741,
+  "7": 1.743,
+  "8": 1.739,
+  "9": 1.739,
+  "10": 1.733,
+  "11": 1.744,
+  "12": 1.737,
+  "13": 1.734,
+  "14": 1.741,
+  "15": 1.753
+ },
+ "durum_gecisleri": [
+  [
+   "INITIALIZING",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ],
+  [
+   "NORMAL",
+   "SENSOR_INVALID",
+   "validator:timestamp_gap"
+  ],
+  [
+   "SENSOR_INVALID",
+   "NORMAL",
+   "normal windows"
+  ]
+ ],
+ "saglik_min": 100.0,
+ "erken_uyari_sayisi": 0,
+ "ozet": {
+  "kind": "summary",
+  "samples": 337568.0,
+  "windows": 10546.0,
+  "invalid_windows": 255.0,
+  "peak_rss_mb": 59.828125,
+  "elapsed_s": 907.5289583850001,
+  "infer_mean_ms": 1.7410663469999998,
+  "infer_p95_ms": 1.8569681,
+  "infer_p99_ms": 2.09262715,
+  "e2e_mean_ms": 14.889517771799548,
+  "e2e_p95_ms": 15.46202645018866,
+  "e2e_p99_ms": 18.139374489933292,
+  "dropped_out_of_order": 0,
+  "queue_overflow": 0,
+  "window_resets": 0,
+  "backend": "tidl",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "explanations": 0,
+  "health_index": 100.0,
+  "sensor_health": 99.32335307512791,
+  "novel_episodes": 0
+ }
+}

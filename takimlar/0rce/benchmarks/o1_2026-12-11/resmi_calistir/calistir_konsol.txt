@@ -1,0 +1,8 @@
+1 takım değerlendirilecek; çıktı: ~/o1_calistir
+[1/1] 0rce ...
+      basarili: macro_f1 = 0.949904
+
+Özet:
+  0rce  basarili           macro_f1 = 0.949904
+
+Sonuçlar: ~/o1_calistir/ozet.csv

@@ -1,0 +1,10 @@
+2026-12-11 20:47 TSİ, uzaktan O1 (T3 Gemstone O1 Obsidian, Ubuntu 22.04.5, kernel 6.12.24-ti), Edge AI kurulu, yeniden başlatma öncesi
+IMU OK samples 1125 rate 375.0 Hz dt med 2.665 max 3.780 ms
+ax mean 0.1779 std 0.0117
+ay mean 0.2584 std 0.0109
+az mean -9.7123 std 0.0289
+gx mean -0.0037 std 0.0016
+gy mean -0.0019 std 0.0015
+gz mean 0.0018 std 0.0016
+temp 41.4 stats SensorStats(samples=1125, dropped=0, read_errors=0, late=0)
+TIDL (reboot öncesi): Create state function failed; remoteproc 4x offline

@@ -1,0 +1,51 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+libtidl_onnxrt_EP loaded 0xaaab09bf9990 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 11881.816514 s: MEM: Init ... !!!
+ 11881.816573 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 11881.816809 s: MEM: Init ... Done !!!
+ 11881.816827 s: IPC: Init ... !!!
+ 11881.823639 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 11881.831665 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 11881.831819 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 11881.831826 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 11881.831830 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 11881.832898 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 11881.833097 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 11881.833234 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 11881.833357 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 11881.833364 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 11881.833378 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 11885.121755 s: IPC: Deinit ... !!!
+ 11885.122668 s: IPC: DeInit ... Done !!!
+ 11885.122695 s: MEM: Deinit ... !!!
+ 11885.122703 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 11885.122708 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 11885.122712 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 11885.122729 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{
+  "backend": "tidl",
+  "providers": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "iterations": 2000,
+  "warmup": 50,
+  "threads": 1,
+  "mean_ms": 1.3696849514999998,
+  "median_ms": 1.3319135,
+  "p95_ms": 1.4977592499999999,
+  "p99_ms": 1.76665266,
+  "max_ms": 3.536634,
+  "throughput_per_s": 730.0949016814836,
+  "peak_rss_mb": 58.015625,
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
+}

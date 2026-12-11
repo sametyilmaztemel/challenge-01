@@ -1,0 +1,45 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] learning   1%  windows=1 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  10%  windows=33 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  20%  windows=68 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  30%  windows=103 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  40%  windows=138 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  50%  windows=173 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  60%  windows=208 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  70%  windows=244 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  80%  windows=279 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  90%  windows=314 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning 100%  windows=0 skipped_idle=0 skipped_invalid=0
+libtidl_onnxrt_EP loaded 0xaaaaed462c70 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 14142.819051 s: MEM: Init ... !!!
+ 14142.819106 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 14142.819331 s: MEM: Init ... Done !!!
+ 14142.819348 s: IPC: Init ... !!!
+ 14142.826428 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 14142.834353 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 14142.834514 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 14142.834520 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 14142.834525 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 14142.835494 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 14142.835695 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 14142.835833 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 14142.835958 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 14142.835964 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 14142.835978 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 14173.117536 s: IPC: Deinit ... !!!
+ 14173.121005 s: IPC: DeInit ... Done !!!
+ 14173.121034 s: MEM: Deinit ... !!!
+ 14173.121043 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 14173.121048 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 14173.121052 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 14173.121066 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{"saved": "~/challenge-01/takimlar/0rce/benchmarks/o1_2026-12-11_r2/rehearsal_baseline.json", "feature_kind": "bands", "windows": 349, "learn_seconds": 30.0, "threshold": 10.392}

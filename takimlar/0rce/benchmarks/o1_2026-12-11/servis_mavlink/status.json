@@ -1,0 +1,28 @@
+{
+ "service": "tiny-aero",
+ "pid": 2257,
+ "started": 1797012550.3950455,
+ "uptime_s": 60.0,
+ "runs": 1,
+ "restarts": 0,
+ "windows": 679,
+ "state": "STOPPED",
+ "predicted": "idle",
+ "p_anomaly": 0.0,
+ "health_index": 100.0,
+ "backend": "tidl",
+ "model_version": "tmn-w-375hz-dcyf-sev-v2",
+ "source": "icm20948-spi",
+ "last_error": null,
+ "last_error_wall": null,
+ "log": "~/o1_servis/tiny-aero.jsonl",
+ "log_rotations": 0,
+ "log_dropped_records": 0,
+ "log_last_error": null,
+ "mavlink": {
+  "sent": 1195,
+  "errors": 0,
+  "last_error": null
+ },
+ "updated": 1797012610.4068265
+}

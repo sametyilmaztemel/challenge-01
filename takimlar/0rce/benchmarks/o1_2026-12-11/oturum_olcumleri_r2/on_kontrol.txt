@@ -1,0 +1,12 @@
+== ön kontrol [0 s]
+kart modeli : T3 Gemstone O1 Obsidian
+kernel      : Linux 6.12.24-ti aarch64
+os          : "Ubuntu 22.04.5 LTS"
+python      : Python 3.10.12
+edgeai      : t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+imu         : /dev/spidev0.3 var (root:spi 660)
+root        : var
+onnxruntime : 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+numpy       : 1.26.4
+ağ          : internet var (yalnızca kurulum için; değerlendirme ağsız çalışır)
+git         : 055f130

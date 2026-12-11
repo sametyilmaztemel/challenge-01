@@ -1,0 +1,35 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 337568.0, "windows": 10546.0, "invalid_windows": 255.0, "peak_rss_mb": 59.953125, "elapsed_s": 907.5572719190002, "infer_mean_ms": 1.7410663469999998, "infer_p95_ms": 1.8569681, "infer_p99_ms": 2.09262715, "e2e_mean_ms": 14.889517771799548, "e2e_p95_ms": 15.46202645018866, "e2e_p99_ms": 18.139374489933292}
+libtidl_onnxrt_EP loaded 0xaaaad3217b60 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 13037.763319 s: MEM: Init ... !!!
+ 13037.763374 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 13037.763597 s: MEM: Init ... Done !!!
+ 13037.763615 s: IPC: Init ... !!!
+ 13037.770772 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 13037.778822 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 13037.778980 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 13037.778987 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 13037.778992 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 13037.780020 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 13037.780224 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 13037.780393 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 13037.780535 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 13037.780542 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 13037.780558 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 13945.521924 s: IPC: Deinit ... !!!
+ 13945.522856 s: IPC: DeInit ... Done !!!
+ 13945.522881 s: MEM: Deinit ... !!!
+ 13945.522889 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 13945.522894 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 13945.522898 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 13945.522911 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

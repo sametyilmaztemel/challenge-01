@@ -1,0 +1,8 @@
+1 takım değerlendirilecek; çıktı: /tmp/tiny-aero-calistir.exANwC
+[1/1] 0rce ...
+      basarili: macro_f1 = 0.949904
+
+Özet:
+  0rce  basarili           macro_f1 = 0.949904
+
+Sonuçlar: /tmp/tiny-aero-calistir.exANwC/ozet.csv

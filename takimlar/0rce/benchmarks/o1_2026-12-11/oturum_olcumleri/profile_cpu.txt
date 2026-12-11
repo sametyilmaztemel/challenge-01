@@ -1,0 +1,14 @@
+stage              mean   median      p95      p99  (ms)
+window_push      1.4514   1.4149   1.5784   1.7587
+validate         1.8816   1.8584   2.0573   2.6608
+input_tensor     0.6900   0.6614   0.8205   1.0412
+inference        1.4026   1.3667   1.5327   1.6697
+softmax_gate     1.2160   1.1724   1.3728   1.8008
+event_fsm        0.0725   0.0712   0.0747   0.1490
+health_update    0.9391   0.7105   1.6801   1.7704
+novelty          2.7826   2.7460   2.9808   4.1158
+spectrum         2.5427   2.5065   2.7499   3.6381
+TOTAL/window    12.9784  12.6690  13.8305  17.5179
+explain (alarm)  43.2556  43.0190  44.1723  47.6231
+budget 85.3 ms/window, headroom x4.9 (p99), backend=cpu
+Dev-machine / software timing only. Only on-board TIDL numbers count for the competition. Synthetic input stream; total_ms excludes explain_window (runs on alarm entry only) and counts the spectrum stage on every window (runtime computes it every 0.25 s). Not counted: JSONL logging (about 0.1 ms per window on the dev machine) and the severity EWMA; novelty is scored on every window (the runtime gates it), so the total is conservative.

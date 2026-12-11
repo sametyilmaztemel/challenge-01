@@ -1,0 +1,44 @@
+{
+  "source": "icm20948-spi",
+  "odr_hz": 375.0,
+  "samples_per_state": 375,
+  "accel_fs_g": 8,
+  "gyro_fs_dps": 2000,
+  "definition": "response = output(ST on) - output(ST off), DS-000189 4.13",
+  "accel": {
+    "unit": "mg",
+    "response_xyz": [
+      442.809,
+      436.849,
+      532.532
+    ],
+    "return_error_xyz": [
+      -0.417,
+      -0.055,
+      -1.023
+    ],
+    "noise_std_xyz": [
+      1.1904,
+      1.1765,
+      1.3494
+    ]
+  },
+  "gyro": {
+    "unit": "dps",
+    "response_xyz": [
+      111.181,
+      130.838,
+      150.743
+    ],
+    "return_error_xyz": [
+      0.009,
+      0.002,
+      -0.024
+    ],
+    "noise_std_xyz": [
+      0.0916,
+      0.0862,
+      0.1016
+    ]
+  }
+}

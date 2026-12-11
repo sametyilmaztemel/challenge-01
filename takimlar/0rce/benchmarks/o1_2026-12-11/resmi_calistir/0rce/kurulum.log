@@ -1,0 +1,7 @@
+
+$ /usr/bin/python3 -m venv --system-site-packages --without-pip ~/o1_calistir/.calisma/0rce/venv
+
+$ bash kurulum.sh
+[kurulum] python: Python 3.10.12 (~/o1_calistir/.calisma/0rce/venv/bin/python3)
+[kurulum] numpy 1.26.4
+[kurulum] onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']

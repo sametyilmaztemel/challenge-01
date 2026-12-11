@@ -1,0 +1,18 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=cpu providers=['CPUExecutionProvider']
+{
+  "backend": "cpu",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "iterations": 2000,
+  "warmup": 50,
+  "threads": 1,
+  "mean_ms": 1.0632111629999998,
+  "median_ms": 1.039354,
+  "p95_ms": 1.2023443999999999,
+  "p99_ms": 1.2899012699999999,
+  "max_ms": 1.641326,
+  "throughput_per_s": 940.5469344192732,
+  "peak_rss_mb": 50.13671875,
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
+}

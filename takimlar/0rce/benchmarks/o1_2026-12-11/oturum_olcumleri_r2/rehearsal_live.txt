@@ -1,0 +1,38 @@
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] STIMULUS available: selftest = SENSOR SELF-TEST actuation (real sensing element, board does not move); control file /tmp/tiny-aero-uyarim (scripts/stimulus.sh on|off|square <hz>|pulse <ms>)
+[tiny-aero] LIVE sensor: icm20948-spi+selftest @ 375.0 Hz
+{"samples": 28416.0, "windows": 878.0, "invalid_windows": 164.0, "peak_rss_mb": 58.875, "elapsed_s": 76.17173978100027, "infer_mean_ms": 1.7735354874715263, "infer_p95_ms": 1.9608409, "infer_p99_ms": 2.1342689000000004, "e2e_mean_ms": 16.31958120501591, "e2e_p95_ms": 18.495306249997157, "e2e_p99_ms": 77.1840521498234}
+libtidl_onnxrt_EP loaded 0xaaaadab4ef10 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 14175.930278 s: MEM: Init ... !!!
+ 14175.930331 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 14175.930555 s: MEM: Init ... Done !!!
+ 14175.930572 s: IPC: Init ... !!!
+ 14175.937473 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 14175.945524 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 14175.945683 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 14175.945690 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 14175.945694 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 14175.946654 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 14175.946859 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 14175.947020 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 14175.947153 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 14175.947161 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 14175.947175 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 14252.323794 s: IPC: Deinit ... !!!
+ 14252.324898 s: IPC: DeInit ... Done !!!
+ 14252.324925 s: MEM: Deinit ... !!!
+ 14252.324934 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 14252.324940 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 14252.324944 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 14252.324957 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

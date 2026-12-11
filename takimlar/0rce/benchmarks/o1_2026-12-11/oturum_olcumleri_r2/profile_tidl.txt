@@ -1,0 +1,46 @@
+libtidl_onnxrt_EP loaded 0xaaaad30d61c0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 14024.291956 s: MEM: Init ... !!!
+ 14024.292011 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 14024.292239 s: MEM: Init ... Done !!!
+ 14024.292257 s: IPC: Init ... !!!
+ 14024.299165 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 14024.307191 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 14024.307350 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 14024.307357 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 14024.307362 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 14024.308276 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 14024.308478 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 14024.308632 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 14024.308816 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 14024.308825 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 14024.308840 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 14061.343429 s: IPC: Deinit ... !!!
+ 14061.344357 s: IPC: DeInit ... Done !!!
+ 14061.344382 s: MEM: Deinit ... !!!
+ 14061.344390 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 14061.344395 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 14061.344400 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 14061.344417 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+stage              mean   median      p95      p99  (ms)
+window_push      1.4819   1.4492   1.5977   1.7108
+validate         1.8985   1.8833   2.0283   2.5002
+input_tensor     0.6891   0.6639   0.7972   0.9517
+inference        1.7126   1.7048   1.8031   2.0427
+softmax_gate     1.2501   1.2000   1.3760   1.6370
+event_fsm        0.0770   0.0750   0.0799   0.1961
+health_update    0.9636   0.7201   1.7889   1.8564
+novelty          2.8198   2.7923   2.9818   3.9661
+spectrum         2.5379   2.5154   2.7056   3.3189
+TOTAL/window    13.4307  13.1807  14.2019  17.3590
+explain (alarm)  53.4492  51.5438  67.8969  71.2991
+budget 85.3 ms/window, headroom x4.9 (p99), backend=tidl
+Dev-machine / software timing only. Only on-board TIDL numbers count for the competition. Synthetic input stream; total_ms excludes explain_window (runs on alarm entry only) and counts the spectrum stage on every window (runtime computes it every 0.25 s). Not counted: JSONL logging (about 0.1 ms per window on the dev machine) and the severity EWMA; novelty is scored on every window (the runtime gates it), so the total is conservative.

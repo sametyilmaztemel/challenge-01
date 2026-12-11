@@ -1,0 +1,22 @@
+tarih: 2026-12-11T17:49:33Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+cpu: 4 çekirdek; bellek: 2517 MB
+root: evet
+spidev0.3: var
+git: 3e12c23
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+{
+  "tiny_aero": "0.1.0",
+  "python": "3.10.12",
+  "machine": "aarch64",
+  "numpy": "1.26.4",
+  "onnxruntime": "1.15.0",
+  "available_providers": [
+    "TIDLExecutionProvider",
+    "TIDLCompilationProvider",
+    "CPUExecutionProvider"
+  ]
+}

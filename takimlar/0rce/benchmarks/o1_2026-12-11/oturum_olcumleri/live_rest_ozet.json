@@ -1,0 +1,21 @@
+{
+  "kaynak": "icm20948-spi",
+  "pencere": 234,
+  "etiketler": {
+    "idle": 234
+  },
+  "olay_durumlari": {
+    "NORMAL": 1
+  },
+  "bosta_orani": 1.0,
+  "bilinmeyen_orani": 0.0,
+  "alarm_orani": 0.0,
+  "ornek": 7584.0,
+  "sure_s": 20.23642498000001,
+  "olculen_hiz_hz": 374.7697534270698,
+  "infer_mean_ms": 1.7323473717948719,
+  "infer_p99_ms": 2.0427497199999998,
+  "e2e_p95_ms": 10.84297120000599,
+  "peak_rss_mb": 58.4140625,
+  "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz"
+}

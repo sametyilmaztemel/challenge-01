@@ -1,0 +1,13 @@
+{
+  "label": "normal",
+  "rate_hz": 375.0,
+  "samples": 22499,
+  "source": "icm20948-spi",
+  "note": "uzaktan kart, masada hareketsiz",
+  "stats": {
+    "samples": 22500,
+    "dropped": 0,
+    "read_errors": 0,
+    "late": 0
+  }
+}
