@@ -103,6 +103,11 @@ class Ticker:
                            f"eşik {self.threshold or 0:.1f}{why}")
             elif st == "DEVICE_ANOMALY_END":
                 self.device_active = False
+                # the end record carries no score today; never show the stale episode score next to "normal"
+                end_score = rec.get("score")
+                self.score = float(end_score) if isinstance(end_score, (int, float)) else None
+                if isinstance(rec.get("threshold"), (int, float)):
+                    self.threshold = float(rec["threshold"])
                 self._line("<<< cihaz normale döndü")
         elif kind == "stimulus":
             self.stimulus = "uyarım " + (str(rec.get("mode")) if rec.get("active") else "kapalı")

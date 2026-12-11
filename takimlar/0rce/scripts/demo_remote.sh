@@ -124,6 +124,14 @@ need_root() {
     [ "$DRY" -eq 1 ] && return 0
     [ "$(id -u)" -eq 0 ] || { echo "HATA: TIDL root ister: sudo bash scripts/demo_remote.sh $1"; exit 1; }
 }
+fix_owner() {  # take files written under sudo belong to the operator (tar/move/delete without sudo)
+    [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ] || return 0
+    [ -d "$TAKES" ] || return 0
+    chown -R "$SUDO_USER" "$TAKES" 2>/dev/null || true
+    local parent; parent="$(dirname "$TAKES")"
+    [ -n "$(find "$parent" -maxdepth 0 -user root 2>/dev/null)" ] && { chown "$SUDO_USER" "$parent" 2>/dev/null || true; }
+    return 0
+}
 check_sensor() {
     [ "$DRY" -eq 1 ] && return 0
     [ -e "$IMU_DEV" ] || { echo "HATA: $IMU_DEV yok (kart üstü IMU)."; exit 1; }
@@ -289,6 +297,7 @@ run_take() {  # run_take <compact 0|1> <backend> <baseline> <seconds>: live moni
         gzip -c "$LOG" > "$TAKE.jsonl.gz"
         echo "çekim kaydı : ${TAKE#"$HERE"/}.jsonl.gz ve .txt (takım klasörüne göre; kimlik bloğu kaydedilmez)"
     fi
+    [ "$compact" -eq 1 ] && fix_owner
     return "$rc"
 }
 
@@ -306,9 +315,10 @@ read_state() {  # key=value parser (never sourced)
         case "$k" in
             BE) S_BE="$v" ;; KIND) S_KIND="$v" ;; BASELINE) S_BASELINE="$v" ;; LOG) S_LOG="$v" ;; DIR) S_DIR="$v" ;;
             PORT) S_PORT="$v" ;; DASH_PID) S_DASH="$v" ;; BOOT) S_BOOT="$v" ;; DRY) S_DRY="$v" ;;
-            LEARN_S) LEARN_S="$v" ;; CPU) [ "$v" = 1 ] && CPU=1 ;;
+            LEARN_S) LEARN_S="$v" ;; CPU) if [ "$v" = 1 ]; then CPU=1; fi ;;
         esac
     done < "$STATE"
+    return 0
 }
 
 # ------------------------------------------------------------------------------------------------ modes
@@ -316,7 +326,13 @@ do_stop() {
     S_DASH=""; S_DIR=""
     read_state || { echo "hazırlık durumu yok (zaten kapalı)"; [ -w "$CTL" ] && printf 'off\n' > "$CTL"; return 0; }
     if [ -n "$S_DASH" ] && ps -o args= -p "$S_DASH" 2>/dev/null | grep -q 'tiny_aero[.]dashboard'; then
-        kill "$S_DASH" 2>/dev/null && echo "pano kapatıldı (pid $S_DASH)"
+        if kill "$S_DASH" 2>/dev/null; then
+            echo "pano kapatıldı (pid $S_DASH)"
+        else
+            # keep the state file: without it the dashboard would be orphaned on port $PORT
+            echo "HATA: pano (pid $S_DASH) kapatılamadı; hazırlık durumu korundu. Tekrar: sudo bash scripts/demo_remote.sh --stop"
+            return 1
+        fi
     fi
     [ -w "$CTL" ] && printf 'off\n' > "$CTL" 2>/dev/null || true
     case "$S_DIR" in "${TMPDIR:-/tmp}"/tiny-aero-demo.*) rm -rf "$S_DIR" ;; esac
@@ -327,7 +343,7 @@ do_stop() {
 do_prepare() {
     need_root --prepare
     local t0; t0=$(date +%s)
-    [ -f "$STATE" ] && { echo "önceki hazırlık kapatılıyor"; do_stop > /dev/null; }
+    [ -f "$STATE" ] && { echo "önceki hazırlık kapatılıyor"; do_stop > /dev/null || true; }
     echo "== hazırlık (KAMERA DIŞI)"
     echo "kernel      : $(uname -srm)   edgeai: $PKG $(edgeai_version)"
     BE=tidl
@@ -373,6 +389,7 @@ do_prepare() {
     DASH=""
     start_dashboard "$LOG" "$DIR/pano.log" || true
     write_state
+    fix_owner
     echo
     echo "READY backend=$BE stimulus=$KIND baseline=$(basename "$BASELINE") dashboard=$(dashboard_up "$DASH" "$DIR/pano.log" && echo "127.0.0.1:$PORT" || echo YOK) ($(( $(date +%s) - t0 )) s)"
     echo "Sıradaki (kamerada): sudo bash scripts/demo_remote.sh --show --auto-stimulus"
@@ -389,7 +406,12 @@ do_show() {
     [ "$S_DRY" = "$DRY" ] || { echo "HATA: hazırlık kuru çalıştırma ayarı farklı; --prepare tekrar"; exit 1; }
     [ -f "$S_BASELINE" ] || { echo "HATA: öğrenilmiş taban yok ($S_BASELINE); --prepare tekrar"; exit 1; }
     need_root --show
-    BE="$S_BE"; [ "$CPU" -eq 1 ] && BE=cpu
+    if [ "$CPU" -eq 1 ] && [ "$S_BE" = tidl ]; then
+        echo "HATA: hazırlık TIDL ile yapıldı; CPU yedeği yalnızca TIDL açılmadığında kullanılır (--cpu olmadan --show)."
+        echo "      TIDL gerçekten bozulduysa: sudo bash scripts/demo_remote.sh --prepare --cpu (önce TIDL denenir)"
+        exit 2
+    fi
+    BE="$S_BE"
     [ "$BE" = cpu ] && [ "$DRY" -eq 0 ] && CPU=1
     if [ -n "$KIND" ] && [ "$KIND" != "$S_KIND" ]; then
         echo "UYARI: uyarım türü hazırlıkta $S_KIND olarak belirlendi (öz-test kuralı); $KIND yok sayıldı"
@@ -425,7 +447,12 @@ do_legacy() {
     if [ "$DRY" -eq 1 ]; then BE=cpu; dry_banner; [ "$CPU" -eq 1 ] && cpu_banner
     else
         check_sensor
-        if [ "$CPU" -eq 1 ]; then BE=cpu; cpu_banner
+        if [ "$CPU" -eq 1 ]; then
+            if probe_tidl; then
+                echo "HATA: TIDL bu oturumda çalışıyor; CPU yedeği yalnızca TIDL açılmadığında kullanılır (--cpu olmadan çalıştırın)."
+                exit 2
+            fi
+            BE=cpu; cpu_banner
         elif ! probe_tidl; then
             echo "HATA: TIDLExecutionProvider yok / model TIDL'de açılmadı (yedek: --cpu, docs/DEMO_GUIDE.md §0.4)"; exit 2
         fi

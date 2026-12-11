@@ -88,6 +88,29 @@ def test_ticker_prints_changes_and_one_status_line_per_period():
     assert "arka uç CPU" in t.final() and "cihaz anomalisi bölümü 1" in t.final()
 
 
+def test_ticker_never_shows_the_stale_episode_score_after_the_anomaly_ends():
+    lines, clock = [], {"t": 0.0}
+    t = lt.Ticker(every_s=1.0, out=lines.append, clock=lambda: clock["t"], stamp=lambda: "T")
+    t.feed({"kind": "health", "device_baseline": {"last_score": 3.0, "threshold": 9.0}})
+    t.feed({"kind": "device", "state": "DEVICE_ANOMALY", "score": 99.3, "threshold": 9.0})
+    t.feed({"kind": "window", "predicted": "idle", "backend": "cpu", "latency_ms": 1.0})
+    assert "cihaz ANOMALİ" in lines[-1] and "99.3/9.0" in lines[-1]
+    t.feed({"kind": "device", "state": "DEVICE_ANOMALY_END"})  # what baseline.py writes: no score
+    clock["t"] = 1.0
+    t.feed({"kind": "window", "predicted": "idle", "backend": "cpu", "latency_ms": 1.0})
+    assert "cihaz normal" in lines[-1] and "skor -" in lines[-1] and "99.3" not in lines[-1]
+    t.feed({"kind": "health", "device_baseline": {"last_score": 4.0, "threshold": 9.0}})
+    clock["t"] = 2.0
+    t.feed({"kind": "window", "predicted": "idle", "backend": "cpu", "latency_ms": 1.0})
+    assert "skor   4.0/9.0" in lines[-1]
+    # an end record that carries its own score is used directly
+    t.feed({"kind": "device", "state": "DEVICE_ANOMALY", "score": 50.0, "threshold": 9.0})
+    t.feed({"kind": "device", "state": "DEVICE_ANOMALY_END", "score": 2.5, "threshold": 9.0})
+    clock["t"] = 3.0
+    t.feed({"kind": "window", "predicted": "idle", "backend": "cpu", "latency_ms": 1.0})
+    assert "cihaz normal" in lines[-1] and "skor   2.5/9.0" in lines[-1]
+
+
 def test_ticker_follows_the_real_o1_rehearsal_log():
     lines = []
     t = lt.Ticker(every_s=0, out=lines.append)
@@ -212,6 +235,61 @@ def test_cpu_fallback_is_refused_while_tidl_works(demo):
     r = demo("--prepare", "--cpu", dry=False, uid=0)
     assert r.returncode == 2 and "yalnızca TIDL açılmadığında" in r.stdout, r.stdout + r.stderr
     assert "CPU ARKA UCU" not in r.stdout
+
+
+def _board_state(demo, be="tidl", dash=""):
+    bl = demo.tmp / "bl.json"
+    bl.write_text("{}")
+    (demo.state / "boot_id").write_text("boot-a\n")
+    (demo.team / ".demo_remote_state").write_text(
+        f"BE={be}\nKIND=selftest\nBASELINE={bl}\nLOG={demo.tmp}/l.jsonl\nDIR={demo.tmp}\nPORT=1\n"
+        f"DASH_PID={dash}\nBOOT=boot-a\nDRY=0\nCPU={1 if be == 'cpu' else 0}\n")
+
+
+def test_show_cpu_is_refused_after_a_tidl_prepare(demo):
+    _board_state(demo, be="tidl")
+    r = demo("--show", "--cpu", dry=False, uid=0)
+    assert r.returncode == 2 and "yalnızca TIDL açılmadığında" in r.stdout, r.stdout + r.stderr
+    assert "CPU ARKA UCU" not in r.stdout and "== kimlik" not in r.stdout
+    assert not (demo.tmp / "out").exists()
+
+
+def test_legacy_cpu_is_refused_while_tidl_works(demo):
+    (demo.state / "tidl_ok").touch()
+    r = demo("--cpu", dry=False, uid=0)
+    assert r.returncode == 2 and "yalnızca TIDL açılmadığında" in r.stdout, r.stdout + r.stderr
+    assert "TIDL denemesi" in r.stdout or "tidl        : açıldı" in r.stdout
+    assert "CPU ARKA UCU" not in r.stdout
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="needs a pid this user cannot signal")
+def test_stop_keeps_the_state_when_the_dashboard_cannot_be_killed(demo):
+    # pid 1 stands in for a dashboard owned by another user (root): kill fails with EPERM
+    ps = demo.tmp / "bin" / "ps"
+    ps.write_text('#!/bin/bash\necho "python3 -m tiny_aero.dashboard --log x --port 1"\n')
+    ps.chmod(0o755)
+    _board_state(demo, be="tidl", dash="1")
+    r = demo("--stop", dry=False, uid=1000)
+    assert r.returncode == 1 and "kapatılamadı" in r.stdout and "sudo" in r.stdout, r.stdout + r.stderr
+    assert "durduruldu" not in r.stdout
+    assert (demo.team / ".demo_remote_state").exists()
+    ps.unlink()
+    (demo.team / ".demo_remote_state").unlink()
+
+
+def test_take_files_are_handed_to_the_sudo_user(demo):
+    """Under sudo the take folder is chowned to SUDO_USER after --prepare (chown is a logging shim here)."""
+    pytest.importorskip("onnxruntime")
+    log = demo.state / "chown.log"
+    for name, body in (("chown", f'echo "$@" >> "{log}"\n'),
+                       ("runuser", 'shift 3; exec "$@"\n')):  # runuser -u <user> -- cmd...
+        f = demo.tmp / "bin" / name
+        f.write_text("#!/bin/bash\n" + body)
+        f.chmod(0o755)
+    r = demo("--prepare", uid=0, SUDO_USER="operator")
+    assert r.returncode == 0, r.stdout + r.stderr
+    takes = demo.tmp / "out" / "demo_cekim"
+    assert f"-R operator {takes}" in log.read_text()
 
 
 def test_show_refuses_a_prepare_from_another_boot(demo):
