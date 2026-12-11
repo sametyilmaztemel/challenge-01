@@ -250,3 +250,21 @@ def test_stimulus_script_validates_and_writes_nonce(tmp_path):
     assert subprocess.run(["bash", str(script), "square", "8"], env=env, capture_output=True).returncode == 0
     text = ctl.read_text()
     assert "#" in text and parse_spec(text) == StimulusSpec("square", hz=8.0)
+
+
+def test_reset_file_mode_set_on_descriptor_and_never_follows_symlink(tmp_path):
+    import os
+    import stat
+
+    target = tmp_path / "victim"
+    target.write_text("keep\n")
+    os.chmod(target, 0o600)
+    ctl_path = tmp_path / "ctl"
+    ctl = StimulusControl(str(ctl_path))
+    ctl.reset_file()
+    assert ctl_path.read_text() == "off\n" and stat.S_IMODE(ctl_path.stat().st_mode) == 0o666
+    ctl_path.unlink()
+    os.symlink(target, ctl_path)  # a planted symlink is removed and replaced, never written through
+    ctl.reset_file()
+    assert not ctl_path.is_symlink() and ctl_path.read_text() == "off\n"
+    assert target.read_text() == "keep\n" and stat.S_IMODE(target.stat().st_mode) == 0o600

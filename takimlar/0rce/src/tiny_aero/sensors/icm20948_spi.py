@@ -174,6 +174,8 @@ REG_WHO_AM_I = 0x00
 REG_USER_CTRL = 0x03
 REG_PWR_MGMT_1 = 0x06
 REG_PWR_MGMT_2 = 0x07
+REG_INT_ENABLE_1 = 0x11  # bit 0 RAW_DATA_0_RDY_EN
+REG_INT_STATUS_1 = 0x1A  # bit 0 RAW_DATA_0_RDY_INT: new sensor data since the last read of this register
 REG_ACCEL_XOUT_H = 0x2D  # 0x2D..0x32 accel, 0x33..0x38 gyro, 0x39..0x3A temperature
 
 # user bank 2
@@ -194,6 +196,7 @@ WHO_AM_I_VALUE = 0xEA
 PWR_MGMT_1_DEVICE_RESET = 0x80
 PWR_MGMT_1_SLEEP = 0x40
 USER_CTRL_I2C_IF_DIS = 0x10
+RAW_DATA_0_RDY = 0x01
 
 RAW_BLOCK_LEN = 14
 BASE_ODR_HZ = 1125.0  # ODR = 1125 / (1 + divider) when the DLPF is enabled
@@ -256,6 +259,9 @@ class Icm20948Config:
     gyro_dlpf: int = 3  # GYRO_DLPFCFG 0..7 (3: 51.2 Hz 3 dB bandwidth)
     sample_rate_div: int = 2  # ODR = 1125 / (1 + div) = 375 Hz
     max_consecutive_errors: int = 10
+    # Read INT_STATUS_1 before each data block: a read without RAW_DATA_0_RDY (or a block identical to the
+    # previous one) is a stale/duplicate sample and is counted in stats.duplicates (CQ-05).
+    data_ready_check: bool = True
 
     def __post_init__(self) -> None:
         if self.accel_fs_g not in ACCEL_LSB_PER_G:
@@ -336,6 +342,7 @@ class Icm20948Provider(SensorProvider):
         self._deadline = 0.0
         self._bank: Optional[int] = None
         self._consecutive_errors = 0
+        self._prev_block: Optional[bytes] = None
 
     # ------------------------------------------------------------------ register access
     def _bus(self) -> SpiTransport:
@@ -384,6 +391,12 @@ class Icm20948Provider(SensorProvider):
             self.select_bank(0)
         return self.read_registers(REG_ACCEL_XOUT_H, RAW_BLOCK_LEN)
 
+    def read_data_ready(self) -> bool:
+        """RAW_DATA_0_RDY of INT_STATUS_1 (bank 0); reading the register clears the flag."""
+        if self._bank != 0:
+            self.select_bank(0)
+        return bool(self.read_register(REG_INT_STATUS_1) & RAW_DATA_0_RDY)
+
     # ------------------------------------------------------------------ conversion
     def convert(self, raw: Tuple[int, int, int, int, int, int, int]) -> Tuple[List[float], float]:
         """Raw counts -> ([ax, ay, az] m/s^2 + [gx, gy, gz] rad/s, temperature in degC)."""
@@ -402,6 +415,7 @@ class Icm20948Provider(SensorProvider):
             self._release_transport()
             raise
         self._consecutive_errors = 0
+        self._prev_block = None
         self._st_applied = False  # the soft reset in _init_chip clears the self-test bits
         self._deadline = self._clock() + self._period
 
@@ -457,6 +471,11 @@ class Icm20948Provider(SensorProvider):
         self.write_register(REG_B2_ACCEL_SMPLRT_DIV_2, cfg.sample_rate_div)
         self.write_register(REG_B2_ODR_ALIGN_EN, 0x01)
         self.select_bank(0)
+        if cfg.data_ready_check:
+            # route raw-data-ready into INT_STATUS_1 (the INT pin itself is not used by this driver)
+            v = self.read_register(REG_INT_ENABLE_1)
+            self.write_register(REG_INT_ENABLE_1, v | RAW_DATA_0_RDY)
+            self.read_data_ready()  # clear a flag left over from the configuration phase
 
     # ------------------------------------------------------------------ sampling
     def _next_sample(self) -> Optional[SensorSample]:
@@ -483,6 +502,7 @@ class Icm20948Provider(SensorProvider):
                     want = self.stimulus.active(self._clock())
                     if want != self._st_applied:
                         self.set_self_test(*(self._st_masks if want else (0, 0)))
+                ready = self.read_data_ready() if self.config.data_ready_check else True
                 block = self.read_raw_block()
                 t = self._clock()
             except OSError as exc:
@@ -500,11 +520,20 @@ class Icm20948Provider(SensorProvider):
             si, temp_c = self.convert(raw)
             valid = VALID_ALL
             meta: Dict[str, object] = {"temp_c": temp_c}
+            # Stale read: the chip produced no new sample since the previous read (its oscillator runs
+            # slightly slower than our poll clock) or the block repeats bit for bit (white noise makes that
+            # practically impossible for two genuine samples). Delivered, but counted and marked. A dead-bus
+            # frame (all 0x00/0xFF) is a bus fault, flagged below, not a duplicate.
+            bus_suspect = block == b"\xff" * RAW_BLOCK_LEN or block == b"\x00" * RAW_BLOCK_LEN
+            if not bus_suspect and (not ready or block == self._prev_block):
+                self.stats.duplicates += 1
+                meta["stale"] = True
+            self._prev_block = block
             if self.stimulus is not None:
                 meta["stimulus"] = 1 if self._st_applied else 0
                 meta["stimulus_mode"] = self.stimulus.spec.label()
             # A floating or dead bus reads as all-ones / all-zeros: never plausible data.
-            if block == b"\xff" * RAW_BLOCK_LEN or block == b"\x00" * RAW_BLOCK_LEN:
+            if bus_suspect:
                 valid = 0
                 meta["bus_suspect"] = True
             else:

@@ -188,7 +188,10 @@ DRY_RUN_PREFIX = "dryrun-sim:"
 
 
 def make_live_source(rate_hz: float, a, **kw):
-    """The ONE place that builds the live ICM-20948 provider (live, serve, learn, record, selftest).
+    """The ONE place that builds the streaming ICM-20948 provider (live, serve, learn, record).
+
+    ``selftest`` uses :func:`_icm_provider` directly: it needs the chip's default configuration, not a
+    divider derived from the model's rate.
 
     Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
     ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened."""
@@ -306,12 +309,15 @@ def cmd_serve(a) -> int:
 
 
 SELFTEST_SNR_MIN = 5.0
-SELFTEST_VERDICT_RULE = ("selftest if max over the accel axes of |response|/noise_std >= 5 OR max over the gyro "
-                         "axes of |response|/noise_std >= 5, else inject (pre-registered, WP-2/WP-4 interface)")
+# PROVISIONAL rule: NOT pre-registered in any ADR yet. It must be fixed (and its thresholds justified) in
+# ADR-0013 before any board result relies on it; until then the verdict is advisory only.
+SELFTEST_VERDICT_RULE = ("PROVISIONAL, not yet pre-registered: selftest if max over the accel axes of "
+                         "|response|/noise_std >= 5 OR max over the gyro axes of |response|/noise_std >= 5, "
+                         "else inject")
 
 
 def selftest_verdict(resp: dict) -> tuple:
-    """Pre-registered go/no-go rule for the self-test stimulus. ``resp[group] = (response_xyz, noise_std_xyz)``
+    """Provisional (not yet pre-registered) go/no-go rule for the self-test stimulus. ``resp[group] = (response_xyz, noise_std_xyz)``
     in the same unit, unrounded. Returns (verdict, {group: max |response|/noise_std})."""
     snr = {}
     for group, (r, n) in resp.items():

@@ -291,3 +291,224 @@ def test_status_shows_restarting_during_backoff(tmp_path):
     assert svc.run() == 1
     states = [s["state"] for s in seen if s]
     assert "RESTARTING" in states and all(s.get("health_index") is None for s in seen if s)
+
+
+# --------------------------------------------------------------------------- OPS-01 liveness / CQ-06 model reuse
+class _Gapped:
+    """Source that streams normally for `good_s` seconds of sample time, then keeps delivering samples with
+    50 ms gaps (> 5/fs: the windower resets, no window ever completes again). Never ends on its own."""
+
+    def __init__(self, good_s=2.0, fs=375.0):
+        import time as _t
+
+        self.ev = threading.Event()
+        self.provider = self
+        self.source_id = "gapped-test"
+        self.fs, self.good = fs, int(good_s * fs)
+        self.t0 = _t.monotonic()
+
+    def __iter__(self):
+        from tiny_aero.contracts import SensorSample
+
+        for i in range(self.good):
+            yield SensorSample(self.t0 + i / self.fs, self.source_id, i, 0.01 * (i % 7), 0.0, 9.81, 0.0, 0.0, 0.0)
+        t, i = self.t0 + self.good / self.fs, self.good
+        while not self.ev.wait(0.05):
+            t += 0.05
+            i += 1
+            yield SensorSample(t, self.source_id, i, 0.0, 0.0, 9.81, 0.0, 0.0, 0.0)
+
+    def stop(self):
+        self.ev.set()
+
+    def close(self):
+        pass
+
+
+def _status(tmp_path):
+    try:
+        return json.loads((tmp_path / "logs" / "status.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def test_liveness_timer_marks_gapped_source_stalled(tmp_path):
+    import time as _t
+
+    model = _model()
+    stop = threading.Event()
+    cfg = _cfg(tmp_path)
+    cfg.update(stall_after_s=0.6, stall_restart_s=0)
+    states = []
+
+    class Pub:
+        def on_window(self, *a):
+            pass
+
+        def on_service_state(self, state, detail=""):
+            states.append(state)
+
+        def close(self):
+            pass
+
+    svc = Service(cfg, lambda c: model, lambda c: _Gapped(), stop=stop, sleep=lambda s: None, publisher=Pub(),
+                  log=lambda *a, **k: None)
+    th = threading.Thread(target=svc.run)
+    th.start()
+    seen = []
+    try:
+        t_end = _t.monotonic() + 6.0
+        while _t.monotonic() < t_end:
+            st = _status(tmp_path)
+            if st and st["windows"] > 0:
+                seen.append(st)
+                if st["state"] == "STALLED" and len([s for s in seen if s["state"] == "STALLED"]) >= 4:
+                    break
+            _t.sleep(0.15)
+    finally:
+        stop.set()
+        th.join(5.0)
+    assert not th.is_alive()
+    stalled = [s for s in seen if s["state"] == "STALLED"]
+    assert len(stalled) >= 4, [s["state"] for s in seen]
+    windows = {s["windows"] for s in stalled}
+    assert len(windows) == 1  # no window completes any more ...
+    upd = [s["updated"] for s in stalled]
+    age = [s["last_window_age_s"] for s in stalled]
+    assert upd == sorted(upd) and upd[-1] > upd[0]  # ... yet status.json keeps being refreshed
+    assert age == sorted(age) and age[-1] > age[0] >= 0.6 and all(s["stalled"] for s in stalled)
+    assert "STALLED" in states  # MAVLink/telemetry is told too
+    recs = [json.loads(line) for line in open(tmp_path / "logs" / "tiny-aero.jsonl")]
+    assert [r for r in recs if r.get("event") == "stalled"]
+    assert not [r for r in recs if r.get("event") == "run_error"]  # restart disabled (stall_restart_s=0)
+
+
+def test_stall_restart_reopens_sensor_but_not_model(tmp_path):
+    import time as _t
+
+    model = _model()
+    stop = threading.Event()
+    cfg = _cfg(tmp_path)
+    cfg.update(stall_after_s=0.5, stall_restart_s=0.8)
+    opened = {"model": 0, "source": 0}
+
+    def open_model(c):
+        opened["model"] += 1
+        return model
+
+    def open_source(c):
+        opened["source"] += 1
+        return _Gapped(good_s=1.0)
+
+    svc = Service(cfg, open_model, open_source, stop=stop, sleep=lambda s: None, log=lambda *a, **k: None)
+    th = threading.Thread(target=svc.run)
+    th.start()
+    t_end = _t.monotonic() + 8.0
+    while _t.monotonic() < t_end and opened["source"] < 3:
+        _t.sleep(0.1)
+    stop.set()
+    th.join(5.0)
+    assert not th.is_alive()
+    assert opened["source"] >= 3 and opened["model"] == 1  # sensor restarted twice, model opened once (CQ-06)
+    recs = [json.loads(line) for line in open(tmp_path / "logs" / "tiny-aero.jsonl")]
+    errs = [r for r in recs if r.get("event") == "run_error"]
+    assert errs and all("stalled" in r["error"] and r["model_reopen"] is False for r in errs)
+    ev = [r.get("event") for r in recs if r["kind"] == "service"]
+    assert ev.count("model_open") == 1 and ev.index("model_open") < ev.index("run_start")
+
+
+def test_model_error_releases_and_reopens_model(tmp_path):
+    model = _model()
+    stop = threading.Event()
+    cfg = _cfg(tmp_path)
+    cfg.update(max_restarts=3)
+    opened = {"n": 0}
+
+    class Broken:
+        """Delegates to the real model but its inference raises on the first opened instance."""
+
+        def __init__(self, inner, fail):
+            self._inner, self._fail = inner, fail
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def outputs(self, x):
+            if self._fail:
+                raise RuntimeError("TIDL session lost")
+            return self._inner.outputs(x)
+
+    def open_model(c):
+        opened["n"] += 1
+        return Broken(model, fail=opened["n"] == 1)
+
+    open_source, runs = _source_factory()
+    seen = {"n": 0}
+
+    class Pub:
+        def on_window(self, *a):
+            seen["n"] += 1
+            if seen["n"] > 20:
+                stop.set()
+
+        def close(self):
+            pass
+
+    svc = Service(cfg, open_model, open_source, stop=stop, sleep=lambda s: None, publisher=Pub(),
+                  log=lambda *a, **k: None)
+    assert svc.run() == 0
+    assert opened["n"] == 2  # failed model released and reopened exactly once
+    recs = [json.loads(line) for line in open(tmp_path / "logs" / "tiny-aero.jsonl")]
+    err = next(r for r in recs if r.get("event") == "run_error")
+    assert "TIDL session lost" in err["error"] and err["model_reopen"] is True
+
+
+def test_sensor_failure_keeps_model_open(tmp_path):
+    model = _model()
+    stop = threading.Event()
+    open_source, runs = _source_factory(fail_after=1500)
+    opened = {"n": 0}
+
+    def open_model(c):
+        opened["n"] += 1
+        return model
+
+    class Pub:
+        def on_window(self, *a):
+            if runs["n"] >= 2:
+                stop.set()
+
+        def close(self):
+            pass
+
+    svc = Service(_cfg(tmp_path), open_model, open_source, stop=stop, sleep=lambda s: None, publisher=Pub(),
+                  log=lambda *a, **k: None)
+    assert svc.run() == 0
+    assert runs["n"] >= 2 and opened["n"] == 1
+
+
+def test_status_written_before_model_open(tmp_path):
+    model = _model()
+    stop = threading.Event()
+    seen = {}
+
+    def open_model(c):
+        seen["status"] = _status(tmp_path)
+        stop.set()
+        return model
+
+    svc = Service(_cfg(tmp_path), open_model, lambda c: None, stop=stop, sleep=lambda s: None,
+                  log=lambda *a, **k: None)
+    svc.run()
+    assert seen["status"]["state"] == "OPENING_MODEL" and seen["status"]["last_window_age_s"] is None
+
+
+def test_stall_config_validation(tmp_path):
+    for bad in ({"stall_after_s": 0.1}, {"stall_after_s": 10, "stall_restart_s": 5}, {"stall_restart_s": -1}):
+        p = tmp_path / "c.json"
+        p.write_text(json.dumps(bad))
+        with pytest.raises(ConfigError):
+            load_config(str(p))
+    p = tmp_path / "ok.json"
+    p.write_text(json.dumps({"stall_after_s": 3, "stall_restart_s": 0}))
+    assert load_config(str(p))["stall_restart_s"] == 0

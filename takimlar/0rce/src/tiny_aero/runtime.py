@@ -139,7 +139,12 @@ def identity_record(model=None, source: Optional[str] = None, manifest=None) -> 
     """Who/what produced this log: board, OS, runtime, active backend, model and sensor source.
 
     Written as the FIRST record of every live/serve JSONL log (kind "identity"). Fields that cannot be
-    determined on this machine are null, never guessed."""
+    determined on this machine are null, never guessed.
+
+    Privacy: the host name itself is never written (logs and summaries may be committed as evidence).
+    ``host_id`` is a short SHA-256 digest of it: enough to tell whether two logs come from the same machine,
+    not enough to read the name back."""
+    import hashlib
     import platform
     import socket
 
@@ -155,7 +160,7 @@ def identity_record(model=None, source: Optional[str] = None, manifest=None) -> 
     return {
         "t_wall": time.time(),
         "board_model": _read_text("/proc/device-tree/model"),
-        "hostname": socket.gethostname(),
+        "host_id": hashlib.sha256(socket.gethostname().encode("utf-8", "replace")).hexdigest()[:12],
         "kernel": platform.release(),
         "edgeai_version": _edgeai_version(),
         "onnxruntime_version": ort_version,
@@ -172,8 +177,8 @@ class ThreadedSource:
     """Read a SensorProvider in a dedicated thread into a bounded queue.
 
     Keeps sampling on schedule while the main thread runs validation/inference/logging; if the
-    consumer falls behind for longer than the queue covers, the oldest-pending samples are dropped
-    and counted (overflow) instead of stalling the sensor loop.
+    consumer falls behind for longer than the queue covers, the NEWEST samples (those that do not fit
+    into the full queue) are dropped and counted (overflow) instead of stalling the sensor loop.
     """
 
     _END = object()
@@ -210,7 +215,9 @@ class ThreadedSource:
                 try:
                     item = self.q.get(timeout=0.5)
                 except queue.Empty:
-                    if not self._t.is_alive():
+                    # stop() requested (shutdown, service liveness timer): do not wait for a reader thread
+                    # that may be stuck inside a blocking read
+                    if not self._t.is_alive() or self._stop.is_set():
                         break
                     continue
                 if item is self._END:

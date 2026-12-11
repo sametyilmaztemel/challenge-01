@@ -8,6 +8,10 @@ packaged for unattended operation on a machine or vehicle:
 * automatic recovery: a sensor or bus failure ends the current run, is logged as a ``service`` record and the
   service reopens sensor and model with exponential back-off (bounded), instead of dying;
 * atomic ``status.json`` (state, health, uptime, restarts, backend, last error) for supervisors and humans;
+* liveness timer: ``status.json`` keeps being refreshed even when no window completes; ``last_window_age_s``
+  grows and the state becomes ``STALLED`` after ``stall_after_s`` (optionally the run is restarted after
+  ``stall_restart_s``);
+* the model (TIDL probe + session) is opened ONCE and reopened only after the model itself failed;
 * optional in-process dashboard (loopback only) and optional MAVLink telemetry (passive, outbound UDP);
 * SIGTERM/SIGINT -> clean shutdown, exit code 0 (systemd ``Restart=on-failure`` handles real crashes).
 
@@ -17,6 +21,7 @@ The jury evaluation (``degerlendir.sh``) never uses this module.
 from __future__ import annotations
 
 import dataclasses
+import gc
 import json
 import math
 import os
@@ -44,6 +49,8 @@ DEFAULTS: Dict[str, Any] = {
     "log_max_mb": 20.0,
     "log_keep": 5,
     "status_every_s": 2.0,
+    "stall_after_s": 5.0,  # no completed window for this long -> state STALLED (status.json, MAVLink)
+    "stall_restart_s": 30.0,  # ... and for this long -> restart the sensor run (0 = never)
     "restart_backoff_s": [1, 2, 5, 10, 30],
     "max_restarts": 0,  # 0 = unlimited
     "dashboard": {"enabled": False, "host": "127.0.0.1", "port": 8765},
@@ -104,8 +111,11 @@ def _validate(cfg: Dict[str, Any]) -> None:
     for key, lo in (("threads", 1), ("stride", 1), ("log_keep", 1), ("max_restarts", 0), ("spi_hz", 1)):
         need(_is_int(cfg[key]) and cfg[key] >= lo, f"{key} must be an integer >= {lo}")
     need(cfg["spi_hz"] <= 7_000_000, "spi_hz must be <= 7000000 (board DTS limit)")
-    for key, lo in (("log_max_mb", 0.1), ("status_every_s", 0.2), ("probe_timeout_s", 1.0)):
+    for key, lo in (("log_max_mb", 0.1), ("status_every_s", 0.2), ("probe_timeout_s", 1.0), ("stall_after_s", 0.5)):
         need(_is_num(cfg[key]) and cfg[key] >= lo, f"{key} must be a number >= {lo}")
+    sr = cfg["stall_restart_s"]
+    need(_is_num(sr) and (sr == 0 or sr >= cfg["stall_after_s"]),
+         "stall_restart_s must be 0 (never) or a number >= stall_after_s")
     need(isinstance(cfg["device"], str) and cfg["device"], "device must be a path string")
     need(isinstance(cfg["log_dir"], str) and cfg["log_dir"], "log_dir must be a path string")
     bl = cfg["baseline"]
@@ -214,7 +224,7 @@ class Service:
 
     def __init__(self, cfg: Dict[str, Any], open_model: Callable[[Dict[str, Any]], Any],
                  open_source: Callable[[Dict[str, Any]], Any], stop: Optional[threading.Event] = None,
-                 sleep: Callable[[float], None] = None, publisher=None, log=print):
+                 sleep: Optional[Callable[[float], None]] = None, publisher=None, log=print):
         self.cfg = cfg
         self.open_model = open_model
         self.open_source = open_source
@@ -227,21 +237,37 @@ class Service:
         self.logger = RotatingJsonlLogger(log_dir / "tiny-aero.jsonl", int(cfg["log_max_mb"] * 1e6), cfg["log_keep"])
         self.status_path = log_dir / "status.json"
         self._last_status = 0.0
+        self._status_lock = threading.Lock()  # main loop and liveness thread both write status.json
         self._src = None
         self._last_src = None
+        self._run_t0: Optional[float] = None  # monotonic start of the current streaming run (None: not streaming)
+        self._last_window_mono: Optional[float] = None
+        self._stalled = False
+        self._stall_restart = False  # set by the liveness timer when it ended a stalled run
 
     # ------------------------------------------------------------------ helpers
     def _record(self, event: str, **kw) -> None:
         self.logger.write("service", {"t_wall": time.time(), "event": event, **kw})
 
+    def _window_age(self, now: Optional[float] = None) -> Optional[float]:
+        """Seconds since the last completed window of the current run (since run start if none yet)."""
+        t0 = self._run_t0
+        if t0 is None:
+            return None
+        last = self._last_window_mono
+        ref = last if last is not None and last >= t0 else t0
+        return max(0.0, (time.monotonic() if now is None else now) - ref)
+
     def status(self) -> Dict[str, Any]:
         s = self.st
+        age = self._window_age()
         return {"service": "tiny-aero", "pid": os.getpid(), "started": s.started_wall,
                 "uptime_s": round(time.monotonic() - s.started_mono, 1), "runs": s.runs, "restarts": s.restarts,
                 "windows": s.windows, "state": s.state, "predicted": s.predicted,
                 "p_anomaly": json_safe(s.p_anomaly), "health_index": json_safe(s.health_index),
                 "backend": s.backend, "model_version": s.model_version, "source": s.source,
                 "last_error": s.last_error, "last_error_wall": s.last_error_wall,
+                "last_window_age_s": json_safe(None if age is None else round(age, 2)), "stalled": self._stalled,
                 "sensor_stats": self._sensor_stats(),
                 "log": str(self.logger.path), "log_rotations": self.logger.rotations,
                 "log_dropped_records": self.logger.dropped, "log_last_error": self.logger.last_error,
@@ -279,17 +305,52 @@ class Service:
             pass
 
     def _maybe_status(self, force: bool = False) -> None:
-        now = time.monotonic()
-        if force or now - self._last_status >= self.cfg["status_every_s"]:
-            self._last_status = now
+        with self._status_lock:
+            now = time.monotonic()
+            if force or now - self._last_status >= self.cfg["status_every_s"]:
+                self._last_status = now
+                try:
+                    write_status(self.status_path, self.status())
+                except (OSError, ValueError):
+                    pass
+
+    def check_liveness(self, now: Optional[float] = None) -> None:
+        """One liveness tick (called every status_every_s by the liveness thread; public for tests).
+
+        Keeps status.json fresh when no window completes (gaps resetting the windower, a hung sensor thread),
+        turns the state into STALLED after stall_after_s and, if configured, ends the stalled run after
+        stall_restart_s so the normal restart/back-off path reopens the sensor."""
+        age = self._window_age(now)
+        if age is not None and self._src is not None:
+            if age >= self.cfg["stall_after_s"]:
+                detail = f"no window for {age:.1f}s"
+                if not self._stalled:
+                    self._stalled = True
+                    self._record("stalled", run=self.st.runs, last_window_age_s=round(age, 2))
+                    self.log(f"[tiny-aero] service: STALLED ({detail})", file=sys.stderr)
+                self._svc_state("STALLED", detail)  # repeated: keeps MAVLink heartbeats going
+                sr = self.cfg["stall_restart_s"]
+                if sr and age >= sr and not self._stall_restart:
+                    self._stall_restart = True
+                    self._record("stall_restart", run=self.st.runs, last_window_age_s=round(age, 2))
+                    _stop_source(self._src)
+        self._maybe_status(force=True)
+
+    def _liveness(self) -> None:
+        every = self.cfg["status_every_s"]
+        while not self.stop_event.wait(every):
             try:
-                write_status(self.status_path, self.status())
-            except OSError:
+                self.check_liveness()
+            except Exception:  # noqa: BLE001 - the timer must never die
                 pass
 
     def _on_window(self, monitor):
         def cb(r, fsm_state):
             st = getattr(fsm_state, "value", str(fsm_state))
+            self._last_window_mono = time.monotonic()
+            if self._stalled:
+                self._stalled = False
+                self._record("recovered", run=self.st.runs)
             self.st.windows += 1
             self.st.state = st
             self.st.predicted = r.predicted
@@ -337,15 +398,17 @@ class Service:
         """Stop the current source as soon as shutdown is requested, even if no window ever completes
         (stalled sensor thread, windower resetting on gaps): run_stream then ends promptly."""
         self.stop_event.wait()
-        src = self._src
-        if src is not None:
-            for obj in (src, getattr(src, "provider", None)):
-                fn = getattr(obj, "stop", None)
-                if callable(fn):
-                    try:
-                        fn()
-                    except Exception:
-                        pass
+        _stop_source(self._src)
+
+    def _open_model(self, cfg):
+        """Open the model with status written first (a cold TIDL probe can take minutes: the supervisor must
+        see OPENING_MODEL, not a frozen last state). The liveness thread keeps status.json fresh meanwhile."""
+        self._svc_state("OPENING_MODEL")
+        self._record("model_open", run=self.st.runs)
+        self._maybe_status(force=True)
+        model = _ModelGuard(self.open_model(cfg))
+        self._record("model_opened", backend=model.info.active, model_version=model.manifest.model_version)
+        return model
 
     def run(self) -> int:
         from .monitor import Monitor
@@ -357,6 +420,8 @@ class Service:
         # first record of the log: who/what is running (backend and source follow per run, see below)
         self._identity()
         threading.Thread(target=self._watch_stop, name="stop-watcher", daemon=True).start()
+        threading.Thread(target=self._liveness, name="liveness", daemon=True).start()
+        model = None  # opened once, kept across sensor restarts, reopened only after a model error
         stop_flag = _EventFlag(self.stop_event)
         self._record("start", config={**{k: v for k, v in cfg.items() if k != "mavlink"}, "mavlink": cfg["mavlink"]})
         consecutive = 0
@@ -366,7 +431,9 @@ class Service:
                 t_run = time.monotonic()
                 src = None
                 try:
-                    model = self.open_model(cfg)
+                    if model is None:
+                        model = self._open_model(cfg)
+                    model.failed = False
                     self.st.backend = model.info.active
                     self.st.model_version = model.manifest.model_version
                     monitor = Monitor(model, stride=cfg["stride"], device_baseline=cfg["baseline"])
@@ -381,11 +448,16 @@ class Service:
                         "INITIALIZING", None, None, None)
                     self._record("run_start", run=self.st.runs, backend=self.st.backend,
                                  model_version=self.st.model_version, source=self.st.source)
+                    self._stalled = self._stall_restart = False
+                    self._last_window_mono = None
+                    self._run_t0 = time.monotonic()
                     self._maybe_status(force=True)
                     run_stream(src, model, self.logger, stride=cfg["stride"], monitor=monitor, stop=stop_flag,
                                on_result=self._on_window(monitor))
                     if self.stop_event.is_set():
                         break
+                    if self._stall_restart:
+                        raise RuntimeError(f"sensor stalled: no window for >= {cfg['stall_restart_s']}s")
                     raise RuntimeError("sensor stream ended")
                 except _Stop:
                     break
@@ -398,8 +470,15 @@ class Service:
                     healthy_for = time.monotonic() - t_run
                     consecutive = 0 if healthy_for > 60 else consecutive + 1  # long healthy run resets back-off
                     delay = backoff[min(max(consecutive, 1), len(backoff)) - 1]
+                    self._run_t0 = None
+                    self._stalled = False
+                    model_failed = model is not None and model.failed
+                    if model_failed:  # explicit release before reopening (TIDL shared memory, CQ-06)
+                        model = None
+                        gc.collect()
                     self._svc_state("RESTARTING", msg)
-                    self._record("run_error", run=self.st.runs, error=msg, retry_in_s=delay)
+                    self._record("run_error", run=self.st.runs, error=msg, retry_in_s=delay,
+                                 model_reopen=model is None)
                     self.log(f"[tiny-aero] service: {msg}; retry in {delay}s", file=sys.stderr)
                     self._maybe_status(force=True)
                     if cfg["max_restarts"] and self.st.restarts >= cfg["max_restarts"]:
@@ -408,18 +487,15 @@ class Service:
                     self.st.restarts += 1
                     self._backoff_wait(delay)
                 finally:
+                    self._run_t0 = None
                     self._src = None
                     if src is not None:
-                        for obj in (src, getattr(src, "provider", None)):
-                            for name in ("stop", "close"):
-                                fn = getattr(obj, name, None)
-                                if callable(fn):
-                                    try:
-                                        fn()
-                                    except Exception:
-                                        pass
+                        _stop_source(src, close=True)
             return 0
         finally:
+            self._run_t0 = None
+            model = None
+            gc.collect()
             self._svc_state("STOPPED")
             self._record("stop", runs=self.st.runs, restarts=self.st.restarts, windows=self.st.windows)
             self._maybe_status(force=True)
@@ -430,6 +506,43 @@ class Service:
                     pass
             self.logger.close()
             self.stop_event.set()  # releases the stop-watcher thread
+
+
+def _stop_source(src, close: bool = False) -> None:
+    """Stop (and optionally close) a source and the provider behind it. Never raises."""
+    if src is None:
+        return
+    for obj in (src, getattr(src, "provider", None)):
+        for name in (("stop", "close") if close else ("stop",)):
+            fn = getattr(obj, name, None)
+            if callable(fn):
+                try:
+                    fn()
+                except Exception:
+                    pass
+
+
+class _ModelGuard:
+    """Transparent wrapper that remembers whether a call into the model raised (``failed``).
+
+    The service keeps one model across sensor restarts; only an error raised BY the model (inference,
+    explanation) makes it release and reopen it."""
+
+    def __init__(self, inner):
+        self._inner = inner
+        self.failed = False
+
+    def __getattr__(self, name):
+        v = getattr(self._inner, name)
+        if callable(v) and not isinstance(v, type):
+            def call(*a, **kw):
+                try:
+                    return v(*a, **kw)
+                except Exception:
+                    self.failed = True
+                    raise
+            return call
+        return v
 
 
 class _EventFlag:

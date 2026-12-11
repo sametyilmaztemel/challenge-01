@@ -27,8 +27,8 @@ pytest.importorskip("onnxruntime")
 from tiny_aero import cli  # noqa: E402
 from tiny_aero.runtime import StopFlag, check_window, run_stream, sensor_stats_of  # noqa: E402
 
-SENSOR_KEYS = {"read_errors", "late", "dropped", "samples"}
-IDENTITY_KEYS = {"t_wall", "board_model", "hostname", "kernel", "edgeai_version", "onnxruntime_version", "providers",
+SENSOR_KEYS = {"read_errors", "late", "dropped", "samples", "duplicates"}
+IDENTITY_KEYS = {"t_wall", "board_model", "host_id", "kernel", "edgeai_version", "onnxruntime_version", "providers",
                  "backend", "model_version", "onnx_sha256", "source"}
 
 
@@ -417,7 +417,7 @@ def test_json_safe_and_finite_float():
 # ------------------------------------------------------------------------------------------- summaries
 def _summary_log(path: Path, sensor_stats, error=None, truncated=False, source="icm20948-spi"):
     with open(path, "w") as f:
-        f.write(json.dumps({"kind": "identity", "board_model": "b", "hostname": "h", "backend": "tidl",
+        f.write(json.dumps({"kind": "identity", "board_model": "b", "host_id": "h", "backend": "tidl",
                             "source": source}) + "\n")
         for i in range(30):
             f.write(json.dumps({"kind": "window", "source": source, "predicted": "idle", "t_mono": i}) + "\n")
@@ -546,3 +546,21 @@ def test_auto_backend_falls_back_with_reason_and_tidl_fails_loudly():
         OnnxModel(default_model_dir(), backend="tidl")
     rc = cli.main(["benchmark", "--backend", "tidl", "--iterations", "1"])
     assert rc == 2
+
+
+def test_identity_record_never_contains_the_hostname():
+    import socket
+
+    from tiny_aero.runtime import identity_record
+
+    rec = identity_record()
+    assert "hostname" not in rec and len(rec["host_id"]) == 12
+    int(rec["host_id"], 16)
+    assert socket.gethostname() not in json.dumps(rec)
+
+
+def test_selftest_rule_is_labelled_provisional():
+    from tiny_aero import cli
+
+    assert "pre-registered" not in cli.SELFTEST_VERDICT_RULE.replace("not yet pre-registered", "")
+    assert cli.SELFTEST_VERDICT_RULE.startswith("PROVISIONAL")

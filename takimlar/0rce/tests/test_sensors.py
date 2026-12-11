@@ -612,3 +612,66 @@ def test_cli_record_with_fake_bus(tmp_path, monkeypatch):
     assert x.shape[1] == 6 and len(t) >= 10 and t[0] == 0.0
     meta = _json.loads(out.with_suffix(".json").read_text())
     assert meta["label"] == "normal" and meta["source"] == "icm20948-spi"
+
+
+# --------------------------------------------------------------------------- CQ-05: data-ready / stale reads
+def _drift_provider(chip_hz, poll_hz=375.0, check=True):
+    from tiny_aero.sensors.icm20948_spi import Icm20948Config as _Cfg
+    from tiny_aero.sensors.icm20948_spi import Icm20948Provider as _Prov
+    from tiny_aero.sensors.sim_icm20948 import SimClock as _Clock
+    from tiny_aero.sensors.sim_icm20948 import SimIcm20948 as _Sim
+
+    clock = _Clock()
+    sim = _Sim(clock, odr_hz=chip_hz, seed=1)
+    prov = _Prov(_Cfg(data_ready_check=check), transport=sim, clock=clock, sleep=clock.sleep,
+                 settle_sleep=clock.sleep)
+    prov._period = 1.0 / poll_hz  # host poll clock (the chip ODR stays 375 Hz in the config)
+    return prov, sim
+
+
+def _read_n(prov, n):
+    out = []
+    with prov:
+        for _ in range(n):
+            out.append(prov.read())
+    return out
+
+
+def test_drift_374hz_chip_vs_375hz_poll_counts_duplicates():
+    prov, _ = _drift_provider(374.0)
+    samples = _read_n(prov, 375 * 4)  # 4 s: the host gains ~1 sample per second on the chip
+    dup = prov.stats.duplicates
+    assert 2 <= dup <= 6, dup
+    assert sum(1 for s in samples if s.meta.get("stale")) == dup
+    assert prov.stats.as_dict()["duplicates"] == dup
+
+
+def test_locked_chip_and_poll_have_no_duplicates():
+    prov, _ = _drift_provider(375.0)
+    _read_n(prov, 375 * 4)
+    assert prov.stats.duplicates == 0
+
+
+def test_identical_block_counts_as_duplicate_without_data_ready():
+    # data_ready_check off: the bit-identical block alone still reveals the stale read
+    prov, _ = _drift_provider(374.0, check=False)
+    _read_n(prov, 375 * 4)
+    assert prov.stats.duplicates >= 2
+
+
+def test_data_ready_enabled_at_init():
+    from tiny_aero.sensors import icm20948_spi as icm
+
+    prov, sim = _drift_provider(375.0)
+    with prov:
+        prov.read()
+        assert sim.regs[0].get(icm.REG_INT_ENABLE_1, 0) & icm.RAW_DATA_0_RDY
+
+
+def test_duplicates_reach_sensor_stats_of():
+    from tiny_aero.runtime import ThreadedSource, sensor_stats_of
+
+    prov, _ = _drift_provider(374.0)
+    _read_n(prov, 375 * 2)
+    st = sensor_stats_of(ThreadedSource(prov))
+    assert st["duplicates"] == prov.stats.duplicates and "queue_overflow" in st

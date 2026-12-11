@@ -92,7 +92,7 @@ MAV_SEVERITY_INFO = 6
 STATE_CODES = {"INITIALIZING": 0, "NORMAL": 1, "SUSPECTED_ANOMALY": 2, "ANOMALY": 3,
                "SENSOR_INVALID": 4, "UNKNOWN": 5, "DEGRADED": 6,
                # service-level states (sent by the supervisor, not by the event FSM)
-               "RESTARTING": 7, "STOPPED": 8}
+               "RESTARTING": 7, "STOPPED": 8, "STALLED": 9, "OPENING_MODEL": 10}
 ABSENT = -1.0  # sentinel for TA_SEV / TA_DEV when the value does not apply (GCS shows last value otherwise)
 STATUSTEXT_MIN_INTERVAL_S = 2.0  # coalesce state flapping; escalations bypass the limit
 _ESCALATIONS = ("ANOMALY", "SENSOR_INVALID", "RESTARTING", "STOPPED")
@@ -161,9 +161,9 @@ def encode_statustext(severity: int, text: str, seq: int = 0, sysid: int = 1,
 
 
 def status_for_state(fsm_state: Optional[str]) -> int:
-    if fsm_state in ("INITIALIZING", "STOPPED"):
+    if fsm_state in ("INITIALIZING", "STOPPED", "OPENING_MODEL"):
         return MAV_STATE_STANDBY
-    if fsm_state in ("ANOMALY", "SENSOR_INVALID", "DEGRADED", "RESTARTING"):
+    if fsm_state in ("ANOMALY", "SENSOR_INVALID", "DEGRADED", "RESTARTING", "STALLED"):
         return MAV_STATE_CRITICAL
     return MAV_STATE_ACTIVE
 
@@ -171,7 +171,7 @@ def status_for_state(fsm_state: Optional[str]) -> int:
 def statustext_severity(fsm_state: str) -> int:
     if fsm_state in ("ANOMALY", "SUSPECTED_ANOMALY"):
         return MAV_SEVERITY_WARNING
-    if fsm_state in ("SENSOR_INVALID", "RESTARTING"):
+    if fsm_state in ("SENSOR_INVALID", "RESTARTING", "STALLED"):
         return MAV_SEVERITY_ERROR
     if fsm_state == "NORMAL":
         return MAV_SEVERITY_NOTICE

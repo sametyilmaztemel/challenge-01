@@ -245,7 +245,7 @@ class LogTailer(threading.Thread):
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "TinyAeroDashboard"
-    state: DashboardState = None  # set by make_server
+    state: Optional[DashboardState] = None  # set by make_server
 
     def log_message(self, fmt, *args):  # quiet
         pass

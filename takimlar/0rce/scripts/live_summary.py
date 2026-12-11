@@ -73,7 +73,7 @@ def summarize(path: Path) -> dict:
                                                                                   s.get("samples")),
         "hata": s.get("error"), "ozet_var": bool(s), "bozuk_satir": bad_lines,
         "kimlik": None if identity is None else {k: identity.get(k) for k in (
-            "board_model", "hostname", "kernel", "edgeai_version", "onnxruntime_version", "backend", "source")},
+            "board_model", "host_id", "kernel", "edgeai_version", "onnxruntime_version", "backend", "source")},
         "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz",
     }
 
