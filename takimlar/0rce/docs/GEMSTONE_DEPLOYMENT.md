@@ -168,9 +168,8 @@ Kaynak: `model/manifest.json` → `extra.tidl` (x86 derleyici raporu; **kartta d
 
 Ön ve son işleme (DC çıkarımı, normalizasyon, softmax, eşik, boşta kapısı, durum makinesi, şiddet yumuşatma,
 cihaz tabanı skoru, spektrum) CPU'dadır ([`ARCHITECTURE.md`](ARCHITECTURE.md) §6). 258 doğrulama penceresinde
-x86 emülasyonu ↔ CPU FP32 argmax uyumu: `logits` 0,992 (v1 ve v2), `severity_logits` 0,915 (kosinüs 0,975),
-`embedding` kosinüsü 0,974 (v2 şiddet/embedding değerleri orkestrasyon sırasında ölçüldü, dosyada yok;
-[`EXPERIMENTS.md`](EXPERIMENTS.md)). Eğitilmemiş yer tutucu modellerle yapılan ilk denemeler (11_00_08_00)
+x86 emülasyonu ↔ CPU FP32 argmax uyumu: `logits` 0,992 (v1 ve v2), `severity_logits` 0,915,
+`embedding` kosinüsü 0,974 (`benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`; [`EXPERIMENTS.md`](EXPERIMENTS.md)). Eğitilmemiş yer tutucu modellerle yapılan ilk denemeler (11_00_08_00)
 tarihsel kayıt olarak [`training/tidl/README.md`](../training/tidl/README.md)'dedir.
 
 ## 6. Sorun giderme

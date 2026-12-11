@@ -1,13 +1,15 @@
 """Command line interface.
 
     python -m tiny_aero evaluate  --test-dir test-seti --backend auto --allow-cpu-fallback
-    python -m tiny_aero replay    --input kayit.csv --backend cpu [--realtime]
+    python -m tiny_aero replay    --input test-seti/ornekler/ornek_0001.csv --backend cpu [--realtime]
     python -m tiny_aero live      --backend tidl [--seconds 60]           # ICM-20948 on /dev/spidev0.3
-    python -m tiny_aero synth     --mode vibration --seconds 10 --backend cpu
+    python -m tiny_aero synth     --mode vibration --seconds 10 --backend cpu   # sinusoid proxy: the UAV-trained
+                                  # classifier labels it impact_or_shock (docs/LIMITATIONS.md); demo/test only
     python -m tiny_aero benchmark --backend cpu --iterations 2000
     python -m tiny_aero info
 
 Live sensor input and replayed/synthetic input are always labelled with their source in the logs.
+The default backend is "auto" = TIDL only; off the board use --backend cpu (or --allow-cpu-fallback).
 """
 
 from __future__ import annotations
@@ -123,6 +125,13 @@ def cmd_live(a) -> int:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
     return 0
+
+
+def _windows_arg(v: str) -> int:
+    n = int(v)
+    if n <= 50:
+        raise argparse.ArgumentTypeError("--windows must be > 50 (the first 50 windows are warm-up)")
+    return n
 
 
 def cmd_selftest(a) -> int:
@@ -440,7 +449,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("profile", help="per-stage latency profile (preprocessing, inference, health, novelty, ...)")
     _add_model_args(p)
     p.add_argument("--out", default=None)
-    p.add_argument("--windows", type=int, default=2000)
+    p.add_argument("--windows", type=_windows_arg, default=2000, help="measured windows + 50 warm-up (> 50)")
     p.add_argument("--no-explain", action="store_true")
     p.set_defaults(func=cmd_profile)
 
@@ -451,4 +460,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
-    return int(a.func(a) or 0)
+    from .inference import BackendUnavailable
+
+    try:
+        return int(a.func(a) or 0)
+    except BackendUnavailable as exc:  # off the board: say what to do instead of a raw traceback
+        print(f"[tiny-aero] ERROR: {exc}\n[tiny-aero] TIDL yalnızca O1 kartında (root, Edge AI ortamı) vardır. "
+              "Kart dışında --backend cpu kullanın; değerlendirmede --allow-cpu-fallback geçiş yapar ve bunu "
+              "raporlar (ADR-0005).", file=sys.stderr)
+        return 2

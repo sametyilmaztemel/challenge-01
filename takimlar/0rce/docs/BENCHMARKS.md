@@ -40,10 +40,10 @@ Isınma turları (değerlendirmede 10, `benchmark` komutunda 50) ölçüme katı
 
 | Ortam | Ölçüm | Ort. (ms) | Medyan | p95 | p99 | Tepe RSS (MB) |
 |---|---|---|---|---|---|---|
-| Apple M2, macOS, onnxruntime 1.19.2 CPU (`tiny_aero benchmark`, 3000 tur, **v2**; `benchmarks/dogrulama_2026-12-09/gelistirme_makinesi_gecikme.json`) | geliştirme | 0,040 | 0,037 | 0,051 | 0,067 | 54,5 |
+| Apple M2, macOS, onnxruntime 1.19.2 CPU (`tiny_aero benchmark`, 3000 tur, **v2**; `benchmarks/dogrulama_2026-12-09/gelistirme_makinesi_gecikme.json`) | geliştirme | 0,036 | 0,036 | 0,041 | 0,052 | 54,6 |
 | ARM64 sunucu konteyneri, `calistir.py` (480 test penceresi, v1) | resmî betik | 0,092 | 0,085 | 0,111 | 0,187 | 47,3 |
-| ARM64 sunucu konteyneri, `calistir.py` (480 test penceresi, **v2**, üç çıkış tek çıkarımda) | resmî betik | 0,102 | 0,096 | 0,124 | 0,141 | 47,4 |
-| ARM64 sunucu konteyneri, 20 dk sentetik akış ×3 mod (450.000 örnek, 14.059 pencere; `benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json`) | uzun süreli | 0,126–0,127 | — | 0,145–0,147 | 0,162–0,171 | 45,4 |
+| ARM64 sunucu konteyneri, `calistir.py` (480 test penceresi, **v2**, üç çıkış tek çıkarımda) | resmî betik | 0,103 | 0,097 | 0,124 | 0,145 | 47,4 |
+| ARM64 sunucu konteyneri, 20 dk sentetik akış ×3 mod (**v1** model; 450.000 örnek, 14.059 pencere; `benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json`) | uzun süreli | 0,126–0,127 | — | 0,145–0,147 | 0,162–0,171 | 45,4 |
 | x86 TIDL emülasyonu (480 pencere, v1) | emülasyon | 2,40 | 2,30 | 3,15 | 3,42 | 63,5 |
 | x86 TIDL emülasyonu (480 pencere, **v2**) | emülasyon | 2,31 | 2,24 | 2,81 | 3,29 | 63,7 |
 | **O1 TIDL** | hedef ≤ 10 ms | kartta ölçülecek | | | | |

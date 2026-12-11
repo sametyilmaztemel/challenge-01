@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" font-family="DejaVu Sans, Arial, sans-serif" font-size="14">
+  <title>Tiny-Aero düzeneği: T3 Gemstone O1 üzerinde veri ve çıkarım akışı</title>
+  <rect width="960" height="360" fill="#ffffff"/>
+  <rect x="20" y="20" width="640" height="320" rx="10" fill="#f3f6fa" stroke="#4a5a70" stroke-width="2"/>
+  <text x="36" y="46" font-weight="bold" font-size="16">T3 Gemstone O1 (TI AM67A) — uzaktan erişim kartı</text>
+  <text x="36" y="66" fill="#4a5a70" font-size="12">Harici çevre birimi yok; internetsiz çalışır</text>
+  <rect x="40" y="100" width="150" height="90" rx="8" fill="#fff4e0" stroke="#c08020" stroke-width="2"/>
+  <text x="115" y="130" text-anchor="middle" font-weight="bold">ICM-20948</text>
+  <text x="115" y="150" text-anchor="middle" font-size="12">kart üstü IMU</text>
+  <text x="115" y="168" text-anchor="middle" font-size="12">375 Hz, ±8 g, ±2000 °/s</text>
+  <text x="115" y="215" text-anchor="middle" font-size="11" fill="#806010">öz-test uyarımı (ADR-0013)</text>
+  <line x1="190" y1="145" x2="240" y2="145" stroke="#4a5a70" stroke-width="2" marker-end="url(#a)"/>
+  <text x="215" y="137" text-anchor="middle" font-size="11">SPI</text>
+  <rect x="240" y="90" width="200" height="220" rx="8" fill="#e8f0fb" stroke="#3a6fb0" stroke-width="2"/>
+  <text x="340" y="114" text-anchor="middle" font-weight="bold">ARM Cortex-A53 (CPU)</text>
+  <text x="252" y="140" font-size="12">• SPI okuma iş parçacığı</text>
+  <text x="252" y="160" font-size="12">• pencereleme, doğrulayıcı</text>
+  <text x="252" y="180" font-size="12">• DC çıkarımı, normalizasyon</text>
+  <text x="252" y="200" font-size="12">• olay durum makinesi</text>
+  <text x="252" y="220" font-size="12">• sağlık, açıklama, yenilik</text>
+  <text x="252" y="240" font-size="12">• öğren ve izle, spektrum</text>
+  <text x="252" y="260" font-size="12">• JSONL olay kaydı</text>
+  <rect x="470" y="110" width="170" height="110" rx="8" fill="#e6f6ec" stroke="#2f8f5a" stroke-width="2"/>
+  <text x="555" y="136" text-anchor="middle" font-weight="bold">C7x / MMA (TIDL)</text>
+  <text x="555" y="158" text-anchor="middle" font-size="12">TinyMotionNet INT8</text>
+  <text x="555" y="176" text-anchor="middle" font-size="12">14/14 düğüm (derleyici)</text>
+  <text x="555" y="196" text-anchor="middle" font-size="11">sınıf + şiddet + gömme</text>
+  <line x1="440" y1="150" x2="470" y2="150" stroke="#4a5a70" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="470" y1="185" x2="440" y2="185" stroke="#4a5a70" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="470" y="245" width="170" height="60" rx="8" fill="#ffffff" stroke="#4a5a70" stroke-width="1.5"/>
+  <text x="555" y="270" text-anchor="middle" font-size="12">Pano (127.0.0.1)</text>
+  <text x="555" y="288" text-anchor="middle" font-size="11">yalnızca görselleştirme</text>
+  <line x1="440" y1="275" x2="470" y2="275" stroke="#4a5a70" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="720" y="110" width="220" height="190" rx="10" fill="#f7f7f7" stroke="#4a5a70" stroke-width="2"/>
+  <text x="830" y="136" text-anchor="middle" font-weight="bold">Geliştirici bilgisayarı</text>
+  <text x="732" y="164" font-size="12">• SSH terminali (komutlar,</text>
+  <text x="744" y="182" font-size="12">uyarım: stimulus.sh)</text>
+  <text x="732" y="206" font-size="12">• SSH tüneliyle pano</text>
+  <text x="744" y="224" font-size="12">(?view=demo)</text>
+  <text x="732" y="248" font-size="12">• ekran kaydı (demo)</text>
+  <text x="732" y="276" font-size="11" fill="#a03030">Çıkarım burada yapılmaz</text>
+  <line x1="640" y1="275" x2="720" y2="230" stroke="#4a5a70" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="680" y="238" text-anchor="middle" font-size="11">SSH</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5a70"/></marker></defs>
+</svg>

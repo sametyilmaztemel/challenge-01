@@ -70,8 +70,8 @@ ARM64 CPU FP32 0,802 (doğruluk 0,834); x86 TIDL INT8 emülasyonu 0,789 (doğrul
 3. mlp32 linear başlığa göre **zayıf bir farkla** seçildi (ortalama 0,813 ↔ 0,812; fark tohumlar arası
    standart sapmanın altında). Seçim kurala uygundur ama iki başlık pratikte eşdeğerdir.
 4. **INT8 kaybı şiddette daha büyük.** x86 emülasyonunda 258 doğrulama penceresinde `severity_logits` argmax
-   uyumu 0,915 (kosinüs 0,975), `logits` için 0,992; `embedding` kosinüsü 0,974 (orkestrasyon sırasında ölçüldü,
-   dosyada yok). `test-seti/` şiddet macro F1'i 0,802 → 0,789.
+   uyumu 0,915, `logits` için 0,992; `embedding` kosinüsü 0,974
+   (`benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`). `test-seti/` şiddet macro F1'i 0,802 → 0,789.
 5. Her motor için birer %5 ve %10 uçuşu olduğu için şiddet uçuş koşullarıyla karışabilir. Test uçuşu
    FAULT_M4_10'un pencerelerinin %32'si (60/187) "hafif" sayıldı.
 6. TIDL derlemesi: 1 alt-graf, 14/14 düğüm C7x'te (x86 derleyici raporu; kartta doğrulanmadı).

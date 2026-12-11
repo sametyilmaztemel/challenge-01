@@ -1,16 +1,21 @@
 # Tiny-Aero Edge AI
 
-T3 Gemstone O1'in kart üstü ICM-20948 IMU'sundan gelen 6 eksenli ivme/açısal hız verisini, tamamen kart
-üzerinde çalışmak üzere tasarlanmış ve sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, ONNX'te 24 bin
-parametre) ile **normal / anormal mekanik titreşim / darbe** olarak sınıflandıran, titreşim varsa **hasar şiddetini**
-(yok / hafif / ağır) aynı çıkarımda tahmin eden ve bunun üzerine sürekli **sağlık skoru, açıklanabilir alarm,
-bilinmeyen örüntü tespiti, sensör sağlığı, canlı spektrogram ve "öğren ve izle"** (makinenin kendi normalini
-etiketsiz öğrenip ondan sapmayı izleme) katmanları ekleyen, internet gerektirmeyen sistem sağlığı izleme
-uygulaması.
+Tiny-Aero, internet gerektirmeyen bir sistem sağlığı izleme uygulamasıdır. T3 Gemstone O1'in kart üstü
+ICM-20948 IMU'sundan gelen 6 eksenli ivme ve açısal hız verisini tamamen kart üzerinde işler.
 
-> **Durum:** Yazılım hazır. Gerçek O1 üzerinde doğrulama ve demo videosu donanım erişimi bekliyor
-> ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her
-> tabloda ortam açıkça yazılmıştır.
+- Sıfırdan eğitilmiş küçük bir zamansal CNN (TinyMotionNet, ONNX'te 24 bin parametre) her pencereyi
+  **normal / anormal mekanik titreşim / darbe** olarak sınıflandırır ve titreşim varsa aynı çıkarımda
+  **hasar şiddetini** (yok / hafif / ağır) tahmin eder.
+- Modelin üzerinde **sağlık skoru, açıklanabilir alarm, bilinmeyen örüntü tespiti, sensör sağlığı, canlı
+  spektrogram ve "öğren ve izle"** (makinenin kendi normalini etiketsiz öğrenip sapmayı izleme) katmanları çalışır.
+
+> **Durum:** Yazılım hazır; gerçek O1 erişimi bekleniyor ([docs/BLOCKERS.md](docs/BLOCKERS.md)). Aşağıdaki
+> sonuçlar O1 dışındaki ortamlarda ölçülmüştür ve her tabloda ortam yazılıdır.
+>
+> **Kartta henüz doğrulanmayanlar:** TIDL bölümlemesi ve gecikmesi (14/14 düğüm yalnızca derleyici raporunda);
+> resmî `calistir.py`'nin O1'de `basarili` vermesi; referans imajda numpy bulunması (`kurulum.sh` denetler);
+> uzaktan erişim kartında `/dev/spidev0.3` ve root erişimi; ICM-20948 öz-test tepkisinin büyüklüğü; sensör
+> filtrelerinin kartta gerçek davranışı; demo videosu.
 
 ## Problem ve kullanım senaryosu
 
@@ -20,7 +25,8 @@ aktüatör sürmez; yalnızca anomali olasılığı, olay durumu (NORMAL / SUSPE
 SENSOR_INVALID / UNKNOWN / DEGRADED) ve yapılandırılmış olay kaydı üretir.
 
 Uçta çalışmanın gerekçesi:
-- **Gecikme:** 375 Hz akışta her 85 ms'de bir pencere değerlendirilir. Buluta gidip gelme bu döngüye sığmaz.
+- **Gecikme:** 375 Hz akışta her 85 ms'de bir pencere değerlendirilir. Buluta gidip gelme ağ koşuluna bağlıdır
+  ve bu bütçeyi garanti edemez; bağlantı yoksa hiç çalışmaz.
 - **Bağlantı:** Sahadaki araç ya da makinede sürekli internet yoktur. Sistem kurulumdan sonra tamamen çevrimdışıdır.
 - **Bant genişliği ve gizlilik:** Ham 375 Hz × 6 kanal veri dışarı gönderilmez; yalnızca olaylar kaydedilir.
 - **Kaynak:** Model 98 KB'lık bir ONNX dosyası. x86 derleyici raporuna göre (TIDL 11_00_06_00) grafiğin
@@ -38,10 +44,13 @@ Uçta çalışmanın gerekçesi:
   doğrulanmadı ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md)). `live` komutu ODR bölücüsünü
   `manifest.sample_rate_hz` değerinden türetir.
 - **Montaj varsayımı:** Kart düz durur. Düzlem içindeki açı serbesttir, kart ters de takılabilir (ADR-0007).
-- **Demo düzeneği:** Uzaktan erişim kartı masada hareketsiz durur; karta dokunulamaz. Uyarım kart üstü IMU'nun
-  öz-testiyle ya da etiketli yazılım enjeksiyonuyla yapılır ([ADR-0013](docs/adr/0013-remote-board-demo.md),
-  [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0). Kendi kartı olan bir kurulum için fan/masa akışı aynı belgenin
-  §2–§4 bölümlerindedir.
+- **Demo düzeneği:** Takımın kendi kartı yok; demo organizatörün uzaktan erişim kartında yapılacak. Karta
+  dokunulamadığı için uyarım kart üstü IMU'nun öz-testiyle ya da etiketli yazılım enjeksiyonuyla verilir
+  ([ADR-0013](docs/adr/0013-remote-board-demo.md), [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0). Kartın fiziksel
+  yerleşimi (kamera olup olmadığı dahil) ilk oturumda öğrenilecek. Kart temin edilirse fan/masa akışı da hazırdır
+  (aynı belge, §2–§4).
+
+![Düzenek](docs/duzenek.svg)
 
 ## Kurulum ve çalıştırma
 
@@ -50,34 +59,45 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
+# 1) Kurulum ve değerlendirme (repo kök dizininden)
 # requirements.txt ve apt.txt bilerek boştur: çalışma zamanı yalnızca Python 3.10 standart kütüphanesi,
 # numpy ve referans ortamdaki TI onnxruntime'ı (TIDLExecutionProvider) kullanır. pip ile onnxruntime
-# kurmak TI paketini gölgeleyeceği için yapılmaz (docs/adr/0001). Model ve TIDL artefaktları repodadır.
-# (numpy'nin referans imajda bulunduğu kartta doğrulanacak; docs/BLOCKERS.md B4)
+# kurmak TI paketini gölgeleyeceği için yapılmaz (docs/adr/0001). kurulum.sh numpy/onnxruntime'ı denetler;
+# numpy yoksa yalnızca takımın sanal ortamına 'numpy<2' kurar. Model ve TIDL artefaktları repodadır.
 git clone https://github.com/sametyilmaztemel/challenge-01.git && cd challenge-01
 python3 olcum/kontrol.py --takim 0rce
+sudo python3 olcum/calistir.py --takim 0rce        # test-seti/ ile resmî değerlendirme (degerlendir.sh)
+```
 
-# Uygulamayı çalıştırma (kart üstü IMU ile canlı izleme; hızlandırıcı root ister)
-sudo su
+```bash
+# 2) Uygulamayı çalıştırma (kart üstü IMU ile canlı izleme; hızlandırıcı root ister).
+# Önce root kabuğu açın (sudo -i), sonra aşağıdakileri o kabukta çalıştırın:
 source /opt/t3-edgeai-env
-cd takimlar/0rce
+cd challenge-01/takimlar/0rce
 PYTHONPATH=src python3 -m tiny_aero info                                # TIDLExecutionProvider listede mi?
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 #   isteğe bağlı çevrimdışı pano: PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/canli.jsonl
-#   tek komutla canlı izleme + pano: sudo bash scripts/demo.sh (docs/DEMO_GUIDE.md)
-#   tüm kart doğrulama ölçümleri tek komutla: sudo bash scripts/board_day.sh → benchmarks/o1_<tarih>/ (ADR-0012)
-#   uzaktan erişim kartında demo: sudo bash scripts/demo_remote.sh + bash scripts/stimulus.sh square 8 (ADR-0013)
-#   uzaktan oturum (1 saat, temiz imaj): sudo bash scripts/remote_session.sh → ölçüm + demo provası + sonuç paketi
-# Öğren ve izle (ADR-0009): makine normal çalışırken 60 s öğren, sonra tabanla canlı izle
+#   tek komutla canlı izleme + pano: bash scripts/demo.sh (docs/DEMO_GUIDE.md)
+#   tüm kart doğrulama ölçümleri: bash scripts/board_day.sh → benchmarks/o1_<tarih>/ (ADR-0012)
+#   uzaktan erişim kartında demo: bash scripts/demo_remote.sh + (2. terminal) bash scripts/stimulus.sh square 8
+#   uzaktan oturum (1 saat, temiz imaj): bash scripts/remote_session.sh → ölçüm + demo provası + sonuç paketi
+# Öğren ve izle (ADR-0009): makine normal çalışırken öğren, sonra tabanla canlı izle. Uzaktan demoda kart
+# hareketsiz olduğu için 30 s ve --ignore-idle-gate kullanılır (demo_remote.sh bunu kendisi yapar).
 PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl          # → device_baseline.json
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --baseline device_baseline.json --log /tmp/canli.jsonl
-
-# test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim 0rce
 ```
 
-Diğer komutlar: `replay --input kayit.csv` (kayıtlı veri), `record --out kayit.csv --label normal`
+```bash
+# 3) Kart olmadan (geliştirme makinesi, Linux/macOS, Python 3.10): CPU ile aynı değerlendirme.
+#    Jüri yolu değildir; sonuç CPU FP32'dir ve sonuc.json'da tidl_aktif=0 yazar.
+python3.10 -m venv /tmp/ta && /tmp/ta/bin/pip install "numpy<2" onnxruntime
+cd challenge-01/takimlar/0rce && mkdir -p /tmp/ta-out
+PATH=/tmp/ta/bin:$PATH TAKIM_DIZINI=$PWD TEST_SETI=$PWD/test-seti CIKTI_DIZINI=/tmp/ta-out bash degerlendir.sh
+cat /tmp/ta-out/sonuc.json
+```
+
+Diğer komutlar (kart dışında `--backend cpu` ekleyin): `replay --input test-seti/ornekler/ornek_0001.csv`
+(kayıtlı veri; CSV biçimi `t,ax,ay,az,gx,gy,gz`, SI birimleri), `record --out kayit.csv --label normal`
 (kart üstü ham kayıt), `benchmark --backend tidl` (gecikme ölçümü). Canlı kaynak her zaman `icm20948-spi`,
 kayıt oynatma `csv-replay:<dosya>` olarak etiketlenir; ikisi asla karıştırılmaz. Pano yalnızca `icm20948`
 ile başlayan kaynağı CANLI gösterir (izin listesi); oynatma ve sentetik akış hiçbir zaman CANLI görünmez.
@@ -88,8 +108,9 @@ ya da firmware uyumsuzluğunda, CPU'ya geçer. Bu geçiş stderr'e, `sonuc_meta.
 `ek_metrikler.tidl_aktif=0` alanına açıkça yazılır; sessiz geri dönüş yoktur. Yalnızca TIDL ile çalıştırmak
 için: `TINY_AERO_BACKEND=tidl`. TIDL etkin olduğunda aynı pencereler FP32 CPU ile de çalıştırılır ve uyum
 oranı (`tidl_cpu_argmax_uyumu`) raporlanır. Bu oran INT8 çıktısının FP32 referansla tutarlılığını gösterir.
-Hızlandırıcı kullanımının kanıtı: `sonuc_meta.json` → `backend.session_providers` içinde
-`TIDLExecutionProvider`, 14/14 düğümlü `allowedNode.txt` ve sıfırdan büyük `tidl_cpu_max_logit_farki`.
+Hızlandırıcı kullanımının kanıtı kartta alınacaktır: `sonuc_meta.json` → `backend.session_providers` içinde
+`TIDLExecutionProvider`, `ek_metrikler.tidl_aktif=1` ve 14/14 düğümlü `allowedNode.txt`. (`tidl_cpu_max_logit_farki`
+INT8 ile FP32 arasındaki farkı gösterir; x86 emülasyonunda da sıfırdan büyüktür, tek başına C7x kanıtı değildir.)
 
 ## Model
 
@@ -110,12 +131,13 @@ Hızlandırıcı kullanımının kanıtı: `sonuc_meta.json` → `backend.sessio
 - **Görev türü:** Çok değişkenli zaman serisi sınıflandırma. Sınıflar `normal`, `abnormal_vibration`,
   `impact_or_shock`. Sensör arızaları (donma, doyma, zaman damgası boşluğu) modelden bağımsız, kural tabanlı
   bir doğrulayıcıyla tespit edilir ve model başarımına katılmaz.
-- **Başarım metriği ve gerekçesi:** **Macro F1.** Anomali sınıflarının her biri, normal sınıfla aynı ağırlıkta
-  sayılır. Gerçek kullanımda anomaliler azınlıktadır ve kaçırılan bir anomali (false negative) yanlış alarmdan
-  pahalıdır; yalnızca doğruluk (accuracy) yüksek sınıf payını ödüllendirip azınlık sınıftaki hatayı gizler.
-  Darbe sınıfı yarı sentetik olduğu için `ek_metrikler.gercek_veri_macro_f1`, yalnızca gerçek veride
-  (normal ↔ titreşim) ayrıca raporlanır. Balanced accuracy, anomali duyarlılığı ve yanlış alarm oranı da
-  `ek_metrikler` içindedir.
+- **Başarım metriği ve gerekçesi:** **Macro F1** (sonuçlar görülmeden önce seçildi). Her sınıfın F1'i eşit
+  ağırlıkla ortalanır; böylece gerçek kullanımda azınlıkta olan anomali sınıfları normal sınıf kadar sayılır ve
+  her sınıfta hem kaçırılan anomali (duyarlılık) hem yanlış alarm (kesinlik) cezalandırılır. Yalnızca doğruluk
+  (accuracy) yüksek sınıf payını ödüllendirip azınlık sınıftaki hatayı gizlerdi. Kaçırılan anomalinin maliyeti
+  ayrıca `ek_metrikler.anomaly_recall` ve `false_positive_rate` ile raporlanır. Darbe sınıfı yarı sentetik
+  olduğu için **gerçek veri macro F1** (normal ↔ titreşim, `ek_metrikler.gercek_veri_macro_f1`) ana sonuçla
+  yan yana verilir.
 - **Eğitim verisi:** UAV-FD (Baldini vd., ICUAS 2023; Zenodo, CC BY 4.0). Gerçek altı rotorlu İHA, ArduPilot,
   18 uçuş: 6 hatasız, 12 tanesi bir motorda %5/%10 kırık pervane kanadıyla. IMU ≈387 Hz, havadaki bölüm ESC
   devrinden seçildi, 375 Hz'e anti-alias filtreli yeniden örneklendi, 128 örneklik pencerelere bölündü.
@@ -146,10 +168,12 @@ Hızlandırıcı kullanımının kanıtı: `sonuc_meta.json` → `backend.sessio
   | C7x/MMA (TIDL, 1 alt-graf) | ONNX grafiğinin **14/14 düğümü**: 3× Conv(+ReLU füzyonu), 2× MaxPool, GlobalAveragePool, Flatten, sınıflandırma Gemm(96→3), şiddet başlığı Gemm(96→32)–ReLU–Gemm(32→3); `embedding` çıkışı da aynı alt-graftan gelir |
   | ARM Cortex-A53 CPU | SPI sensör okuma (ayrı iş parçacığı), halka tampon/pencereleme, kural tabanlı doğrulayıcı, ivme DC çıkarımı + normalizasyon, softmax, UNKNOWN eşiği ve boşta kapısı, olay durum makinesi, şiddet yumuşatma, sağlık/bilinmeyen örüntü katmanları, cihaz tabanı ("öğren ve izle") skoru, spektrum hesabı, JSONL kayıt |
 
-  Kart üzerindeki gerçek bölümleme ve gecikme henüz ölçülmedi (BLOCKED). Sentetik "masada duran kart"
-  vekilinde model tek başına pencereleri titreşim olarak sınıflar; durağan durumda NORMAL kararı modelden
-  değil kural tabanlı boşta kapısından gelir ve çıktıda `idle` olarak ayrıca etiketlenir
-  ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
+  Kart üzerindeki gerçek bölümleme ve gecikme henüz ölçülmedi (kart erişimi bekleniyor).
+
+  **Önemli sınırlama:** Sentetik "masada duran kart" vekilinde model tek başına pencereleri titreşim olarak
+  sınıflar. Hareketsiz kartta NORMAL kararı modelden değil, kural tabanlı boşta kapısından gelir ve çıktıda
+  `idle` olarak ayrıca etiketlenir ([docs/LIMITATIONS.md](docs/LIMITATIONS.md)). Uzaktan demonun ana sinyalinin
+  sınıflandırıcı değil "öğren ve izle" olmasının nedeni budur (aşağıda "Demo videosu").
 - **Hazır model kullanıldıysa:** Kullanılmadı; model sıfırdan eğitildi.
 
 ## Sonuçlar
@@ -164,23 +188,27 @@ alanı sonradan eklenmiştir). Şiddet satırları ve v2 yeniden koşusu:
 
 | | ARM64 sunucu, Ubuntu 22.04 konteyner, resmî `calistir.py`, internetsiz, CPU FP32 | x86 sunucu, TI TIDL 11_00_06_00 **emülasyonu**, INT8 | **T3 Gemstone O1** |
 |---|---|---|---|
-| Macro F1 (3 sınıf) | **0,9500** | **0,9499** | kartta ölçülecek |
-| Gerçek veri macro F1 (normal ↔ titreşim) | 0,9249 | 0,9249 | kartta ölçülecek |
+| Macro F1 (3 sınıf; resmî `metrik_degeri`) | **0,9500** | **0,9499** | kartta ölçülecek |
+| **Gerçek veri macro F1** (normal ↔ titreşim; yalnızca gerçek uçuş verisi) | **0,9249** | **0,9249** | kartta ölçülecek |
 | Hasar şiddeti macro F1 (yok / hafif / ağır; 320 gerçek örnek, v2) | 0,802 | 0,789 | kartta ölçülecek |
 | Hasar şiddeti doğruluk (320 gerçek örnek, v2) | 0,834 | 0,825 | kartta ölçülecek |
-| FPS | 8614 | (emülasyon, anlamsız) | kartta ölçülecek |
-| Gecikme ortalama / p95 (ms) | 0,092 / 0,111 | (emülasyon, anlamsız) | kartta ölçülecek |
+| FPS (yalnızca model çıkarımı) | 8614 | (emülasyon, anlamsız) | kartta ölçülecek |
+| Gecikme ortalama / p95 (ms; yalnızca model çıkarımı, v1) | 0,092 / 0,111 | (emülasyon, anlamsız) | kartta ölçülecek |
 
 - Sınıf bazında F1 (CPU): normal 0,927, titreşim 0,923, darbe 1,000. Karışıklık matrisi: normal 153/7/0,
   titreşim 17/143/0, darbe 0/0/160.
+- **Darbe sınıfı hakkında:** test darbeleri, eğitimdekiyle aynı yarım sinüs şok üretecinden (farklı parametre
+  aralıklarıyla) gelir; 160 test darbesinin 66'sı aynı gerçek taban pencereyi paylaşır. Bu yüzden darbe F1'i
+  (1,000) bir üst sınırdır ve gerçek dünyada darbe tespitinin kanıtı sayılmamalıdır. Gerçek veri başarımı
+  **0,925**'tir.
 - **FP32 ↔ INT8:** macro F1 farkı ≈0,00005 (0,005 yüzde puanı); pencere bazında argmax uyumu 0,983. 8-bit kuantalama başarımı korudu.
 - **v2 (çok çıkışlı) model:** resmî betik 2026-12-10'da v2 ile yeniden çalıştırıldı (ARM64 CPU `basarili`).
   Sınıflandırma sonucu değişmedi (macro F1 0,949951 CPU / 0,949904 TIDL emülasyonu); üç çıkışın tek çıkarımda
-  hesaplandığı bu koşuda FPS 7662, gecikme ort. / p95 0,102 / 0,124 ms. Şiddet etiketleri `etiketler.csv` →
+  hesaplandığı bu koşuda FPS 7600, gecikme ort. / p95 0,103 / 0,124 ms (yalnızca model çıkarımı). Şiddet etiketleri `etiketler.csv` →
   `grup` sütunundaki uçuş kimliğinden türetilir; yarı sentetik darbe örnekleri şiddete katılmaz. Şiddette
   INT8 kaybı sınıflandırmadan büyüktür (0,802 → 0,789; [docs/LIMITATIONS.md](docs/LIMITATIONS.md)).
-- **Kaynak kullanımı (ARM64 CPU, 1 iş parçacığı):** tepe RSS 45–47 MB. 20 dakikalık sentetik akış (450.000
-  örnek, 14.059 pencere) üç modda koşturuldu; bellek sabit kaldı, örnek kaybı ya da kuyruk taşması olmadı
+- **Kaynak kullanımı (ARM64 CPU, 1 iş parçacığı):** tepe RSS 45–47 MB. 20 dakikalık sentetik akış (v1 model;
+  450.000 örnek, 14.059 pencere) üç modda koşturuldu; bellek sabit kaldı, örnek kaybı ya da kuyruk taşması olmadı
   ([`benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json`](benchmarks/dogrulama_2026-12-09/uzun_sureli_akis_arm64.json)).
 
 ### Bilimsel bulgular (doğrulama verisi; ayrıntı ve komutlar [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md))
@@ -203,8 +231,8 @@ ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerç
 
 | Katman | Ne yapar | Doğrulama sonucu |
 |---|---|---|
-| Olay durum makinesi | Histerezisli NORMAL / ŞÜPHELİ / ANOMALİ / SENSÖR GEÇERSİZ / BİLİNMEYEN | Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY; arıza uçuş boyunca mevcut olduğundan bu bir tespit gecikmesi değildir. Sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu |
-| Sağlık skoru (0–100) ve sağlık uyarısı | Zamana dayalı, aykırıya dayanıklı sürekli şiddet göstergesi + eğilim (puan/dk); kademeli düşüşte "sağlık uyarısı" | Eşikler yalnızca eğitim uçuşlarından; sağlam doğrulama uçuşunda yanlış uyarı 0. Sentetik kademeli bozulmada uyarı ilk alarmdan **sonra** geldi (ilk ANOMALY 92,07 s, arıza karışımı %26,7; uyarı 94,89 s); öncü süre iddia edilmez |
+| Olay durum makinesi | Histerezisli NORMAL / SUSPECTED_ANOMALY / ANOMALY / SENSOR_INVALID / UNKNOWN / DEGRADED | Arızalı doğrulama uçuşlarında akış başlar başlamaz (ilk 2 pencere, 0,42 s) ANOMALY; arıza uçuş boyunca mevcut olduğundan bu bir tespit gecikmesi değildir. Sağlam doğrulama uçuşunda 43 s'de 1 yanlış alarm epizodu |
+| Sağlık skoru (0–100) ve sağlık uyarısı | Zamana dayalı, aykırıya dayanıklı sürekli şiddet göstergesi + eğilim (puan/dk); kademeli düşüşte "sağlık uyarısı" | Eşikler yalnızca eğitim uçuşlarından; sağlam doğrulama uçuşunda yanlış uyarı 0. Sentetik kademeli bozulmada uyarı ilk alarmdan **sonra** geldi (geçişteki ilk ANOMALY 92,07 s, arıza karışımı %26,7; uyarı 94,89 s; geçiş başlamadan önce 24,49 s'de bir yanlış alarm epizodu da var); öncü süre iddia edilmez |
 | Açıklanabilir alarm | Alarm anında: kararın en duyarlı olduğu sensör/eksen, model hangi frekans bandına dayanıyor, olay pencerenin neresinde; Türkçe tek cümle | Model, doğru tahmin edilen titreşim pencerelerinin %62,8'inde (1711/2726) ve normal pencerelerin %76,2'sinde (642/843) en çok 95–140 Hz'e (rotor bandı) dayanıyor; bu arızaya özgü bir imza değildir. Sentetik enjekte darbelerde (n=600) yön sinyal enerjisiyle %99,2, model örtmesiyle %40,3 doğru (şans %33) |
 | Bilinmeyen örüntü | Modelin eğitimde görmediği örüntüler (bant enerjilerinde Mahalanobis + 4 pencere doğrulaması) | Sentetik gürültü patlamalarının %99,6'sı, tek eksen donmasının %76'sı yakalanıyor. CNN'in "normal" sandığı gürültü patlamalarının %98,8'i işaretleniyor |
 | Sensör sağlığı | Donma, doyma, zaman boşluğu, geçersiz değer (kural); boştayken jiroskop sapma/kayma izleme | Sentetik bozulmalarda tüm sensör grubunun donması, doyma ve zaman boşluğu %100; tek eksen donmasını kural yakalamıyor (bilinmeyen örüntü katmanı %76). Jiroskop sapma/kayması sentetik testlerde %5 hata payıyla ölçülüyor |
@@ -217,7 +245,7 @@ ve doğrulama aynı kodu kullanır. Tüm sayılar doğrulama verisinden ve gerç
 | Öğren ve izle (cihaz tabanı) | `learn` makinenin kendi normalini etiketsiz öğrenir (32 bant enerjisi özniteliği, Ledoit-Wolf kovaryans, Mahalanobis skoru, eşik = 99,5. yüzdelik × 1,5); `live --baseline` sapmayı `DEVICE_ANOMALY` epizotları olarak kaydeder (4 ardışık pencere). Sınıflandırıcının kararını değiştirmez | Öznitelik türü yalnızca eğitim uçuşlarında seçildi (bant enerjisi). Test (bir kez): diğer sağlam uçuşta yanlış alarm 0, pencere AUROC 0,937; sabit eşikte M4 arızalı uçuşlarda alarm süresi düşük (%5,8 / %2,4). Sentetik masa senaryosunda (60 s öğrenme) ×3 + 2× harmonik dengesizlik 5/5 tohumda 0,39 s'de, ×1,5 5/5'te yakalandı; ×1,25 yakalanmadı; değişiklik öncesi 10 dk'da yanlış alarm 0 |
 | Güven kalibrasyonu | Sıcaklık ölçekleme (doğrulamada uyduruldu; ADR-0010). "%90 emin" çıktısının gerçekten ~%90 doğru olup olmadığını ölçer | Model az emin çıktı (T = 0,671). `test-seti/` ECE 0,061 → 0,016; sınıf kararları değişmez. Çalışma zamanı kararları kalibrasyonsuz olasılıkla doğrulandığı için şimdilik çevrimdışı analiz; `degerlendir.sh` ECE/Brier'i raporlar |
 | Arızalı motorun konumu (araştırma) | "Hangi motor?" sorusu; yönü koruyan ayrı CNN, sabit montaj varsayımı (ADR-0011) | Şiddetler arası iki katta macro F1 0,703 / 0,420 (ort. 0,561; şans 0,20); önceden konan 0,6 eşiğinin altında, **ürüne eklenmedi** |
-| Aşama aşama gecikme profili | `python -m tiny_aero profile`: ön işleme, çıkarım, sağlık, yenilik, spektrum, açıklama süreleri ayrı ayrı | Pencere başına toplam 0,42 ms (geliştirme makinesi) / 1,48 ms (ARM64 sunucu); bütçe 85,3 ms. Kartta TIDL ile ölçülecek |
+| Aşama aşama gecikme profili | `python -m tiny_aero profile --backend cpu`: ön işleme, çıkarım, sağlık, yenilik, spektrum, açıklama süreleri ayrı ayrı | Pencere başına **tüm boru hattı** 0,42 ms (geliştirme makinesi) / 1,48 ms (ARM64 sunucu); yukarıdaki 0,09–0,10 ms yalnızca model çıkarımıdır. Bütçe 85,3 ms. Kartta TIDL ile ölçülecek |
 | Canlı spektrogram | Pencere başına ivme ve jiroskop güç spektrumu (DC çıkarılmış, Hann, 48 bant, 0–187,5 Hz), en fazla 4 Hz'de `spectrum` kaydı; yalnızca gösterim, karar vermez | Birim testleri (sinüs doğru bantta); kartta doğrulanmadı |
 
 Çevrimdışı pano (`python -m tiny_aero.dashboard`) bu katmanları gösterir ("Hasar şiddeti", "Öğren ve izle" ve
@@ -228,22 +256,53 @@ erişimiyle birlikte eklenecektir. Ölçüm kategorileri: [docs/BENCHMARKS.md](d
 
 ## Demo videosu
 
-Henüz çekilmedi. Bağlantı burada ve başvuru formunda paylaşılacak.
+Henüz çekilmedi. Bağlantı burada ve başvuru formunda paylaşılacak (30–90 s, tek çekim, kurgusuz).
 
-Takımın kendi kartı yok. Demo, organizatörün ücretsiz uzaktan erişim kartında çekilecek; forumdaki resmî cevaba
-göre bunun bir kısıtı yok ([/t/1049](https://community.t3gemstone.org/t/1049)). Resmî "Uzaktan Erişim" ve
-"Katılım" sayfaları ise hâlâ demonun takımın kendi düzeneğiyle çekileceğini yazıyor ve forum cevabı henüz SSS'ye
-eklenmedi; organizatörden yazılı teyit istenecek ([docs/BLOCKERS.md](docs/BLOCKERS.md) B9). Uzaktaki karta dokunulamadığı
-için uyarım, kart üstü ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm elemanını kendisi saptırır,
-kart hareket etmez. Yedek olarak gerçek akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük
-bir bantla adlandırılır ve fiziksel arıza diye sunulmaz ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
-Demonun ana sinyali, kartın dinlenme normalinden sapmayı izleyen "öğren ve izle" katmanıdır. Çekim planı:
-[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0. Test setindeki uçuş verileri eğitimde kullanılmamıştır.
+**Nerede:** Takımın kendi kartı yok. Demo, organizatörün ücretsiz uzaktan erişim kartında çekilecek. Forumdaki
+resmî cevaba göre bunun bir kısıtı yok ([/t/1049](https://community.t3gemstone.org/t/1049)). Ancak resmî
+"Uzaktan Erişim" ve "Katılım" sayfaları hâlâ demonun takımın kendi düzeneğiyle çekileceğini yazıyor ve cevap
+henüz SSS'ye eklenmedi. Organizatörden aynı başlıkta yazılı teyit istendi ([docs/BLOCKERS.md](docs/BLOCKERS.md) B9).
+
+**Nasıl:** Uzaktaki karta dokunulamadığı için uyarım, kart üstü ICM-20948'in kendi **öz-testi** ile yapılır.
+Sensör ölçüm elemanını kendisi saptırır; kart hareket etmez ve bu bir mekanik arıza değildir. Yedek olarak gerçek
+akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük bir bantla adlandırılır
+([ADR-0013](docs/adr/0013-remote-board-demo.md), [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0).
+
+**Video neyi gösterir, neyi göstermez:**
+- Gösterir: gerçek ICM-20948 verisinin O1 üzerinde, TIDL hızlandırıcısında gerçek zamanlı işlendiğini (kimlik
+  satırları, `TIDLExecutionProvider`, veri tazeliği); kartın dinlenme normalinden sapmanın "öğren ve izle"
+  katmanınca saniyenin altında yakalanıp uyarım kapanınca sona erdiğini.
+- Göstermez: gerçek mekanik arıza teşhisini. Öz-test sırasında sınıflandırıcının verdiği etiket bir İHA arızası
+  teşhisi olarak yorumlanmamalıdır. Sınıflandırıcının başarımı yukarıdaki test seti sonuçlarıdır.
+- Henüz bilinmeyen: öz-test tepkisinin büyüklüğü (veri sayfası değer vermiyor; ilk oturumda ölçülecek) ve kartı
+  gösteren bir kamera olup olmadığı. Akış şu an yalnızca simülasyonda denendi
+  (`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
+
+**Test verisinin avantaj sağlamadığının kanıtı:**
+- Bölme uçuş bazlıdır: test uçuşları (NO_FAULT5, NO_FAULT6, M4 motoru) eğitimde ve doğrulamada hiç yoktur;
+  bölme hash'leri `model/manifest.json` → `extra.dataset_sha256`'dadır.
+- Test örnekleri model eğitilmeden önce sabitlenmiş tohumlarla seçildi; seçim kuralları sonuçlardan önce
+  yazıldı (ADR-0006/0007).
+- Test setine dondurulmuş modelden önceki tek erişim kayıtlıdır ve hiçbir karar için kullanılmadı
+  ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) erişim kaydı).
+- Videodaki canlı sensör akışı modelin hiç görmediği yeni veridir.
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Aynı temadaki daha önceki kişisel bir çalışma yalnızca kavramsal
-referans olarak kullanıldı; kod, model ya da veri alınmadı.
+Proje bu yarışma için geliştirilmiştir. Geliştiricinin aynı adı taşıyan önceki kişisel "Tiny-Aero" çalışması yalnızca
+kavramsal referans olarak kullanıldı; kod, model ya da veri alınmadı.
+
+**Özgün katkılar** (literatürde ilk olma iddiası yoktur; bu projede tasarlanıp ölçülenler):
+- Kart üstü IMU için 375 Hz'de çalışan, tamamı (14/14 düğüm) TIDL'ye derlenen küçük bir CNN ve aynı çıkarımda
+  ek maliyetsiz **hasar şiddeti** başlığı (ADR-0008).
+- **Uçuş bazlı ayrımın** pencere bazlı ayrıma göre başarımı ne kadar şişirdiğinin deneyle gösterilmesi
+  (0,946 → 0,641 RF; 0,959 → 0,775 CNN).
+- Montaja dayanıklılığın önceden yazılmış bir kuralla model seçimine katılması (ADR-0007).
+- Makinenin normalini etiketsiz öğrenen **"öğren ve izle"** katmanı (ADR-0009) ve modelin üzerinde sağlık,
+  açıklama, bilinmeyen örüntü katmanları; hepsinin doğrulama protokolleri sonuçlardan önce yazıldı.
+- Kartı olmayan bir katılımcı için uzaktan erişim kartında dürüst bir demo: sensörün **kendi öz-testiyle**
+  uyarım, kod düzeyinde zorunlu etiketleme ve otomatik prova (ADR-0013).
+- Başarısız ya da eşik altı kalan denemelerin de raporlanması (arızalı motor konumu, ADR-0011).
 
 ## Kullanılan yapay zekâ araçları
 

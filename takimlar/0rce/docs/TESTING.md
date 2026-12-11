@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-10 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`):
+2026-12-11 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`):
 
 | Dosya | Sonuç |
 |---|---|

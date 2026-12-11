@@ -211,8 +211,8 @@ FAULT_M4_5 0,804, FAULT_M4_10 0,679. Ağır hasarın hafif sayılması baskın h
 | ARM64 CPU FP32, resmî `calistir.py` | 0,802 | 0,834 | 0,937 / 0,715 / 0,755 |
 | x86 TIDL INT8 emülasyonu | 0,789 | 0,825 | 0,935 / 0,686 / 0,747 |
 
-INT8 paritesi (x86 emülasyonu, 258 doğrulama penceresi; orkestrasyon sırasında ölçüldü, dosyada yok):
-`logits` argmax uyumu 0,992, `severity_logits` argmax uyumu 0,915 (kosinüs 0,975), `embedding` kosinüsü 0,974.
+INT8 paritesi (x86 emülasyonu, 258 doğrulama penceresi; `benchmarks/dogrulama_2026-12-09/tidl_karisik_hassasiyet.json`, "int8 (deployed)"):
+`logits` argmax uyumu 0,992, `severity_logits` argmax uyumu 0,915, `embedding` kosinüsü 0,974.
 
 ## Öğren ve izle: cihaz tabanı (ADR-0009; `training/validate_baseline.py`)
 
