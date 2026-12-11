@@ -287,3 +287,22 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
   veri F1 0,8938 → 0,7900; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62. Kartta titreşim altında karşılaştırılmalıdır.
 - **Boşta kapısı marjı** (`bosta_kapisi_marj.json`, sentetik): sınıflandırıcı tek başına tüm hücrelerde %100 titreşim
   der; boşta kapısı 25–35 Hz'de 0,15–0,2 m/s² genlikte bozulur. Gerçek O1'nin masasında bozulmadı (Bölüm 4.8).
+
+### 4.10 Genelleme iyileştirme denemesi (ADR-0021; ön kayıtlı, test verisine dokunulmadı)
+
+Aynı beş LOMO katında üç aday önceden kaydedildi: (A) uçuş başına etiketsiz BatchNorm uyarlaması (AdaBN), (B) uçuş
+düzeyi artırım (kazanç, zaman ölçekleme, bant sınırlı gürültü), (C) mixup. Karar kuralı: gerçek veri F1 (2 sınıf)
+ortancasında en az +0,05, hiçbir katta 0,05'ten fazla düşüş yok, alan içi 3 sınıf F1'de en çok 0,01 düşüş.
+
+| Kat | Taban | (A) AdaBN | (B) artırım | (C) mixup |
+|---|---|---|---|---|
+| M1 | 0,4807 | 0,3189 | 0,6531 | 0,4940 |
+| M2 | 0,5613 | 0,2815 | 0,6170 | 0,5165 |
+| M3 | 0,8437 | 0,4245 | 0,8342 | 0,8294 |
+| M5 | 0,7440 | 0,2960 | 0,7342 | 0,7631 |
+| M6 | 0,7399 | 0,3507 | 0,7707 | 0,7329 |
+| **Ortanca** | **0,7399** | 0,3189 | 0,7342 | 0,7329 |
+
+Üç aday da kuralı geçemedi; jüri modeli değişmedi. (B) en kötü iki katı belirgin iyileştirdi ama ortancayı
+yükseltmedi. AdaBN her katta zarar verdi; keşif amaçlı bir kontrol, BatchNorm istatistikleri eğitim uçuşlarından
+yeniden kestirildiğinde de aynı düşüşü gösterdi. Tek tohum (`benchmarks/dogrulama_2026-12-13/genelleme_lomo.json`).

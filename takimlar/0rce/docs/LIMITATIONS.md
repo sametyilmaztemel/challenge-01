@@ -127,7 +127,8 @@
    F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437); havuzlanmış
    OOF resmî tanımla 0,4585 [0,4466–0,6959]. Test değeri 0,9249 aralığın üstünde: test motoru elverişli, 0,925
    beklenen genellemeyi iyimser gösterir. Uçuştan uçuşa değişkenlik motordan motora değişkenlik kadar büyük
-   (NO_FAULT1 iki katta da ~%45 doğru). Testteki pencere düzeyi bootstrap aralıkları (gerçek veri F1 [0,8937–0,9529])
+   (NO_FAULT1 iki katta da ~%45 doğru). Ön kayıtlı üç iyileştirme denemesi (ADR-0021: AdaBN, uçuş düzeyi artırım, mixup) bu aralığı
+   yükseltmedi (2 sınıf ortanca 0,3189 / 0,7342 / 0,7329; hepsi olumsuz). Testteki pencere düzeyi bootstrap aralıkları (gerçek veri F1 [0,8937–0,9529])
    bağımlı pencereleri bağımsız saydığı için dardır (`benchmarks/dogrulama_2026-12-12/lomo_cv.json`,
    `guven_araliklari.json`).
 28. **Gerçek O1'de yoklamalı okuma zaman boşlukları üretiyor.** 15 dakikalık TIDL testinde (kart hareketsiz) etkin

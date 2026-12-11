@@ -314,6 +314,11 @@ veri F1 ortancası resmî tanımla 0,56, 2 sınıf görünümüyle 0,74. Hasar �
 (test 0,802 aralığın üst ucunda); şiddet başlığı uçuş kimliğinden ayrıştırılamadı (negatif kontrol: üç sağlam uçuş
 gömmeden dengeli doğruluk 0,7219 ile ayrılıyor, şans 0,333; [`siddet_kontrolleri.json`](benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json)).
 
+**İyileştirme denemesi (ADR-0021, ön kayıtlı, test kullanılmadı):** uçuş başına AdaBN, uçuş düzeyi artırım ve mixup
+denendi; LOMO 2 sınıf ortancası 0,7399 → 0,3189 / 0,7342 / 0,7329. Üçü de önceden yazılan kuralı (+0,05) geçemedi, jüri
+modeli değişmedi. Uçuş düzeyi artırım en kötü iki katı iyileştirdi (0,48 → 0,65, 0,56 → 0,62) ama ortancayı yükseltmedi
+([`docs/adr/0021-generalisation-lomo.md`](docs/adr/0021-generalisation-lomo.md)).
+
 **Başka bir drone (DronePropA, Quanser QDrone 2; ADR-0018 ve ADR-0019):** ön kayıtlı protokollerle, hiç eğitim ya da
 ayar yapılmadan.
 - İlk deney (ADR-0018; drone 1, hız SP1, 60 dosya): sınıflandırıcının pencere AUROC değeri 0,475 / 0,481 (IMU 1 /
