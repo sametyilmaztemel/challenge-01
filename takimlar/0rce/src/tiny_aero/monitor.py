@@ -82,6 +82,7 @@ class Monitor:
         self.severity_state: Optional[Dict[str, Any]] = None
         # device baseline (ADR-0009)
         self.device = None
+        self.device_scores_idle = False
         if device_baseline is not None and Path(device_baseline).is_file():
             from .baseline import DeviceAnomalyMonitor, DeviceBaseline
 
@@ -92,6 +93,7 @@ class Monitor:
                     raise ValueError("device baseline was learned with a different model (embedding features)")
             self.device = DeviceAnomalyMonitor(bl, feature_fn=None if bl.kind == "bands" else (lambda x: None))
             self.device_kind = bl.kind
+            self.device_scores_idle = bool((bl.meta or {}).get("learned_with_idle", False))
 
     def process(self, t_end: float, x: np.ndarray, rep: ValidationReport, source: str
                 ) -> Tuple[WindowResult, List[Tuple[str, Dict[str, Any]]]]:
@@ -139,12 +141,13 @@ class Monitor:
             elif change == "end":
                 records.append(("novelty", {"t_mono": r.t_mono, "state": "NOVEL_PATTERN_END"}))
         if self.device is not None:
-            gate_ok = rep.ok and not idle
+            dev_idle = idle and not self.device_scores_idle  # baseline learned at rest scores rest windows too
+            gate_ok = rep.ok and not dev_idle
             if self.device_kind == "embedding":
                 f = outs.get("embedding")
                 res = self.device.update_features(f[0] if (gate_ok and f is not None) else None)
             else:
-                res = self.device.update(xc, valid=rep.ok, idle=idle)
+                res = self.device.update(xc, valid=rep.ok, idle=dev_idle)
             ev = self.device.event_record(r.t_mono, res, x=xc)
             if ev is not None:
                 records.append(("device", ev))

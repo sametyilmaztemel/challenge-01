@@ -68,3 +68,9 @@
     ölçülmedi.
 23. **Arızalı motor konumu üründe yok.** Araştırmada şiddetler arası macro F1 0,42–0,70 (ort. 0,56); eşik 0,6
     altında. Sabit montaj gerektirir ve masa demosuna aktarılamaz.
+24. **Uzaktan demo uyarımı fiziksel değil.** Uzaktaki karta dokunulamadığı için demo, IMU'nun öz-test
+   uyarımını (ölçüm elemanını elektrostatik saptırma; kart hareket etmez) ya da etiketli yazılım enjeksiyonunu
+   kullanır ([ADR-0013](adr/0013-remote-board-demo.md)). Bu, mekanik arıza tespitinin kanıtı değildir.
+   Öz-test tepkisinin büyüklüğü veri sayfasında verilmiyor ve kartta ölçülmedi. Simülasyon sonuçları varsayılan
+   büyüklüklere dayanıyor. Uzaktan demonun kurallara uygunluğu forumda (/t/1049) destekleniyor ama belgelerle
+   çelişiyor ve SSS'ye girmedi.

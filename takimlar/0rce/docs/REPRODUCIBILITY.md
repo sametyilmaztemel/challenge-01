@@ -85,5 +85,5 @@ Beklenen (O1 dışı ölçümler): macro F1 0,9500 (CPU FP32), 0,9499 (TIDL INT8
 
 ## 6. Testler
 ```bash
-python -m pytest -q tests        # 193 test
+python -m pytest -q tests        # 208 test
 ```

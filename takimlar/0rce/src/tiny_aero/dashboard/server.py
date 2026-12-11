@@ -53,6 +53,7 @@ class DashboardState:
         self.novelty: Deque[dict] = deque(maxlen=50)
         self.spectra: Deque[dict] = deque(maxlen=max_spectra)
         self.device_events: Deque[dict] = deque(maxlen=50)
+        self.stimulus: Optional[dict] = None  # last stimulus command record (ADR-0013)
         self.severity: Optional[dict] = None
         self.total_windows = 0
         self.bad_lines = 0
@@ -72,6 +73,7 @@ class DashboardState:
             self.novelty.clear()
             self.spectra.clear()
             self.device_events.clear()
+            self.stimulus = None
             self.severity = None
             self.total_windows = 0
             self.resets += 1
@@ -117,6 +119,8 @@ class DashboardState:
                 self.device_events.append(rec)
             elif kind == "novelty":
                 self.novelty.append(rec)
+            elif kind == "stimulus":
+                self.stimulus = rec
             else:
                 return
             self.version += 1
@@ -150,6 +154,7 @@ class DashboardState:
                 "spectrogram": _spectrogram(spec),
                 "severity": self.severity,
                 "device_events": list(self.device_events),
+                "stimulus": self.stimulus,
                 "device_baseline": dev_bl if isinstance(dev_bl, dict) else None,
                 "total_windows": self.total_windows,
                 "bad_lines": self.bad_lines,

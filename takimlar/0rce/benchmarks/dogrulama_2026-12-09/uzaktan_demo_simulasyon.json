@@ -1,0 +1,475 @@
+{
+  "experiment": "remote demo simulation (ADR-0013)",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu",
+  "schedule": [
+    [
+      0.0,
+      "off"
+    ],
+    [
+      10.0,
+      "square 8"
+    ],
+    [
+      20.0,
+      "off"
+    ],
+    [
+      30.0,
+      "square 3"
+    ],
+    [
+      40.0,
+      "off"
+    ],
+    [
+      50.0,
+      "pulse 50"
+    ],
+    [
+      55.0,
+      "off"
+    ]
+  ],
+  "axes": "both",
+  "learn_s": 30.0,
+  "note": "SIMULATION: driver code + simulated ICM-20948; self-test magnitudes are ASSUMED, not measured",
+  "rows": [
+    {
+      "assumed_st_accel_mg": 2,
+      "assumed_st_gyro_dps": 0.4,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.41,
+          "end_s": 20.57,
+          "score_over_threshold": 1.57
+        },
+        {
+          "start_s": 30.46,
+          "end_s": 40.45,
+          "score_over_threshold": 1.3
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "idle": 129
+          },
+          "device_anomaly_latency_s": 0.41
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 129
+          },
+          "device_anomaly_latency_s": 0.46
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 13
+          },
+          "device_anomaly_latency_s": null
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 0
+    },
+    {
+      "assumed_st_accel_mg": 5,
+      "assumed_st_gyro_dps": 1.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.41,
+          "end_s": 20.65,
+          "score_over_threshold": 2.52
+        },
+        {
+          "start_s": 30.46,
+          "end_s": 40.53,
+          "score_over_threshold": 2.25
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "idle": 129
+          },
+          "device_anomaly_latency_s": 0.41
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 129
+          },
+          "device_anomaly_latency_s": 0.46
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 13
+          },
+          "device_anomaly_latency_s": null
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 0
+    },
+    {
+      "assumed_st_accel_mg": 10,
+      "assumed_st_gyro_dps": 2.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.65,
+          "score_over_threshold": 3.5
+        },
+        {
+          "start_s": 30.46,
+          "end_s": 40.53,
+          "score_over_threshold": 3.11
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "idle": 10,
+            "abnormal_vibration": 119
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 11,
+            "abnormal_vibration": 118
+          },
+          "device_anomaly_latency_s": 0.46
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 10,
+            "abnormal_vibration": 3
+          },
+          "device_anomaly_latency_s": null
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    },
+    {
+      "assumed_st_accel_mg": 25,
+      "assumed_st_gyro_dps": 5.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.74,
+          "score_over_threshold": 5.03
+        },
+        {
+          "start_s": 30.38,
+          "end_s": 40.53,
+          "score_over_threshold": 4.73
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 50.77,
+          "score_over_threshold": 3.82
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "abnormal_vibration": 122,
+            "idle": 7
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 10,
+            "abnormal_vibration": 119
+          },
+          "device_anomaly_latency_s": 0.38
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 8,
+            "abnormal_vibration": 5
+          },
+          "device_anomaly_latency_s": 0.35
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    },
+    {
+      "assumed_st_accel_mg": 50,
+      "assumed_st_gyro_dps": 10.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.74,
+          "score_over_threshold": 6.41
+        },
+        {
+          "start_s": 30.38,
+          "end_s": 40.53,
+          "score_over_threshold": 5.93
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 50.77,
+          "score_over_threshold": 5.03
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "abnormal_vibration": 122,
+            "idle": 7
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 10,
+            "abnormal_vibration": 119
+          },
+          "device_anomaly_latency_s": 0.38
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 8,
+            "abnormal_vibration": 5
+          },
+          "device_anomaly_latency_s": 0.35
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    },
+    {
+      "assumed_st_accel_mg": 100,
+      "assumed_st_gyro_dps": 20.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.74,
+          "score_over_threshold": 7.94
+        },
+        {
+          "start_s": 30.38,
+          "end_s": 40.53,
+          "score_over_threshold": 7.32
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 50.77,
+          "score_over_threshold": 6.43
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "abnormal_vibration": 4,
+            "impact_or_shock": 114,
+            "unknown": 4,
+            "idle": 7
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 9,
+            "abnormal_vibration": 37,
+            "unknown": 83
+          },
+          "device_anomaly_latency_s": 0.38
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 8,
+            "abnormal_vibration": 5
+          },
+          "device_anomaly_latency_s": 0.35
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    },
+    {
+      "assumed_st_accel_mg": 200,
+      "assumed_st_gyro_dps": 40.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.74,
+          "score_over_threshold": 9.59
+        },
+        {
+          "start_s": 30.38,
+          "end_s": 40.62,
+          "score_over_threshold": 8.84
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 50.77,
+          "score_over_threshold": 7.96
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "impact_or_shock": 121,
+            "abnormal_vibration": 1,
+            "idle": 7
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 9,
+            "impact_or_shock": 119,
+            "abnormal_vibration": 1
+          },
+          "device_anomaly_latency_s": 0.38
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 8,
+            "impact_or_shock": 4,
+            "abnormal_vibration": 1
+          },
+          "device_anomaly_latency_s": 0.35
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    },
+    {
+      "assumed_st_accel_mg": 400,
+      "assumed_st_gyro_dps": 80.0,
+      "windows": 726,
+      "self_test_register_writes": 448,
+      "rest_label_counts": {
+        "idle": 455
+      },
+      "device_episodes": [
+        {
+          "start_s": 10.33,
+          "end_s": 20.74,
+          "score_over_threshold": 11.3
+        },
+        {
+          "start_s": 30.38,
+          "end_s": 40.62,
+          "score_over_threshold": 10.47
+        },
+        {
+          "start_s": 50.35,
+          "end_s": 50.77,
+          "score_over_threshold": 9.6
+        }
+      ],
+      "fsm_alarm_episodes_at_rest": 0,
+      "segments": [
+        {
+          "stimulus": "square 8",
+          "label_counts": {
+            "impact_or_shock": 121,
+            "unknown": 1,
+            "idle": 7
+          },
+          "device_anomaly_latency_s": 0.33
+        },
+        {
+          "stimulus": "square 3",
+          "label_counts": {
+            "idle": 9,
+            "impact_or_shock": 119,
+            "abnormal_vibration": 1
+          },
+          "device_anomaly_latency_s": 0.38
+        },
+        {
+          "stimulus": "pulse 50",
+          "label_counts": {
+            "idle": 8,
+            "impact_or_shock": 5
+          },
+          "device_anomaly_latency_s": 0.35
+        }
+      ],
+      "device_false_episodes_at_rest": 0,
+      "device_episode_unfinished_at_end": false,
+      "fsm_alarm_episodes_total": 6
+    }
+  ]
+}

@@ -145,10 +145,17 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
     t_snap = None
     t_spec = None
     from .spectrum import window_spectrum
+    stim_state = None  # ADR-0013: log every stimulus on/off transition seen in the sample stream
     for s in samples:
         if stop is not None and stop:
             break
         stats.samples += 1
+        mode = s.meta.get("stimulus_mode") if s.meta else None
+        if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
+            stim_state = mode
+            kind = "inject" if "+inject" in s.source else "selftest"
+            logger.write("stimulus", {"t_mono": s.t_mono, "mode": mode, "active": mode != "off", "stimulus_kind": kind,
+                                      "source": s.source})
         out = win.push(s)
         if out is None:
             continue

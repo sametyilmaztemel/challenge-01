@@ -38,12 +38,15 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) README'de üçüncü taraf lisans özeti ve [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) bağlantısı — No 14
 - [x] (Yazılım) Kişisel veri, ana makine adı, kullanıcı adı, IP taraması temiz (`scripts/arm64/` dahil) — No 37
 - [x] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
-- [x] (Yazılım) `python -m pytest tests -q` geçti, 193 passed (2026-12-10) ([`TESTING.md`](TESTING.md))
+- [x] (Yazılım) `python -m pytest tests -q` geçti, 208 passed (2026-12-11) ([`TESTING.md`](TESTING.md))
 
-## E. Demo videosu (BLOCKED: kart)
+## E. Demo videosu (BLOCKED: uzaktan erişim oturumu)
 
-- [ ] (Yazılım) [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §2 masa denemesi yapıldı — No 42
-- [ ] (Yazılım) 60–75 s tek çekim, gerçek O1, `live --backend tidl`, kaynak `icm20948-spi` görünür — No 42, 43
+- [ ] (Kaptan) Uzaktan demo kuralının yazılı teyidi istendi ([`BLOCKERS.md`](BLOCKERS.md) B9)
+- [ ] (Yazılım) Uzaktan kartta `scripts/board_day.sh` çalıştı; `selftest.json` öz-test tepkisi gürültünün üstünde
+      (değilse `inject-vibration` yedeği) — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0
+- [ ] (Yazılım) 60–75 s tek çekim, gerçek O1, `scripts/demo_remote.sh`, kaynak `icm20948-spi+selftest` ve uyarım
+      bandı görünür — No 42, 43
 - [ ] (Kaptan) YouTube'a liste dışı ya da herkese açık yüklendi; bağlantı README "Demo videosu" başlığında — No 42
 
 ## F. GitHub ve teslim

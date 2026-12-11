@@ -301,3 +301,14 @@ taraması (yalnızca UAV doğrulama; test seti okunmadı):
 Aday model TIDL 11_00_06_00 ile derlendi: 1 alt çizge, 14/14 düğüm; x86 emülasyonu ↔ CPU karar uyumu
 64/64. Kaynak: `benchmarks/dogrulama_2026-12-09/kart_uyarlama_sentetik.json`.
 
+## Uzaktan demo simülasyonu (ADR-0013; simülasyon, kart ölçümü değil)
+
+`training/simulate_remote_demo.py`: gerçek sürücü kodu, simüle ICM-20948 (dinlenme gürültüsü + öz-test bitleri,
+DLPF köşesinde birinci dereceden yanıt), dağıtılan ONNX (CPU). Öz-test büyüklüğü varsayımdır (2–400 mg).
+Tüm büyüklüklerde dinlenmede yanlış cihaz bölümü 0, uyarım kapanınca bölüm kapanıyor; cihaz anomalisi 8 Hz kare
+dalgada 0,33–0,41 s, 3 Hz'de 0,38–0,46 s, 50 ms darbede ≥25 mg için 0,35 s (2–10 mg'da yok). Sınıflandırıcı
+(8 Hz kare dalga) 10–50 mg'da çoğunlukla `abnormal_vibration`, ≥100 mg'da `impact_or_shock` diyor; 3 Hz'de 100 mg'da
+çoğunluk `unknown` (83/129), ≥200 mg'da `impact_or_shock`; 50 ms darbede birkaç pencere `abnormal_vibration`
+ya da `impact_or_shock`; öz-test İHA arızası olmadığı
+için bu etiket teşhis sayılmaz. Kaynak: `benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`.
+

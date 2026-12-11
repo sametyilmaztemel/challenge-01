@@ -36,7 +36,7 @@ SHA256 doğrulamasına bağlıdır (`training/tidl/Dockerfile`).
 | Host emülasyonunda TIDL ↔ ONNX FP32 çıktı karşılaştırması | x86-64 derleme | Tamamlandı (`docs/EXPERIMENTS.md`, `benchmarks/final_test_2026-12-09/x86_tidl_*`) |
 | `degerlendir.sh`'ın ağsız, Python 3.10 / numpy 1.21 ile uçtan uca çalıştırılması | ARM64 doğrulama | Tamamlandı (`benchmarks/final_test_2026-12-09/arm64_*`) |
 | `sudo python3 olcum/calistir.py --takim 0rce`, canlı IMU, gecikme ölçümü | T3 Gemstone O1 | BLOCKED: B1 (uzaktan erişim talebi ya da kart) |
-| Demo videosu | Takımın kendi O1 kartı | BLOCKED: kart; uzaktan kartlarla demo yapılamaz |
+| Demo videosu | Uzaktan erişim O1 kartı (forum /t/1049; belgelerle çelişki: BLOCKERS B9) | BLOCKED: B1 oturumu; akış DEMO_GUIDE §0, ADR-0013 |
 
 Uzaktan erişim notları (forum /t/984, /t/991): uzak kartlar istek üzerine Edge AI paketi kurulu hazırlanabilir;
 haftalık kota 80 saattir. Kartın imajı, overlay ayarları ve sistem paketleri değiştirilmez (şartname md. 4).

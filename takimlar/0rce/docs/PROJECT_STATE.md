@@ -5,7 +5,7 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 193 otomatik test.
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 208 otomatik test.
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -22,8 +22,11 @@ Son güncelleme: 2026-12-10. Genel durum: **YAZILIM HAZIR / DONANIM DOĞRULAMASI
 
 - Kart günü araçları (ADR-0012): `scripts/board_day.sh` (tüm kart ölçümleri tek komutla), `training/device_update.py` (yalnızca sınıflandırma başlığı uyarlanır; şiddet başlığı korunur; jüri modeli değişmez). Sentetik kayıtlarla uçtan uca denendi: TIDL 14/14, emülasyon uyumu 1,00.
 
+- Uzaktan erişim demosu (ADR-0013; forum /t/1049): IMU öz-test uyarımı (`live --stimulus selftest`, `scripts/stimulus.sh`), etiketli yazılım enjeksiyonu yedeği, pano uyarım bandı, `scripts/demo_remote.sh`, `tiny_aero selftest` ölçümü; simülasyonda (varsayılan öz-test büyüklükleri) kare dalgada cihaz anomalisi 0,33–0,46 s, 50 ms darbe yalnızca ≥25 mg varsayımında algılandı, dinlenmede yanlış bölüm 0. Forum cevabı belgelerle çelişiyor (BLOCKERS B9).
+
 ## Bekleyenler (donanım)
-- O1 erişimi (uzaktan erişim talebi ve/veya kart temini) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, gerçek fanda `learn` + `live --baseline`, masa/fan davranışı (sentetik vekillerde model durağan kartı titreşim sayıyor; planlanan önlem kart üstü ince ayar), demo videosu ([BLOCKERS.md](BLOCKERS.md)).
+- O1 erişimi (uzaktan erişim talebi ve/veya kart temini) → kartta `calistir.py`, TIDL gecikmesi (14/14 düğümün kartta da C7x'te çalıştığı), canlı IMU, `tiny_aero selftest` ile öz-test tepkisi, uzaktan demo akışı (`scripts/demo_remote.sh`, DEMO_GUIDE §0), demo videosu ([BLOCKERS.md](BLOCKERS.md)).
+- Uzaktan demo kuralının yazılı teyidi (BLOCKERS B9).
 - Teslim: `tiny-aero/dev` → `main` birleştirme, Actions etkinleştirme, başvuru formu ([SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 
 ## Kart erişimi sağlanınca ilk komutlar

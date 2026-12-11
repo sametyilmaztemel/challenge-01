@@ -183,6 +183,12 @@ REG_B2_ODR_ALIGN_EN = 0x09
 REG_B2_ACCEL_SMPLRT_DIV_1 = 0x10
 REG_B2_ACCEL_SMPLRT_DIV_2 = 0x11
 REG_B2_ACCEL_CONFIG = 0x14
+# Self-test enable bits (DS-000189 rev 1.3, §10.3 GYRO_CONFIG_2 and §10.16 ACCEL_CONFIG_2, user bank 2)
+REG_B2_GYRO_CONFIG_2 = 0x02  # bits 5:3 XGYRO_CTEN, YGYRO_CTEN, ZGYRO_CTEN; bits 2:0 GYRO_AVGCFG
+REG_B2_ACCEL_CONFIG_2 = 0x15  # bits 4:2 AX/AY/AZ_ST_EN_REG; bits 1:0 DEC3_CFG
+GYRO_ST_BITS = 0x38
+ACCEL_ST_BITS = 0x1C
+SELFTEST_AXES = {"both": (ACCEL_ST_BITS, GYRO_ST_BITS), "accel": (ACCEL_ST_BITS, 0), "gyro": (0, GYRO_ST_BITS)}
 
 WHO_AM_I_VALUE = 0xEA
 PWR_MGMT_1_DEVICE_RESET = 0x80
@@ -304,9 +310,19 @@ class Icm20948Provider(SensorProvider):
         clock: Optional[Clock] = None,
         sleep: Optional[Sleeper] = None,
         settle_sleep: Optional[Sleeper] = None,
+        stimulus=None,
+        selftest_axes: str = "both",
     ) -> None:
         self.config = config if config is not None else Icm20948Config()
-        super().__init__(self.SOURCE_ID, self.config.odr_hz, is_live=True, clock=clock, sleep=sleep)
+        if selftest_axes not in SELFTEST_AXES:
+            raise ValueError(f"selftest_axes must be one of {sorted(SELFTEST_AXES)}")
+        # A stimulus-capable run is labelled in the source id itself (ADR-0013), so a log or the dashboard
+        # can never present self-test actuation as ordinary live motion.
+        source = self.SOURCE_ID + ("+selftest" if stimulus is not None else "")
+        super().__init__(source, self.config.odr_hz, is_live=True, clock=clock, sleep=sleep)
+        self.stimulus = stimulus  # tiny_aero.stimulus.StimulusControl or None
+        self._st_masks = SELFTEST_AXES[selftest_axes]
+        self._st_applied = False  # True whenever self-test bits may be set (see set_self_test)
         if not 0 < speed_hz <= SPI_MAX_SPEED_HZ:
             raise ValueError(f"speed_hz must be in (0, {SPI_MAX_SPEED_HZ}]")
         self._transport = transport
@@ -346,6 +362,22 @@ class Icm20948Provider(SensorProvider):
         self.write_register(REG_BANK_SEL, bank << 4)
         self._bank = bank
 
+    def set_self_test(self, accel_mask: int, gyro_mask: int) -> None:
+        """Write the self-test enable bits (read-modify-write, other bits kept) and return to bank 0.
+
+        ``_st_applied`` is set BEFORE turning anything on and cleared only after a successful clear, so a
+        partial write or an exception always leaves close() responsible for clearing the bits."""
+        if accel_mask or gyro_mask:
+            self._st_applied = True
+        self.select_bank(2)
+        v = self.read_register(REG_B2_GYRO_CONFIG_2)
+        self.write_register(REG_B2_GYRO_CONFIG_2, (v & ~GYRO_ST_BITS & 0xFF) | (gyro_mask & GYRO_ST_BITS))
+        v = self.read_register(REG_B2_ACCEL_CONFIG_2)
+        self.write_register(REG_B2_ACCEL_CONFIG_2, (v & ~ACCEL_ST_BITS & 0xFF) | (accel_mask & ACCEL_ST_BITS))
+        self.select_bank(0)
+        if not (accel_mask or gyro_mask):
+            self._st_applied = False
+
     def read_raw_block(self) -> bytes:
         """Burst-read the 14 data bytes (accel, gyro, temperature) from user bank 0."""
         if self._bank != 0:
@@ -370,6 +402,7 @@ class Icm20948Provider(SensorProvider):
             self._release_transport()
             raise
         self._consecutive_errors = 0
+        self._st_applied = False  # the soft reset in _init_chip clears the self-test bits
         self._deadline = self._clock() + self._period
 
     def _release_transport(self) -> None:
@@ -380,6 +413,12 @@ class Icm20948Provider(SensorProvider):
         self._bank = None
 
     def _close(self) -> None:
+        if self._st_applied and self._transport is not None:
+            try:  # never leave the sensor in self-test mode
+                self.set_self_test(0, 0)
+            except OSError:
+                pass
+            self._st_applied = False
         self._release_transport()
 
     def _init_chip(self) -> None:
@@ -440,6 +479,10 @@ class Icm20948Provider(SensorProvider):
             self._deadline += period
 
             try:
+                if self.stimulus is not None:
+                    want = self.stimulus.active(self._clock())
+                    if want != self._st_applied:
+                        self.set_self_test(*(self._st_masks if want else (0, 0)))
                 block = self.read_raw_block()
                 t = self._clock()
             except OSError as exc:
@@ -457,6 +500,9 @@ class Icm20948Provider(SensorProvider):
             si, temp_c = self.convert(raw)
             valid = VALID_ALL
             meta: Dict[str, object] = {"temp_c": temp_c}
+            if self.stimulus is not None:
+                meta["stimulus"] = 1 if self._st_applied else 0
+                meta["stimulus_mode"] = self.stimulus.spec.label()
             # A floating or dead bus reads as all-ones / all-zeros: never plausible data.
             if block == b"\xff" * RAW_BLOCK_LEN or block == b"\x00" * RAW_BLOCK_LEN:
                 valid = 0

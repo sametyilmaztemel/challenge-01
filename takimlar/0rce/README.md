@@ -38,10 +38,10 @@ Uçta çalışmanın gerekçesi:
   doğrulanmadı ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md)). `live` komutu ODR bölücüsünü
   `manifest.sample_rate_hz` değerinden türetir.
 - **Montaj varsayımı:** Kart düz durur. Düzlem içindeki açı serbesttir, kart ters de takılabilir (ADR-0007).
-- **Demo düzeneği:** Kart masada durur. Titreşim kaynağı olarak dengesiz kanatlı küçük bir fan ya da motor
-  kullanılır, darbe için masaya vurulur ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md)).
-
-Düzenek fotoğrafı, kart erişimi sağlandıktan sonra `docs/` altına eklenecektir.
+- **Demo düzeneği:** Uzaktan erişim kartı masada hareketsiz durur; karta dokunulamaz. Uyarım kart üstü IMU'nun
+  öz-testiyle ya da etiketli yazılım enjeksiyonuyla yapılır ([ADR-0013](docs/adr/0013-remote-board-demo.md),
+  [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0). Kendi kartı olan bir kurulum için fan/masa akışı aynı belgenin
+  §2–§4 bölümlerindedir.
 
 ## Kurulum ve çalıştırma
 
@@ -67,6 +67,7 @@ PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 #   isteğe bağlı çevrimdışı pano: PYTHONPATH=src python3 -m tiny_aero.dashboard --log /tmp/canli.jsonl
 #   tek komutla canlı izleme + pano: sudo bash scripts/demo.sh (docs/DEMO_GUIDE.md)
 #   tüm kart doğrulama ölçümleri tek komutla: sudo bash scripts/board_day.sh → benchmarks/o1_<tarih>/ (ADR-0012)
+#   uzaktan erişim kartında demo: sudo bash scripts/demo_remote.sh + bash scripts/stimulus.sh square 8 (ADR-0013)
 # Öğren ve izle (ADR-0009): makine normal çalışırken 60 s öğren, sonra tabanla canlı izle
 PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl          # → device_baseline.json
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --baseline device_baseline.json --log /tmp/canli.jsonl
@@ -226,11 +227,17 @@ erişimiyle birlikte eklenecektir. Ölçüm kategorileri: [docs/BENCHMARKS.md](d
 
 ## Demo videosu
 
-Henüz çekilmedi. Demo videosu şartname gereği takımın kendi O1 kartıyla, kesintisiz ve kurgusuz çekilecek;
-bağlantı burada ve başvuru formunda paylaşılacak. Çekim planı (60–75 sn, canlı IMU, TIDL backend'inin ekranda
-gösterilmesi, fan titreşimi ve darbe, normale dönüş):
-[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md). Test setindeki uçuş verileri eğitimde kullanılmamıştır; demo,
-eğitimde hiç görülmemiş bir ortamda (masa düzeneği, kartın kendi sensörü) yapılacaktır.
+Henüz çekilmedi. Bağlantı burada ve başvuru formunda paylaşılacak.
+
+Takımın kendi kartı yok. Demo, organizatörün ücretsiz uzaktan erişim kartında çekilecek; forumdaki resmî cevaba
+göre bunun bir kısıtı yok ([/t/1049](https://community.t3gemstone.org/t/1049)). Resmî "Uzaktan Erişim" ve
+"Katılım" sayfaları ise hâlâ demonun takımın kendi düzeneğiyle çekileceğini yazıyor ve forum cevabı henüz SSS'ye
+eklenmedi; organizatörden yazılı teyit istenecek ([docs/BLOCKERS.md](docs/BLOCKERS.md) B9). Uzaktaki karta dokunulamadığı
+için uyarım, kart üstü ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm elemanını kendisi saptırır,
+kart hareket etmez. Yedek olarak gerçek akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük
+bir bantla adlandırılır ve fiziksel arıza diye sunulmaz ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
+Demonun ana sinyali, kartın dinlenme normalinden sapmayı izleyen "öğren ve izle" katmanıdır. Çekim planı:
+[docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0. Test setindeki uçuş verileri eğitimde kullanılmamıştır.
 
 ## Bu yarışmadaki katkı
 

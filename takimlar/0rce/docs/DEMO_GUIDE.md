@@ -1,7 +1,42 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-10. Durum: **BLOCKED** — takımın kendi O1 kartı gerekir; uzaktan erişim kartlarıyla
-demo yapılamaz ([`BLOCKERS.md`](BLOCKERS.md) B5).
+Son güncelleme: 2026-12-11. Durum: **BLOCKED (uzaktan erişim oturumu bekleniyor)**. Forumdaki resmî cevaba
+göre demo uzaktan erişim kartında çekilebilir ([/t/1049](https://community.t3gemstone.org/t/1049)). Belgelerle
+çelişki için bkz. [ADR-0013](adr/0013-remote-board-demo.md) ve [`BLOCKERS.md`](BLOCKERS.md) B5/B9.
+
+## 0. Uzaktan erişim kartında demo (birincil yol, ADR-0013)
+
+Uzaktaki karta kimse dokunamaz; titreşim yerine kart üstü ICM-20948'in **öz-test** uyarımı kullanılır. Sensör
+elektroniği ölçüm elemanını kendisi saptırır, kart hareket etmez. Yedek olarak gerçek akışa **etiketli
+yazılım enjeksiyonu** yapılabilir. İkisi de fiziksel arıza diye sunulmaz.
+
+Oturum hazırlığı:
+- Kart her açılışta temiz imajla başlar; repo her oturumda yeniden klonlanır. Edge AI paketi kurulu değilse
+  kurulur (forum /t/984: kural ihlali değil) ya da paket kurulu kart istenir.
+- `sudo bash scripts/board_day.sh`: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Tepki
+  gürültünün çok üstünde değilse öz-test yerine `inject-vibration` kullanılır.
+
+Çekim (ekran kaydı; iki SSH terminali ve SSH tüneliyle tarayıcıda pano):
+```bash
+# terminal 1 (kart): kimlik + TIDL kontrolü, 30 s dinlenme öğrenmesi, canlı izleme + pano
+sudo bash scripts/demo_remote.sh            # ya da: sudo bash scripts/demo_remote.sh inject-vibration
+# terminal 2 (kart): uyarımı kamerada görünür biçimde aç/kapat
+bash scripts/stimulus.sh square 8           # ~15 s
+bash scripts/stimulus.sh off                # normale dönüş
+bash scripts/stimulus.sh pulse 50           # tek darbe
+```
+
+Önerilen 60–75 s akış:
+1. Kimlik satırları: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.
+2. Pano: `LIVE: icm20948-spi+selftest`, durum NORMAL/idle.
+3. `stimulus.sh square 8` → mavi öz-test bandı, spektrumda yeni çizgi, "CİHAZ ANOMALİSİ".
+4. `stimulus.sh off` → bölüm kapanır, NORMAL.
+5. Anlatım: kart uzakta ve hareketsiz; uyarım sensörün kendi öz-testi; çıkarım kartın C7x hızlandırıcısında;
+   test seti eğitimde kullanılmadı (README, split hash'leri).
+
+Simülasyonda (gerçek kart değil; öz-test büyüklüğü varsayım) kare dalgada cihaz anomalisi 0,33–0,46 s içinde
+geliyor, 50 ms darbe yalnızca ≥25 mg varsayımında algılanıyor, uyarım kapanınca bölüm kapanıyor ve dinlenmede
+yanlış bölüm oluşmuyor (`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`).
 
 Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek
 O1 üzerinde gerçek zamanlı canlı çalışma; kart ve düzenek görünür; YouTube'a liste dışı ya da herkese açık.
@@ -17,11 +52,12 @@ Hedef süre: **60–75 s**.
   `synthetic:`) videoya girmez.
 - Kesme, hızlandırma, sonradan eklenen grafik/yazı yok. Sesli anlatım ya da çekim öncesi hazırlanmış
   basılı etiket kullanılabilir.
-- Kişisel veri yok: yüz, ad, ekranda kullanıcı adı/ana makine adı görünmemeli (kabuk istemini
-  `PS1='$ '` yapın).
+- Kişisel veri yok: yüz, ad, ekranda kişisel kullanıcı adı/kişisel makine adı görünmemeli (kabuk istemini
+  `PS1='$ '` yapın). İstisna: uzaktan erişim kartının laboratuvar adı (ör. `o1-0x`) kişisel veri değildir ve
+  kartın kimliğini kanıtlamak için §0'da bilerek gösterilir.
 - Titreşim kaynağı güvenli ve düşük enerjili olmalı; karta doğrudan vurulmaz.
 
-## 2. Çekim öncesi kontrol listesi
+## 2. Çekim öncesi kontrol listesi (kendi kartıyla fan/masa akışı; uzaktan kart için §0)
 
 - [ ] Kart referans ortamda; `source /opt/t3-edgeai-env` → `SDK: 11_00_00`.
 - [ ] `PYTHONPATH=src python3 -m tiny_aero info` → `available_providers` içinde `TIDLExecutionProvider`.

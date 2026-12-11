@@ -33,6 +33,14 @@ python3 -c "import numpy; print(numpy.__version__)"                          # A
 ```
 
 Kartın imajı, overlay'leri ve sistem paketleri bu adımlar dışında değiştirilmez (şartname md. 4).
+
+**Uzaktan erişim kartları** (Uzaktan Erişim sayfası, forum /t/984, /t/1049):
+- Erişim SSH ya da web arayüzündeki terminal/uzak masaüstüyle sağlanır; randevu platformundan oturum alınır.
+- Kart her açılışta temiz imajla başlar; dosyalar kalıcı değildir. Repo her oturumda yeniden klonlanır.
+- Temiz imajda `t3-gem-o1-edgeai` yoktur. Paketi kurup yeniden başlatmak kural ihlali değildir; paket kurulu
+  kart da istenebilir.
+- Kartlara takıma özel çevre birimi bağlanmaz; kart üstü IMU kullanılır. Demo akışı: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.
+- Bağlantı bilgileri repoya ya da sohbete yazılmaz.
 `requirements.txt` ve `apt.txt` bilerek boştur ([ADR-0001](adr/0001-runtime-python-numpy-ort.md)).
 
 ## 2. Model artefaktlarının üretimi (x86_64, kart dışında)

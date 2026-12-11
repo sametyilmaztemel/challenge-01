@@ -16,3 +16,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0010](0010-confidence-calibration.md) | Güven kalibrasyonu (ön kayıt) | Kabul, uygulandı (çevrimdışı analiz) |
 | [0011](0011-fault-isolation-research.md) | Arızalı motorun konumu, araştırma (ön kayıt) | Tamamlandı: eşik altı, sınırlama |
 | [0012](0012-board-day-adaptation.md) | Kart günü uyarlaması: jüri modeli / demo modeli ayrımı | Kabul, uygulandı (araçlar; gerçek kart kaydı yok) |
+| [0013](0013-remote-board-demo.md) | Uzaktan erişim kartında demo: öz-test uyarımı, etiketli enjeksiyon | Kabul, uygulandı (simülasyon; kartta ölçülmedi) |

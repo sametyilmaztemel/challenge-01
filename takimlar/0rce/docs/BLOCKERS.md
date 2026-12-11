@@ -6,7 +6,8 @@
 | B2 | Kart üzerinde TIDL çıkarımı (`TIDLExecutionProvider`) ve hız ölçümü | BLOCKED (B1) | B1 sonrası `sudo python3 olcum/calistir.py --takim 0rce` | Takım |
 | B3 | Kart üstü ICM-20948 canlı okuma (`/dev/spidev0.3`) | BLOCKED (B1; uzaktan kartlara çevre birimi bağlanmaz ama kart üstü IMU mevcuttur) | `python -m tiny_aero live --backend tidl --seconds 30` | Takım |
 | B4 | Referans imajda `numpy` bulunduğu varsayımı (ADR-0001) | Doğrulanmadı | B1 sonrası `python3 -c "import numpy"` | Takım |
-| B5 | Demo videosu (30–90 sn, kesintisiz, gerçek O1) | BLOCKED (kart) | `docs/DEMO_GUIDE.md` akışı | Takım |
+| B5 | Demo videosu (30–90 sn, kesintisiz, gerçek O1) | BLOCKED (B1 oturumu) | Forum /t/1049: uzaktan erişimle çekilebilir. Akış `docs/DEMO_GUIDE.md` §0 (`scripts/demo_remote.sh`, ADR-0013); önce `tiny_aero selftest` ölçülür | Takım |
+| B9 | Uzaktan demo kuralının yazılı teyidi | Açık | Belgeler ("kendi düzenek") ile /t/1049 çelişiyor; aynı başlıkta teyit ve öz-test/enjeksiyon sorusu | Takım Kaptanı |
 | B6 | Başvuru formu, forum üyeliği (gerçek ad-soyad) | Kullanıcıya ait | Son tarih 20 Aralık 2026 23.59 TSİ | Takım Kaptanı |
 | B7 | Fork varsayılan dalı | Açık | Jüri `main` dalını klonlar: geliştirme `tiny-aero/dev` dalında; teslimden önce `main`'e birleştirilmeli | Takım |
 | B8 | Fork'ta GitHub Actions | Açık | Fork'larda Actions varsayılan kapalı; Actions sekmesinden bir kez etkinleştirilmeli | Takım Kaptanı |

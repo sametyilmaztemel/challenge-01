@@ -67,6 +67,11 @@ profile() { python3 -m tiny_aero profile --backend "$1" --windows 2000 --out "$O
 
 bench() { python3 -m tiny_aero benchmark --backend "$1" --iterations 2000 > "$OUT/benchmark_$1.txt" 2>&1; local rc=$?; tail -15 "$OUT/benchmark_$1.txt"; return $rc; }
 
+selftest() {
+    python3 -m tiny_aero selftest --seconds 1 --out "$OUT/selftest.json" > "$OUT/selftest.txt" 2>&1; local rc=$?
+    cat "$OUT/selftest.txt"; return $rc
+}
+
 live_rest() {
     echo "   kart masada hareketsiz durmalı; 20 s canlı ölçüm (TIDL)"
     python3 -m tiny_aero live --backend tidl --seconds 20 --quiet --log "$OUT/live_rest.jsonl" || return $?
@@ -81,6 +86,7 @@ step "aşama profili (CPU, karşılaştırma)" profile cpu
 step "çıkarım gecikmesi (TIDL)" bench tidl
 step "çıkarım gecikmesi (CPU)" bench cpu
 step "canlı IMU dinlenme kontrolü" live_rest
+step "IMU öz-test tepkisi (ADR-0013)" selftest
 
 {
     echo "# O1 kart günü ölçümleri ($(date +%Y-%m-%d))"

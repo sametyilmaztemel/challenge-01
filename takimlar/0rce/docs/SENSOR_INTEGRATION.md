@@ -36,6 +36,8 @@ Kod: `src/tiny_aero/sensors/icm20948_spi.py` — `SpidevTransport`, `Icm20948Con
 | 2 | 0x09 | `ODR_ALIGN_EN` | İvme/jiroskop ODR hizalama |
 | 2 | 0x10–0x11 | `ACCEL_SMPLRT_DIV_1/2` | İvme örnekleme bölücüsü (12 bit) |
 | 2 | 0x14 | `ACCEL_CONFIG` | `ACCEL_DLPFCFG` [5:3], `ACCEL_FS_SEL` [2:1], `ACCEL_FCHOICE` [0] |
+| 2 | 0x02 | `GYRO_CONFIG_2` | `XGYRO_CTEN`/`YGYRO_CTEN`/`ZGYRO_CTEN` [5:3] öz-test (DS-000189 §10.3); yalnızca `--stimulus selftest` ve `selftest` komutu yazar |
+| 2 | 0x15 | `ACCEL_CONFIG_2` | `AX/AY/AZ_ST_EN_REG` [4:2] öz-test (§10.16); oku-değiştir-yaz, diğer bitler korunur; kapanışta temizlenir |
 
 Dönüşüm: ivme `raw × 9.80665 / LSB_per_g` (m/s²), jiroskop `raw × π/180 / LSB_per_dps` (rad/s), sıcaklık
 `raw / 333.87 + 21` (°C). ±8 g için 4096 LSB/g, ±2000 °/s için 16,4 LSB/(°/s).
@@ -121,6 +123,15 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
   Artırma yönelim farkına dayanıklılık sağlar; düzlem dışı montajda dönüşüm matrisinin yerini tutmaz.
 - Ayrıca alan kayması vardır: eğitim verisi uçan bir hexarotordan, canlı veri masadaki/elle tutulan bir karttan
   gelir. Canlı demo sonuçları test seti metriğiyle karşılaştırılmaz.
+
+## 6b. Öz-test uyarımı (uzaktan demo, ADR-0013)
+
+Veri sayfası §4.13: öz-test tepkisi = öz-test açıkken çıkış − kapalıyken çıkış. Rev 1.3 metninde tepkinin
+büyüklüğü verilmiyor; kartta `python -m tiny_aero selftest` ile ölçülür (`scripts/board_day.sh` adımı).
+`live --stimulus selftest|selftest-accel|selftest-gyro` her örnekten önce kontrol dosyasını (en çok 10 Hz)
+okur ve bitleri yalnızca durum değiştiğinde yazar (bank 2 → yaz → bank 0). Kaynak kimliği
+`icm20948-spi+selftest` olur, örneklerin `meta` alanında `stimulus` ve `stimulus_mode` taşınır. Bu kartın
+hareketi değildir. Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
 
 ## 7. Testler
 

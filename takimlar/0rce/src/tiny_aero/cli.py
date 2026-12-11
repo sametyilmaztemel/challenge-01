@@ -92,7 +92,28 @@ def cmd_live(a) -> int:
         print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != model rate "
               f"{model.manifest.sample_rate_hz} Hz", file=sys.stderr)
     cfg = Icm20948Config(sample_rate_div=div)
-    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+    control = None
+    if a.stimulus:
+        from .stimulus import StimulusControl, control_file_writable
+
+        if not control_file_writable(a.stimulus_control):
+            raise SystemExit(f"stimulus control file not writable: {a.stimulus_control}")
+        control = StimulusControl(a.stimulus_control)
+        control.reset_file()  # every run starts with the stimulus OFF
+    selftest = a.stimulus.startswith("selftest") if a.stimulus else False
+    axes = {"selftest": "both", "selftest-accel": "accel", "selftest-gyro": "gyro"}.get(a.stimulus or "", "both")
+    inner = Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz,
+                             stimulus=control if selftest else None, selftest_axes=axes)
+    if control is not None and not selftest:
+        from .stimulus import InjectingProvider
+
+        inner = InjectingProvider(inner, control, kind=a.stimulus)
+    if control is not None:
+        what = ("SENSOR SELF-TEST actuation (real sensing element, board does not move)" if selftest
+                else "SOFTWARE INJECTION added to real samples (not a physical event)")
+        print(f"[tiny-aero] STIMULUS available: {a.stimulus} = {what}; control file {a.stimulus_control} "
+              f"(scripts/stimulus.sh on|off|square <hz>|pulse <ms>)", file=sys.stderr)
+    with inner as prov:
         print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
         src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
         stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
@@ -101,6 +122,54 @@ def cmd_live(a) -> int:
     if fh:
         fh.close()
     print(json.dumps(stats.summary()), file=sys.stderr)
+    return 0
+
+
+def cmd_selftest(a) -> int:
+    """Mean sensor output with self-test off/on per sensor group (DS-000189 §4.13 definition)."""
+    import time as _time
+
+    from .sensors.icm20948_spi import ACCEL_ST_BITS, GYRO_ST_BITS, Icm20948Config, Icm20948Provider
+
+    cfg = Icm20948Config()
+    n = max(10, int(a.seconds * cfg.odr_hz))
+
+    def mean_std(prov):
+        xs = []
+        while len(xs) < n:
+            s = prov.read()
+            if s is None:
+                raise SystemExit("sensor stream ended")
+            xs.append(s.vector())
+        x = np.asarray(xs)
+        return x.mean(0), x.std(0)
+
+    out = {"source": "icm20948-spi", "odr_hz": cfg.odr_hz, "samples_per_state": n, "accel_fs_g": cfg.accel_fs_g,
+           "gyro_fs_dps": cfg.gyro_fs_dps, "definition": "response = output(ST on) - output(ST off), DS-000189 4.13"}
+    with Icm20948Provider(config=cfg, device=a.device, speed_hz=a.spi_hz) as prov:
+        for _ in range(int(0.3 * cfg.odr_hz)):  # settle after reset
+            prov.read()
+        off, noise = mean_std(prov)
+        for name, masks, sl, unit, scale in (("accel", (ACCEL_ST_BITS, 0), slice(0, 3), "mg", 1000 / 9.80665),
+                                             ("gyro", (0, GYRO_ST_BITS), slice(3, 6), "dps", 57.29577951308232)):
+            try:
+                prov.set_self_test(*masks)
+                _time.sleep(0.2)
+                for _ in range(int(0.2 * cfg.odr_hz)):
+                    prov.read()
+                on, _ = mean_std(prov)
+            finally:
+                prov.set_self_test(0, 0)  # never leave the sensor in self-test mode
+            _time.sleep(0.2)
+            for _ in range(int(0.2 * cfg.odr_hz)):
+                prov.read()
+            back, _ = mean_std(prov)
+            out[name] = {"unit": unit, "response_xyz": [round(float(v), 3) for v in (on - off)[sl] * scale],
+                         "return_error_xyz": [round(float(v), 3) for v in (back - off)[sl] * scale],
+                         "noise_std_xyz": [round(float(v), 4) for v in noise[sl] * scale]}
+    print(json.dumps(out, indent=2))
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, indent=2) + "\n")
     return 0
 
 
@@ -185,7 +254,10 @@ def cmd_learn(a) -> int:
     gate = None if a.ignore_idle_gate else m.idle_gate
     learner = BaselineLearner(a.seconds, feat, kind=a.features, fs=m.sample_rate_hz, idle_gate=gate,
                               meta={"onnx_sha256": m.onnx_sha256, "model_version": m.model_version,
-                                    "source": a.source, "note": a.note})
+                                    "source": a.source, "note": a.note,
+                                    # learned from at-rest windows too -> the monitor must score them as well,
+                                    # otherwise an episode could never end when the machine returns to rest
+                                    "learned_with_idle": bool(a.ignore_idle_gate)})
     if a.source == "live":
         from .runtime import ThreadedSource
         from .sensors.icm20948_spi import Icm20948Config, Icm20948Provider, divider_for_rate
@@ -314,6 +386,11 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--device", default="/dev/spidev0.3")
             p.add_argument("--spi-hz", type=int, default=1_000_000, help="SPI clock (<= 7 MHz per board DTS)")
             p.add_argument("--seconds", type=float, default=0.0, help="0 = until Ctrl+C")
+            p.add_argument("--stimulus", default=None,
+                           choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact"),
+                           help="remote-board stimulus (ADR-0013), switched with scripts/stimulus.sh; labelled in "
+                                "the source id and log")
+            p.add_argument("--stimulus-control", default="/tmp/tiny-aero-uyarim")
         if name == "synth":
             p.add_argument("--mode", default="rest",
                            choices=("rest", "vibration", "impact", "freeze", "saturation", "dropout", "bias"))
@@ -330,6 +407,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=int, default=1_000_000)
     p.set_defaults(func=cmd_record)
+
+    p = sub.add_parser("selftest", help="measure the ICM-20948 self-test response on the live sensor (ADR-0013)")
+    p.add_argument("--seconds", type=float, default=1.0, help="averaging time per state")
+    p.add_argument("--device", default="/dev/spidev0.3")
+    p.add_argument("--spi-hz", type=int, default=1_000_000)
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_selftest)
 
     p = sub.add_parser("learn", help="learn this machine's normal behaviour (no labels) -> device_baseline.json")
     _add_model_args(p)

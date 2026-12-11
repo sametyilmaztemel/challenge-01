@@ -35,7 +35,8 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_sensors.py` | 51 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
-| **Toplam** (`pytest tests -q`) | **193 passed** |
+| `tests/test_stimulus.py` | 15 passed |
+| **Toplam** (`pytest tests -q`) | **208 passed** |
 
 ## 2. Envanter
 
@@ -134,6 +135,12 @@ hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
   ve sıcaklık temizlenir, yan dosyalar yeni ONNX'e bağlanır; `model/` üzerine yazma ve geçersiz ağırlık reddedilir.
 - `scripts/live_summary.py`: canlı olmayan kaynak veya dinlenmede yüksek alarm oranı → çıkış kodu 3.
 - `board_day.sh`, `demo.sh` sözdizimi.
+
+### `tests/test_stimulus.py` — uzaktan demo uyarımı (ADR-0013)
+- Kontrol dosyası sözdizimi, kare dalga/darbe zamanlaması, 120 s güvenlik kapanışı, geçersiz komutun yok sayılması.
+- Öz-test bitleri doğru yazmaçlara yazılır, diğer bitler korunur, kapanışta temizlenir; kaynak kimliği `+selftest`.
+- Yazılım enjeksiyonu sinyal ekler ve `injected` olarak işaretlenir; `run_stream` komutları (her geçişi değil) kaydeder.
+- Pano uyarım bandı verisi; simüle edilmiş kartla uçtan uca: uyarımda cihaz anomalisi, dinlenmede sessiz, bölüm kapanır.
 
 ### `tests/test_ood.py` — bilinmeyen örüntü dedektörü
 
