@@ -35,7 +35,9 @@ Hiçbir model, eşik ya da parametre bu verilerle ayarlanmaz.
 - 1 kHz'den 375 Hz'e kenar örtüşmesi önleyici süzgeçle yeniden örnekleme yapılır (`resample_uniform`, UAV-FD
   ile aynı).
 - Eksen eşlemesi: DronePropA ve UAV-FD'de z ekseni yerçekimi yönündedir. Durağan ortalama işaretine göre z
-  işareti UAV-FD ile hizalanır. Düzlem içi eksenler olduğu gibi kullanılır (model düzlem içi dönmeye ve ters
+  işareti UAV-FD ile hizalanır. Ham sinyal denetiminde UAV-FD'de `az ≈ −9,78`, DronePropA'da `az ≈ +9,9 m/s²`
+  bulundu. Bu nedenle x ekseni etrafında 180° dönüş uygulanır: ivme ve jiroskopta (x, −y, −z). Model
+  çalıştırılmadan önce düzeltildi; ilk taslak işareti ters çeviriyordu. Düzlem içi eksenler olduğu gibi kullanılır (model düzlem içi dönmeye ve ters
   montaja dayanıklı eğitildi, ADR-0007).
 - Bu adımların doğruluğu, yalnızca ham sinyal istatistiklerine (zaman adımı, yerçekimi ekseni, süre) bakılarak
   denetlenir. Model çıktısına bakılmaz.
@@ -67,6 +69,21 @@ Hiçbir model, eşik ya da parametre bu verilerle ayarlanmaz.
 - Uçuşlar manevralıdır, UAV-FD ise büyük ölçüde havada asılı kalmadır.
 - Arızaların uçuşu bozmayacak düzeyde olduğu yazarlarca belirtilir.
 - Bu nedenlerle düşük sıfır atış başarımı beklenebilir. Sonuç ne olursa olsun raporlanır.
+
+## Çalıştırma öncesi düzeltmeler (bağımsız inceleme; model çalıştırılmadan, yalnızca ham sinyale bakılarak)
+
+- **Havadaki bölüm:** t3 ve t4 yörüngelerinde araç, zeminden yaklaşık 0,19–0,20 m yükseklikte düz bir bacak
+  uçuyor. Tek eşikli kural (zemin + 0,2 m) bu uçuşu parçalıyordu: t4'te yaklaşık 36 s uçuşun yalnızca 10,4 s'si
+  kullanılıyordu. Kural **histerezisli** yapıldı: zemin + 0,2 m üstünde havaya girilir, zemin + 0,1 m altına
+  inene kadar havada sayılır. Uçlarda 1 s kırpma aynen korundu.
+- **Skor çözünürlüğü:** pencere skoru, kayıt için 4 ondalığa yuvarlanmış olasılıktan değil, modelin
+  yuvarlanmamış çıktısından hesaplanır.
+- **Öğren ve izle:** öğrenmede ve skorlamada, çalışma zamanındaki gibi geçersiz ve boşta pencereler atlanır.
+  Ek olarak yörünge başına AUROC ve farklı tabanları karşılaştırılabilir kılmak için skor/eşik oranı üzerinden
+  havuzlanmış AUROC raporlanır.
+- **Argmax ölçüleri:** hem dosya ağırlıklı hem pencere havuzlanmış verilir.
+- **Bütünlük:** 60 dosyanın tamamı ve indirme manifestindeki CRC32 değerleri doğrulanmadan çalışma başlamaz.
+  Çökmüş bir çalışma iz bırakır; yeniden çalıştırma yalnızca `--after-crash` ile yapılır ve sonuçta kayıtlıdır.
 
 ## Sonuç
 
