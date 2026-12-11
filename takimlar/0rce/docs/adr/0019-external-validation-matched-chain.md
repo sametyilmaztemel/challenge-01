@@ -183,6 +183,90 @@ noktalar:
   (`skipped_files_short_airborne`).
 - **Çalışma zamanı koruması:** 375 Hz `Monitor`, `bands_native` türündeki bir tabanı reddeder. Bu tür yalnızca
   doğal hız penceresiyle anlamlıdır.
-- **Ön kayıt sonrası bilgi:** SP1 `--check` (yalnızca sağlam dosyalar, model yok) eşlenmiş zincirin ivme AC RMS
-  ortancasını ilk üç dosyada 0,23–0,34 m/s² gösterdi (ham zincir 2,2–2,5). UAV-FD eğitim normal pencerelerinin
-  ortancası 0,326 m/s²'dir. Bu değerler protokolü değiştirmedi; kesin sayılar sonuç dosyasındadır.
+- **Ön kayıt sonrası bilgi:** SP1 `--check` (yalnızca sağlam dosyalar, model yok) eşlenmiş zincirde ivme AC RMS
+  değerinin UAV-FD düzeyine indiğini gösterdi. Bu bilgi protokolü değiştirmedi. Kesin oranlar aşağıdaki sonuç
+  bölümündedir.
+
+## Sonuç (2026-12-11): S1 için "platform sınırı" savunulabilir; S2 kuralı geçildi ama karıştırıcı nedeniyle kanıt sayılmaz
+
+Kaynak: `benchmarks/dis_dogrulama_dronepropa_v2.json`. Tek çalıştırma, çökme yok (`after_crash_rerun: false`),
+commit `19bb59d`. Sonuç dosyasında `git_dirty_team_dir: true` yazar. Bunun nedeni, kökenin çalışma işareti
+(`.started`) yazıldıktan sonra kaydedilmesidir. Çalıştırmadan hemen önce takım klasörü temizdi.
+- SP2'de 1, SP1'de 4 dosyanın zaman adımı düzensizdi ve 1 kHz ızgaraya alındı. Hiçbir dosya atlanmadı.
+- Tüm sayılar IMU 1, SP2 (onay seti) içindir. Aksi yazıyorsa belirtilmiştir.
+
+**Kovaryat tanısı (sağlam, ivme AC RMS ortancası / UAV-FD eğitim normal = 0,326 m/s²):**
+
+| | Ham zincir | Eşlenmiş zincir |
+|---|---|---|
+| SP2 IMU 1 | 8,41 × | 0,90 × |
+| SP2 IMU 2 | 15,22 × | 0,78 × |
+| SP1 IMU 1 | 7,29 × | 0,80 × |
+
+Jiroskop AC RMS oranı eşlenmiş zincirde 0,35–0,37 ×'tir. Jiroskop, UAV-FD'ye göre daha sakindir; süzgeç bu
+farkı kapatmaz. Harmonik 1x tepe ortancası sağlam ve arızalı dosyalarda 152,5 Hz'dir (arama bandının içinde).
+
+**A. Sınıflandırıcı (pencere AUROC; bütçede tespit oranı):**
+
+| | SP2 IMU 1 | SP2 IMU 2 | SP1 IMU 1 |
+|---|---|---|---|
+| A1 ham / manifest | 0,534; 0,02 | 0,597; 0,02 | 0,475; 0,16 |
+| **A2 eşlenmiş / manifest** | **0,449; 0,04** | 0,409; 0,00 | 0,433; 0,16 |
+| A3 ham / AdaBN tarzı | 0,580; 0,35 | 0,591; 0,32 | 0,478; 0,06 |
+| A4 eşlenmiş / AdaBN tarzı | 0,536; 0,19 | 0,475; 0,16 | 0,448; 0,04 |
+
+- Eşlenmiş zincirde sağlam pencerelerin argmax ile anomali sayılma oranı 0,969'dur (ham zincirde 0,692). Girdi
+  genliği UAV-FD düzeyine inse de model sağlam uçuşu "normal" görmez.
+- **S1 kararı (önceden yazılan kurala göre):** A2 AUROC 0,449 ≤ 0,60 ve süzgeç sonrası ivme AC RMS oranı 0,90
+  (0,5–2 aralığında). Eşlenmiş zincirle de başarısız: **"platform sınırı" yargısı savunulabilir.** ADR-0018'deki
+  başarısızlık yalnızca eşlenmemiş girdi zincirinden kaynaklanmıyor. README'deki yargı korunabilir. Yine de
+  ifadeye şu eklenmeli: dış testin ilk sürümü süzgeçsiz 1 kHz zinciriyle yapıldı; eşlenmiş zincirle tekrarlandı
+  ve sonuç değişmedi.
+- AdaBN tarzı yeniden standartlaştırma (A3) en yüksek sınıflandırıcı değeridir (0,580), ama 0,65 eşiğinin
+  altındadır ve SP1'de etkisizdir (0,478).
+
+**B. Öğren ve izle (pencere AUROC; bütçede tespit oranı; sabit kuralda tespit oranı):**
+
+| | SP2 IMU 1 | SP2 IMU 2 | SP1 IMU 1 | SP1 IMU 2 |
+|---|---|---|---|---|
+| B1 bands 375, R1 (ADR-0018) | 0,846; 0,71; 0,29 | 0,777; 0,84; 0,00 | 0,591; 0,00; 0,00 | 0,579; 0,22; 0,00 |
+| B2 bands 375, LORO | 0,835; 0,67; 0,21 | 0,753; 0,52; 0,01 | 0,610; 0,04; 0,01 | 0,627; 0,27; 0,00 |
+| B3 bands 375 eşlenmiş, LORO | 0,827; 0,83; 0,13 | 0,740; 0,30; 0,00 | 0,606; 0,01; 0,01 | 0,625; 0,17; 0,00 |
+| B4 bands_native, R1 | 0,904; 0,89; 0,24 | 0,838; 0,87; 0,11 | 0,578; 0,09; 0,07 | 0,605; 0,44; 0,02 |
+| **B5 bands_native, LORO** | **0,894; 0,67; 0,15** | 0,812; 0,60; 0,04 | 0,643; 0,11; 0,04 | 0,663; 0,26; 0,02 |
+
+- SP2 IMU 1, B5 arıza türü AUROC: F1 0,782, F2 0,904, F3 0,994. Şiddete göre 0,862 / 0,902 / 0,917.
+- **S2 kararı (önceden yazılan kurala göre):** B5 AUROC 0,894 ≥ 0,70 ve bütçede tespit 0,667 ≥ 0,5. Kural
+  geçildi. Ancak bu, **etiketsiz uyarlamanın işe yaradığına kanıt sayılmamalıdır**:
+  - Değiştirilmemiş ADR-0018 yöntemi (B1) de SP2'de 0,846 verir. SP1'de ise aynı yöntem 0,591'dir. Artışın
+    büyük kısmı yöntemden değil, SP2 verisinden gelir.
+  - Aynı B5 yöntemi SP1'de 0,643 AUROC ve 0,11 tespit oranıyla kuralı geçemez. SP1'in daha önce görülmüş olması
+    bu farkı açıklamaz.
+  - F3 (yüzey kesiği) neredeyse kusursuz ayrılır (0,99). Önceden yazılan arıza/oturum karışıklığı burada en
+    olası açıklamadır: SP2 arızalı uçuşları, sağlam tekrarlardan farklı bir oturumda kaydedilmiş olabilir.
+    Mevcut veriyle bu dışlanamaz.
+  - Sabit kural (q99,5 × 1,5) sağlam uçuşlarda hiç yanlış alarm üretmez, ama arızaların ancak %15'ini yakalar
+    (SP2 IMU 1, B5). Bütçedeki tespit oranı, değerlendirme verisinden okunmuş bir ROC noktasıdır; sahada
+    kullanılabilir bir eşik değildir.
+- **Doğal hız ve harmonik öznitelikleri:** SP2'de 375 Hz bantlarına göre tutarlı, küçük bir artış verir (IMU 1:
+  R1'de 0,846 → 0,904, LORO'da 0,835 → 0,894; IMU 2'de de aynı yönde). SP1'de karışıktır (R1'de 0,591 → 0,578,
+  LORO'da 0,610 → 0,643).
+- **Çok tekrardan öğrenme (LORO, R1'e karşı):** SP1'de küçük artış, SP2'de küçük düşüş. Tutarlı bir etki yok.
+- **Eşlenmiş zincir öğren ve izle için** (B3, B2'ye karşı) belirgin bir fark yaratmaz.
+
+**IMU 1 ↔ IMU 2 (SCI-09):**
+- Ham zincirde IMU 2'nin ivme AC RMS değeri IMU 1'in yaklaşık iki katıdır (SP2: 4,96'ya karşı 2,74 m/s²).
+  1 kHz eksen dağılımı da farklıdır: IMU 2'de z ekseni baskındır (z std 7,74, x 1,35 m/s²; IMU 1'de 5,24 ve
+  2,89). Ortalama ivme vektörleri ikisinde de +z yönündedir. Fark, eksen eşlemesinden değil, sensörlerin gövdeye
+  farklı yerleşiminden ve titreşim yolundan gelir. ADR-0018'deki dosya AUROC farkı (0,511'e karşı 0,329) bu
+  yerleşim farkıyla tutarlıdır.
+- Pencere skorlarının Spearman korelasyonu: sınıflandırıcı ham zincirde düşük (A1: 0,07 SP2, 0,13 SP1), AdaBN
+  tarzı ölçeklemede yüksektir (A3: 0,97 / 0,89). Öğren ve izlede SP2'de 0,75–0,78, SP1'de 0,59–0,66'dır.
+- SP2'de öğren ve izle kararları, her IMU'nun kendi τ* eşiğinde pencerelerin %75–85'inde uyuşur.
+
+**README için (WP-1 entegrasyonu):**
+- "Sınıflandırıcı başka platforma taşınamaz" yargısı **desteklenir**: eşlenmiş zincir ve AdaBN tarzı
+  standartlaştırmayla da AUROC ≤ 0,60'tır (en yüksek değer: SP2 IMU 2, A1, 0,597).
+- "Öğren ve izle başka platformda zayıf (0,58–0,59)" ifadesi **düzeltilmeli**: SP2'de 0,74–0,90 AUROC elde
+  edildi (IMU 1: 0,83–0,90; IMU 2: 0,74–0,84). SP1'de 0,58–0,66'da kaldı. Arıza/oturum karışıklığı dışlanamadığı için bu, aktarılabilirliğin kanıtı
+  değildir. Sabit eşikte arıza yakalama düşüktür (≤ %29).
