@@ -20,3 +20,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0014](0014-service-mode.md) | Ürün modu: servis, MAVLink telemetrisi, kalite kapısı | Kabul, uygulandı (ARM64 konteynerde; kartta denenmedi) |
 | [0015](0015-event-level-evaluation.md) | Olay düzeyinde değerlendirme (ön kayıt) | Kabul (sonuçlardan önce) |
 | [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Kabul (sonuçlardan önce) |
+| [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Kabul (sonuçlardan önce) |
