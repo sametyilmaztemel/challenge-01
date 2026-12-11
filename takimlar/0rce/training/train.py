@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from tiny_aero.metrics import classification_report  # noqa: E402
 from training.prepare_data import inject_impact  # noqa: E402
+from training.provenance import git_commit  # noqa: E402
 from training.tinymotionnet import TinyMotionNet, count_macs, count_params  # noqa: E402
 
 
@@ -208,7 +209,9 @@ def main() -> None:
     import hashlib
 
     run = {
-        "experiment_id": cfg["experiment_id"], "seed": seed, "git_sha": git_sha(), "config": cfg,
+        "experiment_id": cfg["experiment_id"], "seed": seed, "git_sha": git_sha(),
+        "git_commit": git_commit(),  # full hash + "-dirty" if the tree had uncommitted changes
+        "config": cfg,
         "dataset_sha256": {s: dman["splits"][s]["sha256"] for s in ("train", "val")},
         "classes": classes, "params": count_params(model), "macs": count_macs(model, int(dman["config"]["window"])),
         "best_epoch": best_ep, "train_seconds": train_s, "val": rep, "unknown_threshold": unk,

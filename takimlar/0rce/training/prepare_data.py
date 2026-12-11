@@ -38,6 +38,37 @@ from tiny_aero.preprocessing import resample_uniform  # noqa: E402
 
 G0 = 9.80665
 FLIGHTS = [f"NO_FAULT{i}" for i in range(1, 7)] + [f"FAULT_M{m}_{s}" for m in range(1, 7) for s in (5, 10)]
+RAW_MANIFEST = ROOT / "training" / "configs" / "uavfd_files.json"
+
+
+def verify_raw_files(raw: Path, flights: List[str], manifest: Path = RAW_MANIFEST) -> None:
+    """Check raw .mat files against the committed size/md5/sha256 list BEFORE any loadmat (REP-02).
+
+    Verification only: it reads the bytes and raises on mismatch; it never changes any output.
+    """
+    expected = {e["name"]: e for e in json.loads(manifest.read_text(encoding="utf-8"))["files"]}
+    bad = []
+    for f in flights:
+        name = f"{f}.mat"
+        e = expected.get(name)
+        p = raw / name
+        if e is None:
+            bad.append(f"{name}: not in {manifest.name}")
+            continue
+        if not p.is_file():
+            bad.append(f"{name}: missing")
+            continue
+        md5, sha, n = hashlib.md5(), hashlib.sha256(), 0
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                md5.update(chunk)
+                sha.update(chunk)
+                n += len(chunk)
+        if n != e["bytes"] or md5.hexdigest() != e["md5"] or sha.hexdigest() != e["sha256"]:
+            bad.append(f"{name}: checksum/size mismatch")
+    if bad:
+        raise SystemExit("raw UAV-FD verification failed (" + manifest.name + "):\n  " + "\n  ".join(bad))
+    print(f"raw UAV-FD verified: {len(flights)} files match {manifest.name}", flush=True)
 
 
 # --------------------------------------------------------------------------- loading
@@ -181,6 +212,8 @@ def main() -> None:
     ap.add_argument("--config", type=Path, default=ROOT / "training/configs/dataset_375hz.json")
     ap.add_argument("--force", action="store_true", help="allow overwriting a test set with a different rate")
     ap.add_argument("--export-test-set", action="store_true", help="(re)write test-seti/ from the test split")
+    ap.add_argument("--skip-raw-verify", action="store_true",
+                    help="do not check raw .mat files against training/configs/uavfd_files.json (not recommended)")
     a = ap.parse_args()
     cfg = json.loads(a.config.read_text())
     raw = Path(cfg["raw_dir"]).expanduser()
@@ -190,6 +223,8 @@ def main() -> None:
     classes = cfg["classes"]
     split_of = {f: s for s, fl in cfg["split"].items() for f in fl}
     assert sorted(split_of) == sorted(FLIGHTS), "every flight must be assigned to exactly one split"
+    if not a.skip_raw_verify:
+        verify_raw_files(raw, FLIGHTS)
 
     per_split: Dict[str, Dict[str, list]] = {s: {"x": [], "y": [], "g": [], "meta": []} for s in ("train", "val", "test")}
     flight_stats = {}

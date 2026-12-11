@@ -1,0 +1,65 @@
+# Geliştirme/eğitim ortamı (dizüstü, Python 3.10.16). Çalışma zamanı (kart) bağımlılığı DEĞİLDİR:
+# kök requirements.txt bilerek boştur (docs/adr/0001); kart, referans imajın numpy'si ve TI onnxruntime'ı ile çalışır.
+# Sürümler, deneylerin koşulduğu sanal ortamdan alınmıştır (uv pip freeze, 2026-12-11). mypy, pytest-cov ve
+# geçişli bağımlılıkları (coverage, mypy-extensions, pathspec, librt, ast-serialize) bu ortama 2026-12-11'de
+# yalnızca kalite kapısı için eklendi; hiçbir raporlanan sayıyı etkilemez.
+#   uv venv --python 3.10 .venv && uv pip install --python .venv/bin/python -r training/requirements-dev.txt
+
+# Eğitim, dışa aktarma, değerlendirme:
+torch==2.5.1
+numpy==1.26.4
+scipy==1.14.1
+scikit-learn==1.5.2
+onnx==1.16.2
+onnxruntime==1.19.2
+matplotlib==3.9.2
+pymavlink==2.4.50
+
+# Test ve kalite kapısı:
+pytest==8.3.3
+ruff==0.7.4
+mypy==2.4.1
+pytest-cov==7.1.0
+coverage==7.16.2
+
+# Geçişli/ortamda bulunan diğer paketler (aynı ortamın tam kilidi; h5py, pandas, fastcrc kodda doğrudan içe
+# aktarılmaz):
+ast-serialize==0.13.1
+cloudpickle==3.1.3
+coloredlogs==15.0.1
+contourpy==1.3.2
+cycler==0.12.1
+exceptiongroup==1.3.2
+fastcrc==0.5.0
+filelock==4.1.0
+flatbuffers==25.12.19
+fonttools==4.65.0
+fsspec==2026.9.0
+h5py==3.12.1
+humanfriendly==10.1
+iniconfig==2.3.1
+jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+librt==0.17.0
+lxml==6.2.1
+markupsafe==3.0.4
+mpmath==1.3.0
+mypy-extensions==1.2.0
+networkx==3.4.2
+packaging==26.4
+pandas==2.2.3
+pathspec==1.1.1
+pillow==12.3.0
+pluggy==1.7.0
+protobuf==7.36.2
+pyparsing==3.3.3
+python-dateutil==3.0.0
+pytz==2026.6
+pyyaml==6.0.2
+six==1.17.0
+sympy==1.13.1
+threadpoolctl==3.8.0
+tomli==2.5.0
+typing-extensions==4.16.0
+tzdata==2026.6

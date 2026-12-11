@@ -9,7 +9,7 @@ Amaç: Python 3.10 + numpy 1.21 uyumluluğu, ARM64 wheel'leri, açık hata davra
 CPU fallback olmaması) ve offline mod (`unshare --net`) denemesi.
 
 ## Dosyalar
-- `Dockerfile`: ubuntu:22.04, apt python3/python3-numpy (1.21.5), pip onnxruntime==1.15.1 (`--no-deps`), iproute2, util-linux.
+- `Dockerfile`: ubuntu:22.04 (çoklu mimari dizin özeti ile sabit), apt python3/python3-numpy (1.21.5), pip onnxruntime==1.15.1 ve sabit sürümlü bağımlılıkları (`--no-deps`), iproute2, util-linux.
 - `run_arm64_validation.sh`: çalışma ağacını + `olcum/` dizinini ssh ile sunucuya senkronlar, imajı gerekirse build eder,
   komutu konteynerde çalıştırır (`/repo` salt-okunur, `/out` yazılabilir, `--cpus=1.5 --memory=2g`, `--network none`),
   `/out` içeriğini yerel dizine kopyalar.

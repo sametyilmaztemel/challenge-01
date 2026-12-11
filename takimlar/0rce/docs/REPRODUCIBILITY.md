@@ -1,8 +1,23 @@
 # Yeniden üretim
 
 Tüm komutlar `takimlar/0rce/` içinden çalıştırılır. Eğitim ortamı Python 3.10; paketler: torch 2.5.1,
-numpy 1.26.4, scipy 1.14.1, scikit-learn 1.5.2, onnx 1.16.2, onnxruntime 1.19.2. Veri ve ara çıktılar repo
-dışında `~/code/tiny-aero-data/` altında tutulur (yollar `training/configs/*.json` içinde).
+numpy 1.26.4, scipy 1.14.1, scikit-learn 1.5.2, onnx 1.16.2, onnxruntime 1.19.2. Kurulabilir tam sürüm
+listesi (geliştirme ortamının kilidi; test ve kalite kapısı araçları dahil): `training/requirements-dev.txt`.
+```bash
+uv venv --python 3.10 .venv && uv pip install --python .venv/bin/python -r training/requirements-dev.txt
+```
+Kartın çalışma zamanı bu dosyayı kullanmaz (kök `requirements.txt` bilerek boştur, ADR-0001). ARM64 doğrulama
+imajı (`scripts/arm64/Dockerfile`) taban imaj özetine ve sabit pip sürümlerine bağlıdır. Veri ve ara çıktılar
+repo dışında `~/code/tiny-aero-data/` altında tutulur (yollar `training/configs/*.json` içinde).
+
+Kod sürümü kaydı: `training/train.py` her `run.json`'a `git_sha` yanında `git_commit` alanını
+(`git describe --always --dirty`, tam özet; çalışma ağacında commit'lenmemiş değişiklik varsa `-dirty` eki)
+yazar. `training/collect_results.py` topladığı her JSON'a `_provenance` (`git_commit`, `git_dirty`,
+`onnx_sha256`) ekler; ortak yardımcı `training/provenance.py`. Dikkat: `_provenance` toplama anındaki
+kod sürümüdür (`"scope": "collection_time"`), sonucu üreten koşunun commit'i değildir. Koşunun kendi commit'i,
+`run.json`'da varsa, `deneyler_dogrulama_ozeti.json` içindeki her koşu kaydında `git_commit` / `git_sha`
+alanlarıyla taşınır; diğer toplanan JSON'lar için koşu commit'i ayrıca kaydedilmemiştir. Bu alanlar 2026-12-11'den sonra üretilen
+dosyalarda bulunur; daha önce üretilmiş `benchmarks/` dosyalarında yoktur.
 
 ## 1. Veri
 UAV-FD dosyalarını Zenodo'dan indirin ve MD5'lerini kayıt meta verisiyle karşılaştırın:
@@ -12,6 +27,9 @@ curl -s https://zenodo.org/api/records/7648996 -o record.json       # dosya list
 for f in NO_FAULT{1..6} FAULT_M{1..6}_5 FAULT_M{1..6}_10; do
   curl -sL -o $f.mat "https://zenodo.org/api/records/7648996/files/$f.mat/content"; done
 ```
+Beklenen boyut, MD5 (Zenodo kaydıyla aynı) ve SHA256 değerleri `training/configs/uavfd_files.json` içindedir.
+`training.prepare_data` 18 dosyanın tamamını `loadmat`'tan önce bu listeyle karşılaştırır ve uyuşmazlıkta durur
+(yalnızca doğrulama; çıktılar değişmez). `--skip-raw-verify` bu denetimi kapatır (önerilmez).
 
 ## 2. Pencereleme ve test seti (tohumlar sabit)
 ```bash
@@ -43,8 +61,10 @@ python -m training.tidl.install_artifacts --compile-dir ~/code/tiny-aero-data/ti
 ```
 Beklenen (v1): ONNX SHA256 `a286798f8013c775…`, 1 alt-graf, 11/11 düğüm hızlandırıcıda (x86 derleyici raporu).
 TIDL araçları: edgeai-tidl-tools 11_00_06_00, `c7x_firmware_version` 11_00_00_00 (`training/tidl/Dockerfile`,
-indirmeler SHA256 ile doğrulanır). `val_emul_258.npy` doğrulama bölmesinden 258 penceredir (test seti değil); repoda
-bunu üreten ayrı bir betik yoktur. `run_on_host.sh` bu dosyayı konteynere `<ad>_test.npy` adıyla kopyalar; bu yüzden
+indirmeler SHA256 ile doğrulanır). `val_emul_258.npy` doğrulama bölmesinden 258 penceredir (test seti değil; sınıf
+başına 86). Önceden üreten betik yoktu; tarif sonradan çıkarıldı ve `python -m training.make_val_emul --out <klasör>`
+ile yeniden üretilir. Çıktı, emülasyonda kullanılan dosyayla bayt düzeyinde aynıdır (SHA256 `129fddc4c21892ce…`,
+etiketler `6fef7ccbe6611648…`; 2026-12-11'de denetlendi). `run_on_host.sh` bu dosyayı konteynere `<ad>_test.npy` adıyla kopyalar; bu yüzden
 manifestte `host_emulation_vs_cpu.inputs = "final_full_test.npy"` görünür.
 
 ## 4a. v2: hasar şiddeti başlığı ve çok çıkışlı ONNX (ADR-0008)
@@ -83,7 +103,13 @@ sudo python3 olcum/calistir.py --takim 0rce          # kartta; O1 dışı ARM64 
 Beklenen (O1 dışı ölçümler): macro F1 0,9500 (CPU FP32), 0,9499 (TIDL INT8 emülasyonu); v2 ile ayrıca
 `ek_metrikler.siddet_macro_f1` 0,802 (CPU FP32) / 0,789 (TIDL INT8 emülasyonu).
 
-## 6. Testler
+## 6. Testler ve kalite kapısı
 ```bash
-python -m pytest -q tests        # tümü geçmeli (sayı: docs/TESTING.md)
+python -m pytest -q tests                       # tümü geçmeli (sayı: docs/TESTING.md)
+PY=.venv/bin/python bash scripts/quality_gate.sh  # pytest + kapsam tabanı, ruff, mypy, gizlilik taraması, dondurulmuş dosyalar
 ```
+Kapı; `pytest-cov` kuruluysa toplam satır kapsamı için %85 tabanı (`COV_FLOOR`), `mypy` kuruluysa `src/` için
+katı olmayan denetimi hata sayısı tabanıyla (`MYPY_BASELINE`, sayı yalnızca azalabilir) uygular. `model/tinymotionnet.onnx`,
+`test-seti/etiketler.csv` + `siniflar.txt`, her test örneği ve `degerlendir.sh` sabit SHA256'larla denetlenir;
+bilinçli bir değişiklik yalnızca `FROZEN_OVERRIDE=1` ile geçer. `docs/TEKNIK_RAPOR.md` gövdesi
+`docs/rapor/parts/` ile aynı değilse kapı hata verir.

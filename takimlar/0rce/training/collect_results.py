@@ -18,6 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from training.provenance import provenance  # noqa: E402
+
 PATH_RE = re.compile(r"(?:/U[s]ers/|/ho[m]e/|~/)[^\s\"']*")
 
 
@@ -37,7 +40,10 @@ def runs_summary(runs: Path) -> dict:
         r = json.loads(rj.read_text())
         e = re.sub(r"_s\d+$", "", rj.parent.name)  # group by run folder (legacy runs share an experiment_id)
         exps.setdefault(e, []).append({
-            "run": rj.parent.name, "seed": r.get("seed"), "val_macro_f1": r["val"]["macro_f1"],
+            "run": rj.parent.name, "seed": r.get("seed"),
+            # run-time code version as recorded by train.py (git_commit since REP-01; older runs only git_sha)
+            "git_commit": r.get("git_commit"), "git_sha": r.get("git_sha"),
+            "val_macro_f1": r["val"]["macro_f1"],
             "val_balanced_accuracy": r["val"]["balanced_accuracy"],
             "per_class_f1": {k: v["f1"] for k, v in r["val"]["per_class"].items()},
             "params": r.get("params"), "macs": r.get("macs"), "best_epoch": r.get("best_epoch"),
@@ -63,7 +69,14 @@ def main() -> None:
         shutil.rmtree(dst)
     dst.mkdir(parents=True)
 
+    prov = provenance()
+
     def put(name, data):
+        if isinstance(data, dict):  # code-version provenance on every collected JSON (REP-02)
+            # NOTE: this is the code version at COLLECTION time, not the commit that produced the run;
+            # per-run commits are carried in each run entry ("git_commit"/"git_sha") where run.json has them.
+            data = {**data, "_provenance": {**prov, "collected_by": "training.collect_results",
+                                            "scope": "collection_time"}}
         (dst / name).write_text(json.dumps(scrub(data), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     put("deneyler_dogrulama_ozeti.json", runs_summary(runs))

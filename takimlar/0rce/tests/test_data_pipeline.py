@@ -55,3 +55,38 @@ def test_committed_test_set_has_no_train_flights():
     assert groups <= test_flights and not groups & other
     names = sorted(p.name for p in (ts / "ornekler").glob("*.csv"))
     assert len(names) <= 500
+
+
+# ---------------------------------------------------------------- raw-file verification (REP-02)
+def test_raw_manifest_covers_all_flights():
+    import json
+
+    from training.prepare_data import FLIGHTS, RAW_MANIFEST
+
+    m = json.loads(RAW_MANIFEST.read_text(encoding="utf-8"))
+    names = [e["name"] for e in m["files"]]
+    assert sorted(names) == sorted(f"{f}.mat" for f in FLIGHTS)
+    for e in m["files"]:
+        assert len(e["md5"]) == 32 and len(e["sha256"]) == 64 and e["bytes"] > 0
+
+
+def test_verify_raw_files_detects_mismatch(tmp_path):
+    import hashlib
+    import json
+
+    import pytest
+
+    from training.prepare_data import verify_raw_files
+
+    data = b"not a real mat file"
+    (tmp_path / "A.mat").write_bytes(data)
+    man = tmp_path / "files.json"
+    entry = {"name": "A.mat", "bytes": len(data), "md5": hashlib.md5(data).hexdigest(),
+             "sha256": hashlib.sha256(data).hexdigest()}
+    man.write_text(json.dumps({"files": [entry]}))
+    verify_raw_files(tmp_path, ["A"], man)  # passes
+    (tmp_path / "A.mat").write_bytes(data + b"!")
+    with pytest.raises(SystemExit, match="mismatch"):
+        verify_raw_files(tmp_path, ["A"], man)
+    with pytest.raises(SystemExit, match="missing"):
+        verify_raw_files(tmp_path / "nope", ["A"], man)

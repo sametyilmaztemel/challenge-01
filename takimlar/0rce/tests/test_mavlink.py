@@ -204,13 +204,13 @@ def test_send_value_skips_nan_and_overflow():
 # ---------------------------------------------------------------- publisher behaviour
 def test_rate_limiting_and_state_change_statustext():
     clk, s = FakeClock(100.0), FakeSock()
-    pub = mo.MavlinkPublisher(host="10.0.0.5", port=14551, sock=s, clock=clk, value_rate_hz=4.0)
+    pub = mo.MavlinkPublisher(host="192.0.2.5", port=14551, sock=s, clock=clk, value_rate_hz=4.0)
     snap = {"health_index": 90.0}
 
     pub.on_window(result(), "INITIALIZING", snap)
     first = msgids(s)
     assert first[0] == 253 and first[1] == 0 and first.count(251) == 5  # HLTH, PANOM, STATE, DEV, SEV
-    assert all(addr == ("10.0.0.5", 14551) for _, addr in s.calls)
+    assert all(addr == ("192.0.2.5", 14551) for _, addr in s.calls)
 
     n = len(s.calls)
     clk.t += 0.1  # within both periods: nothing
