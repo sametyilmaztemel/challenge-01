@@ -12,7 +12,8 @@
 #                                                     # (asla kart sonucu değildir; paket o1_ adını almaz)
 #   bash scripts/remote_session.sh --dry-run --setup  # kurulum adımının kuru provası: apt çalışmaz, model CPU'da yüklenir
 #   (--install-edgeai: --setup'ın eski adı)
-# --setup çıkış kodları: 0 hazır, 10 yeniden başlatma gerekli, 1 hata.
+# --setup çıkış kodları: 0 hazır, 10 yeniden başlatma gerekli, 1 hata (yeniden başlatmadan sonra yine
+# çalışmıyorsa ikinci kez yeniden başlatma istenmez: kod 1, docs/GEMSTONE_DEPLOYMENT.md §6).
 # (Ayarlar argümanla verilir: sudo, ortam değişkenlerini varsayılan olarak siler.)
 #
 # Organizatör kuralları (2026-12-11 e-postası): /home her oturum sonunda yedeklenir ve sonraki randevuda geri gelir
@@ -64,6 +65,8 @@ el() { echo "[$(( $(date +%s) - T0 )) s]"; }
 PKG=t3-gem-o1-edgeai
 EDGEAI_ENV="${TINY_AERO_EDGEAI_ENV:-/opt/t3-edgeai-env}"
 RPROC_DIR="${TINY_AERO_REMOTEPROC_DIR:-/sys/class/remoteproc}"
+BOOT_ID_FILE="${TINY_AERO_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
+REBOOT_MARK="$HERE/.setup_reboot_requested"  # boot id of the boot in which --setup asked for a reboot (git-ignored)
 edgeai_version() {  # installed version, empty if missing ('deinstall'/'config-files' states count as missing)
     local st; st="$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$PKG" 2>/dev/null || true)"
     case "$st" in "installed "*) echo "${st#installed }" ;; esac
@@ -102,13 +105,17 @@ rproc_summary() {  # "<offline> <total>" over the remote processors (C7x/R5F); "
     echo "$off $n"
 }
 
-# Child-process TIDL check with the same model and loader the runtime uses (model/ manifest + artifacts).
+# Child-process TIDL check with the same model and loader the runtime uses (model/ manifest + artifacts),
+# followed by one all-zero window through the opened session.
 PROBE_PY='import sys
+import numpy as np
 from tiny_aero.inference import OnnxModel, default_model_dir
 m = OnnxModel(default_model_dir(), backend=sys.argv[1], probe_timeout_s=120)
-print("SETUP_PROBE_OK", m.info.active, m.info.session_providers)'
+z = m.logits(np.zeros(m.manifest.input_shape, np.float32))
+assert np.isfinite(z).all(), "non-finite logits"
+print("SETUP_PROBE_OK", m.info.active, m.info.session_providers, "window", z.shape)'
 
-probe() {  # probe <log>: 0 if the model opens on $BE and runs one window
+probe() {  # probe <log>: 0 if the model opens on $BE and runs one all-zero window
     local log="$1" to=()
     command -v timeout >/dev/null 2>&1 && to=(timeout 300)
     (set +u; [ -f "$EDGEAI_ENV" ] && source "$EDGEAI_ENV" >/dev/null 2>&1
@@ -148,6 +155,7 @@ setup() {
     if probe "$log"; then
         grep SETUP_PROBE_OK "$log" | sed 's/^SETUP_PROBE_OK/model       : açıldı, arka uç/'
         rm -f "$log"
+        [ "$DRY" -eq 1 ] || rm -f "$REBOOT_MARK"
         if [ "$DRY" -eq 1 ]; then echo "KURU: kurulum provası tamam (TIDL denenmedi; kart sonucu değildir)"
         else echo "HAZIR: sudo bash scripts/remote_session.sh   (ya da --rehearse / scripts/demo_remote.sh)"; fi
         return 0
@@ -160,12 +168,23 @@ setup() {
     echo "remoteproc  : $off/$total çevrimdışı"
     if [ "$installed" -eq 1 ] || [ "$off" -gt 0 ] || grep -q 'Create state function failed' "$log"; then
         rm -f "$log"
+        local boot asked
+        boot="$(cat "$BOOT_ID_FILE" 2>/dev/null || true)"
+        asked="$(cat "$REBOOT_MARK" 2>/dev/null || true)"
+        # A fresh install always needs the reboot (a marker left from an earlier booking is stale then).
+        if [ "$installed" -eq 0 ] && [ -n "$boot" ] && [ -n "$asked" ] && [ "$asked" != "$boot" ]; then
+            echo
+            echo "HATA: yeniden başlatma zaten yapıldı; tekrar başlatmayın, docs/GEMSTONE_DEPLOYMENT.md §6"
+            echo "(TIDL yeniden başlatmadan sonra da açılmadı; sebep başka: model artefaktları, ortam, firmware.)"
+            return 1
+        fi
+        [ -n "$boot" ] && echo "$boot" > "$REBOOT_MARK"
         echo
         echo "######## YENİDEN BAŞLATMA GEREKLİ ########"
         echo "Edge AI paketi kurulu ama TIDL henüz çalışmıyor (yeni kurulum / hızlandırıcı çekirdekleri çevrimdışı)."
         echo "2026-12-11'de de böyleydi ve tek bir yeniden başlatma çözdü. Betik kendisi YENİDEN BAŞLATMAZ."
         echo "  1) sudo systemctl reboot"
-        echo "  2) ~1-2 dk sonra yeniden bağlanın (repo /home altında, yerinde kalır)"
+        echo "  2) yeniden başlatma bitince yeniden bağlanın (repo /home altında, yerinde kalır)"
         echo "  3) sudo bash scripts/remote_session.sh --setup   (bu kez 'HAZIR' yazmalı)"
         return 10
     fi

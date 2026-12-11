@@ -52,7 +52,8 @@ Kartın imajı, overlay'leri ve sistem paketleri bu adımlar dışında değişt
   elle yapılmadı). Kurulumdan sonra TIDL "Create state function failed" ile açılmadı (remoteproc'lar
   çevrimdışı); **bir** yeniden başlatmadan sonra çalıştı ve paket randevu sonuna kadar kaldı. Bu yüzden
   kurulum + yeniden başlatma her randevuda tekrarlanır: `sudo bash scripts/remote_session.sh --setup` (§1b).
-- Kullanıcı `spi` grubundadır: IMU `sudo` olmadan okunur. TIDL `sudo` ve `source /opt/t3-edgeai-env` ister;
+- `/dev/spidev0.3` `root:spi 660`'tır (`benchmarks/o1_2026-12-11/oturum_olcumleri_r2/on_kontrol.txt`); oturum
+  kullanıcısı `spi` grubunda olduğu için IMU `sudo` olmadan okundu (operatör gözlemi). TIDL `sudo` ve `source /opt/t3-edgeai-env` ister;
   ortam dosyası tanımsız değişkenlere başvurabildiği için `set -u` açık kabuklarda önce `set +u` verilir.
 - Kartlara takıma özel çevre birimi bağlanmaz; kart üstü IMU kullanılır. Demo akışı: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.
 - Bağlantı bilgileri repoya ya da sohbete yazılmaz. Terminal çıktısı organizatörce kaydedilir.
@@ -71,7 +72,9 @@ sudo bash scripts/remote_session.sh --setup    # yeniden bağlandıktan sonra: "
 ```
 Yeniden başlatma kararı: paket bu çalıştırmada kurulduysa, `/sys/class/remoteproc/*/state` içinde
 `offline` varsa ya da deneme çıktısında "Create state function failed" geçiyorsa. Hiçbiri yoksa betik kod 1
-ile durur (§6). Paket yokken varsayılan çalıştırma (`sudo bash scripts/remote_session.sh`) ölçüme başlamadan
+ile durur (§6). Betik yeniden başlatma istediği açılışın `boot_id` değerini `.setup_reboot_requested`
+dosyasına yazar; yeniden başlatmadan sonra TIDL yine açılmazsa ikinci kez yeniden başlatma istemez, "yeniden
+başlatma zaten yapıldı" yazıp kod 1 ile durur (§6). "HAZIR" bu dosyayı siler. Paket yokken varsayılan çalıştırma (`sudo bash scripts/remote_session.sh`) ölçüme başlamadan
 durur ve `--setup`'ı gösterir. Kart dışında `bash scripts/remote_session.sh --dry-run --setup` aynı adımı `apt`
 çalıştırmadan, root istemeden ve modeli yalnızca CPU'da açarak prova eder.
 

@@ -31,7 +31,8 @@ ve `oturum_olcumleri_r2/on_kontrol.txt`):
 - Kurulumdan hemen sonra TIDL çalışmadı ("Create state function failed", remoteproc'lar çevrimdışı); **tek bir
   yeniden başlatma** (`sudo systemctl reboot`) çözdü. Paket o randevunun sonuna kadar kaldı.
 - `/home` dışı her randevu sonunda silindiği için kurulum + yeniden başlatma **her randevuda tekrarlanır**.
-- Kullanıcı `spi` grubunda: IMU `sudo` olmadan okunur. TIDL için `sudo` ve `source /opt/t3-edgeai-env` gerekir;
+- `/dev/spidev0.3` `root:spi 660` (`oturum_olcumleri_r2/on_kontrol.txt`); oturum kullanıcısı `spi` grubunda
+  olduğu için IMU `sudo` olmadan okundu (operatör gözlemi; kayıtlı bir `id` çıktısı yok). TIDL için `sudo` ve `source /opt/t3-edgeai-env` gerekir;
   ortam dosyası tanımsız değişkenlere başvurabildiği için önce `set +u` (betikler bunu kendisi yapar).
 - Sitede eklenen SSH anahtarı **bir sonraki** oturumdan itibaren geçerli olur (aşağıdaki not).
 - `calistir.py` çıktı klasörü takım klasörünün dışında olmalı; ilk denemede içeride olduğu için "olcum_hatasi"
@@ -140,10 +141,11 @@ aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir, işle
 5. Anlatım: kart uzakta ve hareketsiz; uyarım sensörün kendi öz-testi (simüle arıza uyarımı); çıkarım kartın
    C7x hızlandırıcısında; test seti eğitimde kullanılmadı (README, split hash'leri).
 
-Gerçek O1 provasında (TIDL + öz-test) cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s sonra geldi;
-uyarım kapanınca bölüm 0,63 s / 0,88 s içinde bitti; dinlenmede yanlış bölüm 0; 50 ms tek darbe, 6 ardışık
-pencere isteyen alarm kuralı (ADR-0016) yüzünden beklendiği gibi alarm üretmedi
-([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Öz-test tepkisi ivmeölçerde
+Gerçek O1'deki ilk provada (TIDL + öz-test, `oturum_olcumleri/`) cihaz anomalisi 8 Hz kare dalgada 0,92 s,
+3 Hz'de 0,60 s sonra geldi; uyarım kapanınca bölüm 0,63 s / 0,88 s içinde bitti; dinlenmede yanlış bölüm 0;
+50 ms tek darbe, 6 ardışık pencere isteyen alarm kuralı (ADR-0016) yüzünden beklendiği gibi alarm üretmedi
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Aynı oturumdaki ikinci
+provada (`oturum_olcumleri_r2/rehearsal.txt`) gecikmeler 0,575 s / 0,591 s, bitişler 0,618 s / 0,879 s idi. Öz-test tepkisi ivmeölçerde
 437–533 mg, gürültü ~1,2 mg (aynı belge §5). Önceki kart dışı simülasyon değerleri
 (`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`) yalnızca tarihsel kayıttır.
 
