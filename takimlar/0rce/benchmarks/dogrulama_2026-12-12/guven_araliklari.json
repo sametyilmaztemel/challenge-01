@@ -1,0 +1,215 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (b)",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
+ "inputs": {
+  "final_v2_cpu": {
+   "path": "benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json",
+   "sha256": "8e94c4de918d6b7bded2b9b74be8897e11199c77bc37ee33eacc542a95599703"
+  },
+  "event_adr15": {
+   "path": "benchmarks/dogrulama_2026-12-09/olay_duzeyi_test.json",
+   "sha256": "0911f8c4a4b293705233d9db51785166acc3aef04a602009e00137b8575cec6e"
+  },
+  "event_adr16": {
+   "path": "benchmarks/dogrulama_2026-12-09/alarm_kaliciligi_test.json",
+   "sha256": "f778bee37c060db9b4285b2058148ff259f52d09ee7a1fa2cfd354d0619b5f51"
+  },
+  "severity_test": {
+   "path": "benchmarks/dogrulama_2026-12-09/hasar_siddeti_test_tek_sefer.json",
+   "sha256": "03280ee6705a941a432ab395f245d7a06098317776a94acf28c0e3bf6d991cc5"
+  },
+  "learn_monitor": {
+   "path": "benchmarks/dogrulama_2026-12-09/ogren_izle_cihaz_tabani.json",
+   "sha256": "b819e7b95f7eb9adc3c759d295bf134a68e7acfcfdce0883d9291927548ed9e6"
+  }
+ },
+ "test_rerun": false,
+ "false_alarms": {
+  "adr15_enter2_exit3_test": {
+   "episodes": 8,
+   "exposure_s": 117.2,
+   "count_ci95": [
+    3.45,
+    15.76
+   ],
+   "per_hour": 245.7,
+   "per_hour_ci95": [
+    106.1,
+    484.2
+   ]
+  },
+  "adr16_enter6_exit3_test": {
+   "episodes": 3,
+   "exposure_s": 117.2,
+   "count_ci95": [
+    0.62,
+    8.77
+   ],
+   "per_hour": 92.2,
+   "per_hour_ci95": [
+    19.0,
+    269.3
+   ]
+  },
+  "learn_monitor_test_healthy": {
+   "episodes": 0,
+   "exposure_s": 97.0,
+   "count_ci95": [
+    0.0,
+    3.69
+   ],
+   "per_hour": 0.0,
+   "per_hour_ci95": [
+    0.0,
+    136.9
+   ]
+  }
+ },
+ "onset_detection_adr16_test": {
+  "k": 4,
+  "n": 4,
+  "p": 1.0,
+  "wilson95": [
+   0.5101,
+   1.0
+  ],
+  "clopper_pearson95": [
+   0.3976,
+   1.0
+  ]
+ },
+ "test_class_recall": {
+  "normal": {
+   "k": 153,
+   "n": 160,
+   "p": 0.9563,
+   "wilson95": [
+    0.9125,
+    0.9786
+   ],
+   "clopper_pearson95": [
+    0.9119,
+    0.9822
+   ]
+  },
+  "abnormal_vibration": {
+   "k": 143,
+   "n": 160,
+   "p": 0.8938,
+   "wilson95": [
+    0.8364,
+    0.9326
+   ],
+   "clopper_pearson95": [
+    0.8353,
+    0.9369
+   ]
+  },
+  "impact_or_shock": {
+   "k": 160,
+   "n": 160,
+   "p": 1.0,
+   "wilson95": [
+    0.9766,
+    1.0
+   ],
+   "clopper_pearson95": [
+    0.9772,
+    1.0
+   ]
+  }
+ },
+ "test_f1": {
+  "confusion_matrix_reconstructed": [
+   [
+    153,
+    7,
+    0
+   ],
+   [
+    17,
+    143,
+    0
+   ],
+   [
+    0,
+    0,
+    160
+   ]
+  ],
+  "reconstruction": "unique, matches committed metrics (1e-5)",
+  "macro_f1_3class": {
+   "point": 0.949951,
+   "iid_bootstrap95": [
+    0.9292,
+    0.9682
+   ]
+  },
+  "real_macro_f1": {
+   "point": 0.924927,
+   "iid_bootstrap95": [
+    0.8937,
+    0.9529
+   ]
+  },
+  "caveat": "window-level iid bootstrap ignores within-flight dependence (4 flights); the interval is OPTIMISTIC (too narrow). Flight-block bootstrap is only available for the LOMO results (lomo_cv.json), because test window predictions were not committed and test is not re-run."
+ },
+ "severity_test": {
+  "macro_f1": {
+   "point": 0.8009,
+   "iid_bootstrap95": [
+    0.7665,
+    0.831
+   ],
+   "caveat": "window-level iid bootstrap; optimistic"
+  },
+  "per_flight_accuracy": {
+   "FAULT_M4_10": {
+    "k": 127,
+    "n": 187,
+    "p": 0.6791,
+    "wilson95": [
+     0.6092,
+     0.7419
+    ]
+   },
+   "FAULT_M4_5": {
+    "k": 123,
+    "n": 153,
+    "p": 0.8039,
+    "wilson95": [
+     0.7339,
+     0.8591
+    ]
+   },
+   "NO_FAULT5": {
+    "k": 152,
+    "n": 160,
+    "p": 0.95,
+    "wilson95": [
+     0.9044,
+     0.9744
+    ]
+   },
+   "NO_FAULT6": {
+    "k": 167,
+    "n": 182,
+    "p": 0.9176,
+    "wilson95": [
+     0.8685,
+     0.9494
+    ]
+   }
+  },
+  "test_seti_320_accuracy": {
+   "k": 267,
+   "n": 320,
+   "p": 0.8344,
+   "wilson95": [
+    0.7897,
+    0.8711
+   ]
+  },
+  "note": "committed head evaluation (n=682, all real test windows); README's 0.802 is the 320-sample test-seti subset of the v2 run"
+ }
+}

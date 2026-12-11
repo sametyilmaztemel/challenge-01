@@ -1,0 +1,665 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (f)",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
+ "model": {
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu"
+ },
+ "data": "validation split, all 5828 windows (real + semi-synthetic impacts)",
+ "dlpf_model": "2nd-order Butterworth at the datasheet 3 dB bandwidth (approximation)",
+ "noise": {
+  "accel_ug_rthz": 230.0,
+  "gyro_dps_rthz": 0.015,
+  "seed": 7
+ },
+ "settings": {
+  "DLPFCFG0": {
+   "macro_f1_3class": 0.899,
+   "real_macro_f1": 0.5665,
+   "real_macro_f1_2class": 0.8498,
+   "recall": {
+    "normal": {
+     "k": 652,
+     "n": 954,
+     "p": 0.6834,
+     "wilson95": [
+      0.6532,
+      0.7122
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2833,
+     "n": 2932,
+     "p": 0.9662,
+     "wilson95": [
+      0.9591,
+      0.9722
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1939,
+     "n": 1942,
+     "p": 0.9985,
+     "wilson95": [
+      0.9955,
+      0.9995
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 246.0,
+   "gyro_bw_hz": 196.6,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.0294,
+   "delta_real_f1_2class_vs_reference": -0.044,
+   "verdict": "ok"
+  },
+  "DLPFCFG1": {
+   "macro_f1_3class": 0.8899,
+   "real_macro_f1": 0.5574,
+   "real_macro_f1_2class": 0.8361,
+   "recall": {
+    "normal": {
+     "k": 622,
+     "n": 954,
+     "p": 0.652,
+     "wilson95": [
+      0.6212,
+      0.6816
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2832,
+     "n": 2932,
+     "p": 0.9659,
+     "wilson95": [
+      0.9587,
+      0.9719
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1939,
+     "n": 1942,
+     "p": 0.9985,
+     "wilson95": [
+      0.9955,
+      0.9995
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 246.0,
+   "gyro_bw_hz": 151.8,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.0385,
+   "delta_real_f1_2class_vs_reference": -0.0577,
+   "verdict": "ok"
+  },
+  "DLPFCFG2": {
+   "macro_f1_3class": 0.8892,
+   "real_macro_f1": 0.5568,
+   "real_macro_f1_2class": 0.8352,
+   "recall": {
+    "normal": {
+     "k": 808,
+     "n": 954,
+     "p": 0.847,
+     "wilson95": [
+      0.8227,
+      0.8684
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2568,
+     "n": 2932,
+     "p": 0.8759,
+     "wilson95": [
+      0.8634,
+      0.8873
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1938,
+     "n": 1942,
+     "p": 0.9979,
+     "wilson95": [
+      0.9947,
+      0.9992
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 111.4,
+   "gyro_bw_hz": 119.5,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.0391,
+   "delta_real_f1_2class_vs_reference": -0.0586,
+   "verdict": "ok"
+  },
+  "DLPFCFG3": {
+   "macro_f1_3class": 0.6815,
+   "real_macro_f1": 0.3488,
+   "real_macro_f1_2class": 0.5232,
+   "recall": {
+    "normal": {
+     "k": 364,
+     "n": 954,
+     "p": 0.3816,
+     "wilson95": [
+      0.3513,
+      0.4128
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 1995,
+     "n": 2932,
+     "p": 0.6804,
+     "wilson95": [
+      0.6633,
+      0.6971
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1939,
+     "n": 1942,
+     "p": 0.9985,
+     "wilson95": [
+      0.9955,
+      0.9995
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 50.4,
+   "gyro_bw_hz": 51.2,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.2471,
+   "delta_real_f1_2class_vs_reference": -0.3706,
+   "verdict": "risky"
+  },
+  "DLPFCFG4": {
+   "macro_f1_3class": 0.6496,
+   "real_macro_f1": 0.3176,
+   "real_macro_f1_2class": 0.4764,
+   "recall": {
+    "normal": {
+     "k": 88,
+     "n": 954,
+     "p": 0.0922,
+     "wilson95": [
+      0.0755,
+      0.1123
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2642,
+     "n": 2932,
+     "p": 0.9011,
+     "wilson95": [
+      0.8898,
+      0.9114
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1932,
+     "n": 1942,
+     "p": 0.9949,
+     "wilson95": [
+      0.9905,
+      0.9972
+     ]
+    }
+   },
+   "real_windows_called_impact": 1,
+   "accel_bw_hz": 23.9,
+   "gyro_bw_hz": 23.9,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.2783,
+   "delta_real_f1_2class_vs_reference": -0.4174,
+   "verdict": "risky"
+  },
+  "DLPFCFG5": {
+   "macro_f1_3class": 0.6279,
+   "real_macro_f1": 0.4569,
+   "real_macro_f1_2class": 0.4569,
+   "recall": {
+    "normal": {
+     "k": 25,
+     "n": 954,
+     "p": 0.0262,
+     "wilson95": [
+      0.0178,
+      0.0384
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2930,
+     "n": 2932,
+     "p": 0.9993,
+     "wilson95": [
+      0.9975,
+      0.9998
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1862,
+     "n": 1942,
+     "p": 0.9588,
+     "wilson95": [
+      0.949,
+      0.9668
+     ]
+    }
+   },
+   "real_windows_called_impact": 0,
+   "accel_bw_hz": 11.5,
+   "gyro_bw_hz": 11.6,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.139,
+   "delta_real_f1_2class_vs_reference": -0.4369,
+   "verdict": "risky"
+  },
+  "DLPFCFG6": {
+   "macro_f1_3class": 0.5673,
+   "real_macro_f1": 0.4539,
+   "real_macro_f1_2class": 0.4539,
+   "recall": {
+    "normal": {
+     "k": 22,
+     "n": 954,
+     "p": 0.0231,
+     "wilson95": [
+      0.0153,
+      0.0347
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2931,
+     "n": 2932,
+     "p": 0.9997,
+     "wilson95": [
+      0.9981,
+      0.9999
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1434,
+     "n": 1942,
+     "p": 0.7384,
+     "wilson95": [
+      0.7184,
+      0.7575
+     ]
+    }
+   },
+   "real_windows_called_impact": 0,
+   "accel_bw_hz": 5.7,
+   "gyro_bw_hz": 5.7,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.142,
+   "delta_real_f1_2class_vs_reference": -0.4399,
+   "verdict": "risky"
+  },
+  "DLPFCFG7": {
+   "macro_f1_3class": 0.8955,
+   "real_macro_f1": 0.5632,
+   "real_macro_f1_2class": 0.8447,
+   "recall": {
+    "normal": {
+     "k": 673,
+     "n": 954,
+     "p": 0.7055,
+     "wilson95": [
+      0.6757,
+      0.7335
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2787,
+     "n": 2932,
+     "p": 0.9505,
+     "wilson95": [
+      0.9421,
+      0.9578
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1938,
+     "n": 1942,
+     "p": 0.9979,
+     "wilson95": [
+      0.9947,
+      0.9992
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 473.0,
+   "gyro_bw_hz": 361.4,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.0327,
+   "delta_real_f1_2class_vs_reference": -0.0491,
+   "verdict": "ok"
+  },
+  "current_acc23.9_gyro51.2": {
+   "macro_f1_3class": 0.637,
+   "real_macro_f1": 0.305,
+   "real_macro_f1_2class": 0.4574,
+   "recall": {
+    "normal": {
+     "k": 112,
+     "n": 954,
+     "p": 0.1174,
+     "wilson95": [
+      0.0985,
+      0.1394
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2390,
+     "n": 2932,
+     "p": 0.8151,
+     "wilson95": [
+      0.8007,
+      0.8288
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1932,
+     "n": 1942,
+     "p": 0.9949,
+     "wilson95": [
+      0.9905,
+      0.9972
+     ]
+    }
+   },
+   "real_windows_called_impact": 1,
+   "accel_bw_hz": 23.9,
+   "gyro_bw_hz": 51.2,
+   "mode": "dlpf",
+   "delta_real_f1_vs_reference": -0.2909,
+   "delta_real_f1_2class_vs_reference": -0.4364,
+   "verdict": "risky"
+  },
+  "bypass_1125_naive_decimation": {
+   "macro_f1_3class": 0.8823,
+   "real_macro_f1": 0.5498,
+   "real_macro_f1_2class": 0.8247,
+   "recall": {
+    "normal": {
+     "k": 609,
+     "n": 954,
+     "p": 0.6384,
+     "wilson95": [
+      0.6074,
+      0.6682
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2814,
+     "n": 2932,
+     "p": 0.9598,
+     "wilson95": [
+      0.952,
+      0.9663
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1939,
+     "n": 1942,
+     "p": 0.9985,
+     "wilson95": [
+      0.9955,
+      0.9995
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": null,
+   "gyro_bw_hz": null,
+   "mode": "bypass_naive",
+   "delta_real_f1_vs_reference": -0.0461,
+   "delta_real_f1_2class_vs_reference": -0.0691,
+   "verdict": "ok"
+  },
+  "bypass_1125_software_fir": {
+   "macro_f1_3class": 0.9074,
+   "real_macro_f1": 0.5751,
+   "real_macro_f1_2class": 0.8627,
+   "recall": {
+    "normal": {
+     "k": 709,
+     "n": 954,
+     "p": 0.7432,
+     "wilson95": [
+      0.7145,
+      0.7699
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2796,
+     "n": 2932,
+     "p": 0.9536,
+     "wilson95": [
+      0.9454,
+      0.9607
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1938,
+     "n": 1942,
+     "p": 0.9979,
+     "wilson95": [
+      0.9947,
+      0.9992
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": null,
+   "gyro_bw_hz": null,
+   "mode": "bypass_fir",
+   "delta_real_f1_vs_reference": -0.0208,
+   "delta_real_f1_2class_vs_reference": -0.0311,
+   "verdict": "ok"
+  }
+ },
+ "reference_no_chain": {
+  "macro_f1_3class": 0.9279,
+  "real_macro_f1": 0.5959,
+  "real_macro_f1_2class": 0.8938,
+  "recall": {
+   "normal": {
+    "k": 843,
+    "n": 954,
+    "p": 0.8836,
+    "wilson95": [
+     0.8617,
+     0.9025
+    ]
+   },
+   "abnormal_vibration": {
+    "k": 2726,
+    "n": 2932,
+    "p": 0.9297,
+    "wilson95": [
+     0.9199,
+     0.9384
+    ]
+   },
+   "impact_or_shock": {
+    "k": 1937,
+    "n": 1942,
+    "p": 0.9974,
+    "wilson95": [
+     0.994,
+     0.9989
+    ]
+   }
+  },
+  "real_windows_called_impact": 2
+ },
+ "additional_not_preregistered_replace_training_filter": {
+  "current_acc23.9_gyro51.2": {
+   "macro_f1_3class": 0.8596,
+   "real_macro_f1": 0.5267,
+   "real_macro_f1_2class": 0.79,
+   "recall": {
+    "normal": {
+     "k": 533,
+     "n": 954,
+     "p": 0.5587,
+     "wilson95": [
+      0.527,
+      0.5899
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2818,
+     "n": 2932,
+     "p": 0.9611,
+     "wilson95": [
+      0.9535,
+      0.9675
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1941,
+     "n": 1942,
+     "p": 0.9995,
+     "wilson95": [
+      0.9971,
+      0.9999
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 23.9,
+   "gyro_bw_hz": 51.2,
+   "delta_real_f1_vs_reference": -0.0692,
+   "delta_real_f1_2class_vs_reference": -0.1038
+  },
+  "DLPFCFG4": {
+   "macro_f1_3class": 0.7456,
+   "real_macro_f1": 0.413,
+   "real_macro_f1_2class": 0.6195,
+   "recall": {
+    "normal": {
+     "k": 251,
+     "n": 954,
+     "p": 0.2631,
+     "wilson95": [
+      0.2362,
+      0.292
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2784,
+     "n": 2932,
+     "p": 0.9495,
+     "wilson95": [
+      0.941,
+      0.9569
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1938,
+     "n": 1942,
+     "p": 0.9979,
+     "wilson95": [
+      0.9947,
+      0.9992
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "accel_bw_hz": 23.9,
+   "gyro_bw_hz": 23.9,
+   "delta_real_f1_vs_reference": -0.1829,
+   "delta_real_f1_2class_vs_reference": -0.2743
+  },
+  "DLPFCFG5": {
+   "macro_f1_3class": 0.6546,
+   "real_macro_f1": 0.4888,
+   "real_macro_f1_2class": 0.4888,
+   "recall": {
+    "normal": {
+     "k": 62,
+     "n": 954,
+     "p": 0.065,
+     "wilson95": [
+      0.051,
+      0.0824
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2888,
+     "n": 2932,
+     "p": 0.985,
+     "wilson95": [
+      0.9799,
+      0.9888
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1906,
+     "n": 1942,
+     "p": 0.9815,
+     "wilson95": [
+      0.9744,
+      0.9866
+     ]
+    }
+   },
+   "real_windows_called_impact": 0,
+   "accel_bw_hz": 11.5,
+   "gyro_bw_hz": 11.6,
+   "delta_real_f1_vs_reference": -0.1071,
+   "delta_real_f1_2class_vs_reference": -0.405
+  },
+  "DLPFCFG6": {
+   "macro_f1_3class": 0.5824,
+   "real_macro_f1": 0.4558,
+   "real_macro_f1_2class": 0.4558,
+   "recall": {
+    "normal": {
+     "k": 24,
+     "n": 954,
+     "p": 0.0252,
+     "wilson95": [
+      0.017,
+      0.0372
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2929,
+     "n": 2932,
+     "p": 0.999,
+     "wilson95": [
+      0.997,
+      0.9997
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1528,
+     "n": 1942,
+     "p": 0.7868,
+     "wilson95": [
+      0.768,
+      0.8045
+     ]
+    }
+   },
+   "real_windows_called_impact": 0,
+   "accel_bw_hz": 5.7,
+   "gyro_bw_hz": 5.7,
+   "delta_real_f1_vs_reference": -0.1401,
+   "delta_real_f1_2class_vs_reference": -0.438
+  }
+ },
+ "interpretation_rule": "real-data F1 drop > 0.05 vs reference -> risky (ADR-0020)",
+ "limitation": "UAV-FD is already filtered at 20/46 Hz; settings wider than that cannot reproduce real high-frequency vibration content, only noise/aliasing.",
+ "seconds": 12.4
+}

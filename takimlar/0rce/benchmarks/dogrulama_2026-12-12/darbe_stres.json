@@ -1,0 +1,549 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (d)",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
+ "model": {
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu"
+ },
+ "base": "real validation windows: FAULT_M3_10, FAULT_M3_5, NO_FAULT4",
+ "n_per_cell": 400,
+ "detection": "argmax == impact_or_shock",
+ "families": {
+  "reference_inject_impact_1.5_8g": {
+   "impact": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   },
+   "any_anomaly": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   }
+  },
+  "sawtooth": {
+   "impact": {
+    "k": 398,
+    "n": 400,
+    "p": 0.995,
+    "wilson95": [
+     0.982,
+     0.9986
+    ]
+   },
+   "any_anomaly": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   },
+   "verdict": "generalises"
+  },
+  "triangle": {
+   "impact": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   },
+   "any_anomaly": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   },
+   "verdict": "generalises"
+  },
+  "double_hit": {
+   "impact": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "any_anomaly": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "verdict": "generalises"
+  },
+  "long_bump_40_100ms": {
+   "impact": {
+    "k": 352,
+    "n": 400,
+    "p": 0.88,
+    "wilson95": [
+     0.8445,
+     0.9083
+    ]
+   },
+   "any_anomaly": {
+    "k": 383,
+    "n": 400,
+    "p": 0.9575,
+    "wilson95": [
+     0.933,
+     0.9733
+    ]
+   },
+   "verdict": "partial"
+  },
+  "multimode_ringing": {
+   "impact": {
+    "k": 387,
+    "n": 400,
+    "p": 0.9675,
+    "wilson95": [
+     0.9452,
+     0.9809
+    ]
+   },
+   "any_anomaly": {
+    "k": 394,
+    "n": 400,
+    "p": 0.985,
+    "wilson95": [
+     0.9677,
+     0.9931
+    ]
+   },
+   "verdict": "generalises"
+  },
+  "asymmetric_fast_rise_exp_decay": {
+   "impact": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "any_anomaly": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "verdict": "generalises"
+  }
+ },
+ "amplitude_sweep_g": {
+  "0.2": {
+   "impact": {
+    "k": 147,
+    "n": 400,
+    "p": 0.3675,
+    "wilson95": [
+     0.3217,
+     0.4158
+    ]
+   },
+   "any_anomaly": {
+    "k": 333,
+    "n": 400,
+    "p": 0.8325,
+    "wilson95": [
+     0.7928,
+     0.8659
+    ]
+   }
+  },
+  "0.3": {
+   "impact": {
+    "k": 170,
+    "n": 400,
+    "p": 0.425,
+    "wilson95": [
+     0.3775,
+     0.4739
+    ]
+   },
+   "any_anomaly": {
+    "k": 330,
+    "n": 400,
+    "p": 0.825,
+    "wilson95": [
+     0.7847,
+     0.8591
+    ]
+   }
+  },
+  "0.5": {
+   "impact": {
+    "k": 261,
+    "n": 400,
+    "p": 0.6525,
+    "wilson95": [
+     0.6046,
+     0.6975
+    ]
+   },
+   "any_anomaly": {
+    "k": 351,
+    "n": 400,
+    "p": 0.8775,
+    "wilson95": [
+     0.8417,
+     0.9061
+    ]
+   }
+  },
+  "0.75": {
+   "impact": {
+    "k": 304,
+    "n": 400,
+    "p": 0.76,
+    "wilson95": [
+     0.7158,
+     0.7993
+    ]
+   },
+   "any_anomaly": {
+    "k": 367,
+    "n": 400,
+    "p": 0.9175,
+    "wilson95": [
+     0.8864,
+     0.9407
+    ]
+   }
+  },
+  "1.0": {
+   "impact": {
+    "k": 354,
+    "n": 400,
+    "p": 0.885,
+    "wilson95": [
+     0.85,
+     0.9127
+    ]
+   },
+   "any_anomaly": {
+    "k": 381,
+    "n": 400,
+    "p": 0.9525,
+    "wilson95": [
+     0.927,
+     0.9694
+    ]
+   }
+  },
+  "1.25": {
+   "impact": {
+    "k": 371,
+    "n": 400,
+    "p": 0.9275,
+    "wilson95": [
+     0.8978,
+     0.949
+    ]
+   },
+   "any_anomaly": {
+    "k": 392,
+    "n": 400,
+    "p": 0.98,
+    "wilson95": [
+     0.961,
+     0.9898
+    ]
+   }
+  },
+  "1.5": {
+   "impact": {
+    "k": 389,
+    "n": 400,
+    "p": 0.9725,
+    "wilson95": [
+     0.9514,
+     0.9846
+    ]
+   },
+   "any_anomaly": {
+    "k": 393,
+    "n": 400,
+    "p": 0.9825,
+    "wilson95": [
+     0.9643,
+     0.9915
+    ]
+   }
+  },
+  "2.0": {
+   "impact": {
+    "k": 398,
+    "n": 400,
+    "p": 0.995,
+    "wilson95": [
+     0.982,
+     0.9986
+    ]
+   },
+   "any_anomaly": {
+    "k": 399,
+    "n": 400,
+    "p": 0.9975,
+    "wilson95": [
+     0.986,
+     0.9996
+    ]
+   }
+  },
+  "3.0": {
+   "impact": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "any_anomaly": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   }
+  }
+ },
+ "amplitude_50pct_detection_g": 0.366,
+ "amplitude_sweep_g_gyro_scaled": {
+  "0.2": {
+   "impact": {
+    "k": 0,
+    "n": 400,
+    "p": 0.0,
+    "wilson95": [
+     0.0,
+     0.0095
+    ]
+   },
+   "any_anomaly": {
+    "k": 282,
+    "n": 400,
+    "p": 0.705,
+    "wilson95": [
+     0.6585,
+     0.7476
+    ]
+   }
+  },
+  "0.3": {
+   "impact": {
+    "k": 1,
+    "n": 400,
+    "p": 0.0025,
+    "wilson95": [
+     0.0004,
+     0.014
+    ]
+   },
+   "any_anomaly": {
+    "k": 275,
+    "n": 400,
+    "p": 0.6875,
+    "wilson95": [
+     0.6405,
+     0.731
+    ]
+   }
+  },
+  "0.5": {
+   "impact": {
+    "k": 94,
+    "n": 400,
+    "p": 0.235,
+    "wilson95": [
+     0.1961,
+     0.279
+    ]
+   },
+   "any_anomaly": {
+    "k": 286,
+    "n": 400,
+    "p": 0.715,
+    "wilson95": [
+     0.6689,
+     0.757
+    ]
+   }
+  },
+  "0.75": {
+   "impact": {
+    "k": 239,
+    "n": 400,
+    "p": 0.5975,
+    "wilson95": [
+     0.5487,
+     0.6444
+    ]
+   },
+   "any_anomaly": {
+    "k": 338,
+    "n": 400,
+    "p": 0.845,
+    "wilson95": [
+     0.8063,
+     0.8772
+    ]
+   }
+  },
+  "1.0": {
+   "impact": {
+    "k": 329,
+    "n": 400,
+    "p": 0.8225,
+    "wilson95": [
+     0.782,
+     0.8568
+    ]
+   },
+   "any_anomaly": {
+    "k": 366,
+    "n": 400,
+    "p": 0.915,
+    "wilson95": [
+     0.8836,
+     0.9385
+    ]
+   }
+  },
+  "1.25": {
+   "impact": {
+    "k": 361,
+    "n": 400,
+    "p": 0.9025,
+    "wilson95": [
+     0.8695,
+     0.9279
+    ]
+   },
+   "any_anomaly": {
+    "k": 390,
+    "n": 400,
+    "p": 0.975,
+    "wilson95": [
+     0.9546,
+     0.9864
+    ]
+   }
+  },
+  "1.5": {
+   "impact": {
+    "k": 377,
+    "n": 400,
+    "p": 0.9425,
+    "wilson95": [
+     0.9152,
+     0.9614
+    ]
+   },
+   "any_anomaly": {
+    "k": 386,
+    "n": 400,
+    "p": 0.965,
+    "wilson95": [
+     0.9421,
+     0.979
+    ]
+   }
+  },
+  "2.0": {
+   "impact": {
+    "k": 396,
+    "n": 400,
+    "p": 0.99,
+    "wilson95": [
+     0.9746,
+     0.9961
+    ]
+   },
+   "any_anomaly": {
+    "k": 397,
+    "n": 400,
+    "p": 0.9925,
+    "wilson95": [
+     0.9782,
+     0.9974
+    ]
+   }
+  },
+  "3.0": {
+   "impact": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   },
+   "any_anomaly": {
+    "k": 400,
+    "n": 400,
+    "p": 1.0,
+    "wilson95": [
+     0.9905,
+     1.0
+    ]
+   }
+  }
+ },
+ "amplitude_50pct_detection_g_gyro_scaled": 0.683,
+ "amplitude_sweep_note": "primary sweep keeps the generator's gyro transient (0.3-3 rad/s) at every amplitude; the _gyro_scaled variant (not pre-registered) scales it by amp/4.75 g",
+ "false_impact_on_real": {
+  "normal_windows": {
+   "k": 0,
+   "n": 954,
+   "p": 0.0,
+   "wilson95": [
+    0.0,
+    0.004
+   ]
+  },
+  "vibration_windows": {
+   "k": 2,
+   "n": 2932,
+   "p": 0.0007,
+   "wilson95": [
+    0.0002,
+    0.0025
+   ]
+  }
+ },
+ "interpretation_rule": ">= 0.90 generalises; < 0.50 generator_specific; otherwise partial (ADR-0020)",
+ "seconds": 1.8
+}
