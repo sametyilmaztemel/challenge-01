@@ -22,4 +22,4 @@ Her karar: bağlam → karar → gerekçe → sonuçlar. Kararlar geri alınabil
 | [0016](0016-alarm-persistence.md) | Alarm kalıcılığı seçimi (ön kayıt) | Tamamlandı: varsayılan 6 pencere; test yanlış alarm 3, hafif hasarda tespit 4,7–4,9 s |
 | [0017](0017-alarm-voting.md) | "n pencerenin k'sı" oylamalı alarm kuralı (ön kayıt) | Tamamlandı: seçim verisinde üstünlük yok, mevcut kural kaldı, test çalıştırılmadı |
 | [0018](0018-external-validation-dronepropa.md) | Dış doğrulama: DronePropA (ön kayıt) | Tamamlandı: sıfır atış başarısız (AUROC ≈ 0,48) |
-| [0020](0020-in-domain-statistical-rigour.md) | Test dışı istatistiksel sağlamlık: LOMO, OOF alarm seçimi, darbe stres, şiddet kontrolleri, DLPF, boşta marjı (ön kayıt) | Ön kayıt; sonuç bekleniyor |
+| [0020](0020-in-domain-statistical-rigour.md) | Test dışı istatistiksel sağlamlık: LOMO, OOF alarm seçimi, darbe stres, şiddet kontrolleri, DLPF, boşta marjı (ön kayıt) | Tamamlandı (tek tohum): test 0,9249 LOMO aralığının (0,48–0,84) üstünde; OOF'ta (6, 3) bütçeyi aşıyor, varsayılan değişmedi; test kullanılmadı |

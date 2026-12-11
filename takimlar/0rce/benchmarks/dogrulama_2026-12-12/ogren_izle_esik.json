@@ -1,6 +1,6 @@
 {
  "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (c2)",
- "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
  "test_flights_used": false,
  "feature_kind": "bands",
  "learn_s": 20.0,
@@ -1247,5 +1247,5 @@
   }
  },
  "runtime_default_changed": false,
- "seconds": 9.4
+ "seconds": 3.0
 }

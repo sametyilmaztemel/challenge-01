@@ -1,0 +1,867 @@
+{
+ "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (a)",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
+ "recipe": "E08yfw (training/run_experiments.py) via training/train.py, 60 epochs, early stopping disabled (patience=1000) so that no held-out information selects the primary checkpoint",
+ "folds": {
+  "M1": "NO_FAULT1",
+  "M2": "NO_FAULT2",
+  "M3": "NO_FAULT4",
+  "M5": "NO_FAULT3",
+  "M6": "NO_FAULT1"
+ },
+ "seeds": [
+  1
+ ],
+ "test_flights_used": false,
+ "runs": {
+  "M1_s1": {
+   "dataset_sha256": {
+    "train": {
+     "n": 14011,
+     "sha256": "dc5d0b287222a0a5242b5594fa00c4d7338ec771d244b847394b921fa60202bc"
+    },
+    "val": {
+     "n": 5827,
+     "sha256": "e9f8822a967bd1b2af58718d8e48f807c6de43b007ac62ea134315fbf42e17cd"
+    }
+   },
+   "train_seconds": 1539.6,
+   "best_heldout_epoch": 11,
+   "epochs_run": 60,
+   "last": {
+    "epoch": 59,
+    "real_macro_f1": 0.4807,
+    "real_macro_f1_2class": 0.4807,
+    "macro_f1_3class": 0.653,
+    "impact_recall": 0.9969,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      319,
+      386,
+      0
+     ],
+     [
+      1310,
+      1870,
+      0
+     ],
+     [
+      4,
+      2,
+      1936
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "k": 588,
+      "n": 1680,
+      "p": 0.35,
+      "wilson95": [
+       0.3276,
+       0.3731
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 1282,
+      "n": 1500,
+      "p": 0.8547,
+      "wilson95": [
+       0.8359,
+       0.8716
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 319,
+      "n": 705,
+      "p": 0.4525,
+      "wilson95": [
+       0.4161,
+       0.4894
+      ]
+     }
+    },
+    "real_macro_f1_block_bootstrap": {
+     "point": 0.4807,
+     "ci95": [
+      0.4288,
+      0.5272
+     ],
+     "n_boot": 2000,
+     "n_blocks": 47,
+     "block_s": 5.0
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.4807,
+     "ci95": [
+      0.4288,
+      0.5272
+     ],
+     "n_boot": 2000,
+     "n_blocks": 47,
+     "block_s": 5.0
+    }
+   },
+   "best": {
+    "epoch": 11,
+    "real_macro_f1": 0.6646,
+    "real_macro_f1_2class": 0.6646,
+    "macro_f1_3class": 0.7757,
+    "impact_recall": 0.9974,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      450,
+      255,
+      0
+     ],
+     [
+      688,
+      2492,
+      0
+     ],
+     [
+      1,
+      4,
+      1937
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "k": 1144,
+      "n": 1680,
+      "p": 0.681,
+      "wilson95": [
+       0.6583,
+       0.7028
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 1348,
+      "n": 1500,
+      "p": 0.8987,
+      "wilson95": [
+       0.8824,
+       0.9129
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 450,
+      "n": 705,
+      "p": 0.6383,
+      "wilson95": [
+       0.6022,
+       0.6729
+      ]
+     }
+    }
+   }
+  },
+  "M2_s1": {
+   "dataset_sha256": {
+    "train": {
+     "n": 13858,
+     "sha256": "233fb7d70de325ca5df5ba99f1c36389f6442f14dcfd8b7cedb458031c5cd684"
+    },
+    "val": {
+     "n": 6056,
+     "sha256": "2c164a46f8e170faef5575551a341c9d21ee87382b5adafa6b17c18dafd9a39b"
+    }
+   },
+   "train_seconds": 1526.9,
+   "best_heldout_epoch": 26,
+   "epochs_run": 60,
+   "last": {
+    "epoch": 59,
+    "real_macro_f1": 0.3742,
+    "real_macro_f1_2class": 0.5613,
+    "macro_f1_3class": 0.7055,
+    "impact_recall": 0.9926,
+    "real_windows_called_impact": 1,
+    "confusion_3class": [
+     [
+      1289,
+      25,
+      0
+     ],
+     [
+      1736,
+      987,
+      1
+     ],
+     [
+      15,
+      0,
+      2003
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "k": 935,
+      "n": 1767,
+      "p": 0.5291,
+      "wilson95": [
+       0.5058,
+       0.5523
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 52,
+      "n": 957,
+      "p": 0.0543,
+      "wilson95": [
+       0.0417,
+       0.0706
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 1289,
+      "n": 1314,
+      "p": 0.981,
+      "wilson95": [
+       0.9721,
+       0.9871
+      ]
+     }
+    },
+    "real_macro_f1_block_bootstrap": {
+     "point": 0.3742,
+     "ci95": [
+      0.3465,
+      0.5982
+     ],
+     "n_boot": 2000,
+     "n_blocks": 49,
+     "block_s": 5.0
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.5613,
+     "ci95": [
+      0.5164,
+      0.6097
+     ],
+     "n_boot": 2000,
+     "n_blocks": 49,
+     "block_s": 5.0
+    }
+   },
+   "best": {
+    "epoch": 26,
+    "real_macro_f1": 0.7159,
+    "real_macro_f1_2class": 0.7159,
+    "macro_f1_3class": 0.8091,
+    "impact_recall": 0.9945,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      643,
+      671,
+      0
+     ],
+     [
+      237,
+      2487,
+      0
+     ],
+     [
+      2,
+      9,
+      2007
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "k": 1694,
+      "n": 1767,
+      "p": 0.9587,
+      "wilson95": [
+       0.9484,
+       0.967
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 793,
+      "n": 957,
+      "p": 0.8286,
+      "wilson95": [
+       0.8035,
+       0.8512
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 643,
+      "n": 1314,
+      "p": 0.4893,
+      "wilson95": [
+       0.4624,
+       0.5164
+      ]
+     }
+    }
+   }
+  },
+  "M3_s1": {
+   "dataset_sha256": {
+    "train": {
+     "n": 14010,
+     "sha256": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f"
+    },
+    "val": {
+     "n": 5828,
+     "sha256": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   "train_seconds": 1528.5,
+   "best_heldout_epoch": 50,
+   "epochs_run": 60,
+   "last": {
+    "epoch": 59,
+    "real_macro_f1": 0.5624,
+    "real_macro_f1_2class": 0.8437,
+    "macro_f1_3class": 0.8944,
+    "impact_recall": 0.9969,
+    "real_windows_called_impact": 2,
+    "confusion_3class": [
+     [
+      868,
+      86,
+      0
+     ],
+     [
+      411,
+      2519,
+      2
+     ],
+     [
+      6,
+      0,
+      1936
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "k": 1266,
+      "n": 1293,
+      "p": 0.9791,
+      "wilson95": [
+       0.9698,
+       0.9856
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 1253,
+      "n": 1639,
+      "p": 0.7645,
+      "wilson95": [
+       0.7433,
+       0.7844
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 868,
+      "n": 954,
+      "p": 0.9099,
+      "wilson95": [
+       0.89,
+       0.9264
+      ]
+     }
+    },
+    "real_macro_f1_block_bootstrap": {
+     "point": 0.5624,
+     "ci95": [
+      0.5377,
+      0.8671
+     ],
+     "n_boot": 2000,
+     "n_blocks": 48,
+     "block_s": 5.0
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.8437,
+     "ci95": [
+      0.7983,
+      0.8831
+     ],
+     "n_boot": 2000,
+     "n_blocks": 48,
+     "block_s": 5.0
+    }
+   },
+   "best": {
+    "epoch": 50,
+    "real_macro_f1": 0.5896,
+    "real_macro_f1_2class": 0.8845,
+    "macro_f1_3class": 0.9217,
+    "impact_recall": 0.9974,
+    "real_windows_called_impact": 2,
+    "confusion_3class": [
+     [
+      842,
+      112,
+      0
+     ],
+     [
+      234,
+      2696,
+      2
+     ],
+     [
+      5,
+      0,
+      1937
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "k": 1280,
+      "n": 1293,
+      "p": 0.9899,
+      "wilson95": [
+       0.9829,
+       0.9941
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 1416,
+      "n": 1639,
+      "p": 0.8639,
+      "wilson95": [
+       0.8465,
+       0.8797
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 842,
+      "n": 954,
+      "p": 0.8826,
+      "wilson95": [
+       0.8606,
+       0.9015
+      ]
+     }
+    }
+   }
+  },
+  "M5_s1": {
+   "dataset_sha256": {
+    "train": {
+     "n": 14263,
+     "sha256": "f33e5124402c9db9638cc5e3912928ccda04a5f55d0b2f4e99d2b4683ea40024"
+    },
+    "val": {
+     "n": 5449,
+     "sha256": "ccc38f7f4090c7dad5844cb05ac2940d2f4f0ad1f258e64d0b4e36652d794f9a"
+    }
+   },
+   "train_seconds": 1543.6,
+   "best_heldout_epoch": 8,
+   "epochs_run": 60,
+   "last": {
+    "epoch": 59,
+    "real_macro_f1": 0.744,
+    "real_macro_f1_2class": 0.744,
+    "macro_f1_3class": 0.8279,
+    "impact_recall": 0.995,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      1234,
+      20,
+      0
+     ],
+     [
+      906,
+      1473,
+      0
+     ],
+     [
+      9,
+      0,
+      1807
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "k": 1038,
+      "n": 1545,
+      "p": 0.6718,
+      "wilson95": [
+       0.648,
+       0.6948
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 435,
+      "n": 834,
+      "p": 0.5216,
+      "wilson95": [
+       0.4877,
+       0.5553
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 1234,
+      "n": 1254,
+      "p": 0.9841,
+      "wilson95": [
+       0.9755,
+       0.9897
+      ]
+     }
+    },
+    "real_macro_f1_block_bootstrap": {
+     "point": 0.744,
+     "ci95": [
+      0.7222,
+      0.7629
+     ],
+     "n_boot": 2000,
+     "n_blocks": 45,
+     "block_s": 5.0
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.744,
+     "ci95": [
+      0.7222,
+      0.7629
+     ],
+     "n_boot": 2000,
+     "n_blocks": 45,
+     "block_s": 5.0
+    }
+   },
+   "best": {
+    "epoch": 8,
+    "real_macro_f1": 0.7649,
+    "real_macro_f1_2class": 0.7649,
+    "macro_f1_3class": 0.8395,
+    "impact_recall": 0.9873,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      1162,
+      92,
+      0
+     ],
+     [
+      748,
+      1631,
+      0
+     ],
+     [
+      12,
+      11,
+      1793
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "k": 1087,
+      "n": 1545,
+      "p": 0.7036,
+      "wilson95": [
+       0.6803,
+       0.7258
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 544,
+      "n": 834,
+      "p": 0.6523,
+      "wilson95": [
+       0.6193,
+       0.6838
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 1162,
+      "n": 1254,
+      "p": 0.9266,
+      "wilson95": [
+       0.9109,
+       0.9398
+      ]
+     }
+    }
+   }
+  },
+  "M6_s1": {
+   "dataset_sha256": {
+    "train": {
+     "n": 14737,
+     "sha256": "e44a4044bac13850f1c235e74e39f6d2d68ab1a13354e0865cf3ea930dc1f12b"
+    },
+    "val": {
+     "n": 4738,
+     "sha256": "c85d48466b481e1aed11f7f508ea68299bc9d3881516aac4446e3b5cd5b1d978"
+    }
+   },
+   "train_seconds": 1343.0,
+   "best_heldout_epoch": 34,
+   "epochs_run": 60,
+   "last": {
+    "epoch": 59,
+    "real_macro_f1": 0.7399,
+    "real_macro_f1_2class": 0.7399,
+    "macro_f1_3class": 0.8263,
+    "impact_recall": 0.9987,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      315,
+      390,
+      0
+     ],
+     [
+      84,
+      2370,
+      0
+     ],
+     [
+      0,
+      2,
+      1577
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "k": 1477,
+      "n": 1548,
+      "p": 0.9541,
+      "wilson95": [
+       0.9425,
+       0.9635
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 893,
+      "n": 906,
+      "p": 0.9857,
+      "wilson95": [
+       0.9756,
+       0.9916
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 315,
+      "n": 705,
+      "p": 0.4468,
+      "wilson95": [
+       0.4105,
+       0.4837
+      ]
+     }
+    },
+    "real_macro_f1_block_bootstrap": {
+     "point": 0.7399,
+     "ci95": [
+      0.6712,
+      0.7969
+     ],
+     "n_boot": 2000,
+     "n_blocks": 39,
+     "block_s": 5.0
+    },
+    "real_macro_f1_2class_block_bootstrap": {
+     "point": 0.7399,
+     "ci95": [
+      0.6712,
+      0.7969
+     ],
+     "n_boot": 2000,
+     "n_blocks": 39,
+     "block_s": 5.0
+    }
+   },
+   "best": {
+    "epoch": 34,
+    "real_macro_f1": 0.8461,
+    "real_macro_f1_2class": 0.8461,
+    "macro_f1_3class": 0.8961,
+    "impact_recall": 0.9956,
+    "real_windows_called_impact": 0,
+    "confusion_3class": [
+     [
+      574,
+      131,
+      0
+     ],
+     [
+      221,
+      2233,
+      0
+     ],
+     [
+      1,
+      6,
+      1572
+     ]
+    ],
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "k": 1409,
+      "n": 1548,
+      "p": 0.9102,
+      "wilson95": [
+       0.8949,
+       0.9235
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 824,
+      "n": 906,
+      "p": 0.9095,
+      "wilson95": [
+       0.889,
+       0.9265
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 574,
+      "n": 705,
+      "p": 0.8142,
+      "wilson95": [
+       0.7838,
+       0.8412
+      ]
+     }
+    }
+   }
+  }
+ },
+ "per_motor": {
+  "M1": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M1_5",
+    "FAULT_M1_10"
+   ],
+   "real_macro_f1_per_seed": [
+    0.4807
+   ],
+   "mean": 0.4807
+  },
+  "M2": {
+   "heldout": [
+    "NO_FAULT2",
+    "FAULT_M2_5",
+    "FAULT_M2_10"
+   ],
+   "real_macro_f1_per_seed": [
+    0.3742
+   ],
+   "mean": 0.3742
+  },
+  "M3": {
+   "heldout": [
+    "NO_FAULT4",
+    "FAULT_M3_5",
+    "FAULT_M3_10"
+   ],
+   "real_macro_f1_per_seed": [
+    0.5624
+   ],
+   "mean": 0.5624
+  },
+  "M5": {
+   "heldout": [
+    "NO_FAULT3",
+    "FAULT_M5_5",
+    "FAULT_M5_10"
+   ],
+   "real_macro_f1_per_seed": [
+    0.744
+   ],
+   "mean": 0.744
+  },
+  "M6": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M6_5",
+    "FAULT_M6_10"
+   ],
+   "real_macro_f1_per_seed": [
+    0.7399
+   ],
+   "mean": 0.7399
+  }
+ },
+ "distribution_real_macro_f1_last": {
+  "median": 0.5624,
+  "min": 0.3742,
+  "max": 0.744,
+  "mean": 0.5802,
+  "n": 5
+ },
+ "distribution_real_macro_f1_2class_last": {
+  "median": 0.7399,
+  "min": 0.4807,
+  "max": 0.8437,
+  "mean": 0.6739,
+  "n": 5
+ },
+ "distribution_real_macro_f1_best_heldout_selected": {
+  "median": 0.7159,
+  "min": 0.5896,
+  "max": 0.8461,
+  "mean": 0.7162,
+  "n": 5
+ },
+ "distribution_macro_f1_3class_last": {
+  "median": 0.8263,
+  "min": 0.653,
+  "max": 0.8944,
+  "mean": 0.7814,
+  "n": 5
+ },
+ "pooled_oof_real_macro_f1": {
+  "last": {
+   "1": {
+    "official": {
+     "point": 0.4585,
+     "ci95": [
+      0.4466,
+      0.6959
+     ],
+     "n_boot": 2000,
+     "n_blocks": 228,
+     "block_s": 5.0
+    },
+    "2class": {
+     "point": 0.6877,
+     "ci95": [
+      0.6686,
+      0.7057
+     ],
+     "n_boot": 2000,
+     "n_blocks": 228,
+     "block_s": 5.0
+    }
+   }
+  },
+  "best": {
+   "1": {
+    "official": 0.5187,
+    "2class": 0.778
+   }
+  }
+ },
+ "reproduction_check_M3": {
+  "note": "fold M3 == original train/val split; best-held-out F1 vs runs/E08yfw_s* val F1 (3-class, incl. impacts)",
+  "lomo_best_3class": {
+   "1": 0.9217
+  },
+  "original_E08yfw_val_macro_f1": {
+   "1": 0.9168
+  }
+ },
+ "test_reference_real_macro_f1": 0.9249,
+ "interpretation_rule_result": "test_above_lomo_max (test motor favourable; test may be optimistic)",
+ "interpretation_2class_view": "test_above_lomo_max",
+ "definition_note": "real_macro_f1 = official definition (classification_report over classes present in y_true or y_pred; one real window predicted 'impact' adds an impact F1 of 0 to the average). real_macro_f1_2class = mean of normal and vibration F1 (impact predictions still count as errors). Both equal 0.9249 on test, where no real window was predicted impact.",
+ "notes": [
+  "NO_FAULT1 is held out in two folds (M1 and M6); the pooled OOF set contains it twice (different models).",
+  "Held-out impacts are semi-synthetic (inject_impact, seed 101); real-data F1 excludes them."
+ ]
+}

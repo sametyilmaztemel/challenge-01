@@ -1,6 +1,6 @@
 # ADR-0020: Test verisine dokunmadan alan içi istatistiksel sağlamlık (ön kayıt)
 
-- Durum: Kabul, **hiçbir analiz çalıştırılmadan önce yazıldı** (2026-12-11). Bu dosyadaki "Karar" bölümü
+- Durum: Kabul, **hiçbir analiz çalıştırılmadan önce yazıldı** (2026-12-11; ön kayıt commit'i `35313b0`). Bu dosyadaki "Karar" bölümü
   sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümünde gerekçesiyle yazılır.
 - İlgili: [ADR-0006](0006-model-selection-rule.md)/[0007](0007-mounting-constrained-robustness.md) (E08yfw tarifi),
   [ADR-0008](0008-damage-severity-head.md) (şiddet başlığı), [ADR-0009](0009-device-baseline-learning.md) (öğren ve izle),
@@ -195,6 +195,158 @@ Yalnızca commit edilmiş dosyalardan:
   ≥ %50'si anomali sınıfı → "ANOMALY riski"; diğerleri "karışık". Her frekans için kapının bozulduğu en küçük
   genlik. Bu tablo, uzaktan oturumdan **önce** yazılan beklenti olarak kullanılır.
 
-## Sonuç
+## Sonuç (2026-12-11)
 
-(Analizler çalıştırıldıktan sonra doldurulacak.)
+Tüm sayılar `benchmarks/dogrulama_2026-12-12/` altındaki JSON dosyalarındandır (kod commit'i `d26e76a`). Test
+uçuşları ve `test-seti/` hiçbir analizde yüklenmedi. Çalışma zamanı varsayılanları değişmedi.
+
+### Ön kayıttan sapmalar ve uygulama notları
+
+1. **Tek tohum (bütçe kuralı uygulandı).** Makine başka işlerle paylaşıldığı için ilk dört LOMO eğitimi ~15 dk'da
+   yalnızca 9. dönemdeydi (≈ 30–60 s/dönem; tamamlanan eğitimler 1343–1544 s sürdü, `lomo_cv.json` →
+   `train_seconds`). Ön kayıttaki geri çekilme kuralı gereği **yalnızca tohum 1** çalıştırıldı (5 eğitim). LOMO,
+   OOF alarm ve LOMO şiddet sonuçları tek tohumludur; tohum değişkenliği ölçülmedi.
+2. **Erken durdurma kapatıldı** (`patience=1000`): birincil kontrol noktası (son dönem) dışarıdaki veriye
+   bakmadan seçilsin diye. Orijinal E08yfw eğitimleri de 60 dönemin hepsini koşmuştu.
+3. **Gerçek veri F1'inin iki görünümü.** Ön kayıtlı birincil ölçü resmî tanımdır (`classification_report`): tek
+   bir gerçek pencere "darbe" denirse ortalamaya 0 değerli bir darbe F1'i girer ve değer ~1/3 düşer. Bu, LOMO
+   katlarında (M2, M3) ve doğrulama kümesinde oldu. Testte hiçbir gerçek pencere darbe denmediği için 0,9249 her iki
+   tanımda aynıdır. Karşılaştırmanın anlamlı olması için **2 sınıf görünümü** (normal ve titreşim F1 ortalaması;
+   darbe tahmini yine hata sayılır) yanında verilir. Yorum kuralının sonucu iki görünümde de aynıdır.
+4. **Darbe genlik taraması:** ön kayıtlı birincil tarama, eğitim üretecinin jiroskop geçici tepkisini (0,3–3 rad/s)
+   her genlikte aynen korur. Yorum için ön kayıtta olmayan ikinci bir varyant eklendi: jiroskop tepkisi genlikle
+   ölçeklenir.
+5. **DLPF taraması:** ön kayıtlı zincir DLPF'yi UAV-FD'nin zaten süzülmüş verisine **ardışık** uygular (çift
+   süzme). Ön kayıtta olmayan ek bir analizde eğitim süzgeci (20 / 46 Hz) eşitlenip yerine DLPF konuldu.
+6. **LOMO şiddet başlığı** sabit gömmelerle (artırımsız) eğitildi; `severity.py` gövde üzerinden artırımla
+   eğitiyordu.
+
+### (a) LOMO, tek tohum (`lomo_cv.json`)
+
+| Dışarıdaki kat | Gerçek veri F1, resmî | Gerçek veri F1, 2 sınıf [uçuş bloğu %95] | 3 sınıf F1 | Uçuş başına doğruluk (sağlam / %5 / %10) |
+|---|---|---|---|---|
+| M1 + NO_FAULT1 | 0,4807 | 0,4807 [0,4288–0,5272] | 0,6530 | 0,45 / 0,85 / 0,35 |
+| M2 + NO_FAULT2 | 0,3742 | 0,5613 [0,5164–0,6097] | 0,7055 | 0,98 / 0,05 / 0,53 |
+| M3 + NO_FAULT4 | 0,5624 | 0,8437 [0,7983–0,8831] | 0,8944 | 0,91 / 0,76 / 0,98 |
+| M5 + NO_FAULT3 | 0,7440 | 0,7440 [0,7222–0,7629] | 0,8279 | 0,98 / 0,52 / 0,67 |
+| M6 + NO_FAULT1 | 0,7399 | 0,7399 [0,6712–0,7969] | 0,8263 | 0,45 / 0,99 / 0,95 |
+
+- Dağılım (son dönem): resmî tanımla ortanca 0,5624 (0,3742–0,7440); **2 sınıf görünümüyle ortanca 0,7399
+  (0,4807–0,8437)**. Havuzlanmış OOF 2 sınıf F1 0,6877 [0,6686–0,7057].
+- Dışarıdaki kümede seçilmiş dönem (iyimser, yalnızca karşılaştırma): 2 sınıf 0,6646 / 0,7159 / 0,8845 /
+  0,7649 / 0,8461.
+- Tekrar üretim denetimi: M3 katı (orijinal bölme) seçilmiş dönemde 3 sınıf 0,9217; orijinal E08yfw tohum 1:
+  0,9168.
+- **Yorum kuralı: test değeri 0,9249, LOMO aralığının üst ucunun da üstünde** (iki görünümde de). Test motoru M4
+  elverişli görünüyor; başlık sayısı beklenen genellemeyi iyimser gösterebilir. Gözlenen hata türü de bilgi
+  verir: NO_FAULT1 iki farklı katın modelinde de yalnızca ~%45 doğru. Bazı sağlam uçuşlar başka uçuşlarla eğitilmiş
+  modele "titreşim" gibi görünüyor. Uçuştan uçuşa değişkenlik, motordan motora değişkenlik kadar büyük.
+- Tek tohumdur; tohum değişkenliği ölçülmedi.
+
+### (b) Kesin aralıklar (`guven_araliklari.json`, yeniden çalıştırma yok)
+
+- Yanlış alarm, testte (117,2 s): ADR-0015 (2, 3) için 8 bölüm, %95 [3,45–15,76], saatte 245,7 [106,1–484,2].
+  ADR-0016 (6, 3) için 3 bölüm, [0,62–8,77], saatte 92,2 [19,0–269,3]. Öğren-izle testte 0 bölüm / 97,0 s,
+  saatte [0–136,9].
+- Başlangıç tespiti 4/4: Wilson [0,5101–1], Clopper-Pearson [0,3976–1].
+- Test duyarlılıkları (Wilson): normal 153/160 [0,9125–0,9786], titreşim 143/160 [0,8364–0,9326], darbe 160/160
+  [0,9766–1].
+- Karışıklık matrisi commit edilmiş ölçülerden tek biçimde kuruldu: [[153, 7, 0], [17, 143, 0], [0, 0, 160]]. Pencere
+  düzeyi (iid) bootstrap: 3 sınıf F1 0,9500 [0,9292–0,9682], gerçek veri F1 0,9249 [0,8937–0,9529]. **Bu aralıklar
+  iyimserdir (dar):** dört uçuştan gelen bağımlı pencereler bağımsız sayıldı. Gerçekçi belirsizlik için (a)'daki
+  LOMO aralığına bakılmalıdır.
+- Şiddet testi (n = 682): macro F1 0,8009 [0,7665–0,8310] (iid). Uçuş başına doğruluk: M4_10 0,679
+  [0,609–0,742], M4_5 0,804 [0,734–0,859], NO_FAULT5 0,950 [0,904–0,974], NO_FAULT6 0,918 [0,869–0,949]. 320
+  örneklik test-seti doğruluğu 0,8344 [0,7897–0,8711].
+
+### (c) OOF alarm kuralı (`alarm_oof_secim.json`, tek tohum)
+
+- OOF sağlam akış toplamı 3,44 dk; bütçe ⌊3,44 / 10⌋ = **0 bölüm**. 58 adaydan **hiçbiri kısıtları sağlamadı**;
+  ön kayıt gereği öneri yapılmadı, varsayılan değişmedi, test çalıştırılmadı.
+- Mevcut (6, 3), OOF'ta: **29 yanlış alarm bölümü** (saatte 506,3; sayım %95 [19,42–41,65]), arızalı ANOMALY oranı
+  0,644, başlangıç 10/10, ortanca gecikme 0,711 s, en kötü 5,829 s. Aynı kural eğitim+doğrulama seçim verisinde (ADR-0016)
+  0 yanlış alarm, 0,934 oran, 0,795 / 1,904 s vermişti. **Fark, ADR-0016 seçim yanlılığının doğrudan ölçüsüdür:**
+  model eğitildiği uçuşlarda yanlış alarm üretmiyor, görmediği uçuşlarda çok üretiyor.
+- Pareto cephesi (yanlış alarm × ortanca gecikme), içinden örnekler: EWMA λ = 0,1, c = −1: 3 bölüm, 0,54 s, 10/10,
+  oran 0,858. EWMA λ = 0,2, c = −1: 5 bölüm, 0,369 s. CUSUM κ = 2, h = 16: 0 bölüm ama 7/10 tespit, 2,589 s. Aynı
+  akışlarda kanıt biriktiren EWMA, ardışık kuraldan belirgin biçimde daha az yanlış alarmla benzer gecikme veriyor.
+  Bu yalnızca 3,44 dakikalık sağlam akışa ve tek tohuma dayanır; varsayılanı değiştirmek için yeterli değildir.
+
+### (c2) Öğren-izle eşiği (`ogren_izle_esik.json`)
+
+- Bir-sağlam-uçuş-dışarıda (12 çift, 8,29 dk, bütçe 0 bölüm): çarpan 1,0 / 1,25 / **1,5 (mevcut)** / 2,0 için yanlış
+  alarm 94 / 47 / **22** / 0. Mevcut eşik **oturumlar arası** kullanımda bütçenin çok üstünde. Kurala göre seçilen
+  çarpan **2,0**.
+- Bedeli: test dışı 10 arızalı uçuşta ortalama alarm süresi oranı 0,3866'dan (m = 1,5) **0,0529**'a düşüyor. Eşikten
+  bağımsız pencere AUROC, öğrenilen uçuşa göre 0,7333–0,9443.
+- Çok oturumlu öğrenme (iki sağlam uçuştan 20'şer s; 6 çift, 8,28 dk): m = 1,5 bütçeye uyuyor (0 bölüm), arızalı
+  oran 0,0852. m = 1,25'te 5 bölüm, 0,2907.
+- CUSUM (ln oran): κ = 0,5, h = 2 bütçeye uyuyor (0 bölüm) ve arızalı oran ortalaması **0,2739**. Aynı yanlış alarm
+  bütçesinde çarpan kuralının (0,0529) yaklaşık beş katı. Seçilen h ızgaranın kenarındadır.
+- Sonuç: mevcut tek oturumlu eşik (×1,5), yeni bir oturumda yanlış alarm verir. Kanıt biriktiren CUSUM, sabit
+  yanlış alarm bütçesinde açıkça daha duyarlı. Çalışma zamanı değişmedi; bu bir öneridir.
+
+### (d) Darbe stres testi (`darbe_stres.json`, yalnızca doğrulama pencereleri)
+
+- Referans (eğitim üreteci, 1,5–8 g): 0,9975 tespit.
+- Eğitimde olmayan biçimler (1,5–8 g): testere dişi 0,995, üçgen 0,9975, çift vuruş 1,0, asimetrik 1,0, çok kipli
+  çınlama 0,9675 → **genelleşiyor**. Uzun tümsek (40–100 ms) 0,88 [0,8445–0,9083] → **kısmi**; herhangi bir anomali
+  olarak 0,9575.
+- Genlik taraması, birincil (jiroskop tepkisi korunur): %50 tespit **0,366 g**. 0,2 g'de bile 0,3675; bu tespit
+  büyük ölçüde ivmeden bağımsız jiroskop geçici tepkisinden geliyor.
+- Jiroskop ölçekli varyant (ön kayıtta yok): %50 noktası **0,683 g**; 0,2 g'de 0, 1 g'de 0,8225, 1,5 g'de 0,9425.
+- Eklemesiz gerçek pencerelerde yanlış "darbe": normal 0/954, titreşim 2/2932.
+- Yorum: darbe F1 = 1,0 dar anlamda üreteç tekrarı değildir; sınıf, eğitimde görülmeyen kısa darbe biçimlerine de
+  genelleşiyor. Ancak tüm biçimler aynı süzgeç zincirinden ve aynı yön ile jiroskop dağılımından geçti. Gerçek
+  vuruş kayıtlarıyla doğrulama hâlâ yoktur. Uzun ve yumuşak darbelerde tespit düşüyor. Yaklaşık 0,7 g altındaki
+  darbeler, jiroskop tepkisi küçükse kaçırılıyor.
+
+### (e) Şiddet karıştırıcı kontrolleri (`siddet_kontrolleri.json`)
+
+1. Negatif kontrol: üç sağlam uçuşun kimliği gömmeden **dengeli doğruluk 0,7219** ile ayrılıyor (tohumlar 0,7325 /
+   0,7172 / 0,716; şans 0,333). Karar kuralına göre **belirsiz**. Gömme uçuş koşullarını belirgin biçimde kodluyor;
+   şiddet iddiası tutucu kalmalıdır.
+2. Doğrulama uçuşları (jüri başlığı; başlık seçimi bu veriyle yapıldığı için yansız değil): macro F1 0,8184. M3_10
+   0,821, M3_5 0,802, NO_FAULT4 0,827. Zaman dilimlerinde doğruluk 0,75–0,88 arasında; belirgin bir kayma yok.
+3. ESC ortak değişkenleri (10 arızalı test dışı uçuş, 13.669 pencere): ağır göstergesinin katsayısı ortak
+   değişkensiz 2,365 (R² 0,4883), ortak değişkenli 2,737 (R² 0,6362). Ortalama RPM, akım, gerilim ve RPM yayılımı
+   şiddet etkisini açıklamıyor. Ancak ağır uçuşların ortak değişkenlerle korelasyonu düşük (0,08–0,18). Kalan
+   karıştırıcı, uçuş kimliğinin ESC ile ölçülmeyen yönleridir (1. madde).
+4. LOMO şiddet (tek tohum, son dönem): macro F1 M1 0,3317, M2 0,4883, M3 0,8272, M5 0,6626, M6 0,5724; **ortanca
+   0,5724**. Test 0,802 (M4) bu aralığın üst ucundadır. Şiddet başlığının başka motorlara genellemesi zayıftır.
+
+### (f) DLPF taraması (`dlpf_taramasi.json`, öykünme; kart ölçümü değildir)
+
+- Referans (zincirsiz doğrulama): 3 sınıf 0,9279, gerçek veri (2 sınıf) 0,8938.
+- Ardışık zincir (ön kayıtlı): geniş ayarlarda (DLPFCFG 0/1/2/7) gerçek veri 0,835–0,850. 1125 Hz atlatma: FIR ile
+  0,8627, süzgeçsiz 0,8247. **Mevcut ayar (23,9 / 51,2 Hz) 0,4574**, DLPFCFG 3–6 0,45–0,52. Resmî tanımla düşüş
+  0,05'i aştığı için "riskli".
+- Ek (ön kayıtta yok), eğitim süzgecinin yerine DLPF: mevcut ayar 3 sınıf 0,8596, gerçek veri **0,7900**.
+  DLPFCFG4 0,6195, DLPFCFG5 0,4888, DLPFCFG6 0,4558.
+- Yorum: ardışık zincir çift süzme yaptığı için dar ayarlarda kötümserdir. Gerçeğe daha yakın "yerine koyma"
+  öykünmesinde bile mevcut ayar gerçek veri F1'ini yaklaşık 0,10 düşürüyor. Daha dar ayarlar (≤ 11,6 Hz) modeli
+  bozuyor. Bu sonuç LIMITATIONS 8. maddedeki riski sayısallaştırır. Geniş ayar ya da atlatma + yazılım FIR, bu
+  öykünmede daha az kayıp veriyor. Ancak veride 20 Hz üstü titreşim içeriği olmadığı için gerçek kartta etkisi
+  bilinmiyor. Kartta karşılaştırılmalıdır (DLPF 23,9 Hz ve atlatma + FIR).
+
+### (g) Boşta kapısı marj haritası (`bosta_kapisi_marj.json`, sentetik)
+
+- Sınıflandırıcı tek başına, fan genliği 0 dahil **tüm hücrelerde pencerelerin %100'ünü titreşim** diyor
+  (LIMITATIONS 3. madde doğrulandı). Hareketsiz kartta NORMAL kararı yalnızca boşta kapısından gelir.
+- Boşta kapısı 25 ve 30 Hz'de 0,15 m/s², 35 Hz'de 0,2 m/s² (DLPF öncesi) genlikte bozuluyor. 40–60 Hz'de 0,2 m/s²'ye
+  kadar bozulmuyor (DLPF 23,9 Hz bu bileşenleri bastırıyor).
+- **Uzaktan oturum için beklenti tablosu:** raf/fan titreşimi ≲ 0,1 m/s² ise "NORMAL (boşta)". 25–35 Hz'de
+  ≥ 0,15–0,2 m/s² ise "ANOMALY riski": sınıflandırıcı yolu titreşim alarmı verir. Bu durumda demo, ADR-0013'teki
+  gibi öğren-izle sinyaline dayanmalıdır. Kartta ölçülmedi.
+
+### Özet (belgelere bütünleştirme WP-1'e aittir)
+
+- Test başlığı (gerçek veri F1 0,9249) LOMO aralığının üstünde. Beklenen genelleme tek tohumla ortanca ≈ 0,74
+  (0,48–0,84, 2 sınıf görünümü).
+- ADR-0016'nın (6, 3) seçimi OOF'ta saatte yüzlerce yanlış alarm veriyor. Kanıt biriktiren EWMA/CUSUM ailesi daha
+  iyi bir takas sunuyor, ama bütçe içinde aday yok; varsayılan değişmedi.
+- Öğren-izle: mevcut ×1,5 eşiği oturumlar arasında yanlış alarm veriyor. CUSUM aynı bütçede daha duyarlı.
+- Darbe sınıfı eğitimde olmayan kısa biçimlere genelleşiyor. Uzun darbelerde ve ~0,7 g altında zayıf.
+- Şiddet başlığı uçuş kimliğinden ayrıştırılamadı (negatif kontrol 0,72). LOMO ortancası 0,57.
+- DLPF 23,9 Hz ayarı öykünmede belirgin kayıp gösteriyor; kartta doğrulanmalıdır.
+- SCI-09 atlandı; test uçuşlarına hiç erişilmedi.

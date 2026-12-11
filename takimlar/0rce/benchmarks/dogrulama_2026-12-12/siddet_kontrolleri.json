@@ -1,6 +1,6 @@
 {
  "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (e)",
- "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
  "test_flights_used": false,
  "model": {
   "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
@@ -356,5 +356,201 @@
    "motor fixed effects included in both models"
   ]
  },
- "seconds_controls": 9.9
+ "seconds_controls": 4.5,
+ "e4_lomo_severity": {
+  "head": "mlp32 on the fold's last-epoch trunk, 30 epochs, last epoch, no augmentation (fixed embeddings)",
+  "deviation": "training/severity.py trains through the trunk with yaw/flip augmentation and picks the epoch on validation; here the embeddings are fixed and the last epoch is used (no held-out selection)",
+  "runs": {
+   "M1_s1": {
+    "heldout": [
+     "NO_FAULT1",
+     "FAULT_M1_5",
+     "FAULT_M1_10"
+    ],
+    "severity_macro_f1": 0.3317,
+    "per_flight": {
+     "FAULT_M1_10": {
+      "k": 171,
+      "n": 1680,
+      "p": 0.1018,
+      "wilson95": [
+       0.0882,
+       0.1172
+      ]
+     },
+     "FAULT_M1_5": {
+      "k": 1222,
+      "n": 1500,
+      "p": 0.8147,
+      "wilson95": [
+       0.7942,
+       0.8335
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 183,
+      "n": 705,
+      "p": 0.2596,
+      "wilson95": [
+       0.2286,
+       0.2932
+      ]
+     }
+    }
+   },
+   "M2_s1": {
+    "heldout": [
+     "NO_FAULT2",
+     "FAULT_M2_5",
+     "FAULT_M2_10"
+    ],
+    "severity_macro_f1": 0.4883,
+    "per_flight": {
+     "FAULT_M2_10": {
+      "k": 1069,
+      "n": 1767,
+      "p": 0.605,
+      "wilson95": [
+       0.582,
+       0.6275
+      ]
+     },
+     "FAULT_M2_5": {
+      "k": 64,
+      "n": 957,
+      "p": 0.0669,
+      "wilson95": [
+       0.0527,
+       0.0845
+      ]
+     },
+     "NO_FAULT2": {
+      "k": 1211,
+      "n": 1314,
+      "p": 0.9216,
+      "wilson95": [
+       0.9058,
+       0.9349
+      ]
+     }
+    }
+   },
+   "M3_s1": {
+    "heldout": [
+     "NO_FAULT4",
+     "FAULT_M3_5",
+     "FAULT_M3_10"
+    ],
+    "severity_macro_f1": 0.8272,
+    "per_flight": {
+     "FAULT_M3_10": {
+      "k": 1095,
+      "n": 1293,
+      "p": 0.8469,
+      "wilson95": [
+       0.8262,
+       0.8655
+      ]
+     },
+     "FAULT_M3_5": {
+      "k": 1290,
+      "n": 1639,
+      "p": 0.7871,
+      "wilson95": [
+       0.7666,
+       0.8062
+      ]
+     },
+     "NO_FAULT4": {
+      "k": 816,
+      "n": 954,
+      "p": 0.8553,
+      "wilson95": [
+       0.8316,
+       0.8762
+      ]
+     }
+    }
+   },
+   "M5_s1": {
+    "heldout": [
+     "NO_FAULT3",
+     "FAULT_M5_5",
+     "FAULT_M5_10"
+    ],
+    "severity_macro_f1": 0.6626,
+    "per_flight": {
+     "FAULT_M5_10": {
+      "k": 962,
+      "n": 1545,
+      "p": 0.6227,
+      "wilson95": [
+       0.5982,
+       0.6465
+      ]
+     },
+     "FAULT_M5_5": {
+      "k": 345,
+      "n": 834,
+      "p": 0.4137,
+      "wilson95": [
+       0.3807,
+       0.4474
+      ]
+     },
+     "NO_FAULT3": {
+      "k": 1213,
+      "n": 1254,
+      "p": 0.9673,
+      "wilson95": [
+       0.9559,
+       0.9758
+      ]
+     }
+    }
+   },
+   "M6_s1": {
+    "heldout": [
+     "NO_FAULT1",
+     "FAULT_M6_5",
+     "FAULT_M6_10"
+    ],
+    "severity_macro_f1": 0.5724,
+    "per_flight": {
+     "FAULT_M6_10": {
+      "k": 1008,
+      "n": 1548,
+      "p": 0.6512,
+      "wilson95": [
+       0.6271,
+       0.6745
+      ]
+     },
+     "FAULT_M6_5": {
+      "k": 793,
+      "n": 906,
+      "p": 0.8753,
+      "wilson95": [
+       0.8522,
+       0.8952
+      ]
+     },
+     "NO_FAULT1": {
+      "k": 177,
+      "n": 705,
+      "p": 0.2511,
+      "wilson95": [
+       0.2205,
+       0.2844
+      ]
+     }
+    }
+   }
+  },
+  "median": 0.5724,
+  "min": 0.3317,
+  "max": 0.8272,
+  "test_reference_macro_f1": 0.802
+ },
+ "seconds_lomo": 32.1
 }

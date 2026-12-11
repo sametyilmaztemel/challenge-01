@@ -1,6 +1,6 @@
 {
  "protocol": "docs/adr/0020-in-domain-statistical-rigour.md (d)",
- "git_commit": "35313b0efc6d6eb64b17d21cd70051038b721437+dirty",
+ "git_commit": "d26e76a93faf321dc7175564dd5a59b261faf9e3",
  "model": {
   "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
   "model_version": "tmn-w-375hz-dcyf-sev-v2",
@@ -545,5 +545,5 @@
   }
  },
  "interpretation_rule": ">= 0.90 generalises; < 0.50 generator_specific; otherwise partial (ADR-0020)",
- "seconds": 3.4
+ "seconds": 1.8
 }
