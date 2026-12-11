@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit e4d74a7; derleme tarihi 2026-12-11.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 5fe3399; derleme tarihi 2026-12-11.</div>
 
 </div>
 
@@ -26,7 +26,7 @@ FP32 ile argmax uyumu 0,983'tür (`benchmarks/final_test_2026-12-10_v2/x86_tidl_
 gerçek O1 kartında henüz çalıştırılmamıştır. Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan
 yapılan ön kayıtlı dış doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481;
 `benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018). Bu deneyde model eğitimdeki sensör zinciriyle değil,
-filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) devam etmektedir (Bölüm 4.7).
+filtresiz 1 kHz zincirle beslenmiştir; zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır (Bölüm 4.7).
 
 ### 1.1 Problem ve motivasyon
 
@@ -463,7 +463,7 @@ izle" katmanı şansın biraz üstündedir ama zayıftır.
 375 Hz'e indirildi. Eğitim verisindeki uçuş kontrolcüsü alçak geçiren süzgeci (ivme 20 Hz, jiroskop 46 Hz;
 `docs/LIMITATIONS.md` md. 8) ya da kartın DLPF'si uygulanmadı. Model, eğitim ve dağıtım zinciri yerine **filtresiz
 1 kHz zincirle** beslendi. Bu yüzden sonuç, platform farkını girdi zinciri farkından ayıramaz. Sensör zinciri
-eşlenmiş, ön kayıtlı yeniden test (ADR-0019, daha önce kullanılmamış veriyle) devam ediyor; sonucu bu raporda
+eşlenmiş bir yeniden test (ADR-0019) planlanmaktadır; ön kaydı henüz yapılmamıştır ve sonucu bu raporda
 yoktur. O zamana kadar ihtiyatlı sonuç şudur: model ve izleme katmanları başka bir platforma doğrudan
 taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).
 
@@ -564,7 +564,9 @@ Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında ç
 cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
 bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
 sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
-açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9).
+açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişim sistemi 2026-12-11'de açılmıştır;
+hesap onayı ve randevu beklenmektedir (B1). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+(`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılacaktır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli
@@ -600,7 +602,7 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 
 **Veri ve genelleme**
 
-- **Başka bir drone'a genelleme gösterilemedi (en önemli sınırlama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA, QDrone 2) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481), sağlam pencerelerin %57–72'sini anomali saydı; "öğren ve izle" zayıf kaldı (AUROC 0,58–0,59) (`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018, `docs/LIMITATIONS.md` md. 26). Çekince: bu deney eğitimdeki sensör zinciriyle değil, filtresiz 1 kHz zincirle yapıldı; zinciri eşlenmiş ön kayıtlı yeniden test (ADR-0019) devam ediyor (Bölüm 4.7). Yeni bir platformda uyarlama gerekir.
+- **Başka bir drone'a genelleme gösterilemedi (en önemli sınırlama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA, QDrone 2) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481), sağlam pencerelerin %57–72'sini anomali saydı; "öğren ve izle" zayıf kaldı (AUROC 0,58–0,59) (`benchmarks/dis_dogrulama_dronepropa.json`, ADR-0018, `docs/LIMITATIONS.md` md. 26). Çekince: bu deney eğitimdeki sensör zinciriyle değil, filtresiz 1 kHz zincirle yapıldı; zinciri eşlenmiş yeniden test (ADR-0019) planlanıyor (Bölüm 4.7). Yeni bir platformda uyarlama gerekir.
 
 - **Alan farkı (İHA → masa).** Model uçan bir hexarotorun titreşimiyle eğitildi. Sentetik "masada duran kart" vekilinde seçilen model pencerelerin 400/400'ünü `abnormal_vibration` olarak sınıflıyor; durağan durumda NORMAL kararı modelden değil, kural tabanlı boşta kapısından (`idle`) gelir. 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` sınıflanıyor (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`). Masadaki bir fanın hangi sınıfı alacağı kartta ölçülmeden bilinemez.
 - **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi ve kolay ayırt ediliyor (test F1 1,0). Bu yüzden yalnızca gerçek pencerelerden hesaplanan macro F1 ayrıca verilir: 0,925 (CPU FP32), 3 sınıflı 0,950'ye karşı (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
@@ -641,12 +643,12 @@ Komutlar `takimlar/0rce/` içinden çalıştırılır; ayrıntılı sıra `docs/
 
 ### 6.3 Sonuç ve gelecek çalışmalar
 
-Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok sınıflarını ayıran, TIDL için derlenmiş küçük bir CNN (TinyMotionNet) ile bunun etrafındaki izleme katmanlarını ve ürün modunu bir araya getirir. Ön kayıtlı test setinde 3 sınıflı macro F1 0,950, yalnızca gerçek pencerelerde 0,925'tir (ARM64 CPU FP32; `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`). TIDL INT8 emülasyonu aynı sonucu 0,9499 ile verir (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Bu sonuçlar O1 kartında değil, O1 dışı ortamlarda elde edilmiştir. Başka bir drone'da sıfır atış dış doğrulama (ADR-0018) başarısız oldu; sistem şu haliyle eğitildiği platforma özgüdür. Bu deney filtresiz 1 kHz zincirle yapıldığından, zinciri eşlenmiş yeniden test (ADR-0019) devam etmektedir.
+Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok sınıflarını ayıran, TIDL için derlenmiş küçük bir CNN (TinyMotionNet) ile bunun etrafındaki izleme katmanlarını ve ürün modunu bir araya getirir. Ön kayıtlı test setinde 3 sınıflı macro F1 0,950, yalnızca gerçek pencerelerde 0,925'tir (ARM64 CPU FP32; `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`). TIDL INT8 emülasyonu aynı sonucu 0,9499 ile verir (`benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json`). Bu sonuçlar O1 kartında değil, O1 dışı ortamlarda elde edilmiştir. Başka bir drone'da sıfır atış dış doğrulama (ADR-0018) başarısız oldu; sistem şu haliyle eğitildiği platforma özgüdür. Bu deney filtresiz 1 kHz zincirle yapıldığından, zinciri eşlenmiş yeniden test (ADR-0019) planlanmaktadır.
 
 Öncelik sırasıyla gelecek çalışmalar:
 
 1. **Kart üstü ölçümler.** `olcum/calistir.py` ile TIDL çıkarımı ve gecikme, canlı IMU okuma, öz-test tepki büyüklüğü ve masa üzerindeki gerçek sınıf dağılımı. Gerekirse kart kayıtlarıyla başlık uyarlaması (ADR-0012); uyarlanmış model yalnızca demoda kullanılır.
-2. **Platformlar arası genelleme.** Sensör zinciri eşlenmiş dış doğrulama (ADR-0019) ve yeni platformda az etiketli veriyle uyarlama.
+2. **Platformlar arası genelleme.** Sensör zinciri eşlenmiş dış doğrulama (planlanan ADR-0019) ve yeni platformda az etiketli veriyle uyarlama.
 3. **Gerçek arıza kayıtları.** Yarı sentetik darbe yerine gerçek darbe ve kademeli bozulma kayıtları; şiddet başlığı için her hasar düzeyinde birden çok uçuş.
 4. **Yerel (native) çalışma zamanı.** Python yoklama döngüsü yerine FIFO/kesme tabanlı okuma ve C/C++ çalışma zamanı ile zamanlama belirsizliğinin azaltılması.
 5. **Çoklu sensör füzyonu.** Barometre, pusula ve motor telemetrisi; ancak etiketli veri ve kart doğrulaması olduğunda.
