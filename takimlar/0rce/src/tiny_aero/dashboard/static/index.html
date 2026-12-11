@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tiny-Aero Dashboard</title>
 <style>
 :root{--bg:#14171c;--panel:#1c2027;--line:#2a303a;--fg:#d8dde5;--mut:#8a94a3;--ok:#3fb27f;--warn:#e0a030;--bad:#e05555;--info:#4f8fe0;--unk:#8a94a3}
@@ -7,7 +7,7 @@
 header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
 h1{font-size:16px;margin:0;font-weight:600}h2{font-size:12px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:16px 20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
 .span2{grid-column:1/-1}
 .badge{display:inline-block;padding:4px 12px;border-radius:4px;font-weight:700;letter-spacing:.04em;font-size:13px;color:#10141a}
 .big{font-size:26px;font-weight:700}.mut{color:var(--mut)}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
@@ -15,12 +15,11 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1
 #stim{display:none;margin:0 0 10px;padding:8px 12px;border-radius:4px;font-weight:700;font-size:15px;color:#10141a}
 #stim.st{display:block;background:#7fb2ff}#stim.inj{display:block;background:var(--warn)}
 .live{background:var(--ok);color:#10141a}.nonlive{background:var(--warn);color:#10141a}.nosrc{background:var(--line);color:var(--mut)}
-.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .n{width:150px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .n{width:150px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .t{flex:1;height:10px;background:#12151a;border-radius:3px;overflow:hidden}.bar .f{height:100%;background:var(--info)}.bar .v{width:52px;text-align:right}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:var(--mut)}dd{margin:0;text-align:right}
 canvas{width:100%;height:90px;display:block;background:#12151a;border-radius:3px}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
-
 .sp{height:130px}
 .gauge{font-size:56px;font-weight:700;line-height:1}.trend{font-size:28px;margin-left:6px}
 .banner{padding:10px 14px;border-radius:5px;font-weight:700;margin-bottom:10px;border:1px solid}
@@ -32,28 +31,65 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 6px;b
 .band.model{border-color:var(--warn);background:#3a2a0c;color:var(--warn);font-weight:700}
 .sub{margin:10px 0 4px;color:var(--mut);font-size:12px}
 .tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:700;background:var(--line);margin-left:6px}
-/* demo view (?view=demo): one 1920x1080 screen for the video, ADR-0013 */
+.ood{margin:6px 0 8px;padding:6px 10px;border-left:3px solid var(--warn);background:#2a2414;color:#e9cf98;font-size:12px}
+#devtrend{display:none}#cuav{display:none}#clockbox{display:none}
+.devhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.devratio{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+/* demo view (?view=demo): one screen for the video (ADR-0013). Headline = learn-and-monitor (device baseline);
+   the UAV classifier is shown small and labelled out-of-domain (ADR-0018). Fits 1920x1080 and 1280x720. */
 #proof{display:none}
-body.demo #proof{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line);font-size:15px}
-body.demo #proof b{font-family:ui-monospace,Menlo,monospace;font-size:16px}
-body.demo #proof .be{padding:3px 10px;border-radius:4px;font-weight:700;color:#10141a}
-body.demo #clock{font-size:22px;font-weight:700;margin-left:auto;font-family:ui-monospace,Menlo,monospace}
-body.demo main{grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px 16px}
-body.demo main>.card:not(.dk){display:none}
-body.demo .dk.span2{grid-column:span 2}
-body.demo #badge{font-size:30px;padding:8px 18px}body.demo #pred{font-size:34px}
-body.demo #stim{font-size:20px;padding:10px 16px;margin:8px 16px 0}
-body.demo .sp{height:92px}body.demo footer{display:none}
-body.demo #expl .bar,body.demo #expl .sub{display:none}body.demo #expl .bands{margin-top:4px}
-body.demo .card{padding:10px 12px}body.demo h2{margin-bottom:5px}
-body.demo #ev tr:nth-child(n+6){display:none}
-body.demo #dev .badge{font-size:26px;padding:6px 16px}
+body.demo{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body.demo header{padding:8px 16px}
+body.demo h1{font-size:20px}
+body.demo #src{font-size:clamp(13px,1.05vw,18px);padding:4px 10px}
+body.demo #proof{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-end;padding:6px 16px;border-bottom:1px solid var(--line)}
+body.demo #proof .k{display:block;color:var(--mut);font-size:clamp(10px,.68vw,13px);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+body.demo #proof .v{display:block;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:clamp(13px,.95vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+body.demo #proof .be{padding:1px 8px;border-radius:4px;color:#10141a}
+body.demo #clockbox{display:block;margin-left:auto;white-space:nowrap;font-weight:700;font-size:clamp(14px,1.1vw,20px)}
+body.demo #clockbox .k{color:var(--mut);font-size:clamp(10px,.68vw,13px);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+body.demo #clock{font-family:ui-monospace,Menlo,monospace;font-size:clamp(18px,1.6vw,30px)}
+body.demo #stim{font-size:clamp(14px,1.05vw,20px);padding:8px 14px;margin:6px 16px 0}
+body.demo main{flex:1;min-height:0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  grid-template-areas:"dev spec" "dev uav";gap:10px;padding:10px 16px}
+body.demo main>.card{display:none}
+body.demo main>#cdev{display:flex;flex-direction:column;grid-area:dev;border-color:#3a4252}
+body.demo main>#cspec{display:flex;flex-direction:column;grid-area:spec}
+body.demo main>#cuav{display:flex;flex-direction:column;grid-area:uav;overflow:hidden}
+body.demo .card{padding:10px 14px}body.demo h2{margin-bottom:6px}
+body.demo footer{display:none}
+body.demo #cdev h2{font-size:clamp(13px,1vw,18px);color:var(--fg)}
+body.demo #dev{flex:1;min-height:0;display:flex;flex-direction:column}
+body.demo #dev .badge{font-size:clamp(28px,3.6vw,68px);padding:.12em .45em;letter-spacing:.03em}
+body.demo #dev .devratio{font-size:clamp(22px,2.4vw,46px)}
+body.demo #dev .mut,body.demo #dev dl,body.demo #dev dd{font-size:clamp(12px,.85vw,16px)}
+body.demo #devtrend{display:block;flex:1 1 0;min-height:60px;height:0;margin:8px 0}
+body.demo #dev .bar{display:none}
+body.demo #dev .sub{font-size:clamp(11px,.8vw,15px)}
+body.demo #dev .feat{font-size:clamp(12px,.85vw,16px)}
+body.demo #dev .facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px}
+body.demo #cspec .sp{flex:1 1 0;min-height:40px;height:0}
+body.demo #cspec h2.s2{margin-top:6px}
+body.demo #spnote{font-size:clamp(10px,.7vw,13px)}
+body.demo #cuav .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+body.demo #cuav .ood{font-size:clamp(11px,.78vw,15px)}
+body.demo #cuav .bar .n{width:140px}
+body.demo #uev tr:nth-child(n+4){display:none}
+@media (max-height:800px){body.demo #uev tr:nth-child(n+3){display:none}body.demo #cuav .bar{margin:2px 0}body.demo #cuav .ood{margin:4px 0}}
+body.demo #dev .barsub{display:none}
 footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 </style></head><body>
-<header><h1>Tiny-Aero</h1><span id="src" class="pill nosrc">NO SOURCE</span><span id="conn" class="mut mono"></span></header>
-<div id="proof"><span>arka uç <span id="pbe" class="be" style="background:var(--line)">-</span></span>
-<span>model <b id="pmv">-</b></span><span>sensör pencere aralığı <b id="prate">-</b></span>
-<span>son veri <b id="page">-</b></span><span>çıkarım <b id="plat">-</b></span><span id="clock">--:--:--</span></div>
+<header><h1>Tiny-Aero</h1><span id="src" class="pill nosrc">NO SOURCE</span><span id="conn" class="mut mono"></span><span id="clockbox"><span class="k">saat · veri tazeliği</span> <span id="clock">--:--:--</span> · <span id="page" class="mono">-</span></span></header>
+<div id="proof">
+<span><span class="k">Sağlayıcı</span><span class="v"><span id="pbe" class="be" style="background:var(--line)">-</span></span></span>
+<span><span class="k">Çıkarım (son pencere)</span><span id="plat" class="v">-</span></span>
+<span><span class="k">İşlenen pencere</span><span id="pwin" class="v">-</span></span>
+<span><span class="k">Pencere aralığı</span><span id="prate" class="v">-</span></span>
+<span><span class="k">Kart</span><span id="pboard" class="v">-</span></span>
+<span><span class="k">Makine kimliği (özet)</span><span id="phost" class="v">-</span></span>
+<span><span class="k">Edge AI / ORT</span><span id="pedge" class="v">-</span></span>
+<span><span class="k">Model</span><span id="pmv" class="v">-</span></span>
+</div>
 <div id="stim"></div>
 <main>
 <section class="card"><h2>Sistem sağlığı</h2><div id="hbanner"></div>
@@ -62,42 +98,67 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <section class="card"><h2>Sağlık eğilimi (son ~10 dk)</h2><canvas id="c3" width="600" height="90"></canvas><div id="hnote" class="mut mono" style="margin-top:6px"></div></section>
 <section class="card"><h2>Sensör sağlığı ve jiroskop bias</h2><div><span id="sgauge" class="big">-</span><span class="mut"> / 100</span></div><dl id="sinfo" style="margin-top:10px"></dl></section>
 <section class="card"><h2>Bilinmeyen örüntü</h2><div id="nov" class="mut">veri yok</div></section>
-<section class="card span2 dk"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
-<h2 style="margin-top:12px">Titreşim spektrumu — jiroskop</h2><canvas id="sp2" class="sp" width="720" height="110"></canvas>
+<section id="cspec" class="card span2"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
+<h2 class="s2" style="margin-top:12px">Titreşim spektrumu — jiroskop</h2><canvas id="sp2" class="sp" width="720" height="110"></canvas>
 <div id="spnote" class="mut mono" style="margin-top:6px">spektrum verisi yok</div></section>
 <section class="card"><h2>Hasar şiddeti</h2><div id="sev" class="mut">— (titreşim alarmı yok)</div>
 <div class="mut" style="margin-top:8px;font-size:12px">İHA pervane hasarı verisinde eğitildi; teşhis tahminidir</div></section>
-<section class="card dk"><h2>Öğren ve izle</h2><div id="dev" class="mut">cihaz tabanı yok</div></section>
-<section class="card span2 dk"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
+<section id="cdev" class="card"><h2>Öğren ve izle — cihaz anomalisi (kartın kendi tabanı)</h2><div id="dev" class="mut">cihaz tabanı yok</div></section>
+<section id="cuav" class="card"><h2 id="uavt">İHA sınıflandırıcısı</h2>
+<div class="ood">Masadaki kart bu modelin eğitim alanı dışında (ADR-0018): buradaki sınıf etiketi bir teşhis değildir; yalnızca modelin cihazda çalıştığını gösterir.</div>
+<div class="row"><span class="mut">Durum makinesi</span><span id="ubadge" class="badge">-</span><span class="mut">son tahmin</span><span id="upred" class="mono">-</span><span id="uconf" class="mut mono"></span></div>
+<div id="uprobs" style="margin-top:6px"></div>
+<table style="margin-top:6px"><thead><tr><th>Zaman (s)</th><th>Geçiş</th><th>Neden</th></tr></thead><tbody id="uev"></tbody></table></section>
+<section class="card span2"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
 <section class="card span2"><h2>Sağlık ve örüntü olayları</h2><table><thead><tr><th>Zaman (s)</th><th>Tür</th><th>Durum</th><th>Neden</th></tr></thead><tbody id="hev"></tbody></table></section>
-<section class="card dk"><h2>Health state</h2><span id="badge" class="badge">UNKNOWN</span>
-<div style="margin-top:12px"><div class="mut">Predicted class</div><div><span id="pred" class="big">-</span> <span id="conf" class="mut"></span></div></div></section>
-<section class="card dk"><h2>Class probabilities</h2><div id="probs" class="mut">no windows yet</div></section>
+<section class="card"><h2>Health state (İHA sınıflandırıcısı)</h2><span id="badge" class="badge">UNKNOWN</span>
+<div style="margin-top:12px"><div class="mut">Predicted class</div><div><span id="pred" class="big">-</span> <span id="conf" class="mut"></span></div></div>
+<div class="ood">İHA verisinde eğitildi; masadaki kart eğitim alanı dışında (ADR-0018).</div></section>
+<section class="card"><h2>Class probabilities</h2><div id="probs" class="mut">no windows yet</div></section>
 <section class="card"><h2>Runtime</h2><dl id="info"></dl></section>
 <section class="card"><h2>Confidence (last windows)</h2><canvas id="c1" width="600" height="90"></canvas></section>
 <section class="card"><h2>Anomaly probability (1 - P(normal))</h2><canvas id="c2" width="600" height="90"></canvas></section>
-<section class="card span2 dk"><h2>Event timeline</h2><table><thead><tr><th>Time (s, window clock)</th><th>Transition</th><th>Label</th><th>Conf.</th><th>Reason</th></tr></thead><tbody id="ev"></tbody></table></section>
+<section class="card span2"><h2>Event timeline</h2><table><thead><tr><th>Time (s, window clock)</th><th>Transition</th><th>Label</th><th>Conf.</th><th>Reason</th></tr></thead><tbody id="ev"></tbody></table></section>
 </main>
-<footer>Sağlık indeksi, erken uyarı ve bilinmeyen örüntü katmanları modelin üstünde çalışan kural/istatistik katmanlarıdır; docs içinde anlatıldığı şekilde doğrulanmıştır, model doğruluğu değildir. Inference runs on the device; this dashboard only visualises the runtime JSONL log (no raw samples are logged, so no signal plots). Offline: no external requests.</footer>
+<footer>Sağlık indeksi, erken uyarı, bilinmeyen örüntü ve "öğren ve izle" katmanları modelin üstünde çalışan kural/istatistik katmanlarıdır; docs içinde anlatıldığı şekilde doğrulanmıştır, model doğruluğu değildir. Inference runs on the device; this dashboard only visualises the runtime JSONL log (no raw samples are logged, so no signal plots). Offline: no external requests.</footer>
 <script>
 "use strict";
 const COL={NORMAL:"#3fb27f",SUSPECTED_ANOMALY:"#e0a030",ANOMALY:"#e05555",SENSOR_INVALID:"#b060d0",UNKNOWN:"#8a94a3",DEGRADED:"#d07a30",INITIALIZING:"#4f8fe0"};
 const $=id=>document.getElementById(id);
 const f=(x,d)=>(typeof x==="number"&&isFinite(x))?x.toFixed(d):"-";
+const DEMO=new URLSearchParams(location.search).get("view")==="demo";
+if(DEMO)document.body.classList.add("demo");
 function esc(s){const d=document.createElement("div");d.textContent=String(s==null?"":s);return d.innerHTML}
+function fit(cv){const w=Math.max(50,Math.round(cv.clientWidth)),h=Math.max(30,Math.round(cv.clientHeight));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 function spark(cv,vals,color){
   const c=cv.getContext("2d"),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
   c.strokeStyle="#2a303a";c.lineWidth=1;for(const g of[0,.5,1]){const y=h-4-g*(h-8);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
   if(vals.length<2)return;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();
   vals.forEach((v,i)=>{const x=i/(vals.length-1)*(w-2)+1,y=h-4-Math.min(1,Math.max(0,v))*(h-8);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
 }
-
 const AX=["ax","ay","az","gx","gy","gz"];
 function sparkH(cv,vals,color){
   const c=cv.getContext("2d"),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
   c.strokeStyle="#2a303a";c.lineWidth=1;for(const g of[0,.5,1]){const y=h-4-g*(h-8);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
   if(vals.length<2)return;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();let first=true;
   vals.forEach((v,i)=>{if(typeof v!=="number")return;const x=i/(vals.length-1)*(w-2)+1,y=h-4-Math.min(1,Math.max(0,v/100))*(h-8);first?c.moveTo(x,y):c.lineTo(x,y);first=false});c.stroke();
+}
+// device score / threshold over time; the threshold (ratio 1) is a dashed line, the area above it is red
+function ratioPlot(cv,vals){
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height,L=46,T=6,B=18,pw=w-L-4,ph=h-T-B;c.clearRect(0,0,w,h);
+  const nums=vals.filter(v=>typeof v==="number"&&isFinite(v));
+  const top=Math.min(20,Math.max(2,1.15*Math.max(0,...nums)));
+  const Y=v=>T+ph-Math.min(1,Math.max(0,v/top))*ph;
+  c.fillStyle="rgba(224,85,85,.10)";c.fillRect(L,T,pw,Y(1)-T);
+  c.font=(h>=250?14:11)+"px ui-monospace,Menlo,monospace";c.fillStyle="#8a94a3";c.strokeStyle="#2a303a";c.lineWidth=1;
+  for(const g of[0,top/2,top]){const y=Y(g);c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();c.fillText("×"+g.toFixed(g<10?1:0),2,Math.max(10,Math.min(h-B,y+4)))}
+  c.setLineDash([6,4]);c.strokeStyle="#e05555";c.lineWidth=1.5;c.beginPath();c.moveTo(L,Y(1));c.lineTo(L+pw,Y(1));c.stroke();c.setLineDash([]);
+  c.fillStyle="#e05555";c.fillText("eşik",L+4,Y(1)-4);
+  c.fillStyle="#8a94a3";c.fillText("eski",L,h-3);c.fillText("şimdi",L+pw-c.measureText("şimdi").width,h-3);
+  if(vals.length<2)return;c.lineWidth=2;let prev=null;
+  vals.forEach((v,i)=>{if(typeof v!=="number"||!isFinite(v)){prev=null;return}const x=L+i/(vals.length-1)*pw,y=Y(v);
+    if(prev){c.strokeStyle=(v>=1||prev[2]>=1)?"#e05555":"#3fb27f";c.beginPath();c.moveTo(prev[0],prev[1]);c.lineTo(x,y);c.stroke()}prev=[x,y,v]});
 }
 function hcol(v){return typeof v!=="number"?"#8a94a3":v>=80?"#3fb27f":v>=50?"#e0a030":"#e05555"}
 function dl(rows){return rows.map(r=>"<dt>"+esc(r[0])+"</dt><dd class='mono'>"+esc(r[1]==null?"-":r[1])+"</dd>").join("")}
@@ -157,24 +218,31 @@ function renderHealth(s){
 }
 const INFERNO=(()=>{const st=[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],o=[];
   for(let i=0;i<256;i++){const t=i/255*(st.length-1),k=Math.min(st.length-2,Math.floor(t)),u=t-k;o.push(st[k].map((v,j)=>Math.round(v+(st[k+1][j]-v)*u)))}return o})();
+function unhex(x){if(Array.isArray(x))return x;const o=[];if(typeof x==="string")for(let i=0;i+1<x.length;i+=2)o.push(parseInt(x.substr(i,2),16));return o}
 function drawSpec(cv,fr,key,domKey,edges){
-  const c=cv.getContext("2d"),w=cv.width,h=cv.height,L=34,B=14,pw=w-L,ph=h-B;c.fillStyle="#12151a";c.fillRect(0,0,w,h);
+  const c=cv.getContext("2d"),w=cv.width,h=cv.height,fs=DEMO&&h>=120?13:10,B=14,ph=h-B;
+  c.font=fs+"px ui-monospace,Menlo,monospace";
+  const L=Math.max(40,Math.ceil(c.measureText("150 Hz").width)+8),pw=w-L;  // labels never run into the heatmap
+  c.fillStyle="#12151a";c.fillRect(0,0,w,h);
   if(!fr.length||!edges.length)return;
   let lo=Infinity,hi=-Infinity;for(const q of fr)for(const v of q[key]){if(v<lo)lo=v;if(v>hi)hi=v}
-  hi=Math.max(hi,lo+1);const nb=fr[0][key].length,nf=fr.length,cw=pw/Math.max(nf,1),rh=ph/nb;
+  hi=Math.max(hi,lo+1);const nb=fr[0][key].length,nf=fr.length,cw=pw/Math.max(nf,1),rh=ph/Math.max(nb,1);
   fr.forEach((q,i)=>{for(let b=0;b<nb;b++){const u=Math.max(0,Math.min(1,(q[key][b]-lo)/(hi-lo)));const k=INFERNO[Math.round(u*255)];
     c.fillStyle="rgb("+k[0]+","+k[1]+","+k[2]+")";c.fillRect(L+i*cw,ph-(b+1)*rh,Math.ceil(cw)+.5,Math.ceil(rh)+.5)}});
-  const nyq=edges[edges.length-1];c.fillStyle="#8a94a3";c.font="10px ui-monospace,Menlo,monospace";c.strokeStyle="#2a303a";c.lineWidth=1;
-  for(const hz of[0,50,100,150]){if(hz>nyq)continue;const y=ph-hz/nyq*ph;c.fillText(hz+" Hz",1,Math.max(9,Math.min(ph,y+(hz===0?-2:3))));c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke()}
+  const nyq=edges[edges.length-1];c.fillStyle="#8a94a3";c.strokeStyle="#2a303a";c.lineWidth=1;
+  const step=ph/nyq*50<12?100:50;  // keep the frequency labels readable on short canvases
+  for(const hz of[0,50,100,150]){if(hz>nyq||hz%step)continue;const y=ph-hz/nyq*ph;c.fillText(hz+" Hz",1,Math.max(9,Math.min(ph,y+(hz===0?-2:3))));c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke()}
   const d=fr[fr.length-1][domKey];
   if(typeof d==="number"){const y=ph-d/nyq*ph;c.strokeStyle="#4f8fe0";c.lineWidth=1.5;c.beginPath();c.moveTo(L,y);c.lineTo(w,y);c.stroke();
-    c.fillStyle="#fff";c.fillText("▶ "+d.toFixed(0)+" Hz",w-58,Math.max(10,y-3))}
-  c.fillStyle="#8a94a3";c.fillText("eski",L+2,h-2);c.fillText("şimdi",w-30,h-2);
+    c.fillStyle="#fff";c.fillText("▶ "+d.toFixed(0)+" Hz",w-6*fs,Math.max(10,y-3))}
+  c.fillStyle="#8a94a3";c.fillText("eski",L+2,h-2);c.fillText("şimdi",w-3*fs,h-2);
 }
 function renderSpec(s){
-  const sg=s.spectrogram||{freq_edges:[],frames:[]},fr=sg.frames||[];
+  const sg=s.spectrogram||{freq_edges:[],frames:[]};
+  const fr=(sg.frames||[]).map(q=>Object.assign({},q,{accel:unhex(q.accel),gyro:unhex(q.gyro)}));
+  fit($("sp1"));fit($("sp2"));
   drawSpec($("sp1"),fr,"accel","dom_accel",sg.freq_edges||[]);drawSpec($("sp2"),fr,"gyro","dom_gyro",sg.freq_edges||[]);
-  const l=fr[fr.length-1];$("spnote").textContent=l?fr.length+" kare · baskın frekans: ivme "+f(l.dom_accel,0)+" Hz, jiroskop "+f(l.dom_gyro,0)+" Hz · renk: log10 güç (kare başına normalize)":"spektrum verisi yok";
+  const l=fr[fr.length-1];$("spnote").textContent=l?fr.length+" kare · baskın frekans: ivme "+f(l.dom_accel,0)+" Hz, jiroskop "+f(l.dom_gyro,0)+" Hz · renk: log10 güç":"spektrum verisi yok";
 }
 function renderSeverity(s){
   const el=$("sev"),sv=s.severity||(s.health&&s.health.severity)||null;
@@ -188,72 +256,110 @@ function renderSeverity(s){
 }
 function renderDevice(s){
   const el=$("dev"),b=s.device_baseline,evs=s.device_events||[];
-  if(!b){el.className="mut";el.innerHTML='Cihaz tabanı yüklü değil. Oluşturmak için cihaz sağlıklıyken:<div class="mono" style="margin-top:6px;color:var(--fg)">python -m tiny_aero learn --seconds 60<br>python -m tiny_aero live --baseline device_baseline.json</div>';return}
+  if(!b){el.className="mut";el.innerHTML='<div>Cihaz tabanı yüklü değil. Oluşturmak için cihaz sağlıklıyken:</div><div class="mono" style="margin-top:6px;color:var(--fg)">python -m tiny_aero learn --seconds 60<br>python -m tiny_aero live --baseline device_baseline.json</div>';return}
   el.className="";
   const act=!!b.active,ratio=(typeof b.last_score==="number"&&typeof b.threshold==="number"&&b.threshold>0)?b.last_score/b.threshold:null;
   const starts=evs.filter(e=>e.state==="DEVICE_ANOMALY"),last=starts.length?starts[starts.length-1]:null;
-  let h='<span class="badge" style="background:'+(act?"#e05555":"#3fb27f")+'">'+(act?"CİHAZ ANOMALİSİ":"NORMAL")+'</span>';
-  h+='<div class="sub">Skor / eşik oranı</div>'+barRow("skor/eşik",ratio==null?0:Math.min(1,ratio/2),ratio!=null&&ratio>=1?"hot":"");
-  h+='<div class="mono mut">skor '+f(b.last_score,3)+' / eşik '+f(b.threshold,3)+(ratio==null?"":" (×"+f(ratio,2)+")")+'</div>';
-  h+='<dl style="margin-top:8px">'+dl([["Özellik türü",b.feature_kind],["Bölüm sayısı",b.episodes],["Pencere (yeni/toplam)",(b.novel_windows==null?"-":b.novel_windows)+" / "+(b.windows==null?"-":b.windows)]])+'</dl>';
+  let h='<div class="devhead"><span class="badge" style="background:'+(act?"#e05555":"#3fb27f")+'">'+(act?"CİHAZ ANOMALİSİ":"NORMAL")+'</span>'
+    +'<span class="devratio" style="color:'+(ratio!=null&&ratio>=1?"#e05555":"var(--fg)")+'">skor/eşik ×'+f(ratio,2)+'</span></div>';
+  h+='<div class="sub barsub">Skor / eşik oranı</div>'+barRow("skor/eşik",ratio==null?0:Math.min(1,ratio/2),ratio!=null&&ratio>=1?"hot":"");
+  h+='<div class="mono mut">skor '+f(b.last_score,3)+' / eşik '+f(b.threshold,3)+' · eşik üstü = bu kartın öğrenilmiş normalinden sapma</div>';
+  h+='<canvas id="devtrend" width="600" height="160"></canvas>';
+  h+='<div class="facts"><dl>'+dl([["Özellik türü",b.feature_kind],["Anomali bölümü",b.episodes],["Pencere (sapan/toplam)",(b.novel_windows==null?"-":b.novel_windows)+" / "+(b.windows==null?"-":b.windows)]])+'</dl>';
   const tf=last&&Array.isArray(last.top_features)?last.top_features:[];
-  if(tf.length)h+='<div class="sub">Son tespitte öne çıkan özellikler (z)</div><div class="mono">'+tf.slice(0,5).map(x=>esc(x.feature)+" "+f(x.z,1)).join("<br>")+'</div>';
+  h+='<div>'+(tf.length?'<div class="sub" style="margin-top:0">Son tespitte öne çıkan özellikler (z)</div><div class="mono feat">'+tf.slice(0,4).map(x=>esc(x.feature)+" "+f(x.z,1)).join("<br>")+'</div>':'<div class="mut">Henüz cihaz anomalisi bölümü yok.</div>')+'</div></div>';
+  h+='<div class="mut" style="margin-top:6px">Etiket gerektirmez: taban bu kartın kendi verisinden öğrenilir (ADR-0009); sınıflandırıcının kararını değiştirmez, ayrı bir katmandır.</div>';
   el.innerHTML=h;
 }
+function renderUav(s){
+  const lw=s.last_window,st=s.state||"UNKNOWN",be=lw?lw.backend:null;
+  $("uavt").textContent="İHA sınıflandırıcısı ("+(be==="tidl"?"TIDL":be?String(be).toUpperCase():"-")+")";
+  const b=$("ubadge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
+  $("upred").textContent=lw?predText(lw):"-";$("uconf").textContent=lw&&lw.predicted!=="idle"?"güven "+f(lw.confidence,2):"";
+  $("uprobs").innerHTML=lw?Object.entries(lw.probs||{}).map(([k,v])=>barRow(k,v)).join(""):'<span class="mut">pencere yok</span>';
+  $("uev").innerHTML=s.events.slice(-3).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("")||"<tr><td colspan=3 class='mut'>geçiş yok</td></tr>";
+}
+// "idle" is the rule-based rest gate (valid, still window), not a model class: say so and show the model's
+// own top class next to it, so the label and the probability bars never read as a contradiction
+function predText(lw){
+  if(lw.predicted!=="idle")return lw.predicted;
+  const top=Object.entries(lw.probs||{}).sort((a,b)=>b[1]-a[1])[0];
+  return "idle (boşta kapısı, model kararı değil)"+(top?" · model: "+top[0]+" %"+f(top[1]*100,0):"");
+}
 function safe(fn,s){try{fn(s)}catch(e){}}
+let LAST=null;
 function render(s){
-  safe(renderSpec,s);
+  LAST=s;
   safe(renderHealth,s);
   safe(renderSeverity,s);
   safe(renderDevice,s);
   const st=s.state||"UNKNOWN",lw=s.last_window,sm=s.summary;
   const b=$("badge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
   const p=$("src");
+  // LIVE only when the server's allow-list says so (on-board sensor); replay/synthetic/dry-run never are
   if(s.source==null){p.textContent="NO SOURCE";p.className="pill nosrc"}
-  else if(s.is_live){p.textContent="LIVE: "+s.source;p.className="pill live"}
-  else{p.textContent="NOT LIVE (replay/synthetic): "+s.source;p.className="pill nonlive"}
+  else if(s.is_live===true){p.textContent="LIVE: "+s.source;p.className="pill live"}
+  else{const why=s.not_live_reason==="ended"?"kayıt: koşu bitti":s.not_live_reason==="stale"?"kayıt/bayat: yeni pencere yok":"replay/synthetic";
+    p.textContent="NOT LIVE ("+why+"): "+s.source;p.className="pill nonlive"}
   const sb=$("stim"),sr=s.stimulus;
   if(sr&&sr.active){sb.className=sr.stimulus_kind==="inject"?"inj":"st";
     sb.textContent=sr.stimulus_kind==="inject"
       ?"YAZILIM ENJEKSİYONU AÇIK ("+sr.mode+"): gerçek sensör akışına sentetik sinyal EKLENİYOR — fiziksel olay değil"
       :"SENSÖR ÖZ-TEST UYARIMI AÇIK ("+sr.mode+"): ICM-20948 kendi ölçüm elemanını elektrostatik saptırıyor — kart hareket etmiyor, mekanik arıza değil"}
   else{sb.className="";sb.textContent=""}
-  $("pred").textContent=lw?lw.predicted:"-";$("conf").textContent=lw?"confidence "+f(lw.confidence,3):"";
+  $("pred").textContent=lw?predText(lw):"-";$("conf").textContent=lw?"confidence "+f(lw.confidence,3):"";
   const pr=$("probs");pr.innerHTML="";
   if(lw){for(const [k,v] of Object.entries(lw.probs||{})){const r=document.createElement("div");r.className="bar";
     r.innerHTML='<span class="n">'+esc(k)+'</span><span class="t"><span class="f" style="display:block;width:'+(Math.max(0,Math.min(1,v))*100)+'%"></span></span><span class="v mono">'+f(v,3)+'</span>';pr.appendChild(r)}}
   const rows=[["Backend",lw&&lw.backend],["Model version",lw&&lw.model_version],["Source",s.source],
-    ["Windows (total seen)",s.total_windows],["Invalid windows",sm?sm.invalid_windows:(s.windows.filter(w=>!w.valid).length+" (in view)")],
+    ["Windows (total seen)",s.total_windows],["Invalid windows",sm?sm.invalid_windows:(s.windows.filter(w=>w.valid===false).length+" (of last "+s.windows.length+")")],
     ["Latency mean / p95 (ms)",sm?f(sm.infer_mean_ms,3)+" / "+f(sm.infer_p95_ms,3):(lw?"last "+f(lw.latency_ms,3):"-")],
     ["Peak RSS (MB)",sm?f(sm.peak_rss_mb,1):"- (after run ends)"],["Last issues",lw&&lw.issues&&lw.issues.length?lw.issues.join(", "):"none"]];
   $("info").innerHTML=rows.map(r=>"<dt>"+esc(r[0])+"</dt><dd class='mono'>"+esc(r[1]==null?"-":r[1])+"</dd>").join("");
   spark($("c1"),s.windows.map(w=>w.confidence),"#4f8fe0");
-  spark($("c2"),s.windows.map(w=>1-((w.probs||{}).normal==null?1:w.probs.normal)),"#e05555");
-  if(DEMO)safe(renderProof,s);
-  $("ev").innerHTML=s.events.slice(-(DEMO?6:40)).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td>"+esc(e.label||"")+"</td><td class='mono'>"+f(e.confidence,2)+"</td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("");
+  spark($("c2"),s.windows.map(w=>1-(w.p_normal==null?1:w.p_normal)),"#e05555");
+  if(DEMO){safe(renderProof,s);safe(renderUav,s)}
+  $("ev").innerHTML=s.events.slice(-40).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td>"+esc(e.label||"")+"</td><td class='mono'>"+f(e.confidence,2)+"</td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("");
+  safe(drawCanvases,s);  // last: canvases are sized to the layout the text updates above produced
 }
-const DEMO=new URLSearchParams(location.search).get("view")==="demo";
-if(DEMO)document.body.classList.add("demo");
+function drawCanvases(s){
+  safe(renderSpec,s);
+  if(DEMO&&s.device_baseline){const cv=$("devtrend");if(cv){fit(cv);ratioPlot(cv,(s.health_history||[]).map(p=>p.dev_ratio))}}
+}
+addEventListener("resize",()=>{if(LAST)safe(drawCanvases,LAST)});
 function renderProof(s){
-  const lw=s.last_window,sm=s.summary,be=lw?lw.backend:null,e=$("pbe");
-  e.textContent=be==="tidl"?"TIDL (C7x hızlandırıcı)":be?String(be).toUpperCase():"-";
-  e.style.background=be==="tidl"?"var(--ok)":be?"var(--warn)":"var(--line)";
-  $("pmv").textContent=lw?lw.model_version:"-";
+  const lw=s.last_window,id=s.identity||{},be=lw?lw.backend:id.backend,e=$("pbe");
+  // provider: the session's first provider from the identity record, else derived from the window backend
+  const sp=Array.isArray(id.session_providers)&&id.session_providers.length?id.session_providers[0]
+    :be==="tidl"?"TIDLExecutionProvider":be==="cpu"?"CPUExecutionProvider":null;
+  e.textContent=sp||"-";
+  e.style.background=sp==="TIDLExecutionProvider"?"var(--ok)":sp?"var(--warn)":"var(--line)";
+  $("plat").textContent=lw?f(lw.latency_ms,2)+" ms":"-";
+  $("pwin").textContent=typeof s.total_windows==="number"?String(s.total_windows):"-";
+  $("pmv").textContent=lw?lw.model_version:(id.model_version||"-");
+  $("pboard").textContent=s.identity?(id.board_model||"— (kayıtta yok)"):"— (kimlik kaydı yok)";
+  $("phost").textContent=id.host_id||"-";
+  $("pedge").textContent=(id.edgeai_version||"-")+" / "+(id.onnxruntime_version||"-");
   // window spacing measured from the window timestamps themselves (live monotonic clock), median of last ones
   const ts=(s.windows||[]).map(w=>w.t_mono).filter(t=>typeof t==="number").slice(-60),d=[];
   for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);
   d.sort((a,b)=>a-b);const med=d.length?d[Math.floor(d.length/2)]:null;
-  $("prate").textContent=med?f(med*1000,1)+" ms ("+f(1/med,1)+" pencere/s)":"-";
+  $("prate").textContent=med?f(med*1000,1)+" ms":"-";
   const age=(typeof s.server_time==="number"&&typeof s.last_update==="number")?s.server_time-s.last_update:null;
-  const pa=$("page");pa.textContent=age==null?"-":f(age,1)+" s önce";pa.style.color=age!=null&&age>2?"var(--bad)":"";
-  $("plat").textContent=sm?f(sm.infer_mean_ms,2)+" ms ort.":(lw?f(lw.latency_ms,2)+" ms (son)":"-");
+  const pa=$("page");pa.textContent=age==null?"veri yok":f(age,1)+" s önce";pa.style.color=age==null?"var(--mut)":age>2?"var(--bad)":"var(--ok)";
 }
 function tick(){$("clock").textContent=new Date().toLocaleTimeString("tr-TR",{hour12:false})}
 if(DEMO){tick();setInterval(tick,500)}
+// chained polling: the next request is scheduled only after the previous one finished (no overlap on a slow
+// SSH tunnel); a request that hangs is aborted so polling never stops
+const POLL_MS=1000,FETCH_TIMEOUT_MS=8000;
 async function poll(){
-  try{const r=await fetch("/api/state",{cache:"no-store"});render(await r.json());$("conn").textContent="updated "+new Date().toLocaleTimeString()}
-  catch(e){$("conn").textContent="server unreachable";
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),FETCH_TIMEOUT_MS);
+  try{const r=await fetch("/api/state",{cache:"no-store",signal:ac.signal});if(!r.ok)throw new Error(r.status);
+    render(await r.json());$("conn").textContent="güncellendi "+new Date().toLocaleTimeString("tr-TR",{hour12:false})}
+  catch(e){$("conn").textContent="sunucuya ulaşılamıyor";
     if(DEMO){const pa=$("page");pa.textContent="bağlantı yok";pa.style.color="var(--bad)"}}
+  finally{clearTimeout(to);setTimeout(poll,POLL_MS)}
 }
-poll();setInterval(poll,1000);
+poll();
 </script></body></html>
