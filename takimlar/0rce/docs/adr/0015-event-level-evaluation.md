@@ -48,6 +48,18 @@ yalnızca geçiş anı yapaydır.
 - **Test bir kez:** `training/event_eval.py --split test` sonucu yazdıktan sonra yeniden çalışmayı reddeder.
   Test sonucu hiçbir model, eşik ya da protokol kararında kullanılmaz.
 
+## Uygulama ayrıntıları (bağımsız inceleme sonrası, test çalıştırılmadan önce, 2026-12-11)
+
+Test çalıştırılmadan önce yapılan bağımsız incelemenin önerileri uygulandı. Protokol parametreleri değişmedi.
+- **M3:** geçiş anında alarm zaten etkinse (sağlam bölümdeki bir yanlış alarm sürüyorsa) sonuç "kaçırıldı"
+  sayılmaz. Gecikme 0 olarak, `alarm_active_at_splice=true` işaretiyle raporlanır. Bu, protokoldeki
+  "10 s içinde ANOMALY yoksa kaçırıldı" tanımının birebir karşılığıdır.
+- **M2:** 2 s'lik atlama, ilk pencerenin sonundan değil akışın başından sayılır. En uzun boşluk, ilk
+  ANOMALY-dışı pencereden bir sonraki ANOMALY penceresine kadar ölçülür; akış sonunda açık kalan boşluk
+  "sansürlü" diye işaretlenir. Bölüm sayısı hem tamamı için hem 2 s sonrası için verilir.
+- **M1:** tüm SUSPECTED girişlerine ek olarak, ANOMALY'ye yükselmeyenlerin sayısı da verilir.
+- Tanımlar sonuç dosyasında `definitions` alanına yazılır.
+
 ## Sonuç
 
 (Ölçümden sonra eklenecek.)
