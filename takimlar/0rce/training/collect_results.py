@@ -18,6 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from training.provenance import provenance  # noqa: E402
+
 PATH_RE = re.compile(r"(?:/U[s]ers/|/ho[m]e/|~/)[^\s\"']*")
 
 
@@ -63,7 +66,11 @@ def main() -> None:
         shutil.rmtree(dst)
     dst.mkdir(parents=True)
 
+    prov = provenance()
+
     def put(name, data):
+        if isinstance(data, dict):  # code-version provenance on every collected JSON (REP-02)
+            data = {**data, "_provenance": {**prov, "collected_by": "training.collect_results"}}
         (dst / name).write_text(json.dumps(scrub(data), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     put("deneyler_dogrulama_ozeti.json", runs_summary(runs))
