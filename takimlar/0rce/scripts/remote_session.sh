@@ -11,6 +11,11 @@
 #   bash scripts/remote_session.sh --dry-run          # KART OLMADAN prova: simüle IMU + CPU; sonuçlar dryrun_<tarih>/
 #                                                     # (asla kart sonucu değildir; paket o1_ adını almaz)
 #   bash scripts/remote_session.sh --dry-run --setup  # kurulum adımının kuru provası: apt çalışmaz, model CPU'da yüklenir
+#   bash scripts/remote_session.sh --stimulus-rule    # öz-test kuralını (ADR-0013 ek 2026-12-12) bugünkü selftest.json'a
+#                                                     # uygular ve kararı yazar; ölçüm yapmaz
+# Öz-test kuralı: --stimulus verilmediyse ya da selftest* verildiyse prova uyarımı bu açılışta yazılmış
+# selftest.json'dan seçilir: tepki/gürültü >= 5 (ivme ya da jiroskop) -> selftest, değilse ya da ölçüm yoksa
+# inject-vibration. İstenen inject-* hiç değişmez.
 #   (--install-edgeai: --setup'ın eski adı)
 # --setup çıkış kodları: 0 hazır, 10 yeniden başlatma gerekli, 1 hata (yeniden başlatmadan sonra yine
 # çalışmıyorsa ikinci kez yeniden başlatma istenmez: kod 1, docs/GEMSTONE_DEPLOYMENT.md §6).
@@ -40,6 +45,7 @@ while [ $# -gt 0 ]; do
         --setup|--install-edgeai) MODE=setup ;;
         --base64) B64=1 ;;
         --stimulus) shift; KIND="${1:-}" ;;
+        --stimulus-rule) MODE=rule ;;
         --dry-run) DRY=1 ;;
         -h|--help) usage; exit 0 ;;
         *) usage; exit 2 ;;
@@ -66,6 +72,7 @@ PKG=t3-gem-o1-edgeai
 EDGEAI_ENV="${TINY_AERO_EDGEAI_ENV:-/opt/t3-edgeai-env}"
 RPROC_DIR="${TINY_AERO_REMOTEPROC_DIR:-/sys/class/remoteproc}"
 BOOT_ID_FILE="${TINY_AERO_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
+PROC_STAT="${TINY_AERO_PROC_STAT:-/proc/stat}"  # btime: a selftest.json older than this boot is not used
 REBOOT_MARK="$HERE/.setup_reboot_requested"  # boot id of the boot in which --setup asked for a reboot (git-ignored)
 edgeai_version() {  # installed version, empty if missing ('deinstall'/'config-files' states count as missing)
     local st; st="$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$PKG" 2>/dev/null || true)"
@@ -193,6 +200,43 @@ setup() {
     return 1
 }
 
+# Pre-registered self-test go/no-go rule (ADR-0013, amendment 2026-12-12), applied to this session's
+# board_day.sh measurement. Never upgrades a requested injection to a self-test.
+apply_stimulus_rule() {  # apply_stimulus_rule [record]: sets KIND; "record" also notes it in OZET.md
+    local f="$OUT/selftest.json" k why bt
+    if [ -f "$f" ]; then
+        # a measurement from before this boot may come from another board (same day, other booking): not used
+        bt="$(awk '/^btime /{print $2}' "$PROC_STAT" 2>/dev/null)"
+        if [ -n "$bt" ] && [ "$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f")" -lt "$bt" ]; then
+            echo "öz-test kuralı: selftest.json bu açılıştan önce yazılmış (başka kart olabilir); ölçüm yok sayıldı"
+            f=""
+        elif [ -z "$bt" ] && [ "$DRY" -eq 0 ]; then
+            echo "öz-test kuralı: açılış zamanı okunamadı; selftest.json'ın tazeliği doğrulanamadı, ölçüm yok sayıldı"
+            f=""
+        fi
+    else
+        f=""
+    fi
+    if [ -z "$f" ]; then
+        # ADR-0013 amendment 2026-12-12: no measurement -> the least-claiming label; inject-* is kept
+        case "$KIND" in selftest*) k=inject-vibration ;; *) k="$KIND" ;; esac
+        echo "öz-test kuralı: geçerli öz-test ölçümü yok; uyarım: $KIND -> $k (kural: ölçüm yoksa inject-vibration)"
+        KIND="$k"
+        [ "${1:-}" = record ] && echo "öz-test kuralı: ölçüm yok, uyarım $KIND" >> "$OUT/OZET.md"
+        return 0
+    fi
+    why="$(mktemp "${TMPDIR:-/tmp}/tiny-aero-rule.XXXXXX")"
+    k="$(python3 "$HERE/scripts/selftest_gate.py" "$f" --requested "$KIND" 2>"$why")" || true
+    case "$k" in selftest|selftest-accel|selftest-gyro|inject-vibration|inject-impact) ;; *) k=inject-vibration ;; esac
+    cat "$why"
+    [ "$k" != "$KIND" ] && echo "uyarım türü $KIND -> $k (kural)"
+    KIND="$k"
+    if [ "${1:-}" = record ]; then
+        echo "öz-test kuralı: uyarım $KIND; $(sed -n '1s/^öz-test kuralı (ADR-0013 ek 2026-12-12): //p' "$why")" >> "$OUT/OZET.md"
+    fi
+    rm -f "$why"
+}
+
 rehearse() {
     local kind="$KIND" log="$OUT/rehearsal.jsonl" bl="$OUT/rehearsal_baseline.json"
     echo "== demo provası (otomatik uyarım takvimi; uyarım türü: $kind) $(el)"
@@ -252,6 +296,7 @@ pack() {
 case "$MODE" in
     check) check; exit $? ;;
     setup) setup; exit $? ;;
+    rule) apply_stimulus_rule; echo "uyarım: $KIND"; exit 0 ;;
 esac
 [ "$(id -u)" -eq 0 ] || [ "$DRY" -eq 1 ] || { echo "HATA: TIDL root ister: sudo bash scripts/remote_session.sh"; exit 1; }
 if [ "$DRY" -eq 0 ] && [ "$BE" = tidl ] && [ -z "$(edgeai_version)" ]; then
@@ -265,8 +310,10 @@ check | tee "$OUT/on_kontrol.txt"; CHK=${PIPESTATUS[0]}
 [ "$CHK" -eq 0 ] || echo "UYARI: ön kontrolde eksik var; ölçümler yine denenecek ve durumları kaydedilecek"
 if [ "$MODE" = full ]; then
     echo "== kart günü ölçümleri $(el)"
+    rm -f "$OUT/selftest.json"  # never reuse an earlier run's measurement (possibly another board)
     TINY_AERO_BOARD_OUT="$OUT" bash "$HERE/scripts/board_day.sh" $([ "$DRY" -eq 1 ] && echo --skip-harness)
 fi
+apply_stimulus_rule record
 rehearse | tee "$OUT/rehearsal.txt"; RH=${PIPESTATUS[0]}
 case "$RH" in
     0) MSG="tamam ($KIND: her kare dalgada cihaz anomalisi, kapanınca bitti, dinlenmede yanlış bölüm yok)" ;;

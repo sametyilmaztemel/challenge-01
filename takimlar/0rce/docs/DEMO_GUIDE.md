@@ -1,8 +1,9 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-11. Durum: **kartta prova yapıldı, video çekilmedi.** İlk uzaktan erişim oturumunda
+Son güncelleme: 2026-12-12. Durum: **kartta prova yapıldı, video çekilmedi.** İlk uzaktan erişim oturumunda
 (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
-([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Forumdaki resmî cevaba
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
+çekim akışı: §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
 göre demo uzaktan erişim kartında çekilebilir ([/t/1049](https://community.t3gemstone.org/t/1049)). Belgelerle
 çelişki için bkz. [ADR-0013](adr/0013-remote-board-demo.md) ve [`BLOCKERS.md`](BLOCKERS.md) B5/B9.
 
@@ -40,25 +41,60 @@ ve `oturum_olcumleri_r2/on_kontrol.txt`):
 - Uzaktan bekleme döngülerinde `pgrep -f <desen>` kullanılmaz: desen, döngüyü çalıştıran `ssh` komut satırının
   kendisiyle de eşleşir ve döngü hiç bitmez. PID dosyası ya da `ps -eo pid,args | grep '[t]iny_aero'` kullanılır.
 
-### 0.1 Bir saatlik randevu akışı (zamanlı)
+### 0.1 Bir sonraki randevu: zamanlı akış (tek operatör, kesintisiz çekim)
 
-Süreler 2026-12-11 oturumundandır. Ölçüm paketi için kaynak: prova adımı betiğin 145. saniyesinde başladı
-(`oturum_olcumleri_r2/rehearsal.txt`), ardından 30 s öğrenme + 75 s canlı izleme ve paketleme gelir: toplam
-~4,5 dk. Paket kurulumu (~5 dk, indirme dahil) ve yeniden başlatma süreleri **operatör gözlemidir, kayıtlı
-ölçüm değildir**. Son 5 dakika organizatörün yedekleme/sıfırlamasına ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
+Hedef: tek randevuda en az bir **kullanılabilir, 30–90 s, kesintisiz** ekran kaydı. Önce çekim, sonra ölçüm:
+ölçüm paketi zaman kalırsa alınır.
 
-| Dakika | Adım | Komut / not |
+Süre kaynakları: paket kurulumu (~5 dk, indirme dahil) ve yeniden başlatma 2026-12-11 oturumunda **operatör
+gözlemidir, kayıtlı ölçüm değildir**. Ölçüm paketinin ~4,5 dk'sı kayıttan çıkarılır (prova adımı betiğin 145.
+saniyesinde başladı, `oturum_olcumleri_r2/rehearsal.txt`; üstüne 30 s öğrenme + 75 s canlı izleme + paketleme).
+`--prepare` ve çekim süreleri betik ayarlarından gelir (30 s öğrenme, TIDL denemesi en çok 45 s, takvim 50 s);
+gerçek kartta henüz ölçülmedi. `--show` modeli TIDL'de yeniden açar; otomatik uyarım takvimi ilk pencereyi
+canlı izleme sürdükçe bekler, bu yüzden "~60 s" model açılış süresi kadar uzayabilir. Son 5 dakika organizatöre ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
+
+| Dakika | Adım | Komut / beklenen |
 |---|---|---|
-| 0–3 | Bağlan, repoyu güncelle | SSH (ya da web terminali); `cd ~/challenge-01/takimlar/0rce && git pull` (repo `/home` altında kalır) |
-| 3–11 | Kurulum + tek yeniden başlatma (~8 dk) | `sudo bash scripts/remote_session.sh --setup` → "YENİDEN BAŞLATMA GEREKLİ" (kod 10) yazarsa `sudo systemctl reboot`, ~1–2 dk sonra yeniden bağlan, `--setup` tekrar → "HAZIR" |
-| 11–17 | Ölçüm paketi (~4,5 dk) | `sudo bash scripts/remote_session.sh` → `OZET.md` satırı `prova: tamam ...` olmalı; değilse çekime geçmeden `rehearsal_ozet.json`'a bak |
-| 17–32 | Demo çekimi (birkaç deneme) | §0.3; her deneme ~2 dk (30 s öğrenme + 60–75 s çekim) |
-| 32–48 | Sonraki ölçüm (isteğe bağlı) | §0.4: 15 dk dayanıklılık testi; zaman kalmadıysa atlanır |
-| 48–52 | Sonuçları al | `remote_session.sh`'in yazdırdığı `scp ...tar.gz` komutu; ek klasörler için `tar czf ~/ek_<tarih>.tar.gz ...` + `scp`. `/tmp` randevu sonunda silinir: **scp randevu içinde yapılır**. `benchmarks/o1_<tarih>/` `/home`'da kalır |
-| 52–55 | Temizlik | Pano ve canlı izleme Ctrl-C ile kapatılır; `ps -eo pid,args \| grep '[t]iny_aero'` boş olmalı; `rm -f /tmp/tiny-aero-uyarim /tmp/tiny-aero-canli.jsonl`; oturum kapatılır |
+| önce | Bilgisayarda hazırlık | Ekran kaydedici (ör. OBS) 1920×1080, terminal yazı tipi büyük; §0.5'teki açıklama metni hazır |
+| 0–3 | Bağlan, repoyu güncelle | SSH; `cd ~/challenge-01/takimlar/0rce && git pull`; `PS1='$ '` |
+| 3–12 | Kurulum + tek yeniden başlatma | `sudo bash scripts/remote_session.sh --setup` → kod 10 ise `sudo systemctl reboot`, yeniden bağlan, `--setup` tekrar → `HAZIR` |
+| 12–14 | **Hazırlık (kamera dışı)** | `sudo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl stimulus=selftest ... dashboard=127.0.0.1:8765` |
+| 14–15 | Pano tüneli | Bilgisayarda ikinci terminal: `ssh -N -L 8765:127.0.0.1:8765 <kullanici>@<kart>`; tarayıcıda `http://127.0.0.1:8765/?view=demo` |
+| 15–30 | **Çekim (birkaç deneme)** | Kaydı başlat → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` → ~60 s sonra `özet:` satırı → kaydı durdur. Her deneme ~2 dk; iyi bir kayıt olunca bir yedek daha |
+| 30–36 | Ölçüm paketi (zaman varsa) | `sudo bash scripts/demo_remote.sh --stop`, sonra `sudo bash scripts/remote_session.sh` (~4,5 dk) |
+| 36–48 | İsteğe bağlı | §0.4 FIFO dayanıklılık testi; aynı anda demo çalışmaz |
+| 48–52 | Sonuçları al | Aşağıdaki "Sonuçları kopyalama"; `/tmp` randevu sonunda silinir |
+| 52–55 | Temizlik | `sudo bash scripts/demo_remote.sh --stop`; `ps -eo pid,args \| grep '[t]iny_aero'` boş olmalı; oturumu kapat |
 
-Kurulum hiç gerekmezse (paket zaten varsa `--setup` doğrudan "HAZIR" der) kazanılan ~8 dk çekime ya da ölçüme
-eklenir. Yalnızca web terminali varsa sonuçlar `--base64` ile alınır (aşağıda).
+Kurulum hiç gerekmezse (paket zaten varsa `--setup` doğrudan "HAZIR" der) kazanılan ~8 dk çekime eklenir.
+
+**Yedek yollar (karar ağacı):**
+- `--setup` ikinci kez de TIDL açamazsa (kod 1, "yeniden başlatma zaten yapıldı"): ikinci kez yeniden
+  başlatılmaz. `sudo bash scripts/demo_remote.sh --prepare --cpu` → terminalde büyük
+  **"TIDL BU OTURUMDA YOK - CPU ARKA UCU"** bandı, satırlar ve pano `CPU` der. Video açıklamasına §0.5'teki CPU
+  notu eklenir. TIDL çalışırken `--cpu` reddedilir (kod 2).
+- `--prepare` "TIDL açılmadı" ile biterse (kod 2, en çok ~45 s): önce `--setup` (gerekirse yeniden başlatma),
+  sonra `--prepare` tekrar; yine olmazsa `--prepare --cpu`.
+- Öz-test kuralı (ADR-0013 ek 2026-12-12) `inject-vibration` seçerse: `--prepare` bunu kendisi uygular ve
+  `READY ... stimulus=inject-vibration` yazar; çekimde etiket "yazılım enjeksiyonu" olur, açıklamaya §0.5'teki
+  enjeksiyon notu eklenir. Elle zorlamak için: `--prepare --stimulus inject-vibration`.
+- Pano açılmazsa (`dashboard=YOK`, ör. port dolu): çekim yalnızca terminalle de geçerlidir; ya da
+  `sudo TINY_AERO_DASH_PORT=8766 bash scripts/demo_remote.sh --prepare` ve tünel 8766.
+- Otomatik takvim istenmezse (iki operatör): `sudo bash scripts/demo_remote.sh --show` ve ikinci SSH
+  terminalinden `bash scripts/stimulus.sh square 8` / `off` (§0.3). `--show` Ctrl+C ile durur ve özet yazar.
+- Çekim kötü giderse: kaydı durdur, `--show --auto-stimulus` tekrar (hazırlık tekrarlanmaz; kart yeniden
+  başlatıldıysa `--show` bunu fark eder ve `--prepare` ister).
+- Eski tek adımlı kullanım (`sudo bash scripts/demo_remote.sh [inject-vibration]`) aynen çalışır.
+
+**Sonuçları kopyalama.** Her çekimin kaydı `/home` altında kalır:
+`benchmarks/o1_<tarih>/demo_cekim/` → `take_<saat>.jsonl.gz` (ham canlı kayıt), `take_<saat>.txt` (ekrandaki
+saniyelik satırlar ve uyarım komutları; kimlik bloğu ve makine adı yazılmaz), `selftest_<saat>.json` ve
+`baseline_<saat>.json`. Kartta: `tar czf ~/demo_<tarih>.tar.gz -C benchmarks o1_<tarih>/demo_cekim`;
+bilgisayarda (repo kökünde): `scp <kullanici>@<kart>:demo_<tarih>.tar.gz . && tar xzf demo_<tarih>.tar.gz -C takimlar/0rce/benchmarks/`.
+`remote_session.sh` çalıştıysa onun yazdırdığı `scp ...tar.gz` komutu da çalıştırılır. Ekran kaydı zaten
+bilgisayardadır.
+
+Yalnızca web terminali varsa sonuçlar `--base64` ile alınır (aşağıda).
 
 **SSH anahtarı notu.** Randevu sitesine eklenen açık anahtar yalnızca bir **sonraki** oturumda etkinleşir. Aynı
 oturumda SSH gerekiyorsa web terminalinde yalnızca **açık** anahtar `~/.ssh/authorized_keys` sonuna eklenir:
@@ -89,8 +125,10 @@ istenmez, model yalnızca CPU'da açılır.
   çalıştı: prova her kare dalgada cihaz anomalisini ~0,33 s'de verdi, uyarım kapanınca bölüm bitti, dinlenmede
   yanlış bölüm 0; `demo_remote.sh` ikinci terminalden açılan uyarımla aynı sonucu verdi; base64 paketi sha256 ile
   doğrulandı (`benchmarks/dogrulama_2026-12-09/uzaktan_oturum_kuru_calistirma.json`).
-- Ölçümler `board_day.sh` ile alınır: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Tepki gürültünün
-  çok üstünde değilse öz-test yerine `inject-vibration` kullanılır (`sudo bash scripts/remote_session.sh --rehearse --stimulus inject-vibration`).
+- Ölçümler `board_day.sh` ile alınır: TIDL, canlı IMU ve **öz-test tepkisi** (`selftest.json`). Provanın uyarımı
+  önceden kayıtlı kuralla seçilir (ADR-0013 ek 2026-12-12): tepki/gürültü oranı ivmede ya da jiroskopta ≥ 5 ise
+  öz-test, değilse etiketli `inject-vibration`; karar `OZET.md`'ye yazılır. Yalnızca kararı görmek için
+  `bash scripts/remote_session.sh --stimulus-rule`; elle yedek: `--rehearse --stimulus inject-vibration`.
 - **Otomatik prova:** 30 s dinlenme öğrenmesi, ardından 75 s canlı izleme; uyarım takvimi betik tarafından
   uygulanır (8 Hz kare, kapalı, 3 Hz kare, kapalı, 50 ms darbe). `rehearsal_ozet.json` her uyarım için cihaz
   anomalisinin gecikmesini, son bölümün uyarım kapandıktan sonra bitip bitmediğini ve dinlenmedeki yanlış
@@ -101,45 +139,58 @@ istenmez, model yalnızca CPU'da açılır.
   terminali varsa `--base64` ile paket ekrana yazılır. Metin bilgisayarda bir dosyaya yapıştırılıp
   `bash scripts/unpack_results.sh dosya.txt` ile açılır; betik sha256'yı ve dosya yollarını denetler.
 
-### 0.3 Video çekimi (iki terminal + tarayıcı yan yana)
+### 0.3 Video çekimi (tek operatör: bir terminal + tarayıcı yan yana)
 
-Ekran düzeni (1920×1080 kayıt): solda üst üste iki SSH terminali, sağda tarayıcıda pano. Pano tüneli
-bilgisayarda açılır: `ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>`; tarayıcıda
-`http://127.0.0.1:8765/?view=demo` (2026-12-11'de bu yolla çalıştı). Ekranda kart adresi, kullanıcı adı ya da
-anahtar görünmemeli; terminal istemi gerekirse `PS1='$ '` ile sadeleştirilir.
+Ekran düzeni (1920×1080 kayıt): solda kartın SSH terminali, sağda tarayıcıda pano
+(`http://127.0.0.1:8765/?view=demo`, tünel §0.1). Ekranda kart adresi, kullanıcı adı ya da anahtar görünmemeli;
+terminal istemi `PS1='$ '` ile sadeleştirilir. Tünel terminali kayıt alanının dışında tutulur.
 
 ```bash
-# terminal 1 (kart): kimlik satırları + TIDL kontrolü, 30 s dinlenme öğrenmesi, canlı izleme + pano
-sudo bash scripts/demo_remote.sh            # ya da: sudo bash scripts/demo_remote.sh inject-vibration
-# terminal 2 (kart): önce etiket, sonra uyarımı kamerada görünür biçimde aç/kapat
-echo "UYARIM: ICM-20948 öz-testi = simüle arıza uyarımı (fiziksel titreşim değil; kart uzakta ve hareketsiz)"
-bash scripts/stimulus.sh square 8           # ~15 s
-bash scripts/stimulus.sh off                # normale dönüş
-bash scripts/stimulus.sh pulse 50           # tek darbe (alarm beklenmez, aşağıya bakın)
+# kamera dışı, randevu başına bir kez (çekimler arasında tekrarlanmaz)
+sudo bash scripts/demo_remote.sh --prepare
+# KAYIT BAŞLAR -> tek komut -> ~60 s sonra "özet:" -> KAYIT DURUR
+sudo bash scripts/demo_remote.sh --show --auto-stimulus
 ```
 
+`--show` ekranı temizler ve sırasıyla şunları basar:
+1. **Kimlik bloğu** (bir kez): kart modeli (`/proc/device-tree/model`), makine adı (laboratuvar kartının adı),
+   çekirdek, `t3-gem-o1-edgeai` sürümü, ONNX Runtime sürümü ve sağlayıcıları (`TIDLExecutionProvider`), tarih,
+   açık kalma süresi, okunabiliyorsa SoC sıcaklığı, sensör `/dev/spidev0.3`.
+2. Arka uç satırı (`TIDL (C7x hızlandırıcı)`) ya da CPU yedeğinde büyük CPU bandı; uyarım etiketi
+   ("ICM-20948 öz-testi = simüle arıza uyarımı ...").
+3. Canlı izleme: saniyede bir satır (cihaz durumu, öğren-izle skoru/eşiği, sınıflandırıcı etiketi, arka uç,
+   çıkarım süresi, uyarım) ve yalnızca değişiklik satırları: `>>> CİHAZ ANOMALİSİ`, `<<< cihaz normale döndü`,
+   `~~~ uyarım AÇIK/kapalı`.
+4. Zaman damgalı uyarım komutları (`[t+10 s] UYARIM KOMUTU: square 8 ...`). Sabit takvim: 10 s dinlenme,
+   10 s 8 Hz kare, 10 s kapalı, 8 s 3 Hz kare, 12 s kapalı (toplam 50 s + 2 s pay). Kimlik bloğu ve model
+   açılışıyla birlikte çekim 30–90 s aralığında kalır.
+5. `özet:` satırı (pencere sayısı, geçersiz pencere, cihaz anomalisi bölümü, arka uç, ortalama çıkarım).
+
+Elle uyarım (iki operatör ya da otomatik takvim istenmezse): `sudo bash scripts/demo_remote.sh --show`, ikinci
+SSH terminalinde:
+```bash
+echo "UYARIM: ICM-20948 öz-testi = simüle arıza uyarımı (fiziksel titreşim değil; kart uzakta ve hareketsiz)"
+bash scripts/stimulus.sh square 8           # ~10 s
+bash scripts/stimulus.sh off                # normale dönüş
+```
+ve terminal 1'de Ctrl+C (özet yazılır, uyarım kapatılır).
+
 Çekim kuralları:
-- Kayıt, terminal 1'deki **kimlik satırları** ekrandayken başlar ve kesilmez (tek çekim). Kimlik satırları
-  kayıtta okunur kalmalı: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.
-- Uyarım her zaman **simüle** diye etiketlenir: terminal 2'deki `echo` satırı, panodaki kaynak
-  `icm20948-spi+selftest` ve anlatım. Yazılım enjeksiyonu (`inject-vibration`) kullanılırsa etiket ona göre
-  değiştirilir. Hiçbiri fiziksel arıza diye sunulmaz.
+- Kayıt, `--show` komutu yazılmadan önce başlar ve `özet:` satırından sonra durur; arada kesilmez.
+- Uyarım her zaman **simüle** diye etiketlenir: terminaldeki etiket satırı, panodaki kaynak
+  `icm20948-spi+selftest`, mavi öz-test bandı ve video açıklaması. Yazılım enjeksiyonu kullanılırsa etiket
+  ona göre değişir (`+inject`, sarı bant). Hiçbiri fiziksel arıza diye sunulmaz.
+- Ana sinyal **cihaz anomalisi** (öğren-izle) satırıdır. Sınıflandırıcı etiketi masadaki kartta alan dışıdır:
+  gerçek O1'deki ilk provada dinlenme pencerelerinin 105/530'u `abnormal_vibration` aldı
+  (`benchmarks/o1_2026-12-11/oturum_olcumleri/rehearsal_ozet.json`, `rest_labels`). Anlatımda teşhis diye
+  sunulmaz.
 - Hız iddiası yapılmaz: bu küçük modelde TIDL CPU'dan hızlı değil (1,37 ms ↔ 1,06 ms) ve CPU yükünü azaltmıyor
   (tek çekirdeğin %44,1'i ↔ %40,9'u). TIDL, yarışmanın hızlandırıcı koşulu için kullanılır
   ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §2).
-- Çekim başarısızsa terminal 1 Ctrl-C ile kapatılır, `bash scripts/stimulus.sh off` verilir ve baştan alınır.
 
-Pano için tarayıcıda `http://127.0.0.1:8765/?view=demo` açılır. Bu görünüm 1920×1080 tek ekrana sığar; üst
-şeritte canlılık kanıtları görünür: arka uç (TIDL), model sürümü, sensör saatine göre pencere
-aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir, işlem hızını değil), son verinin kaç saniye önce geldiği (2 s'yi aşarsa kırmızı) ve saat.
-
-Önerilen 60–75 s akış:
-1. Kimlik satırları: `/proc/device-tree/model`, makine adı, `TIDLExecutionProvider`, `/dev/spidev0.3`.
-2. Pano: `LIVE: icm20948-spi+selftest`, durum NORMAL/idle.
-3. Terminal 2'de etiket satırı, sonra `stimulus.sh square 8` → mavi öz-test bandı, spektrumda yeni çizgi, "CİHAZ ANOMALİSİ".
-4. `stimulus.sh off` → bölüm kapanır, NORMAL.
-5. Anlatım: kart uzakta ve hareketsiz; uyarım sensörün kendi öz-testi (simüle arıza uyarımı); çıkarım kartın
-   C7x hızlandırıcısında; test seti eğitimde kullanılmadı (README, split hash'leri).
+Pano (`?view=demo`) 1920×1080 tek ekrana sığar; üst şeritte canlılık kanıtları görünür: arka uç (TIDL ya da
+CPU), model sürümü, sensör saatine göre pencere aralığı (beklenen ≈85,3 ms; sensörün çıkış hızını gösterir,
+işlem hızını değil), son verinin kaç saniye önce geldiği (2 s'yi aşarsa kırmızı) ve saat.
 
 Gerçek O1'deki ilk provada (TIDL + öz-test, `oturum_olcumleri/`) cihaz anomalisi 8 Hz kare dalgada 0,92 s,
 3 Hz'de 0,60 s sonra geldi; uyarım kapanınca bölüm 0,63 s / 0,88 s içinde bitti; dinlenmede yanlış bölüm 0;
@@ -147,7 +198,10 @@ Gerçek O1'deki ilk provada (TIDL + öz-test, `oturum_olcumleri/`) cihaz anomali
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Aynı oturumdaki ikinci
 provada (`oturum_olcumleri_r2/rehearsal.txt`) gecikmeler 0,575 s / 0,591 s, bitişler 0,618 s / 0,879 s idi. Öz-test tepkisi ivmeölçerde
 437–533 mg, gürültü ~1,2 mg (aynı belge §5). Önceki kart dışı simülasyon değerleri
-(`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`) yalnızca tarihsel kayıttır.
+(`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`) yalnızca tarihsel kayıttır. Takvim bu
+yüzden darbe içermez. `--show --auto-stimulus` akışı yalnızca kart dışında kuru çalıştırmayla
+(`TINY_AERO_DRY_RUN=1`, simüle IMU, CPU; `tests/test_demo_remote.py`) denendi; gerçek O1'de ilk kez bir sonraki
+randevuda çalışacak.
 
 ### 0.4 Sonraki oturumda ölçülecek: FIFO okuma modu dayanıklılık testi
 
@@ -172,6 +226,46 @@ bu adım atlanır ve süre çekime verilir. Test süresince kart hareketsiz kal�
 Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek
 O1 üzerinde gerçek zamanlı canlı çalışma; kart ve düzenek görünür; YouTube'a liste dışı ya da herkese açık.
 Hedef süre: **60–75 s**.
+
+### 0.5 Video açıklaması (hazır metin)
+
+YouTube başlığı: `0rce · Tiny-Aero Edge AI · T3 Gemstone O1 canlı demo (uzaktan erişim kartı)`.
+`<commit>` yerine çekimde kullanılan commit yazılır; köşeli parantezli notlar yalnızca o durumda eklenir.
+
+```text
+Tiny-Aero Edge AI, takım 0rce: T3 Gemstone O1 üzerinde canlı IMU anomali izleme.
+
+Bu video, organizatörün uzaktan erişim laboratuvarındaki bir T3 Gemstone O1 kartında (TI AM67A) tek çekim
+ve kesintisiz kaydedildi; kurgu ve hızlandırma yoktur. Kart uzakta ve masada hareketsizdir; çekim
+sırasında karta kimse dokunmadı. Soldaki terminal karta SSH ile bağlıdır: ilk satırlar kart modelini,
+çekirdeği, Edge AI paket sürümünü ve ONNX Runtime sağlayıcılarını gösterir. Sağdaki pano kartta çalışır
+ve SSH tüneliyle açılmıştır.
+
+Ne görüyorsunuz: kart üstü ICM-20948 IMU'dan 375 Hz canlı veri, kartın C7x hızlandırıcısında (TIDL)
+gerçek zamanlı çıkarım ve "öğren ve izle" katmanı. Kartın dinlenme normali çekimden hemen önce 30 s
+öğrenildi; ekrandaki "CİHAZ ANOMALİSİ" satırı bu normalden sapmayı gösterir.
+
+Uyarım: uzaktaki karta fiziksel titreşim verilemediği için IMU'nun kendi öz-test (self-test) özelliği
+kullanıldı. Öz-testte sensör elektroniği ölçüm elemanını kendisi saptırır. Bu SİMÜLE bir arıza
+uyarımıdır; kartın hareketi ya da gerçek bir mekanik arıza değildir. Uyarım komutları ekranda zaman
+damgasıyla görünür.
+
+Sınıflandırıcı İHA uçuş verisiyle eğitildi; masada duran kart onun alanının dışındadır. Bu yüzden
+ekrandaki sınıf etiketi arıza teşhisi olarak yorumlanmamalıdır; demonun ana sinyali cihaz anomalisidir.
+
+Uzaktan erişim kartında demo: organizatörün forum cevabı, https://community.t3gemstone.org/t/1049
+("Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt bulunmamaktadır.")
+
+Kod: https://github.com/sametyilmaztemel/challenge-01 (takimlar/0rce), commit <commit>
+Model: tmn-w-375hz-dcyf-sev-v2 (jüri modeli, değiştirilmedi)
+
+[YALNIZCA CPU YEDEĞİYLE ÇEKİLDİYSE: Bu oturumda TIDL açılmadı; çıkarım kartın ARM CPU'sunda çalıştı ve
+ekranda ile panoda "CPU" yazar. Bu video hızlandırıcı kullanımını göstermez. Hızlandırıcı ölçümleri:
+repo, benchmarks/o1_2026-12-11/README.md.]
+[YALNIZCA YAZILIM ENJEKSİYONUYLA ÇEKİLDİYSE: "Uyarım" paragrafı yerine: Uyarım, gerçek canlı sensör
+örneklerine okunduktan sonra eklenen etiketli bir yazılım sinyalidir (enjeksiyon); fiziksel bir olay
+değildir ve kaynak adı "+inject" olarak görünür.]
+```
 
 İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (komutlar),
 [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
